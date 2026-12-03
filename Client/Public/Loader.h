@@ -1,6 +1,7 @@
 #pragma once
 #include "ClientDefines.h"
 #include "Base.h"
+#include <atomic>
 
 // 서브 스레드를 생성한다.
 // 다음 레벨에 필요한 자원을 로드하는 역할
@@ -33,8 +34,9 @@ public:
 #endif
 
 public:
-	_bool					IsFinished() const { return isFinished; }
-
+	void UpdateProgressUI();
+	bool HasFailed() const { const HRESULT result = loadingResult.load(); return result != E_PENDING && FAILED(result); }
+	_bool					IsFinished() const { return loadingResult.load() == S_OK; }
 
 
 private:
@@ -87,12 +89,13 @@ private:
 	ID3D11DeviceContext*	deviceContext = { nullptr };
 	LEVELID					nextLevelID = { LEVEL_END };
 	HANDLE					hThread = {};
-	CRITICAL_SECTION		criticalSection = { nullptr };
 	GameInstance*			gameInstance = nullptr;
 	
 private:
-	_bool					isFinished = { false };
-	_tchar					loadingText[MAX_PATH] = {};
+	std::atomic<HRESULT> loadingResult{ E_PENDING };
+	std::atomic<const TCHAR*> loadingText{ TEXT("Loading...") };
+	std::atomic<int> completedSteps{ 0 };
+	int totalSteps = 1;
 
 public:
 	static Loader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);

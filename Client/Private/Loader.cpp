@@ -227,15 +227,8 @@ HRESULT Loader::Initialize(LEVELID eNextLevelID)
 {
     nextLevelID = eNextLevelID;
 
-    // 시스템 프로그래밍 P411
-    // 다수의 스레드가 동시에 동일 메모리에 접근하는 것을 방지(동기화, 순서를 지킨다)하기 위한 함수
-    // 유저모드 동기화 기법 중 하나, 열쇠를 얻는다.
-    InitializeCriticalSection(&criticalSection);
-    
-    /* 내 코드를 읽어나갈수 있는 하나의 스레드를 생성한다. */
-    /* 생성한 스레드가 호출해야할 진입점함수를 지정해준다. */
-    // _beginthreadex 호출시 각각의 스레드를 위해서 메모리를 할당한다고 했다.
-    // - 따라서 스레드 종료시 할당한 메모리를 반환 해야한다. 이 역할을 하는 함수가 바로 _endThreadex이다.
+    totalSteps = nextLevelID == LEVEL_GAMEPLAY ? 19 : (nextLevelID == LEVEL_BOSS ? 6 : 1);
+
     hThread = (HANDLE)_beginthreadex(nullptr, 0, LoadingMain, this, 0, nullptr);
     
     if (0 == hThread)
@@ -248,51 +241,42 @@ HRESULT Loader::Initialize(LEVELID eNextLevelID)
 
 void Loader::Show_Debug()
 {
-    SetWindowText(g_hWnd, loadingText);
+    SetWindowText(g_hWnd, loadingText.load());
 }
 
 #endif
 
 HRESULT Loader::Loading()
 {
-    /*auto pObj = m_pGameInst->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
-    pObj->SetActive(true);*/
-
-    EnterCriticalSection(&criticalSection);
-
-    CoInitializeEx(nullptr, 0);
-
-    HRESULT hr = {};
-
- 
-    
-
-    switch (nextLevelID)
+    const HRESULT comResult = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    HRESULT result = comResult;
+    if (SUCCEEDED(comResult))
     {
-    case Client::LEVEL_LOGO:
-        hr = LoadingLevelLogo();
-        break;
-    case Client::LEVEL_GAMEPLAY:
-        hr = LoadingLevelGamePlay();
-        break;
-    case Client::LEVEL_BOSS :
-        hr = LoadingLevelBoss();
-        break;
-    case Client::LEVEL_END:
-        break;
-    default:
-        break;
+        switch (nextLevelID)
+        {
+        case LEVEL_LOGO: result = LoadingLevelLogo(); break;
+        case LEVEL_GAMEPLAY: result = LoadingLevelGamePlay(); break;
+        case LEVEL_BOSS: result = LoadingLevelBoss(); break;
+        default: result = E_INVALIDARG; break;
+        }
+        CoUninitialize();
     }
 
+    if (SUCCEEDED(result))
+        completedSteps.store(totalSteps);
+    loadingText.store(SUCCEEDED(result) ? TEXT("Loading complete. Press Space.") : TEXT("Loading failed."));
+    loadingResult.store(result);
+    return result;
+}
 
-
-
-    LeaveCriticalSection(&criticalSection);
-
-    // pObj->SetActive(false);
-
-
-    return S_OK;
+void Loader::UpdateProgressUI()
+{
+    auto loadingBar = dynamic_cast<LoadingColor*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+    if (loadingBar)
+    {
+        loadingBar->SetTotLoadCnt(totalSteps);
+        loadingBar->SetcurLoadCnt(completedSteps.load());
+    }
 }
 
 void Loader::Render()
@@ -307,7 +291,7 @@ HRESULT Loader::LoaReadyLoad()
 
 HRESULT Loader::LoadingLevelLogo()
 {
-    lstrcpy(loadingText, TEXT("텍스쳐를 로딩중입니다."));
+    loadingText.store(TEXT("텍스쳐를 로딩중입니다."));
     //if (FAILED(m_pGameInst->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/resources/Textures/Default_BG.png")))))
     //    return E_FAIL;
 
@@ -324,7 +308,7 @@ HRESULT Loader::LoadingLevelLogo()
 
     }
 
-    lstrcpy(loadingText, TEXT("모델(을)를 로딩중입니다."));
+    loadingText.store(TEXT("모델(을)를 로딩중입니다."));
     // 컴포넌트로 들어갈 VIBuffer_Rect 로드
     {
         // For. Prototype_Component_VIBuffer_Rect
@@ -333,7 +317,7 @@ HRESULT Loader::LoadingLevelLogo()
     }
 
 
-    lstrcpy(loadingText, TEXT("객체원형(을)를 로딩중입니다."));
+    loadingText.store(TEXT("객체원형(을)를 로딩중입니다."));
     // 실제 객체 원형 로드
     {
         // Prototype_GameObject_BackGround
@@ -342,119 +326,111 @@ HRESULT Loader::LoadingLevelLogo()
             return E_FAIL;*/
     }
 
-    lstrcpy(loadingText, TEXT("로딩이 완료되었습니다."));
+    loadingText.store(TEXT("로딩이 완료되었습니다."));
 
-    isFinished = true;
 
     return S_OK;
 }
 
 HRESULT Loader::LoadingLevelGamePlay()
 {
-    _int iTot = 17;
     _int iCur = 0;
 
-    auto pObj = static_cast<LoadingColor*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
-
-    {
-        pObj->SetTotLoadCnt(iTot);
-        pObj->SetcurLoadCnt(iCur);
-    }
 
 
     // Shader
-    lstrcpy(loadingText, TEXT("Loading Shaders..."));
+    loadingText.store(TEXT("Loading Shaders..."));
     if (FAILED(LoadLevelGlobalShaders()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(iCur++);
+    completedSteps.store(++iCur);
 
 
     // Components
-    lstrcpy(loadingText, TEXT("Loading Components..."));
+    loadingText.store(TEXT("Loading Components..."));
     if (FAILED(LoadLevelGlobalComponents()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
-    lstrcpy(loadingText, TEXT("Loading Player..."));
+    loadingText.store(TEXT("Loading Player..."));
     if (FAILED(LoadLevelGlobalPlayer()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
-    lstrcpy(loadingText, TEXT("Loading Stages..."));
+    loadingText.store(TEXT("Loading Stages..."));
     if (FAILED(LoadGamePlayStages()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
     // Camera
-    lstrcpy(loadingText, TEXT("Loading Camera..."));
+    loadingText.store(TEXT("Loading Camera..."));
     if (FAILED(LoadLevelGlobalCamera()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Terrain..."));
+    loadingText.store(TEXT("Loading Terrain..."));
     if (FAILED(LoadGamePlayTerrain()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading SkyBox..."));
+    loadingText.store(TEXT("Loading SkyBox..."));
     if (FAILED(LoadGamePlaySkyBox()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
-    lstrcpy(loadingText, TEXT("Loading Torch..."));
+    loadingText.store(TEXT("Loading Torch..."));
     if (FAILED(LoadLevelGlobalTorch()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Monster..."));
+    loadingText.store(TEXT("Loading Monster..."));
     if (FAILED(LoadLevelGlobalMonsters()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
-    lstrcpy(loadingText, TEXT("Loading Triggers..."));
+    loadingText.store(TEXT("Loading Triggers..."));
     if (FAILED(LoadLevelGlobalTriggers()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Projectiles..."));
+    loadingText.store(TEXT("Loading Projectiles..."));
     if (FAILED(LoadLevelGlobalProjectiles()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Effects..."));
+    loadingText.store(TEXT("Loading Effects..."));
     if (FAILED(LoadLevelGlobalEffect()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
-    lstrcpy(loadingText, TEXT("Loading Particles..."));
+    loadingText.store(TEXT("Loading Particles..."));
     if (FAILED(LoadLevelGlobalParticles()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading WallAABB..."));
+    loadingText.store(TEXT("Loading WallAABB..."));
     if (FAILED(LoadGamePlayWallAABB()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Effect Models..."));
+    loadingText.store(TEXT("Loading Effect Models..."));
     if (FAILED(LoadLevelGlobalEffectModel()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Effect Trails..."));
+    loadingText.store(TEXT("Loading Effect Trails..."));
     if (FAILED(LoadLevelGlobalEffectTrail()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading UIs..."));
+    loadingText.store(TEXT("Loading UIs..."));
     if (FAILED(LoadLevelGlobalUI()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
 
 
@@ -479,6 +455,8 @@ HRESULT Loader::LoadingLevelGamePlay()
         if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), TestPlayerWeapon::Create(device, deviceContext)))) return E_FAIL;
     }
 
+    completedSteps.store(++iCur);
+
     // ForkLift
     {
         vector<_int> vec = { -1 };
@@ -487,11 +465,9 @@ HRESULT Loader::LoadingLevelGamePlay()
             return E_FAIL;
     }
 
-    lstrcpy(loadingText, TEXT("Loading Compolete!!!"));
+    completedSteps.store(++iCur);
 
-    pObj->SetcurLoadCnt(iTot);
 
-    isFinished = true;
 
     return S_OK;
 }
@@ -499,55 +475,46 @@ HRESULT Loader::LoadingLevelGamePlay()
 HRESULT Loader::LoadingLevelBoss()
 {
 
-    _int iTot = 16;
     _int iCur = 0;
 
-    auto pObj = static_cast<LoadingColor*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
-
-    {
-        pObj->SetTotLoadCnt(iTot);
-        pObj->SetcurLoadCnt(iCur);
-    }
 
 
 
 
 
-    lstrcpy(loadingText, TEXT("Loading Level Boss Camera..."));
+    loadingText.store(TEXT("Loading Level Boss Camera..."));
     if (FAILED(LoadLevelBossCamera()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level Boss Player..."));
+    loadingText.store(TEXT("Loading Level Boss Player..."));
     if (FAILED(LoadLevelBossPlayer()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level Boss Stages..."));
+    loadingText.store(TEXT("Loading Level Boss Stages..."));
     if (FAILED(LoadLevelBossStages()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level Boss Boss..."));
+    loadingText.store(TEXT("Loading Level Boss Boss..."));
     if (FAILED(LoadLevelBossBoss()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level SkyBox..."));
+    loadingText.store(TEXT("Loading Level SkyBox..."));
     if (FAILED(LoadLevelBossSkyBox()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level Projectile..."));
+    loadingText.store(TEXT("Loading Level Projectile..."));
     if (FAILED(LoadLevelBossProjectile()))
         return E_FAIL;
-    pObj->SetcurLoadCnt(++iCur);
+    completedSteps.store(++iCur);
 
-    lstrcpy(loadingText, TEXT("Loading Level Boss Compolete!!!"));
+    loadingText.store(TEXT("Loading Level Boss Compolete!!!"));
 
-    isFinished = true;
 
-    pObj->SetcurLoadCnt(iTot);
 
     return S_OK;
 }
@@ -2233,13 +2200,12 @@ void Loader::Free()
 {
     __super::Free();
 
-    WaitForSingleObject(hThread, INFINITE);
-
-    DeleteObject(hThread);
-    // _endthread();
-
-    // 끝으로 초기화 함수가 호출 되는 과정에서 할당된 리소스들이 존재하는데, 다음 함수를 사용해서 이를 반환 해야한다.
-    DeleteCriticalSection(&criticalSection);
+    if (hThread)
+    {
+        WaitForSingleObject(hThread, INFINITE);
+        CloseHandle(hThread);
+        hThread = nullptr;
+    }
 
     SafeRelease(device);
     SafeRelease(deviceContext);

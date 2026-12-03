@@ -52,7 +52,7 @@ GameObject* Layer::GetGameObject(const string& strObjectTag)
 
 GameObject* Layer::GetGameObjectBack()
 {
-    return gameObjects.back();
+    return gameObjects.empty() ? nullptr : gameObjects.back();
 }
 
 GameObject* Layer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)

@@ -26,6 +26,13 @@ HRESULT LevelLoading::Initialize(const LEVELID eNextLevelID)
 
 void LevelLoading::Update(const _float& fTimeDelta)
 {
+    loader->UpdateProgressUI();
+    if (loader->HasFailed())
+    {
+        SetWindowText(g_hWnd, TEXT("Loading failed. Close the game and check the resources."));
+        return;
+    }
+
 	if (true == loader->IsFinished() && GetKeyState(VK_SPACE) & 0x8000)
 	{
 		Level* pNewLevel = { nullptr };
