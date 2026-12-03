@@ -126,7 +126,7 @@ void GameInstance::UpdateEngine(_float fTimeDelta)
 	uiManager->Update(fTimeDelta);
 }
 
-HRESULT GameInstance::RenderBegin(const _float4 & vClearColor)
+HRESULT GameInstance::BeginFrame(const _float4 & vClearColor)
 {
 	// 241003
 	// RTV를 ClearColor로 밀어준다.
@@ -150,7 +150,7 @@ HRESULT GameInstance::Draw()
 	return S_OK;
 }
 
-HRESULT GameInstance::Render_End()
+HRESULT GameInstance::EndFrame()
 {
 	return graphicDevice->Present();
 }
@@ -358,7 +358,7 @@ _bool GameInstance::CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const
 	return false;
 }
 
-GameObject* GameInstance::GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag)
+GameObject* GameInstance::FindObjectInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag)
 {
 	if (nullptr == objectManager)
 		return nullptr;
@@ -366,7 +366,7 @@ GameObject* GameInstance::GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iL
 	return objectManager->GetGameObjectInLayer(iProtoTypeLevelIdx, iLevelIdx, strLayerTag, strObjectTag);
 }
 
-GameObject* GameInstance::GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag)
+GameObject* GameInstance::FindLastObjectInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag)
 {
 	if (nullptr == objectManager)
 		return nullptr;
@@ -454,7 +454,7 @@ HRESULT GameInstance::RenderLights(Shader* pShader, VIBufferRect* pVIBuffer)
 	return lightManager->Render(pShader, pVIBuffer);
 }
 
-HRESULT GameInstance::ActivePointLight(const string& strLightName)
+HRESULT GameInstance::EnablePointLight(const string& strLightName)
 {
 	if (nullptr == lightManager)
 		return E_FAIL;
@@ -463,7 +463,7 @@ HRESULT GameInstance::ActivePointLight(const string& strLightName)
 	return S_OK;
 }
 
-HRESULT GameInstance::DeActivePointLight(const string& strLightName)
+HRESULT GameInstance::DisablePointLight(const string& strLightName)
 {
 	if (nullptr == lightManager)
 		return E_FAIL;
@@ -472,7 +472,7 @@ HRESULT GameInstance::DeActivePointLight(const string& strLightName)
 	return S_OK;
 }
 
-HRESULT GameInstance::UpdatePointLightPos(const string& strLightName, _fvector vWorldPos)
+HRESULT GameInstance::SetPointLightPosition(const string& strLightName, _fvector vWorldPos)
 {
 	if (nullptr == lightManager)
 		return E_FAIL;
@@ -558,12 +558,12 @@ HRESULT GameInstance::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader,
 
 	return renderTargetManager->RenderRTVDebug(strMRTTag, pShader, pVIBuffer);
 }
-void GameInstance::AdjustBlur()
+void GameInstance::SetSceneBlurEnabled(_bool enabled)
 {
 	if (nullptr == renderer)
 		return;
 
-	return renderer->AdjustBlur();
+	return renderer->SetSceneBlurEnabled(enabled);
 }
 #endif
 
@@ -762,19 +762,10 @@ void GameInstance::AddPlayerUI(UIParent* pUI)
 	uiManager->AddPlayerUI(pUI);
 }
 
-void GameInstance::RenderOffPlayerUI()
+void GameInstance::SetPlayerUIVisible(_bool visible)
 {
-	if (nullptr == uiManager)
-		return;
-
-	uiManager->RenderOffPlayerUI();
-}
-
-void GameInstance::RenderOnPlayerUI()
-{
-	if (!uiManager)
-		return;
-	uiManager->RenderOnPlayerUI();
+    if (uiManager)
+        uiManager->SetPlayerUIVisible(visible);
 }
 
 _bool GameInstance::IsInFrustumWorldSpace(_fvector vWorldPos, _float fRange)
@@ -812,9 +803,9 @@ void GameInstance::ReleaseEngine()
 }
 
 
-void GameInstance::PlayEffect(const TCHAR* pSoundKey, float fVolume)
+void GameInstance::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 {
-	soundManager->PlayEffect(pSoundKey, fVolume);
+	soundManager->PlaySoundEffect(pSoundKey, fVolume);
 }
 
 void GameInstance::PlayBGM(const TCHAR* pSoundKey, float fVolume)

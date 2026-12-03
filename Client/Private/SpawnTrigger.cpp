@@ -112,7 +112,7 @@ void SpawnTrigger::ActiveLightAndEffect()
         for (_int i = 0; i < 8; ++i)
         {
             string strLightName = "S1TorchLight";
-            gameInstance->ActivePointLight(strLightName + to_string(i));
+            gameInstance->EnablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
@@ -130,7 +130,7 @@ void SpawnTrigger::ActiveLightAndEffect()
         for (_int i = 0; i < 3; ++i)
         {
             string strLightName = "S2TorchLight";
-            gameInstance->ActivePointLight(strLightName + to_string(i));
+            gameInstance->EnablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
@@ -148,7 +148,7 @@ void SpawnTrigger::ActiveLightAndEffect()
         for (_int i = 0; i < 6; ++i)
         {
             string strLightName = "S3TorchLight";
-            gameInstance->ActivePointLight(strLightName + to_string(i));
+            gameInstance->EnablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));

@@ -64,7 +64,7 @@ void WallAABB::LateUpdate(_float fTimeDelta)
 {
     if (gameInstance->CheckIntersectInLayer(levelIndex, TEXT("Layer_BossRock"), colliderCom, hitRet))
     {
-        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"));
+        auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"));
         if (nullptr != pObj)
         {
             BossRock* pBossRock = static_cast<BossRock*>(pObj);
@@ -75,7 +75,7 @@ void WallAABB::LateUpdate(_float fTimeDelta)
                 ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK_COL_DUST_LIGHTING, hitRet);
                 EffectManager::GetInstance()->DeActiveEffect(EffectManager::BOSS_ROCK_ALERT);
 
-                gameInstance->PlayEffect(TEXT("BossRockCrash.mp3"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("BossRockCrash.mp3"), 1.f);
             }
         }
     }
@@ -259,7 +259,7 @@ void WallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayert
         if (bOnce)
         {
             bOnce = 0;
-            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
     break;
@@ -276,7 +276,7 @@ void WallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayert
         if (bOnce)
         {
             bOnce = 0;
-            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
         break;
@@ -287,7 +287,7 @@ void WallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayert
         if (bOnce)
         {
             bOnce = 0;
-            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
         break;

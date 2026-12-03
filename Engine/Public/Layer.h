@@ -21,7 +21,7 @@ public :
 	HRESULT						AddGameObject(GameObject* pGameObject);
 	void						PriorityUpdate(const _float& fTimeDelta);
 	void						Update(const _float& fTimeDelta);
-	void						Late_Update(const _float& fTimeDelta);
+	void						LateUpdate(const _float& fTimeDelta);
 
 public:
 	GameObject*				GetGameObject(const string& strObjectTag);

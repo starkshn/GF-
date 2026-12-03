@@ -65,7 +65,7 @@ void BossRock::Update(_float fTimeDelta)
 			fire = false;
 			accTime = 0.f;
 			DeActvie();
-			gameInstance->DeActivePointLight("BossRock");
+			gameInstance->DisablePointLight("BossRock");
 		}
 
 		ActiveFollowLighting(fTimeDelta);
@@ -74,7 +74,7 @@ void BossRock::Update(_float fTimeDelta)
 		colliderRange->Update(transformCom->GetWorldMatrix());
 	}
 
-	gameInstance->UpdatePointLightPos("BossRock", vPos);
+	gameInstance->SetPointLightPosition("BossRock", vPos);
 	colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
@@ -85,7 +85,7 @@ void BossRock::LateUpdate(_float fTimeDelta)
 		if (false == colliderCom->IsEndCollision())
 			gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
-		auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"));
+		auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"));
 		if (pObj)
 		{
 			auto pCom = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
@@ -99,7 +99,7 @@ void BossRock::LateUpdate(_float fTimeDelta)
 						pPlayer->SetDamage(20);
 						colliderRange->DeActiveCol();
 
-						auto pCam = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("B"));
+						auto pCam = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("B"));
 						if (pCam)
 						{
 							static_cast<CameraFree*>(pCam)->SetCameraEffectType(CameraFree::EFFECT_SHAKE);

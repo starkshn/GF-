@@ -24,12 +24,12 @@ void LevelLogo::Update(const _float& fTimeDelta)
     if (GetKeyState(VK_RETURN) & 0x8000)
     {
         {
-            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+            auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
             pObj->SetActive(true);
         }
 
         {
-            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+            auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
             pObj->SetActive(true);
         }
 

@@ -72,7 +72,7 @@ void ObjectManager::LateUpdate(const _float& fTimeDelta)
 {
     for (_uint i = 0; i < numLevel; ++i)
         for (const auto& pair : layers[i])
-            pair.second->Late_Update(fTimeDelta);
+            pair.second->LateUpdate(fTimeDelta);
 }
 
 void ObjectManager::Clear(_uint iLevelIdx)

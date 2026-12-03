@@ -255,7 +255,7 @@ void Loader::Show_Debug()
 
 HRESULT Loader::Loading()
 {
-    /*auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+    /*auto pObj = m_pGameInst->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
     pObj->SetActive(true);*/
 
     EnterCriticalSection(&criticalSection);
@@ -354,7 +354,7 @@ HRESULT Loader::LoadingLevelGamePlay()
     _int iTot = 17;
     _int iCur = 0;
 
-    auto pObj = static_cast<LoadingColor*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+    auto pObj = static_cast<LoadingColor*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
 
     {
         pObj->SetTotLoadCnt(iTot);
@@ -502,7 +502,7 @@ HRESULT Loader::LoadingLevelBoss()
     _int iTot = 16;
     _int iCur = 0;
 
-    auto pObj = static_cast<LoadingColor*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+    auto pObj = static_cast<LoadingColor*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
 
     {
         pObj->SetTotLoadCnt(iTot);

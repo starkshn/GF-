@@ -49,7 +49,7 @@ HRESULT BossBody::Initialize(void* pArg)
 	prevTickState = MonsterBase::MONSTER_STATE::MS_DEACTIVE;
 
 	// 
-	// m_pGameInst->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
+	// m_pGameInst->PlaySoundEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
 
 	
 	return S_OK;
@@ -164,7 +164,7 @@ void BossBody::Update(_float fTimeDelta)
 		if (!bOnce)
 		{
 			bOnce = 1;
-			gameInstance->PlayEffect(TEXT("BossDeadFinal.mp3"), 1.f);
+			gameInstance->PlaySoundEffect(TEXT("BossDeadFinal.mp3"), 1.f);
 		}
 	}
 
@@ -493,17 +493,17 @@ void BossBody::FindAlertPointSounds(_uint iMonsterState, _uint iState, string st
 				{
 					/*if (AlertPointName == "ACTIVE_JUMP")
 					{
-						m_pGameInst->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
+						m_pGameInst->PlaySoundEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
 					}
 
 					if (AlertPointName == "ACTIVE_WEAPON1" || AlertPointName == "ACTIVE_WEAPON2" || AlertPointName == "ACTIVE_WEAPON3")
 					{
-						m_pGameInst->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+						m_pGameInst->PlaySoundEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 					}
 
 					if (AlertPointName == "ACTIVE_ROAR")
 					{
-						m_pGameInst->PlayEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
+						m_pGameInst->PlaySoundEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
 					}*/
 				}
 				
@@ -531,19 +531,19 @@ void BossBody::CheckAlertPointSoundName()
 		if (str == "ACTIVE")
 		{
 			if (strCurName == "ACTIVE_JUMP")
-				gameInstance->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON1")
-				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON2")
-				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON3")
-				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_ROAR")
-				gameInstance->PlayEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
 		}
 	}
 	
@@ -552,10 +552,10 @@ void BossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK04")
 		{
 			if (strCurName == "SPAWN_STATR")
-				gameInstance->PlayEffect(TEXT("BossMonsterSpawnStart.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossMonsterSpawnStart.mp3"), 1.f);
 
 			if (strCurName == "SPAWN_END")
-				gameInstance->PlayEffect(TEXT("BossMonsterSpawnEnd.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossMonsterSpawnEnd.mp3"), 1.f);
 
 		}
 
@@ -568,13 +568,13 @@ void BossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK02")
 		{
 			if (strCurName == "BOSS_ROCK_S_ROAR")
-				gameInstance->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
 
 			if (strCurName == "BOSS_ROCK_GATHER")
-				gameInstance->PlayEffect(TEXT("BossRockGather.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossRockGather.mp3"), 1.f);
 
 			if (strCurName == "BOSS_ROCK_E_ROAR")
-				gameInstance->PlayEffect(TEXT("BossRockEndRoar.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossRockEndRoar.mp3"), 1.f);
 		}
 	}
 
@@ -585,13 +585,13 @@ void BossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK01")
 		{
 			if (strCurName == "ATTACK01_START_ROAR")
-				gameInstance->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
 
 			if (strCurName == "ATTACK01_SMASH")
-				gameInstance->PlayEffect(TEXT("BossAttack01Smash.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossAttack01Smash.mp3"), 1.f);
 
 			if (strCurName == "ATTACK01_SMASH_END")
-				gameInstance->PlayEffect(TEXT("BossTwoHand.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossTwoHand.mp3"), 1.f);
 		}
 		// 
 	}
@@ -602,10 +602,10 @@ void BossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK03")
 		{
 			if (strCurName == "ATTACK03_ROAR")
-				gameInstance->PlayEffect(TEXT("BossOneHandRoar.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossOneHandRoar.mp3"), 1.f);
 
 			if (strCurName == "ATTACK03_SMASH")
-				gameInstance->PlayEffect(TEXT("BossOneHandSmash.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossOneHandSmash.mp3"), 1.f);
 		}
 	}
 	
@@ -616,12 +616,12 @@ void BossBody::CheckAlertPointSoundName()
 		{
 			if (strCurName == "DEAD_START")
 			{
-				gameInstance->PlayEffect(TEXT("BossDead.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossDead.mp3"), 1.f);
 				gameInstance->StopBGM();
 			}
 
 			if (strCurName == "DEAD_END")
-				gameInstance->PlayEffect(TEXT("BossDeadEnd.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("BossDeadEnd.mp3"), 1.f);
 
 
 		}

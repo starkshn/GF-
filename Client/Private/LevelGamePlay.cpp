@@ -55,7 +55,7 @@ LevelGamePlay::LevelGamePlay(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 HRESULT LevelGamePlay::Initialize()
 {
-    auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+    auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
     pObj->SetActive(false);
 
 
@@ -63,13 +63,13 @@ HRESULT LevelGamePlay::Initialize()
 
     // 로딩바 준비
     {
-        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+        auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
         pObj->SetActive(false);
     }
 
     // 로딩바 안의 색 준비
     {
-        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+        auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
         pObj->SetActive(false);
     }
 
@@ -409,7 +409,7 @@ HRESULT LevelGamePlay::Initialize()
     
 #ifdef _DEBUG
     
-    player = dynamic_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("A")));
+    player = dynamic_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("A")));
     playerTransformCom = static_cast<Transform*>(player->GetComponent(TEXT("Com_Transform")));
 
     if (nullptr != player)
@@ -432,7 +432,7 @@ HRESULT LevelGamePlay::Initialize()
     if (nullptr == playerTransformCom)
         return E_FAIL;
 
-    curCamera = dynamic_cast<CameraFree*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("B")));
+    curCamera = dynamic_cast<CameraFree*>(gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("B")));
     if (nullptr == curCamera)
         return E_FAIL;
 
@@ -452,23 +452,23 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
     static _bool temp = false;
     if (GetKeyState(VK_RETURN) & 0x8000)
     {
-        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+        auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
         pObj->SetActive(true);
         gameInstance->StopBGM();
 
         {
             {
-                auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+                auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
                 pObj->SetActive(true);
             }
 
             {
-                auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+                auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
                 pObj->SetActive(true);
             }
         }
 
-        gameInstance->RenderOffPlayerUI();
+        gameInstance->SetPlayerUIVisible(false);
 
         MonsterManager::GetInstance()->Clear();
         EffectManager::GetInstance()->DeActiveEffect(EffectManager::EFFECT_DOOR);
@@ -481,18 +481,18 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
     }
     else if (moveBossLevel)
     {
-        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+        auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
         pObj->SetActive(true);
         gameInstance->StopBGM();
 
         {
             {
-                auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+                auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
                 pObj->SetActive(true);
             }
 
             {
-                auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+                auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
                 pObj->SetActive(true);
 
                 static_cast<LoadingColor*>(pObj)->SetTotLoadCnt(0);
@@ -500,7 +500,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
             }
         }
 
-        gameInstance->RenderOffPlayerUI();
+        gameInstance->SetPlayerUIVisible(false);
 
 
         MonsterManager::GetInstance()->Clear();
@@ -2317,7 +2317,7 @@ HRESULT LevelGamePlay::ReadyTestPanel(const _wstring& strLayerTag)
     //Desc.strObjectTag = "TestPanel";
 
     //if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_TestPanel"), LEVEL_GAMEPLAY, strLayerTag, &Desc))) return E_FAIL;
-    //CUIPanel* pObj = static_cast<CUIPanel*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_UI_TestPanel")));
+    //CUIPanel* pObj = static_cast<CUIPanel*>(m_pGameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_UI_TestPanel")));
     //if (pObj) m_pGameInstance->AddPanelUIToManager(Desc.strObjectTag, pObj);
     return S_OK;
 }
@@ -2341,7 +2341,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
     PanelDesc.iDepth = 5;
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerInfoBG"), LEVEL_GLOBAL, strLayerTag, &PanelDesc))) return E_FAIL;
-    UIPanel* pObj = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+    UIPanel* pObj = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
     if (pObj)
         gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pObj);
     else
@@ -2369,7 +2369,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
         Desc.iDepth = 0;
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerTex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         else
@@ -2398,7 +2398,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
         Desc.iDepth = 1;
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerHPBarBG"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         else
@@ -2426,7 +2426,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
         Desc.iDepth = 1;
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerHPBarBG"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         else
@@ -2458,7 +2458,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_CrossHair"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        auto pCur = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        auto pCur = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
 
         gameInstance->AddElementUIToManager(Desc.strObjectTag, pCur);
         gameInstance->AddPlayerUI(pCur);
@@ -2491,7 +2491,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueFirst";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2507,7 +2507,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueTwo";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2522,7 +2522,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueThree";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2539,7 +2539,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueFour";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2554,7 +2554,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueFive";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2570,7 +2570,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueSix";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2585,7 +2585,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPBlueSeven";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2626,7 +2626,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenFirst";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2641,7 +2641,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenTwo";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2656,7 +2656,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenThree";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2673,7 +2673,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenFour";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2688,7 +2688,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenFive";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2704,7 +2704,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenSix";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2719,7 +2719,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.strObjectTag = "UIPlayerHPGreenSeven";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2756,7 +2756,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.eHPBarColor = UIHPBar::HP_BLUE;
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2775,7 +2775,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
             Desc.eHPBarColor = UIHPBar::HP_GREEN;
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -2828,7 +2828,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), LEVEL_GLOBAL, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pObj);
         else
@@ -2867,7 +2867,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerGunNumber1";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -2883,7 +2883,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerGunNumber2";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -2899,7 +2899,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerGunNumber3";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -2930,7 +2930,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerGunTex";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -2970,7 +2970,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontFirst";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -2988,7 +2988,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontTwo";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3007,7 +3007,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontThree";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3024,7 +3024,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontFour";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3041,7 +3041,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontFive";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3058,7 +3058,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                     Desc.strObjectTag = "UIPlayerBulletFontSix";
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3092,7 +3092,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), LEVEL_GLOBAL, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pObj);
         else
@@ -3120,7 +3120,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerSkillDashBG";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -3137,7 +3137,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerSkillDash";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -3156,7 +3156,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
                 Desc.strObjectTag = "UIPlayerKeyShift";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -3188,7 +3188,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), LEVEL_GLOBAL, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pObj);
         else
@@ -3217,7 +3217,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
             Desc.fAnimMaxTime = 1.f;*/
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -3249,7 +3249,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
             Desc.fAnimMaxTime = 0.25f;
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -3283,7 +3283,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
              Desc.fAnimMaxTime = 1.f;*/
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -3329,7 +3329,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), LEVEL_GLOBAL, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIPanel* pObj = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         if (pObj)
             gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pObj);
         else
@@ -3357,7 +3357,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
                 Desc.strObjectTag = "UIMiniMapPlayerPos";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -3394,7 +3394,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
                     Desc.strObjectTag = "UIMiniMapMonterPos" + to_string(iNum++);
 
                     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                     if (pObj)
                         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                     else
@@ -3424,7 +3424,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
             Desc.strObjectTag = "UIMiniMapBossPos";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -3456,7 +3456,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
                 Desc.strObjectTag = "UIMiniMapDoor";
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -3498,7 +3498,7 @@ HRESULT LevelGamePlay::ReadyPlayerSkillEffectUI()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         pObj->DeActiveRender();
 
@@ -3525,7 +3525,7 @@ HRESULT LevelGamePlay::ReadyPlayerSkillEffectUI()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         pObj->DeActiveRender();
 
@@ -3557,7 +3557,7 @@ HRESULT LevelGamePlay::ReadyPlayerKeyUI()
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GLOBAL, strLayerTag, &Desc)))
         return E_FAIL;
 
-    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
     pObj->DeActiveRender();
 
@@ -3593,7 +3593,7 @@ HRESULT LevelGamePlay::ReadyDamageUIFont()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_DamageFont"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
         pObj->DeActiveRender();
 
@@ -3626,7 +3626,7 @@ HRESULT LevelGamePlay::ReadyUIVertical()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPVertical"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         gameInstance->AddElementUIToManagerVertical(Desc.strObjectTag, pObj);
         pObj->DeActiveRender();
     }
@@ -3676,7 +3676,7 @@ HRESULT LevelGamePlay::ReadyTestS()
 
     //if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_GAMEPLAY, strLayerTag, &Desc)))
     //    return E_FAIL;
-    //CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, strLayerTag));
+    //CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, strLayerTag));
     //m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
 
 
@@ -3885,7 +3885,7 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
 
     }
 
-    SpawnTrigger* pCurSpawnTrigger = static_cast<SpawnTrigger*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("SpawnTrigger")));
+    SpawnTrigger* pCurSpawnTrigger = static_cast<SpawnTrigger*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("SpawnTrigger")));
 
     vector<pair<_vector, _int>> SpawnerInfos;
     vector<Spawner::SPAWNER_DESC> Descs;
@@ -3929,7 +3929,7 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
             return;
         }
 
-        Spawner* pSpawner = static_cast<Spawner*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_Spawner")));
+        Spawner* pSpawner = static_cast<Spawner*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_Spawner")));
         pSpawner->SetSpawnMonsterType(static_cast<SPAWN_MONSTER_TYPE>(SpawnerInfos[i].second));
         pSpawner->SetSpawnNavMeshIdx(iNavMeshIdx);
 
@@ -4002,7 +4002,7 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
 
     }
 
-    InterMove* pInterMove = static_cast<InterMove*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_InterMove")));
+    InterMove* pInterMove = static_cast<InterMove*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_InterMove")));
     pInterMove->SetInterMoveIdx(InterMove::INTER_MOVE_IDX(iIdx));
 
     Spawner::SPAWNER_DESC desc;
@@ -4022,7 +4022,7 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
             return;
         }
 
-        InterMoveEndPos* pInterMoveEndPos = static_cast<InterMoveEndPos*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_InterMoveEndPos")));
+        InterMoveEndPos* pInterMoveEndPos = static_cast<InterMoveEndPos*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("Layer_InterMoveEndPos")));
         pInterMove->SetInterMoveEndPos(pInterMoveEndPos);
     }
 }
@@ -4082,7 +4082,7 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight(LightDesc.strLightName);
+        gameInstance->DisablePointLight(LightDesc.strLightName);
 
         GameObject::GAMEOBJECT_DESC Desc = {};
         Desc.bUseSpawnPos = true;
@@ -4109,7 +4109,7 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), LEVEL_GAMEPLAY, strLayerTagTorchEffect, &Desc)))
                 return E_FAIL;
 
-    /*        static_cast<CTorchFire*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Torch")))->SetActive(1);*/
+    /*        static_cast<CTorchFire*>(m_pGameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Torch")))->SetActive(1);*/
         }
     }
 

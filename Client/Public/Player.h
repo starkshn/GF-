@@ -69,7 +69,7 @@ private:
 	void					InitGunUI();
 
 private:
-	void					Keyinput(_float fTimeDelta);
+	void					HandleInput(_float fTimeDelta);
 	void					KeyMove(_float fTimeDelta);
 	void					KeyReload(_float fTimeDelta);
 	void					KeyFire(_float fTimeDelta);
@@ -86,8 +86,8 @@ private:
 public:
 	_uint					GetCurrentModelIndex();
 	_uint					GetNextDrawModelIndex() { return nextDrawModelIndex; }
-	_uint					GetReserveState() { return reserveState; }
-	void					SetReserveState(_uint iState) { reserveState = iState; }
+	_uint					GetPendingState() { return pendingState; }
+	void					SetPendingState(_uint iState) { pendingState = iState; }
 
 private:
 	void					SetNextDrawModelIndex(_uint iNextDrawModelIndex) { nextDrawModelIndex = iNextDrawModelIndex; }
@@ -99,8 +99,7 @@ public:
 
 private:
 	void					ActivateGunMuzzleEffect(_uint iGunFireCount);
-	void					SetReserverState(_uint iState) { reserveState &= RESET; reserveState = iState; }
-	void					ResetReserveState() { reserveState &= RESET; }
+	void					ClearPendingState() { pendingState &= RESET; }
 
 public:
 	void					SetResetState(_uint iState) { resetState &= RESET; resetState = iState; }
@@ -127,7 +126,7 @@ private:
 	_bool					lockCursorPos = true;
 	string					currentEndAnimationName = "NONE";
 	string					currentAlertAnimationName = "NONE";
-	_uint					reserveState = 0;
+	_uint					pendingState = 0;
 	_uint					movePressCount = 0;
 	_uint					resetState = 0;
 

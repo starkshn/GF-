@@ -86,7 +86,7 @@ void InterMove::LateUpdate(_float fTimeDelta)
             DeActivePointLightsAndTorchEffect();
             interWithPlayer = false;
 
-            gameInstance->PlayEffect(TEXT("InterMove.mp3"), 10.f);
+            gameInstance->PlaySoundEffect(TEXT("InterMove.mp3"), 10.f);
         }
     }
 }
@@ -101,7 +101,7 @@ void InterMove::MovePlayerToEndPos()
     if (interMoveIdx == IDX_END)
         return;
 
-    GameObject* pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
+    GameObject* pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
     if (pObj)
     {
         Transform* pTC = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));
@@ -157,7 +157,7 @@ void InterMove::DeActivePointLightsAndTorchEffect()
         for (_int i = 0; i < 8; ++i)
         {
             string strLightName = "S1TorchLight";
-            gameInstance->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DisablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
@@ -174,7 +174,7 @@ void InterMove::DeActivePointLightsAndTorchEffect()
         for (_int i = 0; i < 3; ++i)
         {
             string strLightName = "S2TorchLight";
-            gameInstance->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DisablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
@@ -191,7 +191,7 @@ void InterMove::DeActivePointLightsAndTorchEffect()
         for (_int i = 0; i < 6; ++i)
         {
             string strLightName = "S3TorchLight";
-            gameInstance->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DisablePointLight(strLightName + to_string(i));
         }
 
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));

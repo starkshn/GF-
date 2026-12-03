@@ -63,13 +63,13 @@ void Meteor::Update(_float fTimeDelta)
 			fire = false;
 			accTime = 0.f;
 			DeActvie();
-			gameInstance->DeActivePointLight(lightName);
+			gameInstance->DisablePointLight(lightName);
 		}
 
 		ActiveFollowLighting(fTimeDelta);
 	}
 
-	gameInstance->UpdatePointLightPos(lightName, vPos);
+	gameInstance->SetPointLightPosition(lightName, vPos);
 	colliderCom->Update(transformCom->GetWorldMatrix());
 }
 

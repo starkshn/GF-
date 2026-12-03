@@ -32,7 +32,7 @@ HRESULT SoundManager::Ready_SoundMgr()
 
 
 
-void SoundManager::PlayEffect(const TCHAR* pSoundKey, float fVolume)
+void SoundManager::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 {
 	map<TCHAR*, FMOD_SOUND*>::iterator iter;
 

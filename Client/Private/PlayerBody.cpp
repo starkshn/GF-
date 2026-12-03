@@ -1007,29 +1007,29 @@ void PlayerBody::CheckAlertPointSoundName()
         {
             if (strCurName == "RELOAD_START")
             {
-                gameInstance->PlayEffect(TEXT("1205_ReloadStart.ogg"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("1205_ReloadStart.ogg"), 1.f);
             }
 
             else if (strCurName == "RELOAD_END")
             {
-                gameInstance->PlayEffect(TEXT("1205_ReloadEnd.ogg"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("1205_ReloadEnd.ogg"), 1.f);
             }
 
             else if (strCurName == "RELOAD_FINAL")
             {
-                gameInstance->PlayEffect(TEXT("1205_ReloadFinal.ogg"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("1205_ReloadFinal.ogg"), 1.f);
             }
         }
         else if (str == "PUT")
         {
             if (strCurName == "PUT")
-                gameInstance->PlayEffect(TEXT("GunPut.mp3"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("GunPut.mp3"), 1.f);
 
         }
         else if (str == "DRAW")
         {
             if (strCurName == "PUT")
-                gameInstance->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("GunDraw.mp3"), 1.f);
         }
     }
     else if (iCur == 1)
@@ -1037,16 +1037,16 @@ void PlayerBody::CheckAlertPointSoundName()
 
         if (strCurName == "RELOAD")
         {
-            gameInstance->PlayEffect(TEXT("1004_Reload.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("1004_Reload.ogg"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            gameInstance->PlayEffect(TEXT("GunPut.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("GunPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            gameInstance->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("GunDraw.mp3"), 1.f);
 
         }
     }
@@ -1054,38 +1054,38 @@ void PlayerBody::CheckAlertPointSoundName()
     {
         if (strCurName == "RELOAD")
         {
-            gameInstance->PlayEffect(TEXT("1503_Reload.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("1503_Reload.ogg"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            gameInstance->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("ArrpwPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            gameInstance->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("ArrowDraw.mp3"), 1.f);
 
         }
     }
     else if (iCur == 3)
     {
         if (strCurName == "RELOAD_START")
-            gameInstance->PlayEffect(TEXT("1508_ReloadStart.ogg"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("1508_ReloadStart.ogg"), 1.f);
         else if (strCurName == "RELOAD_DO")
-            gameInstance->PlayEffect(TEXT("1508_ReloadDo.ogg"), 3.f);
+            gameInstance->PlaySoundEffect(TEXT("1508_ReloadDo.ogg"), 3.f);
         else if (strCurName == "RELOAD_END")
         {
-            // m_pGameInst->PlayEffect(TEXT("1508_ReloadEnd.ogg"), 3.f);
-            gameInstance->PlayEffect(TEXT("1508_ReloadFinal2.mp3"), 1.f);
+            // m_pGameInst->PlaySoundEffect(TEXT("1508_ReloadEnd.ogg"), 3.f);
+            gameInstance->PlaySoundEffect(TEXT("1508_ReloadFinal2.mp3"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            gameInstance->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("ArrpwPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            gameInstance->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("ArrowDraw.mp3"), 1.f);
 
         }
     }

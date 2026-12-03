@@ -158,16 +158,15 @@ void UIManager::AddPlayerUI(UIParent* pPlayerUI)
 	playerUIs.push_back(pPlayerUI);
 }
 
-void UIManager::RenderOffPlayerUI()
+void UIManager::SetPlayerUIVisible(_bool visible)
 {
-	for (_int i = 0; i < playerUIs.size(); ++i)
-		playerUIs[i]->DeActiveRender();
-}
-
-void UIManager::RenderOnPlayerUI()
-{
-	for (_int i = 0; i < playerUIs.size(); ++i)
-		playerUIs[i]->ActiveRender();
+    for (auto* playerUI : playerUIs)
+    {
+        if (visible)
+            playerUI->ActiveRender();
+        else
+            playerUI->DeActiveRender();
+    }
 }
 
 void UIManager::AddElementVertical(string strName, UIElement* pUI)

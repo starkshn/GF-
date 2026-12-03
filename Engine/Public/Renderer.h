@@ -43,7 +43,7 @@ public:
 	void SetGlowEnabled(_bool enabled) { glowEnabled = enabled; }
 	_bool IsGlowEnabled() const { return glowEnabled; }
 
-	void					AdjustBlur() { adjustBlur = true; }
+	void SetSceneBlurEnabled(_bool enabled) { adjustBlur = enabled; }
 
 private:
 	HRESULT BindFullscreenMatrices();

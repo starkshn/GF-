@@ -70,7 +70,7 @@ public:
 	HRESULT Ready_SoundMgr();
 
 public:
-	void PlayEffect(const TCHAR* pSoundKey, float fVolume);
+	void PlaySoundEffect(const TCHAR* pSoundKey, float fVolume);
 	void PlayBGM(const TCHAR* pSoundKey, float fVolume);
 	void PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate);
 	//void Play_Sound(const TCHAR* pSoundKey, _uint eID, float fVolume);

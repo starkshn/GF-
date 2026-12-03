@@ -44,7 +44,10 @@ HRESULT MainApp::Initialize()
     if (FAILED(SetUpStartLevel(LEVEL_LOGO)))
         return E_FAIL;
 
-    if (FAILED(ReadyGara()))
+    if (FAILED(GenerateTestNavigation()))
+        return E_FAIL;
+
+    if (FAILED(LoadFonts()))
         return E_FAIL;
 
 
@@ -117,7 +120,7 @@ HRESULT MainApp::Render()
     if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(gameInstance->RenderBegin()))
+    if (FAILED(gameInstance->BeginFrame()))
         return E_FAIL;
 
 #ifdef _DEBUG
@@ -180,7 +183,7 @@ HRESULT MainApp::Render()
 #endif
 
 
-    if (FAILED(gameInstance->Render_End()))
+    if (FAILED(gameInstance->EndFrame()))
         return E_FAIL;
 
 
@@ -215,7 +218,7 @@ HRESULT MainApp::ReadyLoadUI()
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        auto pUI = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI")));
+        auto pUI = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI")));
         
         pUI->SetActive(true);
         pUI->SetDepth(2);
@@ -242,7 +245,7 @@ HRESULT MainApp::ReadyLoadUI()
             return E_FAIL;
 
 
-        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+        auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
         pObj->SetActive(false);
         pObj->SetDepth(1);
     }
@@ -257,7 +260,7 @@ HRESULT MainApp::ReadyLoadUI()
             return E_FAIL;
 
 
-        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         pObj->SetActive(false);
         pObj->SetDepth(0);
     }
@@ -266,7 +269,7 @@ HRESULT MainApp::ReadyLoadUI()
     return S_OK;
 }
 
-HRESULT MainApp::ReadyGara()
+HRESULT MainApp::GenerateTestNavigation()
 {
     _ulong dwByte = {};
     HANDLE hFile = CreateFile(TEXT("../Bin/DataFiles/Navigation.dat"), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
@@ -299,15 +302,12 @@ HRESULT MainApp::ReadyGara()
     CloseHandle(hFile);
 
 
-    // Font
-    {
-        if (FAILED(gameInstance->AddFont(TEXT("Font_147"), TEXT("../Bin/Resources/Fonts/146ex.spritefont"))))
-            return E_FAIL;
-    }
-
-
-
     return S_OK;
+}
+
+HRESULT MainApp::LoadFonts()
+{
+    return gameInstance->AddFont(TEXT("Font_147"), TEXT("../Bin/Resources/Fonts/146ex.spritefont"));
 }
 
 MainApp* MainApp::Create()

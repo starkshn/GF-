@@ -39,7 +39,7 @@ void ParticleBossWalk::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        _vector vPos = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"))->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
+        _vector vPos = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"))->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
         transformCom->SetTransformState(Transform::STATE_POS, vPos);
 
         viBufferCom->SpreadParticles(fTimeDelta);

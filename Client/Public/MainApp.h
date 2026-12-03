@@ -32,7 +32,8 @@ private:
 	HRESULT					ReadyLoadUI();
 
 private:
-	HRESULT					ReadyGara();
+	HRESULT					GenerateTestNavigation();
+    HRESULT LoadFonts();
 
 private:
 	GameInstance*			gameInstance = { nullptr };

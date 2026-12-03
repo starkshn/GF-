@@ -80,7 +80,7 @@ void UITrigger::LateUpdate(_float fTimeDelta)
 
                 if (iter != pObjs.end())
                 {
-                    auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
+                    auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
                     if (pUITexPers)
                     {
                         pUITexPers->ActiveRender();
@@ -120,7 +120,7 @@ void UITrigger::LateUpdate(_float fTimeDelta)
             if (bOnce)
             {
                 bOnce = 0;
-                gameInstance->PlayEffect(TEXT("DoorActive.mp3"), 0.8f);
+                gameInstance->PlaySoundEffect(TEXT("DoorActive.mp3"), 0.8f);
                 iSoundID = gameInstance->GetNowEffectID();
             }
         }
@@ -129,7 +129,7 @@ void UITrigger::LateUpdate(_float fTimeDelta)
     {
         if (activeUI)
         {
-            auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
+            auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
             if (pUITexPers)
             {
                 pUITexPers->DeActiveRender();

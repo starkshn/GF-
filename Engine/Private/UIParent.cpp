@@ -197,7 +197,7 @@ _bool UIParent::CheckPerspectiveCondition()
 _bool UIParent::IsInCamera(_uint iTargetLevel)
 {
 	_uint iLevel = gameInstance->GetCurrentLevelIndex();
-	auto pPlayer = gameInstance->GetGameObjctInLayerBack(iTargetLevel, iLevel, TEXT("A"));
+	auto pPlayer = gameInstance->FindLastObjectInLayer(iTargetLevel, iLevel, TEXT("A"));
 	if (!pPlayer) 
 		return false;
 

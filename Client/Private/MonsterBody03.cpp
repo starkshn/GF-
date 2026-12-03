@@ -305,19 +305,19 @@ void MonsterBody03::CheckAlertPointSoundName()
 	if (str == "ATTACK01")
 	{
 		if (strCurName == "ATTACK01")
-			gameInstance->PlayEffect(TEXT("Monster03Attack.mp3"), 1.f);
+			gameInstance->PlaySoundEffect(TEXT("Monster03Attack.mp3"), 1.f);
 	}
 
 	if (str == "ROLLRIGHT")
 	{
 		if (strCurName == "ROLL_RIGHT")
-			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 	if (str == "ROLLLEFT")
 	{
 		if (strCurName == "ROLL_LEFT")
-			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 

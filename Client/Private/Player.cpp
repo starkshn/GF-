@@ -77,7 +77,7 @@ void Player::PriorityUpdate(_float fTimeDelta)
     }
 
     UpdateCurrentEndAnimation();
-    Keyinput(fTimeDelta);
+    HandleInput(fTimeDelta);
 
     if (navigationComs[GetNavMeshIdx()])
     {
@@ -130,13 +130,13 @@ void Player::Update(_float fTimeDelta)
         {
             if (iIdx == 0)
             {
-                gameInstance->PlayEffect(TEXT("PlayerWalk1.mp3"), 2.5f);
+                gameInstance->PlaySoundEffect(TEXT("PlayerWalk1.mp3"), 2.5f);
                 iIdx = 1;
                 fAcc = 0.f;
             }
             else if (iIdx == 1)
             {
-                gameInstance->PlayEffect(TEXT("PlayerWalk2.mp3"), 2.5f);
+                gameInstance->PlaySoundEffect(TEXT("PlayerWalk2.mp3"), 2.5f);
                 iIdx = 0;
                 fAcc = 0.f;
             }
@@ -341,7 +341,7 @@ void Player::InitGunUI()
     }
 }
 
-void Player::Keyinput(_float fTimeDelta)
+void Player::HandleInput(_float fTimeDelta)
 {
     if (g_bGameInputEnabled)
         KeyMove(fTimeDelta);
@@ -379,8 +379,8 @@ void Player::Keyinput(_float fTimeDelta)
         {
             fAcc = 0.f;
             ++iNum;
-            // m_pGameInst->PlayEffect(TEXT("1508_Fire2.mp3"), 1.f);
-            gameInstance->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
+            // m_pGameInst->PlaySoundEffect(TEXT("1508_Fire2.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("1508_Fire.ogg"), 1.f);
             if (iNum >= 2)
             {
                 iNum = 0;
@@ -406,27 +406,27 @@ void Player::KeyMove(_float fTimeDelta)
 
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
     }
     else if (gameInstance->KeyPressing(KEY::W))
     {
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
 
         if (1 == movePressCount)
             transformCom->GoFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
@@ -444,15 +444,15 @@ void Player::KeyMove(_float fTimeDelta)
             if (WALK & state)
                 SetForceState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (RELOAD & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (PUT & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (DRAW & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
         }
     }
 
@@ -464,27 +464,27 @@ void Player::KeyMove(_float fTimeDelta)
 
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
     }
     else if (gameInstance->KeyPressing(KEY::S))
     {
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
 
         if (1 == movePressCount)
             transformCom->GoBackward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
@@ -502,15 +502,15 @@ void Player::KeyMove(_float fTimeDelta)
             if (WALK & state)
                 SetForceState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (RELOAD & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (PUT & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (DRAW & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
         }
     }
 
@@ -522,29 +522,29 @@ void Player::KeyMove(_float fTimeDelta)
 
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
     }
     else if (gameInstance->KeyPressing(KEY::A))
     {
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
 
         if (1 == movePressCount)
             transformCom->GoLeft(fTimeDelta, navigationComs[GetNavMeshIdx()]);
@@ -562,15 +562,15 @@ void Player::KeyMove(_float fTimeDelta)
             if (WALK & state)
                 SetForceState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (RELOAD & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (PUT & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (DRAW & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
         }
     }
 
@@ -581,27 +581,27 @@ void Player::KeyMove(_float fTimeDelta)
 
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
     }
     else if (gameInstance->KeyPressing(KEY::D))
     {
         if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & state) && (RELOAD ^ reserveState))
-            SetReserverState(WALK);
-        else if ((PUT & state) && (PUT ^ reserveState))
-            SetReserverState(WALK);
-        else if ((DRAW & state) && (DRAW ^ reserveState))
-            SetReserverState(WALK);
-        else if ((FIRE & state) && (FIRE ^ reserveState))
-            SetReserverState(WALK);
+        else if ((RELOAD & state) && (RELOAD ^ pendingState))
+            SetPendingState(WALK);
+        else if ((PUT & state) && (PUT ^ pendingState))
+            SetPendingState(WALK);
+        else if ((DRAW & state) && (DRAW ^ pendingState))
+            SetPendingState(WALK);
+        else if ((FIRE & state) && (FIRE ^ pendingState))
+            SetPendingState(WALK);
 
         if (1 == movePressCount)
             transformCom->GoRight(fTimeDelta, navigationComs[GetNavMeshIdx()]);
@@ -619,15 +619,15 @@ void Player::KeyMove(_float fTimeDelta)
             if (WALK & state)
                 SetForceState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (RELOAD & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (PUT & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (DRAW & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
             else if (FIRE & state)
-                SetReserverState(IDLE);
+                SetPendingState(IDLE);
         }
     }
 
@@ -706,22 +706,22 @@ void Player::KeyFire(_float fTimeDelta)
 
                     if (iModel == 0)
                     {
-                        gameInstance->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1205_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 1)
                     {
-                        gameInstance->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1004_Fire.ogg"), 1.f);
 
                     }
                     else if (iModel == 2)
                     {
-                        gameInstance->PlayEffect(TEXT("1503_Fire3.ogg"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1503_Fire3.ogg"), 1.f);
                     }
                     else if (iModel == 3)
                     {
                         fireSoundRepeatActive = true;
-                        // m_pGameInst->PlayEffect(TEXT("1508_Fire2.mp3"), 1.f);
-                        gameInstance->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
+                        // m_pGameInst->PlaySoundEffect(TEXT("1508_Fire2.mp3"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1508_Fire.ogg"), 1.f);
                     }
                 }
 
@@ -755,11 +755,11 @@ void Player::KeyFire(_float fTimeDelta)
 
                     if (iModel == 0)
                     {
-                        gameInstance->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1205_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 1)
                     {
-                        gameInstance->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
+                        gameInstance->PlaySoundEffect(TEXT("1004_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 3)
                     {
@@ -900,9 +900,9 @@ void Player::KeyDash(_float fTimeDelta)
 
             g_iRand = (_int)gameInstance->ComputeRandom(0.f, 1.99f);
             if (g_iRand == 0)
-                gameInstance->PlayEffect(TEXT("PlayerDash.mp3"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("PlayerDash.mp3"), 1.f);
             else if (g_iRand == 1)
-                gameInstance->PlayEffect(TEXT("PlayerDash2.mp3"), 1.f);
+                gameInstance->PlaySoundEffect(TEXT("PlayerDash2.mp3"), 1.f);
         }
     }
 }
@@ -973,43 +973,43 @@ void Player::UpdateCurrentEndAnimation()
 {
     if (false == strcmp("FIRE", currentEndAnimationName.c_str()))
     {
-        if (RESET == reserveState)
+        if (RESET == pendingState)
             SetForceState(IDLE);
         else
-            SetForceState(reserveState);
+            SetForceState(pendingState);
 
-        ResetReserveState();
+        ClearPendingState();
         currentEndAnimationName = "NONE";
     }
     else if (false == strcmp("RELOAD", currentEndAnimationName.c_str()))
     {   
-        if (RESET == reserveState)
+        if (RESET == pendingState)
             SetForceState(IDLE);
         else
-            SetForceState(reserveState);
+            SetForceState(pendingState);
 
-        ResetReserveState();
+        ClearPendingState();
         currentEndAnimationName = "NONE";
     }
     else if (false == strcmp("PUT", currentEndAnimationName.c_str()))
     {
         SetForceState(DRAW);
-        ResetReserveState();
+        ClearPendingState();
         currentEndAnimationName = "NONE";
     }
     else if (false == strcmp("DRAW", currentEndAnimationName.c_str()))
     {
 
-        if (RESET == reserveState)
+        if (RESET == pendingState)
         {
             SetForceState(IDLE);
         }
         else
         {
-            SetForceState(reserveState);
+            SetForceState(pendingState);
         }
         
-        ResetReserveState();
+        ClearPendingState();
         currentEndAnimationName = "NONE";
 
         UITex* pUITex = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerGunTex"));
@@ -1081,12 +1081,12 @@ void Player::SetDamage(_int iDamage)
     static _int iRand = 1;
     if (iRand == 0)
     {
-        gameInstance->PlayEffect(TEXT("PlayerGetDamage1.mp3"), 1.f);
+        gameInstance->PlaySoundEffect(TEXT("PlayerGetDamage1.mp3"), 1.f);
         iRand = 1;
     }
     else if (iRand == 1)
     {
-        gameInstance->PlayEffect(TEXT("PlayerGetDamage2.mp3"), 1.f);
+        gameInstance->PlaySoundEffect(TEXT("PlayerGetDamage2.mp3"), 1.f);
         iRand = 0;
     }
 }

@@ -37,8 +37,7 @@ public:
 
 public:
 	void						AddPlayerUI(UIParent* pPlayerUI);
-	void						RenderOffPlayerUI();
-	void						RenderOnPlayerUI();
+	void SetPlayerUIVisible(_bool visible);
 
 	
 public:

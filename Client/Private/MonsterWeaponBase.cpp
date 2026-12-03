@@ -81,7 +81,7 @@ HRESULT MonsterWeaponBase::CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvec
     if (FAILED(gameInstance->SpawnObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBullet"), levelIndex, TEXT("Layer_MonsterBullet"), &Desc))) 
         return E_FAIL;
 
-    MonsterBullet* pBullet = static_cast<MonsterBullet*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("Layer_MonsterBullet")));
+    MonsterBullet* pBullet = static_cast<MonsterBullet*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("Layer_MonsterBullet")));
 
     if (pBullet)
     {

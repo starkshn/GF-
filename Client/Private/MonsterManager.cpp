@@ -141,7 +141,7 @@ void MonsterManager::FindDeadMonster()
                 if (nullptr != pMonster && !pMonster->IsDead() && !pMonster->GetRemoveFromLayerNextTick())
                 {
                     _int iCurLevel = gameInstance->GetCurrentLevelIndex();
-                    Transform* pPlayerTransformCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+                    Transform* pPlayerTransformCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
                     Transform* pMonsterTransformCom = static_cast<Transform*>(pMonster->GetComponent(TEXT("Com_Transform")));
 
                     if (pPlayerTransformCom && pMonsterTransformCom)
@@ -248,7 +248,7 @@ void MonsterManager::FindDeadMonster()
             vBossPos = static_cast<Transform*>(pBoss->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
         }
 
-        Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+        Transform* pCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
         vPlayerPos = pCom->GetTransformState(Transform::STATE_POS);
 
         const static _float fSCX = 125.f + 30.f;
@@ -452,7 +452,7 @@ void MonsterManager::UpdateMiniMapDoor()
     if (activeUpdate)
     {
         _uint iLevel = gameInstance->GetCurrentLevelIndex();
-        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevel, TEXT("A"));
+        auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevel, TEXT("A"));
         if (pObj)
         {
             Transform* pCom = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));

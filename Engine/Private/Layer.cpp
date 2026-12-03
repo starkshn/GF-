@@ -35,7 +35,7 @@ void Layer::Update(const _float& fTimeDelta)
     }
 }
 
-void Layer::Late_Update(const _float& fTimeDelta)
+void Layer::LateUpdate(const _float& fTimeDelta)
 {
     for (auto& pGameObj : gameObjects)
         pGameObj->LateUpdate(fTimeDelta);

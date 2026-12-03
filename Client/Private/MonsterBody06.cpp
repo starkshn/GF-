@@ -277,7 +277,7 @@ void MonsterBody06::CheckAlertPointSoundName()
 		if (str == "ATTACK01")
 		{
 			if (strCurName == "ATTACK01")
-				gameInstance->PlayEffect(TEXT("MonsterSphere.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("MonsterSphere.mp3"), 1.f);
 		}
 	}
 

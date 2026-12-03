@@ -47,9 +47,9 @@ private:
 public: /* For.GameInstance */
 	HRESULT						InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext);
 	void						UpdateEngine(_float fTimeDelta);
-	HRESULT						RenderBegin(const _float4& vClearColor = _float4(0.f, 0.f, 1.f, 1.f));
+	HRESULT						BeginFrame(const _float4& vClearColor = _float4(0.f, 0.f, 1.f, 1.f));
 	HRESULT						Draw();
-	HRESULT						Render_End();
+	HRESULT						EndFrame();
 	void						Clear(const _int iLevelID);
 
 public:
@@ -106,8 +106,8 @@ public:
 	// For Tool Project
 public:
 	// 현재 레이어에 등록된 오브젝트중 가장 뒤에 녀석 빼옴.
-	GameObject*				GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag);
-	GameObject*				GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag);
+	GameObject*				FindObjectInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag);
+	GameObject*				FindLastObjectInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag);
 
 	// For CameraMatrices
 public:
@@ -124,9 +124,9 @@ public:
 	HRESULT						AddLight(const LIGHT_DESC& LightDesc);
 	const LIGHT_DESC*			GetLightDesc(_uint iIdx) const;
 	HRESULT						RenderLights(Shader* pShader, VIBufferRect* pVIBuffer);
-	HRESULT						ActivePointLight(const string& strLightName);
-	HRESULT						DeActivePointLight(const string& strLightName);
-	HRESULT						UpdatePointLightPos(const string& strLightName, _fvector vWorldPos);
+	HRESULT						EnablePointLight(const string& strLightName);
+	HRESULT						DisablePointLight(const string& strLightName);
+	HRESULT						SetPointLightPosition(const string& strLightName, _fvector vWorldPos);
 
 	// For RenderTargetManager
 public:
@@ -144,7 +144,7 @@ public:
 	HRESULT						RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBuffer);
 #endif
 
-	void						AdjustBlur();
+	void SetSceneBlurEnabled(_bool enabled);
 
 
 public:
@@ -215,8 +215,7 @@ public:
 
 
 	void						AddPlayerUI(UIParent* pUI);
-	void						RenderOffPlayerUI();
-	void						RenderOnPlayerUI();
+	void SetPlayerUIVisible(_bool visible);
 
 
 
@@ -235,7 +234,7 @@ public:
 
 
 public:/* For SoundManager*/
-	void PlayEffect(const TCHAR* pSoundKey, float fVolume);
+	void PlaySoundEffect(const TCHAR* pSoundKey, float fVolume);
 	void PlayBGM(const TCHAR* pSoundKey, float fVolume);
 	void PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate);
 

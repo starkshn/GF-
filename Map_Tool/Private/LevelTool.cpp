@@ -102,7 +102,7 @@ HRESULT LevelTool::Initialize()
 	if (FAILED(ReadyLayerParticles(TEXT("Layer_Particle"))))
 		return E_FAIL;
 
-	colFloor = dynamic_cast<ColFloor*>(gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_ColFloor")));
+	colFloor = dynamic_cast<ColFloor*>(gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_ColFloor")));
 	colFloorTransform = dynamic_cast<Transform*>(colFloor->GetComponent(TEXT("Com_Transform")));
 	colFloorBoundingBox = dynamic_cast<ColBoundingBox*>(colFloor->GetComponent(TEXT("Com_BoundingBox")));
 	
@@ -225,7 +225,7 @@ HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempWater"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) 
 		return E_FAIL;
 
-	obj = gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
+	obj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 	if (obj != nullptr)
 	{
@@ -373,7 +373,7 @@ HRESULT LevelTool::ReadyLayerTerrain(const _wstring& strLayerTag)
 	// if (FAILED(m_pGameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Terrain"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 	// 	return E_FAIL;
 	// 
-	// m_pObj = m_pGameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), LEVEL_TOOL, TEXT("Layer_Terrain"));
+	// m_pObj = m_pGameInstance->FindLastObjectInLayer(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), LEVEL_TOOL, TEXT("Layer_Terrain"));
 	// 
 	// if (m_pObj != nullptr)
 	// {
@@ -419,7 +419,7 @@ HRESULT LevelTool::ReadyLayerStages(const _wstring& strLayerTag)
 		if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Stage01"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 			return E_FAIL;
 
-		ToolStage01* pStage01 = static_cast<ToolStage01*>(gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, strLayerTag));
+		ToolStage01* pStage01 = static_cast<ToolStage01*>(gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, strLayerTag));
 		if (nullptr != pStage01)
 		{
 			stage01 = pStage01;
@@ -467,7 +467,7 @@ void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 
 	if (nullptr == tempWater)
 	{
-		obj = gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
+		obj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 		if (obj != nullptr)
 		{
@@ -572,7 +572,7 @@ void LevelTool::Render_IMGUI()
 
 void LevelTool::Render_Camera_Pos()
 {
-	obj = gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_Camera"));
+	obj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_Camera"));
 	if (obj)
 	{
 		cam = static_cast<ToolMainCamera*>(obj);
@@ -2188,7 +2188,7 @@ CellLine* LevelTool::CreateCellLine()
 {
 	gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_CellLine"), _uint(LEVEL_TOOL), TEXT("Layer_CellLine"), nullptr);
 
-	obj = gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_CellLine"));
+	obj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_CellLine"));
 	if (nullptr != obj)
 	{
 		return dynamic_cast<CellLine*>(obj);
@@ -2368,7 +2368,7 @@ void LevelTool::SaveCurrentSpawnTriggerInfo()
 		return;
 	}
 
-	SpawnTrigger* pST = static_cast<SpawnTrigger*>(gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_SpawnTrigger")));
+	SpawnTrigger* pST = static_cast<SpawnTrigger*>(gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_SpawnTrigger")));
 	if (false == pST->IsUsed())
 	{
 		pST->SetUse();
@@ -2440,7 +2440,7 @@ void LevelTool::SaveMoveEndPosInfo()
 		return;
 	}
 
-	SpawnTrigger* pST = static_cast<SpawnTrigger*>(gameInstance->GetGameObjctInLayerBack(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_InterMove")));
+	SpawnTrigger* pST = static_cast<SpawnTrigger*>(gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_InterMove")));
 	if (false == pST->IsUsed())
 	{
 		pST->SetUse();

@@ -350,7 +350,7 @@ void MonsterBody01::CheckAlertPointSoundName()
 		if (str == "ATTACK01")
 		{
 			if (strCurName == "ATTACK01")
-				gameInstance->PlayEffect(TEXT("MonsterSwordSwing2.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("MonsterSwordSwing2.mp3"), 1.f);
 		}
 	}
 
@@ -358,20 +358,20 @@ void MonsterBody01::CheckAlertPointSoundName()
 		if (str == "ATTACK02")
 		{
 			if (strCurName == "ATTACK02")
-				gameInstance->PlayEffect(TEXT("MonsterSphere.mp3"), 1.f);
+				gameInstance->PlaySoundEffect(TEXT("MonsterSphere.mp3"), 1.f);
 		}
 	}
 
 	if (str == "ROLLRIGHT")
 	{
 		if (strCurName == "ROLL_RIGHT")
-			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 	if (str == "ROLLLEFT")
 	{
 		if (strCurName == "ROLL_LEFT")
-			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 	prevAlertName = strCurName;

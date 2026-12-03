@@ -39,12 +39,12 @@ HRESULT MainApp::Render()
     if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(gameInstance->RenderBegin(_float4{0.f, 0.f, 0.f, 1.f})))
+    if (FAILED(gameInstance->BeginFrame(_float4{0.f, 0.f, 0.f, 1.f})))
         return E_FAIL;
 
     gameInstance->Draw();
 
-    if (FAILED(gameInstance->Render_End()))
+    if (FAILED(gameInstance->EndFrame()))
         return E_FAIL;
 
     return S_OK;

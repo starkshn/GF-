@@ -43,17 +43,17 @@ LevelBoss::LevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 HRESULT LevelBoss::Initialize()
 {
-    auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+    auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
     pObj->SetActive(false);
 
     {
         {
-            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+            auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
             pObj->SetActive(false);
         }
 
         {
-            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+            auto pObj = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
             pObj->SetActive(false);
 
             static_cast<LoadingColor*>(pObj)->SetTotLoadCnt(0);
@@ -137,7 +137,7 @@ HRESULT LevelBoss::ReadyLights()
     if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;
 
-    gameInstance->DeActivePointLight("BossRock");
+    gameInstance->DisablePointLight("BossRock");
 
     // M1
     {
@@ -153,7 +153,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M1");
+        gameInstance->DisablePointLight("M1");
     }
 
     // M2
@@ -170,7 +170,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M2");
+        gameInstance->DisablePointLight("M2");
     }
 
     // M3
@@ -187,7 +187,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M3");
+        gameInstance->DisablePointLight("M3");
     }
 
     // M4
@@ -204,7 +204,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M4");
+        gameInstance->DisablePointLight("M4");
     }
 
     // M5
@@ -221,7 +221,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M5");
+        gameInstance->DisablePointLight("M5");
     }
 
     // M6
@@ -238,7 +238,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M6");
+        gameInstance->DisablePointLight("M6");
     }
 
     // M7
@@ -255,7 +255,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M7");
+        gameInstance->DisablePointLight("M7");
     }
 
     // M8
@@ -272,7 +272,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M8");
+        gameInstance->DisablePointLight("M8");
     }
 
     // M9
@@ -289,7 +289,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M9");
+        gameInstance->DisablePointLight("M9");
     }
 
     // M10
@@ -306,7 +306,7 @@ HRESULT LevelBoss::ReadyLights()
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        gameInstance->DeActivePointLight("M10");
+        gameInstance->DisablePointLight("M10");
     }
 
 
@@ -470,7 +470,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
 
     }
 
-    SpawnTrigger* pCurSpawnTrigger = static_cast<SpawnTrigger*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_SpawnTrigger")));
+    SpawnTrigger* pCurSpawnTrigger = static_cast<SpawnTrigger*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_SpawnTrigger")));
 
     vector<pair<_vector, _int>> SpawnerInfos;
     vector<Spawner::SPAWNER_DESC> Descs;
@@ -518,7 +518,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
             return;
         }
 
-        Spawner* pSpawner = static_cast<Spawner*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_Spawner")));
+        Spawner* pSpawner = static_cast<Spawner*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_Spawner")));
         pSpawner->SetSpawnMonsterType(static_cast<SPAWN_MONSTER_TYPE>(SpawnerInfos[i].second));
         pSpawner->SetSpawnNavMeshIdx(iNavMeshIdx);
         pCurSpawnTrigger->AddOwnSpawner(pSpawner);
@@ -595,7 +595,7 @@ HRESULT LevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayerT
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), LEVEL_BOSS, strLayerTagTorchEffect, &Desc)))
                 return E_FAIL;
 
-            static_cast<Effect*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTagTorchEffect))->Active();
+            static_cast<Effect*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTagTorchEffect))->Active();
         }
     }
 
@@ -620,7 +620,7 @@ HRESULT LevelBoss::ReadyLayerCameraFree(const _wstring& strLayerTag)
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Camera_Free"), LEVEL_BOSS, strLayerTag, &Desc))) 
         return E_FAIL;
 
-    CameraFree* pCam = static_cast<CameraFree*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B")));
+    CameraFree* pCam = static_cast<CameraFree*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B")));
     if (pCam)
     {
         pCam->SetCameraEffectType(CameraFree::EFFECT_CINEMATIC);
@@ -684,7 +684,7 @@ HRESULT LevelBoss::ReadyLayerBoss(const _wstring& strLayerTag)
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Boss"), LEVEL_BOSS, strLayerTag)))
         return E_FAIL;
 
-    auto pBoss = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
+    auto pBoss = gameInstance->FindLastObjectInLayer(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
     if (!pBoss)
         return E_FAIL;
 
@@ -730,7 +730,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), iLevelIdx, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        UIPanel* pPanel = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+        UIPanel* pPanel = static_cast<UIPanel*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
         if (pPanel)
             gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pPanel);
         else
@@ -753,7 +753,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.strObjectTag = "UIBossIcon";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -779,7 +779,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.strObjectTag = "UIBossGPBGBlue";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -812,7 +812,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
 
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -839,7 +839,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.strObjectTag = "UIBossGPBGRed";
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -869,7 +869,7 @@ HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMa
 
                 if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) 
                     return E_FAIL;
-                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
                 if (pObj)
                     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
@@ -916,7 +916,7 @@ HRESULT LevelBoss::ReadyLayerUI()
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_BOSS, strLayerTag, &Desc)))
         return E_FAIL;
-    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTag));
+    UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTag));
     gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
     pObj->DeActiveRender();
 

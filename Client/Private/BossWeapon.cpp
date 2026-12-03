@@ -65,7 +65,7 @@ void BossWeapon::LateUpdate(_float fTimeDelta)
 	static _float fAcc = 0.f;
 	static _bool bCool = true;
 
-	auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
+	auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
 	if (pObj)
 	{
 		auto pCom = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
@@ -79,7 +79,7 @@ void BossWeapon::LateUpdate(_float fTimeDelta)
 
 				if (bCool)
 				{
-					auto pCam = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B"));
+					auto pCam = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B"));
 					if (pCam)
 						static_cast<CameraFree*>(pCam)->SetCameraEffectType(CameraFree::EFFECT_SHAKE);
 

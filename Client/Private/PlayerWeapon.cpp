@@ -51,7 +51,7 @@ HRESULT PlayerWeapon::Initialize(void* pArg)
         return E_FAIL;
 
     
-    particlePlayerGunFire = dynamic_cast<ParticlePlayerGunFire*>(gameInstance->GetGameObjctInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Particles"), "PlayerGunFire"));
+    particlePlayerGunFire = dynamic_cast<ParticlePlayerGunFire*>(gameInstance->FindObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Particles"), "PlayerGunFire"));
     if (nullptr == particlePlayerGunFire)
         return E_FAIL;
 
@@ -423,7 +423,7 @@ void PlayerWeapon::SpawnBullet(Projectile::PROJECTILE_DESC Desc)
     if (E_FAIL == gameInstance->SpawnObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBullet"), levelIndex, TEXT("Layer_PlayerBullet"), &Desc)) 
         return;
 
-    PlayerBullet* pBullet = static_cast<PlayerBullet*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("Layer_PlayerBullet")));
+    PlayerBullet* pBullet = static_cast<PlayerBullet*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("Layer_PlayerBullet")));
 
     if (pBullet)
     {

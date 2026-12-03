@@ -79,7 +79,7 @@ void Spawner::Update(_float fTimeDelta)
         if (fAcc >= 0.25f && bOnce2 == true)
         {   
             bOnce2 = false;
-            gameInstance->PlayEffect(TEXT("MonsterSpawn2.mp3"), 1.f);
+            gameInstance->PlaySoundEffect(TEXT("MonsterSpawn2.mp3"), 1.f);
         }
     }
 }
@@ -99,7 +99,7 @@ HRESULT Spawner::Render()
 HRESULT Spawner::SpawnMonster()
 {
     if (bOnce)
-        gameInstance->PlayEffect(TEXT("MonsterSpawn.mp3"), 1.f);
+        gameInstance->PlaySoundEffect(TEXT("MonsterSpawn.mp3"), 1.f);
 
     // ================================
     // ONCE
@@ -151,24 +151,24 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
-            // static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_fvector(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(0.f));
+            // static_cast<CTransform*>(m_pGameInst->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_fvector(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(0.f));
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01"))->SetActive(true);
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster01")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
     }
     break;
@@ -208,23 +208,23 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02"))->SetActive(true);
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster02")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
     }
 
@@ -258,23 +258,23 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03"))->SetActive(true);
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster03")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
     }
 
@@ -312,24 +312,24 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04"))->SetActive(true);
 
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster04")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
 
     }
@@ -369,23 +369,23 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05"))->SetActive(true);
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster05")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
 
     }
@@ -423,24 +423,24 @@ HRESULT Spawner::SpawnMonster()
         // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
         if (0 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
         }
         else if (1 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
         }
         else if (2 == initRotType)
         {
-            static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+            static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
         }
         else if (3 == initRotType)
         {
 
         }
 
-        gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->SetActive(true);
+        gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06"))->SetActive(true);
 
-        if (FAILED(CreateMonsterHPBar(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06")), Desc.iLevelIndex, Desc.iHP)))
+        if (FAILED(CreateMonsterHPBar(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, Desc.iLevelIndex, TEXT("Layer_Monster06")), Desc.iLevelIndex, Desc.iHP)))
             return E_FAIL;
     }
     break;
@@ -485,7 +485,7 @@ HRESULT Spawner::CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMa
     
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), iLevelIdx, strLayerTag, &PanelDesc))) return E_FAIL;
-    UIBG* pPanel = static_cast<UIBG*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+    UIBG* pPanel = static_cast<UIBG*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
     if (pPanel)
         gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pPanel);
     else
@@ -512,7 +512,7 @@ HRESULT Spawner::CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.strObjectTag = "UIMonsterHPBG" + to_string(g_iNum++);
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -539,7 +539,7 @@ HRESULT Spawner::CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.strObjectTag = "UIMonsterHPBG" + to_string(g_iNum++);
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -581,7 +581,7 @@ HRESULT Spawner::CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.fMaxHPBarVal = (_float)(iMaxHP / 2.f);
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -613,7 +613,7 @@ HRESULT Spawner::CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMa
             Desc.fMaxHPBarVal = (_float)(iMaxHP / 2.f);
 
             if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
                 gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
@@ -674,19 +674,19 @@ HRESULT Spawner::ReadyComponents()
 //        // enum ROT_TYPE { ROT_LEFT, ROT_BACK, ROT_RIGHT, ROT_FRONT, ROT_NONE, };
 //        if (0 == m_iInitRotType)
 //        {
-//            static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
+//            static_cast<CTransform*>(m_pGameInst->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(90.f));
 //        }
 //        else if (1 == m_iInitRotType)
 //        {
-//            static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
+//            static_cast<CTransform*>(m_pGameInst->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(180.f));
 //        }
 //        else if (2 == m_iInitRotType)
 //        {
-//            static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
+//            static_cast<CTransform*>(m_pGameInst->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_vector{ 0.f, 1.f, 0.f, 0.f }, XMConvertToRadians(-90.f));
 //        }
 //        else if (3 == m_iInitRotType)
 //        {
-//            // static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_fvector(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(0.f));
+//            // static_cast<CTransform*>(m_pGameInst->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("Layer_Monster01"))->GetComponent(TEXT("Com_Transform")))->Rotation(_fvector(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(0.f));
 //        }
 //    }
 //

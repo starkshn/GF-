@@ -78,7 +78,7 @@ HRESULT EffectMuzzle::Render()
             return E_FAIL;
 
 
-        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
+        auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
         if (pObj)
         {
             Player* pPlayer = static_cast<Player*>(pObj);
@@ -99,7 +99,7 @@ HRESULT EffectMuzzle::Render()
         }
         else
         {
-            auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
+            auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
             if (pObj)
             {
                 Player* pPlayer = static_cast<Player*>(pObj);

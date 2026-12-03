@@ -267,7 +267,7 @@ _bool Boss::UpdateBossAction(_float fTimeDelta)
             currentAlertPointName = "NONE";
             EndActiveAnim();
             SetForceState(MonsterBase::MONSTER_STATE::MS_IDLE);
-            gameInstance->RenderOnPlayerUI();
+            gameInstance->SetPlayerUIVisible(true);
             return true;
         }
     }
@@ -299,7 +299,7 @@ void Boss::StartRock()
     bossRock->Active();
     ActiveParticle(BOSS_PARTICLE_TYPE::PARITICLE_ROCK);
     ActiveParticle(BOSS_PARTICLE_TYPE::PARITICLE_ROCK_DUST);
-    gameInstance->ActivePointLight("BossRock");
+    gameInstance->EnablePointLight("BossRock");
     FindAlertPos();
 }
 
@@ -789,7 +789,7 @@ HRESULT Boss::ReadyPartObjects()
 HRESULT Boss::ReadyBossRock()
 {
     GameObject* pObj = nullptr;
-    if (nullptr == (pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"))))
+    if (nullptr == (pObj = gameInstance->FindLastObjectInLayer(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"))))
         return E_FAIL;
     
     bossRock = static_cast<BossRock*>(pObj);

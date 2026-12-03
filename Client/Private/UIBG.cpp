@@ -56,7 +56,7 @@ void UIBG::Update(_float fTimeDelta)
 		_vector OwnerPos = static_cast<Transform*>(uiOwner->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
 
 		_int iLevel = gameInstance->GetCurrentLevelIndex();
-		auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, iLevel, TEXT("A"));
+		auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, iLevel, TEXT("A"));
 		Player* pPlayer = static_cast<Player*>(pObj);
 		Transform* pCom = static_cast<Transform*>(pPlayer->GetComponent(TEXT("Com_Transform")));
 		_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS);

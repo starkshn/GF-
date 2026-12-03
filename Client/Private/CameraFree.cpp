@@ -30,7 +30,7 @@ HRESULT CameraFree::Initialize(void* pArg)
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
 
-	player = dynamic_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A")));
+	player = dynamic_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A")));
 	playerTransform = static_cast<Transform*>(player->GetComponent(TEXT("Com_Transform")));
 
 	SafeAddRef(player);
@@ -194,9 +194,9 @@ void CameraFree::UpdateCinematic(_float fTimeDelta)
 	static _float fAccTime = 0.f;
 	_vector vLookAtPos = { 0.f, 5.f, 50.f, 1.f };
 
-	gameInstance->RenderOffPlayerUI();
+	gameInstance->SetPlayerUIVisible(false);
 
-	auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
+	auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
 	if (pObj)
 	{
 		Transform* pTC = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));
@@ -222,7 +222,7 @@ void CameraFree::UpdateCinematic(_float fTimeDelta)
 	{
 		fAccTime = 0.f;
 		effectType = EFFECT_DEFAULT;
-		gameInstance->RenderOnPlayerUI();
+		gameInstance->SetPlayerUIVisible(true);
 	}
 }
 

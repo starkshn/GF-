@@ -321,10 +321,10 @@ void MonsterBody04::CheckAlertPointSoundName()
 		if (str == "ATTACK02")
 		{
 			if (strCurName == "RUSH_START")
-				m_pGameInst->PlayEffect(TEXT("Monster02RushStart.mp3"), 1.f);
+				m_pGameInst->PlaySoundEffect(TEXT("Monster02RushStart.mp3"), 1.f);
 
 			if (strCurName == "RUSH_ATTACK")
-				m_pGameInst->PlayEffect(TEXT("Monster02RushAttack.mp3"), 1.f);
+				m_pGameInst->PlaySoundEffect(TEXT("Monster02RushAttack.mp3"), 1.f);
 		}
 	}
 
@@ -332,7 +332,7 @@ void MonsterBody04::CheckAlertPointSoundName()
 		if (str == "ATTACK01")
 		{
 			if (strCurName == "ATTACK01")
-				m_pGameInst->PlayEffect(TEXT("MonsterSphere.mp3"), 1.f);
+				m_pGameInst->PlaySoundEffect(TEXT("MonsterSphere.mp3"), 1.f);
 		}
 	}*/
 
@@ -340,7 +340,7 @@ void MonsterBody04::CheckAlertPointSoundName()
 		if (str == "ROLLRIGHT")
 		{
 			if (strCurName == "ROLL_RIGHT")
-				gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+				gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 		}
 	}
 
@@ -349,14 +349,14 @@ void MonsterBody04::CheckAlertPointSoundName()
 		if (str == "ROLLLEFT")
 		{
 			if (strCurName == "ROLLRIGHT")
-				gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+				gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 		}
 	}
 
 	if (str == "ROLLBACK")
 	{
 		if (strCurName == "ROLL_BACK")
-			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 

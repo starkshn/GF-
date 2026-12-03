@@ -75,7 +75,7 @@ void Projectile::CheckColWall()
     {
         if (gameInstance->CheckIntersectInLayerOnlyProjectile(levelIndex, TEXT("Layer_WallAABB"), colliderCom, hitRet))
         {
-            Transform* pPlayerCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+            Transform* pPlayerCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
 
             _vector vPlayerPos = pPlayerCom->GetTransformState(Transform::STATE_POS);
             _vector vBulletPos = transformCom->GetTransformState(Transform::STATE_POS);
@@ -98,7 +98,7 @@ void Projectile::CheckColMonster()
         {
             if (gameInstance->CheckIntersectInLayerOnlyProjectile(levelIndex, monsterLayers[i], colliderCom, hitRet))
             {
-                Transform* pPlayerCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+                Transform* pPlayerCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
                 _vector vPlayerPos = pPlayerCom->GetTransformState(Transform::STATE_POS);
                 _vector vBulletPos = transformCom->GetTransformState(Transform::STATE_POS);
                 _vector vDir = XMVector3Normalize(vBulletPos - vPlayerPos);
@@ -122,7 +122,7 @@ void Projectile::CheckColPlayer()
         {
             if (hitRet.pOther)
             {
-                Player * pPlayer = static_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A")));
+                Player * pPlayer = static_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A")));
 
                 if (pPlayer && hitRet.pOther == pPlayer)
                 {

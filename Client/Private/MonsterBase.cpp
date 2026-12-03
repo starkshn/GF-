@@ -337,7 +337,7 @@ _bool MonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 // 내적의 결과에 따라서 true, false반환한다. 0~1사이라면 true반환 하여 찾았다고 해준다.
 _bool MonsterBase::SearchPlayer()
 {
-	targetPlayer = dynamic_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, levelIndex, TEXT("A")));
+	targetPlayer = dynamic_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, levelIndex, TEXT("A")));
 	if (nullptr == targetPlayer)
 		return false;
 
@@ -528,7 +528,7 @@ _bool MonsterBase::IsTargetInMinDistance()
 
 void MonsterBase::CheckHP()
 {
-	auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"));
+	auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"));
 	if (pObj)
 	{
 		_uint iModel = static_cast<Player*>(pObj)->GetCurrentModelIndex();
@@ -549,7 +549,7 @@ void MonsterBase::CheckHP()
 		if (deadOnce)
 		{
 			deadOnce = false;
-			gameInstance->PlayEffect(TEXT("MonsterDead.mp3"), 1.f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterDead.mp3"), 1.f);
 		}
 	}
 	else
@@ -557,7 +557,7 @@ void MonsterBase::CheckHP()
 		if (damageSoundOnce)
 		{
 			damageSoundOnce = false;
-			gameInstance->PlayEffect(TEXT("MonsterHit.mp3"), 1.f);
+			gameInstance->PlaySoundEffect(TEXT("MonsterHit.mp3"), 1.f);
 		}
 	}
 
@@ -576,7 +576,7 @@ void MonsterBase::CheckColPlayerBullet()
 
 void MonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
 {
-	Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
 	_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS); // Dst
 	_vector vNotAccuartePos = XMLoadFloat3(&hitRet.vHitPos);
 	_vector vDir = vNotAccuartePos - vNotAccuartePos;
@@ -620,7 +620,7 @@ void MonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
 
 void MonsterBase::StartMonsterHitParticle(PROJECTILE_TYPE eType)
 {
-	Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
 	_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS); // Dst
 	_vector vNotAccuartePos = XMLoadFloat3(&hitRet.vHitPos);
 	_vector vDir = vNotAccuartePos - vNotAccuartePos;
@@ -825,17 +825,17 @@ void MonsterBase::PlayWalkSound(_float fTimeDelta)
 				walkAcc = 0.f;
 				if (walkIdx++ == 0)
 				{
-					gameInstance->PlayEffect(TEXT("MonsterWalk1.mp3"), ratio);
+					gameInstance->PlaySoundEffect(TEXT("MonsterWalk1.mp3"), ratio);
 				}
 
 				if (walkIdx++ == 1)
 				{
-					gameInstance->PlayEffect(TEXT("MonsterWalk2.mp3"), ratio);
+					gameInstance->PlaySoundEffect(TEXT("MonsterWalk2.mp3"), ratio);
 				}
 
 				if (walkIdx == 2)
 				{
-					gameInstance->PlayEffect(TEXT("MonsterWalk3.mp3"), ratio);
+					gameInstance->PlaySoundEffect(TEXT("MonsterWalk3.mp3"), ratio);
 					walkIdx = 0;
 				}
 			}
