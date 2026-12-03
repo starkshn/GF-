@@ -139,7 +139,7 @@ BossWeapon* BossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CBossWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBossWeapon");
 		SafeRelease(pInstance);
 	}
 
@@ -152,7 +152,7 @@ GameObject* BossWeapon::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CBossWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossWeapon");
 		SafeRelease(pInstance);
 	}
 

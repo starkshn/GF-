@@ -1,9 +1,10 @@
 #pragma once
 #include "VIBuffer.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferTempCube final : public VIBuffer
+class ENGINE_API VIBufferTempCube final : public VIBuffer
 {
 private:
 	VIBufferTempCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -27,4 +28,4 @@ public:
 	virtual			void				Free() override;
 };
 
-END
+}

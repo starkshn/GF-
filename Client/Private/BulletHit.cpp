@@ -187,7 +187,7 @@ BulletHit* BulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CBulletHit");
+        SHOW_ERROR_MESSAGE("Failed to Created : CBulletHit");
         SafeRelease(pInstance);
     }
 
@@ -200,7 +200,7 @@ GameObject* BulletHit::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CBulletHit");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CBulletHit");
         SafeRelease(pInstance);
     }
 

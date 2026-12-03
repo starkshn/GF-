@@ -102,7 +102,7 @@ SkyBox* SkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CSkyBox");
+        SHOW_ERROR_MESSAGE("Failed to Created : CSkyBox");
         SafeRelease(pInstance);
     }
 
@@ -115,7 +115,7 @@ GameObject* SkyBox::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CSkyBox");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CSkyBox");
         SafeRelease(pInstance);
     }
 

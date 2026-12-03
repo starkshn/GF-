@@ -41,13 +41,13 @@ using namespace		Tool;
 
 
 
-#define NO_COPY(CLASSNAME)										\
+#define DISABLE_COPY(CLASSNAME)										\
 			private:											\
 			CLASSNAME(const CLASSNAME&) = delete;				\
 			CLASSNAME& operator = (const CLASSNAME&) = delete;	\
 																
 #define DECLARE_SINGLETON_TOOL(CLASSNAME)						\
-			NO_COPY(CLASSNAME)									\
+			DISABLE_COPY(CLASSNAME)									\
 			private:											\
 			static CLASSNAME*	instance;					\
 			public:												\

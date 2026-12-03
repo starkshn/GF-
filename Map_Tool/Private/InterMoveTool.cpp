@@ -74,7 +74,7 @@ InterMoveTool* InterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CInterMoveTool");
+        SHOW_ERROR_MESSAGE("Failed to Created : CInterMoveTool");
         SafeRelease(pInstance);
     }
 
@@ -87,7 +87,7 @@ GameObject* InterMoveTool::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CInterMoveTool");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CInterMoveTool");
         SafeRelease(pInstance);
     }
 

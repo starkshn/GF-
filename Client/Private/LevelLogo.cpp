@@ -65,7 +65,7 @@ LevelLogo* LevelLogo::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
     if (FAILED(pInst->Initialize()))
     {
-        MSG_BOX("Failed to Created : CLevel_Logo");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Logo");
         SafeRelease(pInst);
     }
 

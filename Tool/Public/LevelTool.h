@@ -2,7 +2,8 @@
 #include "ToolDefines.h"
 #include "Level.h"
 
-BEGIN(Tool)
+namespace Tool
+{
 
 class LevelTool final : public Level
 {
@@ -34,4 +35,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

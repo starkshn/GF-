@@ -277,7 +277,7 @@ VIBufferColCube* VIBufferColCube::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CVIBuffer_ColCube");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_ColCube");
 		SafeRelease(pInstance);
 	}
 
@@ -290,7 +290,7 @@ Component* VIBufferColCube::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBuffer_ColCube");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_ColCube");
 		SafeRelease(pInstance);
 	}
 

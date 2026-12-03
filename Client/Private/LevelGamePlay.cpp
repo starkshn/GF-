@@ -81,26 +81,26 @@ HRESULT LevelGamePlay::Initialize()
 
     if (FAILED(ReadyPlayerInfoUI()))
     {
-        MSG_BOX("ReadyPlayerInfoUI Error");
+        SHOW_ERROR_MESSAGE("ReadyPlayerInfoUI Error");
         return E_FAIL;
     }
 
 
     if (FAILED(ReadyPlayerGunUI()))
     {
-        MSG_BOX("ReadyPlayerGunUI Error");
+        SHOW_ERROR_MESSAGE("ReadyPlayerGunUI Error");
         return E_FAIL;
     }
 
     if (FAILED(ReadyTestS()))
     {
-        MSG_BOX("ReadyTestS Error");
+        SHOW_ERROR_MESSAGE("ReadyTestS Error");
         return E_FAIL;
     }
     
     if (FAILED(ReadyUIVertical()))
     {
-        MSG_BOX("eadyUIVertical Error");
+        SHOW_ERROR_MESSAGE("eadyUIVertical Error");
         return E_FAIL;
     }
 
@@ -245,106 +245,106 @@ HRESULT LevelGamePlay::Initialize()
 
         if (FAILED(ReadyLayerEffectMonster03Fire(TEXT("Layer_Effect_Monster03Fire"))))
         {
-            MSG_BOX("ReadyLayerEffectMonster03Fire Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectMonster03Fire Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectMonster04Fire(TEXT("Layer_Effect_Monster04Fire"))))
         {
-            MSG_BOX("ReadyLayerEffectMonster04Fire Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectMonster04Fire Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectPlayer01Trail(TEXT("Layer_Effect_Player01Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer01Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer01Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectPlayer02Trail(TEXT("Layer_Effect_Player02Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer02Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer02Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectPlayer03Trail(TEXT("Layer_Effect_Player03Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer03Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer03Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectPlayer04Trail(TEXT("Layer_Effect_Player04Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer04Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer04Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectMonster03Trail(TEXT("Layer_Effect_Monster03Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectMonster03Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectMonster03Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectMonster04Trail(TEXT("Layer_Effect_Monster04Trail"))))
         {
-            MSG_BOX("ReadyLayerEffectMonster04Trail Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectMonster04Trail Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectBossEye(TEXT("Layer_Effect_BossEye"))))
         {
-            MSG_BOX("ReadyLayerEffectBossEye Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectBossEye Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectPlayer01muzzle(TEXT("Layer_Effect_Player01Muzzle"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer01muzzle Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer01muzzle Error");
             return E_FAIL;
         }
 
 
         if (FAILED(ReadyLayerEffectPlayer02muzzle(TEXT("Layer_Effect_Player02Muzzle"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer02muzzle Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer02muzzle Error");
             return E_FAIL;
         }
 
 
         if (FAILED(ReadyLayerEffectPlayer03muzzle(TEXT("Layer_Effect_Player03Muzzle"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer03muzzle Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer03muzzle Error");
             return E_FAIL;
         }
 
 
         if (FAILED(ReadyLayerEffectPlayer04muzzle(TEXT("Layer_Effect_Player04Muzzle"))))
         {
-            MSG_BOX("ReadyLayerEffectPlayer04muzzle Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer04muzzle Error");
             return E_FAIL;
         }
         
         if (FAILED(ReadyLayerEffectBulletHit03(TEXT("Layer_Effect_BulletHit03"))))
         {
-            MSG_BOX("ReadyLayerEffectBulletHit03 Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectBulletHit03 Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectBulletHit04(TEXT("Layer_Effect_BulletHit04"))))
         {
-            MSG_BOX("ReadyLayerEffectBulletHit04 Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectBulletHit04 Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectDoor(TEXT("Layer_Effect_Door"))))
         {
-            MSG_BOX("ReadyLayerEffectBulletHit04 Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectBulletHit04 Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyLayerEffectRoarNoise(TEXT("Layer_Effect_RoarNoise"))))
         {
-            MSG_BOX("ReadyLayerEffectRoarNoise Error");
+            SHOW_ERROR_MESSAGE("ReadyLayerEffectRoarNoise Error");
             return E_FAIL;
         }
     }
@@ -353,38 +353,38 @@ HRESULT LevelGamePlay::Initialize()
     {
         if (FAILED(ReadyTestPanel(TEXT("Layer_UI_TestPanel"))))
         {
-            MSG_BOX("Layer_UI_TestPanel Error");
+            SHOW_ERROR_MESSAGE("Layer_UI_TestPanel Error");
             return E_FAIL;
         }
         
 
         if (FAILED(ReadyMiniMap()))
         {
-            MSG_BOX("ReadyMiniMap Error");
+            SHOW_ERROR_MESSAGE("ReadyMiniMap Error");
             return E_FAIL;
         }
         
         if (FAILED(ReadyPlayerSkillEffectUI()))
         {
-            MSG_BOX("ReadyPlayerSkillEffectUI Error");
+            SHOW_ERROR_MESSAGE("ReadyPlayerSkillEffectUI Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyPlayerKeyUI()))
         {
-            MSG_BOX("ReadyPlayerKeyUI Error");
+            SHOW_ERROR_MESSAGE("ReadyPlayerKeyUI Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyDamageUIFont()))
         {
-            MSG_BOX("ReadyDamageUIFont Error");
+            SHOW_ERROR_MESSAGE("ReadyDamageUIFont Error");
             return E_FAIL;
         }
 
         if (FAILED(ReadyDoorUI()))
         {
-            MSG_BOX("ReadyDoorUI Error");
+            SHOW_ERROR_MESSAGE("ReadyDoorUI Error");
             return E_FAIL;
         }
     }
@@ -3776,7 +3776,7 @@ void LevelGamePlay::ReadAABB(string strFilePath)
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("ReadSpawnTriggers ReadAABB Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers ReadAABB Error!");
         return;
     }
 
@@ -3803,7 +3803,7 @@ void LevelGamePlay::ReadAABB(string strFilePath)
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), LEVEL_GAMEPLAY, TEXT("Layer_WallAABB"), &Desc)))
         {
-            MSG_BOX("ReadSpawnTriggers Prototype_GameObject_WallAABB Error!");
+            SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_WallAABB Error!");
             return;
         }
     }
@@ -3853,7 +3853,7 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("ReadSpawnTriggers Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers Error!");
         return;
     }
 
@@ -3880,7 +3880,7 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), LEVEL_GAMEPLAY, TEXT("SpawnTrigger"), &SpawnTriggerDesc)))
     {
-        MSG_BOX("ReadSpawnTriggers Prototype_GameObject_SpawnTrigger Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_SpawnTrigger Error!");
         return;
 
     }
@@ -3925,7 +3925,7 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
     {
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), LEVEL_GAMEPLAY, TEXT("Layer_Spawner"), &Descs[i])))
         {
-            MSG_BOX("ReadSpawnTriggers Prototype_GameObject_Spawner Error!");
+            SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_Spawner Error!");
             return;
         }
 
@@ -3956,7 +3956,7 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("Read InterMove Error!");
+        SHOW_ERROR_MESSAGE("Read InterMove Error!");
         return;
     }
 
@@ -3997,7 +3997,7 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMove"), LEVEL_GAMEPLAY, TEXT("Layer_InterMove"), &InterMoveDesc)))
     {
-        MSG_BOX("Read Prototype_GameObject_InterMove Error!");
+        SHOW_ERROR_MESSAGE("Read Prototype_GameObject_InterMove Error!");
         return;
 
     }
@@ -4018,7 +4018,7 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
     {
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMoveEndPos"), LEVEL_GAMEPLAY, TEXT("Layer_InterMoveEndPos"), &Descs[i])))
         {
-            MSG_BOX("Read Prototype_GameObject_InterMoveEndPos Error!");
+            SHOW_ERROR_MESSAGE("Read Prototype_GameObject_InterMoveEndPos Error!");
             return;
         }
 
@@ -4051,7 +4051,7 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("PointLights Error!");
+        SHOW_ERROR_MESSAGE("PointLights Error!");
         return E_FAIL;
     }
 
@@ -4137,7 +4137,7 @@ HRESULT LevelGamePlay::ReadUITrigger(string strFilePath, const _wstring& strUITr
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("PointLights Error!");
+        SHOW_ERROR_MESSAGE("PointLights Error!");
         return E_FAIL;
     }
 
@@ -4175,7 +4175,7 @@ LevelGamePlay* LevelGamePlay::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInst->Initialize()))
     {
-        MSG_BOX("Failed to Created : CLevel_GamePlay");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLevel_GamePlay");
         SafeRelease(pInst);
     }
 

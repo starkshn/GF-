@@ -2,14 +2,15 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ToolBossStage final : public GameObject
 {
@@ -40,4 +41,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

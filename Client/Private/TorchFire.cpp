@@ -133,7 +133,7 @@ TorchFire* TorchFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTorchFire");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTorchFire");
         SafeRelease(pInstance);
     }
 
@@ -146,7 +146,7 @@ GameObject* TorchFire::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTorchFire");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTorchFire");
         SafeRelease(pInstance);
     }
 

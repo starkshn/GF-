@@ -2,13 +2,14 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class ColBoundingBox;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ColCube final : public GameObject
 {
@@ -38,4 +39,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

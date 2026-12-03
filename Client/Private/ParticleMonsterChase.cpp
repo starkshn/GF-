@@ -112,7 +112,7 @@ ParticleMonsterChase* ParticleMonsterChase::Create(ID3D11Device* pDevice, ID3D11
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleMonsterChase");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterChase");
         SafeRelease(pInstance);
     }
 
@@ -125,7 +125,7 @@ GameObject* ParticleMonsterChase::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleMonsterChase");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterChase");
         SafeRelease(pInstance);
     }
 

@@ -3,7 +3,8 @@
 #include "InterTrigger.h"
 #include "InterMoveEndPos.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class InterMove final : public InterTrigger
 {
@@ -64,4 +65,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

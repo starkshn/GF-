@@ -2,12 +2,12 @@
 #include "ClientDefines.h"
 #include "Projectile.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 
-END
-
+}
 class Meteor final : public Projectile
 {
 private:

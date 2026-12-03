@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIPanel.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UIBG final : public UIPanel
 {
@@ -43,4 +44,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

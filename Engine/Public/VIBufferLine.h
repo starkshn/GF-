@@ -2,7 +2,8 @@
 #include "VIBuffer.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferLine final : public VIBuffer
 {
@@ -45,4 +46,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

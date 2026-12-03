@@ -451,7 +451,7 @@ UITex* UITex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUITex");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUITex");
 		SafeRelease(pInst);
 	}
 
@@ -464,7 +464,7 @@ UITex* UITex::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUITex");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUITex");
 		SafeRelease(pInst);
 	}
 

@@ -255,7 +255,7 @@ GraphicDevice * GraphicDevice::Create(HWND hWnd, _bool isWindowed, _uint iWinSiz
 
 	if (FAILED(pInst->Initialize(hWnd, isWindowed, iWinSizeX, iWinSizeY, ppDevice, ppDeviceContextOut)))
 	{
-		MSG_BOX("Failed to Created : CGraphic_Device");
+		SHOW_ERROR_MESSAGE("Failed to Created : CGraphic_Device");
 		SafeRelease(pInst);
 	}
 

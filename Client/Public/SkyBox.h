@@ -3,13 +3,14 @@
 #include "ClientDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 class Shader;
 class Texture;
 class VIBufferSkyBox;
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class SkyBox final : public GameObject
 {
@@ -42,4 +43,4 @@ public:
 
 };
 
-END
+}

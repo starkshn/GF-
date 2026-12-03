@@ -121,7 +121,7 @@ EffectRoarNoise* EffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectRoarNoise");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectRoarNoise");
         SafeRelease(pInstance);
     }
 
@@ -134,7 +134,7 @@ GameObject* EffectRoarNoise::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectRoarNoise");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectRoarNoise");
         SafeRelease(pInstance);
     }
 

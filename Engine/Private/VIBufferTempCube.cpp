@@ -290,7 +290,7 @@ VIBufferTempCube* VIBufferTempCube::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CVIBuffer_TempCube");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_TempCube");
 		SafeRelease(pInstance);
 	}
 
@@ -303,7 +303,7 @@ Component* VIBufferTempCube::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBuffer_TempCube");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_TempCube");
 		SafeRelease(pInstance);
 	}
 

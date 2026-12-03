@@ -25,7 +25,7 @@ Shadow* Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CShadow");
+		SHOW_ERROR_MESSAGE("Failed to Created : CShadow");
 		SafeRelease(pInstance);
 	}
 

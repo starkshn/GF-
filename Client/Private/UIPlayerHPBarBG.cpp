@@ -99,7 +99,7 @@ UIPlayerHPBarBG* UIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIPlayerHPBarBG");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerHPBarBG");
 		SafeRelease(pInst);
 	}
 
@@ -112,7 +112,7 @@ UIPlayerHPBarBG* UIPlayerHPBarBG::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIPlayerHPBarBG");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerHPBarBG");
 		SafeRelease(pInst);
 	}
 

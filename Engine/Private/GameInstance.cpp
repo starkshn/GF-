@@ -17,7 +17,7 @@
 #include "UIManager.h"
 #include "SoundManager.h"
 
-IMPLEMENT_SINGLETON(GameInstance)
+DEFINE_SINGLETON_ACCESS(GameInstance)
 
 GameInstance::GameInstance()
 {
@@ -710,14 +710,14 @@ HRESULT GameInstance::AddElementToPanel(string strPanelName, string strEleName, 
 	UIPanel* pPanel = uiManager->GetPanelUI(strPanelName);
 	if (!pPanel)
 	{
-		MSG_BOX("pPanel not exist");
+		SHOW_ERROR_MESSAGE("pPanel not exist");
 		return E_FAIL;
 	}
 
 	UIElement* pEle = uiManager->GetElementUI(strEleName);
 	if (!pEle)
 	{
-		MSG_BOX("pEle not exist");
+		SHOW_ERROR_MESSAGE("pEle not exist");
 		return E_FAIL;
 	}
 

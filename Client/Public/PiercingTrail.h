@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "EffectTrail.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class PiercingTrail final : public EffectTrail
 {
@@ -29,4 +30,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

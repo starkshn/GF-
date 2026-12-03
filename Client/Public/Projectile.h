@@ -4,15 +4,16 @@
 #include "Collider.h"
 #include "MonsterBase.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 class Model;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class WallAABB;
 
@@ -79,4 +80,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

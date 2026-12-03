@@ -204,7 +204,7 @@ ToolPlayer* ToolPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTool_Player");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTool_Player");
         SafeRelease(pInst);
     }
 
@@ -217,7 +217,7 @@ GameObject* ToolPlayer::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTool_Player");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Player");
         SafeRelease(pInst);
     }
 

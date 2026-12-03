@@ -7,11 +7,12 @@
 #include "Transform.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-class ENGINE_DLL UIParent abstract : public UIObject
+class ENGINE_API UIParent abstract : public UIObject
 {
 public:
 	typedef struct ui_parent_desc : public UIObject::UI_OBJECT_DESC
@@ -145,4 +146,4 @@ public:
 	
 };
 
-END
+}

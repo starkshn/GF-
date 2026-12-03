@@ -2,16 +2,15 @@
 #include "ClientDefines.h"
 #include "Level.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 class Transform;
 
-END
-
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Player;
 class CameraFree;
@@ -169,4 +168,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -1,5 +1,4 @@
-#ifndef Engine_Function_h__
-#define Engine_Function_h__
+#pragma once
 
 
 namespace Engine
@@ -59,4 +58,3 @@ namespace Engine
 
 }
 
-#endif // Engine_Function_h__

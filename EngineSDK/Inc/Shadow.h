@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shadow final : public Base
 {
@@ -36,4 +37,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

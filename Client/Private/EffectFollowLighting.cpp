@@ -124,7 +124,7 @@ EffectFollowLighting* EffectFollowLighting::Create(ID3D11Device* pDevice, ID3D11
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectFollowLighting");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectFollowLighting");
         SafeRelease(pInstance);
     }
 
@@ -137,7 +137,7 @@ GameObject* EffectFollowLighting::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectFollowLighting");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectFollowLighting");
         SafeRelease(pInstance);
     }
 

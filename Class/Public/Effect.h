@@ -3,16 +3,16 @@
 #include "ToolDefines.h"
 #include "AlphaObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 class VIBufferRect;
 
-END
-
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class Effect final : public AlphaObject
 {
@@ -47,4 +47,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

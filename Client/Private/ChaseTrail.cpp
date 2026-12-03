@@ -145,7 +145,7 @@ ChaseTrail* ChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CChaseTrail");
+        SHOW_ERROR_MESSAGE("Failed to Created : CChaseTrail");
         SafeRelease(pInstance);
     }
 
@@ -158,7 +158,7 @@ GameObject* ChaseTrail::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CChaseTrail");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CChaseTrail");
         SafeRelease(pInstance);
     }
 

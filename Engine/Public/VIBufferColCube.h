@@ -2,9 +2,10 @@
 #include "VIBuffer.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferColCube final : public VIBuffer
+class ENGINE_API VIBufferColCube final : public VIBuffer
 {
 private:
 	VIBufferColCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -21,4 +22,4 @@ public:
 	virtual			void				Free() override;
 };
 
-END
+}

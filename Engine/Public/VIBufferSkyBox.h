@@ -1,9 +1,10 @@
 #pragma once
 #include "VIBuffer.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferSkyBox final : public VIBuffer
+class ENGINE_API VIBufferSkyBox final : public VIBuffer
 {
 private:
 	VIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -21,4 +22,4 @@ public:
 	
 };
 
-END
+}

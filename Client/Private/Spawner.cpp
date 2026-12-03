@@ -737,7 +737,7 @@ Spawner* Spawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CSpawner");
+        SHOW_ERROR_MESSAGE("Failed to Created : CSpawner");
         SafeRelease(pInstance);
     }
 
@@ -750,7 +750,7 @@ GameObject* Spawner::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CSpawner");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CSpawner");
         SafeRelease(pInstance);
     }
 

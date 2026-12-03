@@ -1,9 +1,10 @@
 #pragma once
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL AlphaObject abstract : public GameObject
+class ENGINE_API AlphaObject abstract : public GameObject
 {
 protected:
 	AlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -32,4 +33,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

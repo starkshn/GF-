@@ -384,7 +384,7 @@ void LevelBoss::ReadAABB(string strFilePath)
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("ReadSpawnTriggers ReadAABB Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers ReadAABB Error!");
         return;
     }
 
@@ -419,7 +419,7 @@ void LevelBoss::ReadAABB(string strFilePath)
 
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), Desc.iLevelIndex, TEXT("Layer_WallAABB"), &Desc)))
         {
-            MSG_BOX("ReadSpawnTriggers Prototype_GameObject_WallAABB Error!");
+            SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_WallAABB Error!");
             return;
         }
     }
@@ -438,7 +438,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("ReadSpawnTriggers Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers Error!");
         return;
     }
 
@@ -465,7 +465,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
 
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), SpawnTriggerDesc.iLevelIndex, TEXT("Layer_SpawnTrigger"), &SpawnTriggerDesc)))
     {
-        MSG_BOX("ReadSpawnTriggers Prototype_GameObject_SpawnTrigger Error!");
+        SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_SpawnTrigger Error!");
         return;
 
     }
@@ -514,7 +514,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
     {
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), LEVEL_BOSS, TEXT("Layer_Spawner"), &Descs[i])))
         {
-            MSG_BOX("ReadSpawnTriggers Prototype_GameObject_Spawner Error!");
+            SHOW_ERROR_MESSAGE("ReadSpawnTriggers Prototype_GameObject_Spawner Error!");
             return;
         }
 
@@ -538,7 +538,7 @@ HRESULT LevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayerT
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
     {
-        MSG_BOX("PointLights Error!");
+        SHOW_ERROR_MESSAGE("PointLights Error!");
         return E_FAIL;
     }
 
@@ -929,7 +929,7 @@ LevelBoss* LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 	if (FAILED(pInst->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CLevelBoss");
+		SHOW_ERROR_MESSAGE("Failed to Created : CLevelBoss");
 		SafeRelease(pInst);
 	}
 

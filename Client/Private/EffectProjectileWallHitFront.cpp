@@ -118,7 +118,7 @@ EffectProjectileWallHitFront* EffectProjectileWallHitFront::Create(ID3D11Device*
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectProjectileWallHitFront");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectProjectileWallHitFront");
         SafeRelease(pInstance);
     }
 
@@ -131,7 +131,7 @@ GameObject* EffectProjectileWallHitFront::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectProjectileWallHitFront");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectProjectileWallHitFront");
         SafeRelease(pInstance);
     }
 

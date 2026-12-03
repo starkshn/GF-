@@ -353,7 +353,7 @@ VIBufferTempWater* VIBufferTempWater::Create(ID3D11Device* pDevice, ID3D11Device
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CVIBuffer_TempWater");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_TempWater");
 		SafeRelease(pInstance);
 	}
 
@@ -366,7 +366,7 @@ Component* VIBufferTempWater::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBuffer_TempWater");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_TempWater");
 		SafeRelease(pInstance);
 	}
 

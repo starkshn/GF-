@@ -3,12 +3,12 @@
 #include "MonsterBodyBase.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 class Shader;
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class MonsterBody02 final : public MonsterBodyBase
 {
@@ -50,4 +50,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

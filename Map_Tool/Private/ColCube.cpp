@@ -78,7 +78,7 @@ ColCube* ColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CColCube");
+		SHOW_ERROR_MESSAGE("Failed to Created : CColCube");
 		SafeRelease(pInst);
 	}
 
@@ -91,7 +91,7 @@ GameObject* ColCube::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CColCube");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CColCube");
 		SafeRelease(pInst);
 	}
 

@@ -161,7 +161,7 @@ ToolPlayerWeapon* ToolPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CToolPlayerWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Created : CToolPlayerWeapon");
 		SafeRelease(pInstance);
 	}
 
@@ -174,7 +174,7 @@ GameObject* ToolPlayerWeapon::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CToolPlayerWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CToolPlayerWeapon");
 		SafeRelease(pInstance);
 	}
 

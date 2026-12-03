@@ -6,7 +6,8 @@
 /* - 2_1. 기존 레벨용 자원(리소스, 게임오브젝트)들을 삭제한다. */
 /* 3. 활성화된 레벨의 반복적인 업데이트를 수행한다. */
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Level;
 class GameInstance;
@@ -36,4 +37,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

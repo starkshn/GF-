@@ -2,13 +2,14 @@
 #include "Component.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class VIBufferColCube;
 class Transform;
 
-class ENGINE_DLL ColBoundingBox : public Component
+class ENGINE_API ColBoundingBox : public Component
 {
 private:
 	ColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -50,4 +51,4 @@ public:
 	virtual void						Free() override;
 };
 
-END
+}

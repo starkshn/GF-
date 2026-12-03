@@ -114,7 +114,7 @@ ParticleBossRock* ParticleBossRock::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleBossRock");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossRock");
         SafeRelease(pInstance);
     }
 
@@ -127,7 +127,7 @@ GameObject* ParticleBossRock::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleBossRock");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossRock");
         SafeRelease(pInstance);
     }
 

@@ -109,7 +109,7 @@ ToolBossStage* ToolBossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTool_Boss_Stage");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTool_Boss_Stage");
         SafeRelease(pInst);
     }
 
@@ -122,7 +122,7 @@ GameObject* ToolBossStage::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTool_Boss_Stage");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Boss_Stage");
         SafeRelease(pInst);
     }
 

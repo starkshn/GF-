@@ -3,16 +3,17 @@
 #include "GameObject.h"
 #include "Model.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class ColBoundingBox;
 class Collider;
 class Navigation;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ToolPlayer final : public GameObject
 {
@@ -57,4 +58,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -2,13 +2,14 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class Spawner final : public GameObject
 {
@@ -51,4 +52,4 @@ public:
 
 };
 
-END
+}

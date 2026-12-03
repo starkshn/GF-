@@ -96,7 +96,7 @@ Height* Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CHeight");
+		SHOW_ERROR_MESSAGE("Failed to Created : CHeight");
 		SafeRelease(pInstance);
 	}
 

@@ -116,7 +116,7 @@ ParticlePlayerGunFire* ParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID3D
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticlePlayerGunFire");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticlePlayerGunFire");
         SafeRelease(pInstance);
     }
 
@@ -129,7 +129,7 @@ GameObject* ParticlePlayerGunFire::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticlePlayerGunFire");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticlePlayerGunFire");
         SafeRelease(pInstance);
     }
 

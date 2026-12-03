@@ -3,16 +3,16 @@
 #include "GameObject.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferParticleRect;
 class Texture;
 class Shader;
 
-END
-
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ParticleExplosion final : public GameObject
 {
@@ -44,4 +44,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -6,9 +6,10 @@
 /* 1-1. 레퍼런스 카운트를 증가한다. AddRef */
 /* 1-2. 레퍼런스 카운트를 감소한다. or 삭제한다. Release */
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL Base abstract
+class ENGINE_API Base abstract
 {
 protected:
 	Base();
@@ -26,4 +27,4 @@ public:
 
 };
 
-END
+}

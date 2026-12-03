@@ -218,7 +218,7 @@ VIBufferTrail* VIBufferTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CVIBufferTrail");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferTrail");
 		SafeRelease(pInstance);
 	}
 
@@ -231,7 +231,7 @@ Component* VIBufferTrail::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBufferTrail");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferTrail");
 		SafeRelease(pInstance);
 	}
 

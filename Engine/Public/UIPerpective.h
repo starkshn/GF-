@@ -2,11 +2,12 @@
 #include "EngineDefines.h"
 #include "UIParent.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIPerpective abstract : public UIParent
+class ENGINE_API UIPerpective abstract : public UIParent
 {
 	
 };
 
-END
+}

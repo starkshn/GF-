@@ -64,7 +64,7 @@ Bone* Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const 
 
 	if (FAILED(pInstance->Initialize(pAINode, iParentBoneIndex)))
 	{
-		MSG_BOX("Failed to Created : CBone");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBone");
 		SafeRelease(pInstance);
 	}
 	return pInstance;
@@ -77,7 +77,7 @@ Bone* Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix Transfor
 
 	if (FAILED(pInstance->Initialize(szBoneName, iParentIndex, TransformMatrix, CombinedMatrix)))
 	{
-		MSG_BOX("Failed to Created : CBone");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBone");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

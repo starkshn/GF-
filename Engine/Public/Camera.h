@@ -1,9 +1,10 @@
 #pragma once
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL Camera abstract : public GameObject
+class ENGINE_API Camera abstract : public GameObject
 {
 public:
 	typedef struct camera_desc : public GameObject::GAMEOBJECT_DESC
@@ -50,4 +51,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -130,7 +130,7 @@ Monster03Fire* Monster03Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CMonster03Fire");
+        SHOW_ERROR_MESSAGE("Failed to Created : CMonster03Fire");
         SafeRelease(pInstance);
     }
 
@@ -143,7 +143,7 @@ GameObject* Monster03Fire::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CMonster03Fire");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster03Fire");
         SafeRelease(pInstance);
     }
 

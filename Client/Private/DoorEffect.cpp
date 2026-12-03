@@ -194,7 +194,7 @@ DoorEffect* DoorEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CDoorEffect");
+        SHOW_ERROR_MESSAGE("Failed to Created : CDoorEffect");
         SafeRelease(pInstance);
     }
 
@@ -207,7 +207,7 @@ GameObject* DoorEffect::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CDoorEffect");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CDoorEffect");
         SafeRelease(pInstance);
     }
 

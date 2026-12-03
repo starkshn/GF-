@@ -101,7 +101,6 @@ using namespace std;
 
 using namespace Engine;
 
-#define ZERO(Src, iSize) ZeroMemory(Src, iSize)
 
 #ifdef _DEBUG
 
@@ -109,10 +108,10 @@ using namespace Engine;
 #include <stdlib.h>
 #include <crtdbg.h>
 
-#ifndef DBG_NEW 
+#ifndef DEBUG_NEW 
 
-#define DBG_NEW new ( _NORMAL_BLOCK , __FILE__ , __LINE__ ) 
-#define new DBG_NEW
+#define DEBUG_NEW new ( _NORMAL_BLOCK , __FILE__ , __LINE__ ) 
+#define new DEBUG_NEW
 
 #endif
 

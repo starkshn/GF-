@@ -2,14 +2,15 @@
 #include "ToolDefines.h"
 #include "ContainerObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class ColBoundingBox;	// Picking¿ë
 class Collider;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class TestModel final : public ContainerObject
 {
@@ -56,4 +57,4 @@ public:
 	
 };
 
-END
+}

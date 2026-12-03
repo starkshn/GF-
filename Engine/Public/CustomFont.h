@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class CustomFont final : public Base
 {
@@ -25,4 +26,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

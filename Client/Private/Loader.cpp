@@ -2222,7 +2222,7 @@ Loader* Loader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEV
 
     if (FAILED(pInst->Initialize(eNextLevelID)))
     {
-        MSG_BOX("Failed to Created : CLoader");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLoader");
         SafeRelease(pInst);
     }
 

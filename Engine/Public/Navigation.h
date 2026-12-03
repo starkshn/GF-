@@ -1,12 +1,13 @@
 #pragma once
 #include "Component.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Cell;
 class Shader;
 
-class ENGINE_DLL Navigation final : public Component
+class ENGINE_API Navigation final : public Component
 {
 public:
 	typedef struct nav_desc
@@ -65,4 +66,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

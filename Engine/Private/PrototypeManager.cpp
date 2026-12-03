@@ -87,7 +87,7 @@ PrototypeManager* PrototypeManager::Create(_uint iNumLevels)
 
 	if (FAILED(pInst->Initialize(iNumLevels)))
 	{
-		MSG_BOX("Failed to Created : CPrototype_Manager");
+		SHOW_ERROR_MESSAGE("Failed to Created : CPrototype_Manager");
 		SafeRelease(pInst);
 	}
 

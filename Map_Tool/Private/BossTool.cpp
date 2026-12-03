@@ -137,7 +137,7 @@ BossTool* BossTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CBossTool");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBossTool");
 		SafeRelease(pInst);
 	}
 
@@ -150,7 +150,7 @@ GameObject* BossTool::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CBossTool");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossTool");
 		SafeRelease(pInst);
 	}
 

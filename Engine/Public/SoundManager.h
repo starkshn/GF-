@@ -5,8 +5,9 @@
 #include "fmod.hpp"
 #pragma comment(lib, "fmodL_vc.lib")
 
-BEGIN(Engine)
-class ENGINE_DLL SoundManager : public Base
+namespace Engine
+{
+class ENGINE_API SoundManager : public Base
 {
 	
 public:
@@ -111,4 +112,4 @@ public:
 	static SoundManager* Create();
 	virtual void Free();
 };
-END
+}

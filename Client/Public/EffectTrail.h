@@ -3,13 +3,14 @@
 #include "Effect.h"
 #include "VIBufferTrail.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferTrail;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class EffectTrail : public Effect
 {
@@ -40,4 +41,4 @@ public:
 	
 };
 
-END
+}

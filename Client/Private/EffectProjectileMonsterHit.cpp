@@ -121,7 +121,7 @@ EffectProjectileMonsterHit* EffectProjectileMonsterHit::Create(ID3D11Device* pDe
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectProjectileMonsterHit");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectProjectileMonsterHit");
         SafeRelease(pInstance);
     }
 
@@ -134,7 +134,7 @@ GameObject* EffectProjectileMonsterHit::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectProjectileMonsterHit");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectProjectileMonsterHit");
         SafeRelease(pInstance);
     }
 

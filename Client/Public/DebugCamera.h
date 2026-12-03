@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Camera.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class Player;
 
@@ -42,4 +43,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

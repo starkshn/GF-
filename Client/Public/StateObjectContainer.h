@@ -3,14 +3,15 @@
 #include "ContainerObject.h"
 #include "StateObjectBody.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 class Navigation;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class StateObjectContainer : public ContainerObject
 {
@@ -105,4 +106,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

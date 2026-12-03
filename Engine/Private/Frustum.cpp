@@ -125,7 +125,7 @@ Frustum* Frustum::Create()
 
 	if (FAILED(pInstance->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CFrustum");
+		SHOW_ERROR_MESSAGE("Failed to Created : CFrustum");
 		SafeRelease(pInstance);
 	}
 

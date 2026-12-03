@@ -3,11 +3,12 @@
 #include "StateObjectBody.h"
 #include "Model.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 class Shader;
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Player;
 
@@ -84,4 +85,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

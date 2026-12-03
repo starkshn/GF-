@@ -8,7 +8,8 @@
 // - 파이프라인을 통해서 쉽고 빠르게 뷰, 투영 행렬을 얻어 올 수 있도록 하겠다.
 // - Update 함수를 통해서 뷰, 투영행렬의 역행렬 또한 매프레임 한번씩 구해둔다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class CameraMatrices final : public Base
 {
@@ -52,4 +53,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

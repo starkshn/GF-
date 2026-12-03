@@ -153,7 +153,7 @@ ToolDefaultMonster01* ToolDefaultMonster01::Create(ID3D11Device* pDevice, ID3D11
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTool_Default_Monster_01");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Default_Monster_01");
 		SafeRelease(pInst);
 	}
 
@@ -166,7 +166,7 @@ GameObject* ToolDefaultMonster01::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTool_Default_Monster_01");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Default_Monster_01");
 		SafeRelease(pInst);
 	}
 

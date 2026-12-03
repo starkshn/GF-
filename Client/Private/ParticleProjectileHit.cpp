@@ -109,7 +109,7 @@ ParticleProjectileHit* ParticleProjectileHit::Create(ID3D11Device* pDevice, ID3D
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleProjectileHit");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleProjectileHit");
         SafeRelease(pInstance);
     }
 
@@ -122,7 +122,7 @@ GameObject* ParticleProjectileHit::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleProjectileHit");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleProjectileHit");
         SafeRelease(pInstance);
     }
 

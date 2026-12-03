@@ -89,7 +89,7 @@ InterMoveEndPos* InterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CInterMoveEndPos");
+        SHOW_ERROR_MESSAGE("Failed to Created : CInterMoveEndPos");
         SafeRelease(pInstance);
     }
 
@@ -102,7 +102,7 @@ GameObject* InterMoveEndPos::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CInterMoveEndPos");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CInterMoveEndPos");
         SafeRelease(pInstance);
     }
 

@@ -3,7 +3,8 @@
 #include "EffectTrail.h"
 
 
-BEGIN(Client)
+namespace Client
+{
 
 class ProjectileTrail : public EffectTrail
 {
@@ -42,4 +43,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

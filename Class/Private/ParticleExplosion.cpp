@@ -107,7 +107,7 @@ ParticleExplosion* ParticleExplosion::Create(ID3D11Device* pDevice, ID3D11Device
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleExplosion");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleExplosion");
         SafeRelease(pInstance);
     }
 
@@ -120,7 +120,7 @@ GameObject* ParticleExplosion::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleExplosion");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleExplosion");
         SafeRelease(pInstance);
     }
 

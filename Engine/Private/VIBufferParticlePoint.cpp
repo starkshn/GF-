@@ -144,7 +144,7 @@ VIBufferParticlePoint* VIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D
 
     if (FAILED(pInstance->InitializePrototype(ParticleDesc)))
     {
-        MSG_BOX("Failed to Created : CVIBufferParticlePoint");
+        SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferParticlePoint");
         SafeRelease(pInstance);
     }
 
@@ -157,7 +157,7 @@ Component* VIBufferParticlePoint::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CVIBufferParticlePoint");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferParticlePoint");
         SafeRelease(pInstance);
     }
 

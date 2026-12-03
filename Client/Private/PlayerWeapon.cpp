@@ -433,7 +433,7 @@ void PlayerWeapon::SpawnBullet(Projectile::PROJECTILE_DESC Desc)
         projectiles.push_back(pBullet);
     }
     else
-        MSG_BOX("CPlayerWeapon::SpawnBullet Error!!!");
+        SHOW_ERROR_MESSAGE("CPlayerWeapon::SpawnBullet Error!!!");
 }
 
 HRESULT PlayerWeapon::ReadyComponents()
@@ -462,7 +462,7 @@ PlayerWeapon* PlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CPlayerWeapon");
+        SHOW_ERROR_MESSAGE("Failed to Created : CPlayerWeapon");
         SafeRelease(pInstance);
     }
 
@@ -475,7 +475,7 @@ GameObject* PlayerWeapon::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CPlayerWeapon");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayerWeapon");
         SafeRelease(pInstance);
     }
 

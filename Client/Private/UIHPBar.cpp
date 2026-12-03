@@ -311,7 +311,7 @@ UIHPBar* UIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIHPBar");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIHPBar");
 		SafeRelease(pInst);
 	}
 
@@ -324,7 +324,7 @@ UIHPBar* UIHPBar::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIHPBar");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIHPBar");
 		SafeRelease(pInst);
 	}
 

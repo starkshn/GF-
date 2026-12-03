@@ -3,7 +3,8 @@
 #include "Effect.h"
 
 
-BEGIN(Client)
+namespace Client
+{
 
 class EffectHit1004 final : public Effect
 {
@@ -32,4 +33,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

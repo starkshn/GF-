@@ -2,7 +2,8 @@
 #include "ClientDefines.h"	
 #include "Effect.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class TorchFire final : public Effect
 {
@@ -46,4 +47,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

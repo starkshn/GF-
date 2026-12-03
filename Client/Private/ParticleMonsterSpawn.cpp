@@ -117,7 +117,7 @@ ParticleMonsterSpawn* ParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D11
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleMonsterSpawn");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterSpawn");
         SafeRelease(pInstance);
     }
 
@@ -130,7 +130,7 @@ GameObject* ParticleMonsterSpawn::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleMonsterSpawn");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterSpawn");
         SafeRelease(pInstance);
     }
 

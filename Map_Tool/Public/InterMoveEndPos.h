@@ -2,13 +2,14 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class InterMoveEndPos final : public GameObject
 {
@@ -50,4 +51,4 @@ public:
 
 };
 
-END
+}

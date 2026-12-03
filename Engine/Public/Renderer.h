@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 // forward declarations...
 class GameObject;
@@ -134,4 +135,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

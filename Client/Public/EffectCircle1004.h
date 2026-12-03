@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Effect.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class EffectCircle1004 final : public Effect
 {
@@ -34,4 +35,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

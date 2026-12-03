@@ -112,7 +112,7 @@ Stage01* Stage01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CStage01");
+		SHOW_ERROR_MESSAGE("Failed to Created : CStage01");
 		SafeRelease(pInst);
 	}
 
@@ -125,7 +125,7 @@ GameObject* Stage01::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CStage01");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CStage01");
 		SafeRelease(pInst);
 	}
 

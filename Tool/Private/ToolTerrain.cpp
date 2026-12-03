@@ -223,7 +223,7 @@ ToolTerrain* ToolTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTool_Terrain");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTool_Terrain");
         Safe_Release(pInstance);
     }
 
@@ -236,7 +236,7 @@ GameObject* ToolTerrain::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTool_Terrain");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Terrain");
         Safe_Release(pInstance);
     }
 

@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Level.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class Loader;
 
@@ -26,4 +27,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -2,7 +2,8 @@
 
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Timer final : public Base
 {
@@ -32,5 +33,4 @@ public:
 
 };
 
-END
-
+}

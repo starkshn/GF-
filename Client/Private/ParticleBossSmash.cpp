@@ -112,7 +112,7 @@ ParticleBossSmash* ParticleBossSmash::Create(ID3D11Device* pDevice, ID3D11Device
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleBossSmash");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossSmash");
         SafeRelease(pInstance);
     }
 
@@ -125,7 +125,7 @@ GameObject* ParticleBossSmash::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleBossSmash");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossSmash");
         SafeRelease(pInstance);
     }
 

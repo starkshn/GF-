@@ -3,13 +3,14 @@
 #include "GameObject.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class ColBoundingBox;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 
 class ColFloor final : public GameObject
@@ -41,4 +42,4 @@ public:
 	
 };
 
-END
+}

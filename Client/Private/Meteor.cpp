@@ -200,7 +200,7 @@ Meteor* Meteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CMeteor");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMeteor");
 		SafeRelease(pInstance);
 	}
 
@@ -213,7 +213,7 @@ GameObject* Meteor::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CMeteor");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CMeteor");
 		SafeRelease(pInstance);
 	}
 

@@ -193,7 +193,7 @@ UIBG* UIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIBG");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIBG");
 		SafeRelease(pInst);
 	}
 
@@ -206,7 +206,7 @@ UIBG* UIBG::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIBG");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIBG");
 		SafeRelease(pInst);
 	}
 

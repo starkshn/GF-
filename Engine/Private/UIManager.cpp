@@ -35,7 +35,7 @@ HRESULT UIManager::AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eSho
 	UIParent* pPenel = GetPanelUI(strName);
 	if (pPenel)
 	{
-		MSG_BOX("CUIManager::AddPanelUI Error! Exist Panel UI");
+		SHOW_ERROR_MESSAGE("CUIManager::AddPanelUI Error! Exist Panel UI");
 		return E_FAIL;
 	}
 
@@ -62,7 +62,7 @@ HRESULT UIManager::AddChildToPanel(string strPanelName, string strAddUIName, UIE
 	{
 		if (!pPanel)
 		{
-			MSG_BOX("CUIManager::AddChildToPanel Error! pPanel is nullptr");
+			SHOW_ERROR_MESSAGE("CUIManager::AddChildToPanel Error! pPanel is nullptr");
 			return E_FAIL;
 		}
 		pPanel->AddChild(pUI, strAddUIName, fSX, fSY);
@@ -77,7 +77,7 @@ UIElement* UIManager::GetChildUIFromPanel(string strPanelName, string strAddUINa
 	{
 		if (!pPanel)
 		{
-			MSG_BOX("CUIManager::GetChildUIFromPanel Error! pPanel is nullptr");
+			SHOW_ERROR_MESSAGE("CUIManager::GetChildUIFromPanel Error! pPanel is nullptr");
 			return nullptr;
 		}
 
@@ -90,7 +90,7 @@ HRESULT UIManager::AddElementUI(string strName, UIElement* pUI)
 {
 	if (GetElementUI(strName))
 	{
-		MSG_BOX("CUIManager::AddElementUI Error! pUI is Exist");
+		SHOW_ERROR_MESSAGE("CUIManager::AddElementUI Error! pUI is Exist");
 		return E_FAIL;
 	}
 
@@ -251,7 +251,7 @@ UIManager* UIManager::Create()
 
 	if (FAILED(pInst->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CUIManager");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIManager");
 		SafeRelease(pInst);
 	}
 

@@ -115,7 +115,7 @@ ParticleFollowLightingDust* ParticleFollowLightingDust::Create(ID3D11Device* pDe
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleFollowLightingDust");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleFollowLightingDust");
         SafeRelease(pInstance);
     }
 
@@ -128,7 +128,7 @@ GameObject* ParticleFollowLightingDust::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleFollowLightingDust");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleFollowLightingDust");
         SafeRelease(pInstance);
     }
 

@@ -2,9 +2,10 @@
 #include "GameObject.h"
 #include "Model.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL ContainerObject abstract : public GameObject
+class ENGINE_API ContainerObject abstract : public GameObject
 {
 public:
 	typedef struct container_descs : public GAMEOBJECT_DESC
@@ -40,4 +41,4 @@ public:
 	
 };
 
-END
+}

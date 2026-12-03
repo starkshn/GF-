@@ -3,7 +3,8 @@
 
 /* 사본 객체들을 보관한다. */
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Layer;
 class GameInstance;
@@ -12,7 +13,7 @@ class Component;
 typedef map<const _wstring, Layer*> LAYERS;
 
 
-class ENGINE_DLL ObjectManager : public Base
+class ENGINE_API ObjectManager : public Base
 {
 public:
 	ObjectManager();
@@ -56,4 +57,4 @@ public:
 
 };
 
-END
+}

@@ -5,15 +5,16 @@
 #include "MonsterBullet.h"
 #include "Player.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class Collider;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class MonsterWeaponBase : public StateObjectWeapon
 {
@@ -43,4 +44,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

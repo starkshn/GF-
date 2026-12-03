@@ -1,11 +1,12 @@
 #pragma once
 #include "Component.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 
-class ENGINE_DLL Texture final : public Component
+class ENGINE_API Texture final : public Component
 {
 private:
 	Texture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -30,4 +31,4 @@ public:
 	virtual void						Free() override;
 };
 
-END
+}

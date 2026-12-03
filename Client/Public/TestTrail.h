@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "EffectTrail.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class TestTrail final : public EffectTrail
 {
@@ -30,4 +31,4 @@ public:
 
 };
 
-END
+}

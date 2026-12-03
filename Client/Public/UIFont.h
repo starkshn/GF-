@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIElement.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UIFont final : public UIElement
 {
@@ -73,4 +74,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

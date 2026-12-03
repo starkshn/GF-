@@ -992,7 +992,7 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11De
 HRESULT Renderer::SetUpViewPort(_uint iWidth, _uint iHeight)
 {
     D3D11_VIEWPORT  Desc = {};
-    ZERO(&Desc, sizeof D3D11_VIEWPORT);
+    ZeroMemory(&Desc, sizeof D3D11_VIEWPORT);
     Desc.TopLeftX = 0;
     Desc.TopLeftY = 0;
     Desc.Width = (_float)iWidth;
@@ -1011,7 +1011,7 @@ Renderer* Renderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInst->Initialize()))
     {
-        MSG_BOX("Failed to Created : CRenderer");
+        SHOW_ERROR_MESSAGE("Failed to Created : CRenderer");
         SafeRelease(pInst);
     }
 

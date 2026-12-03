@@ -119,7 +119,7 @@ ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContex
 
     if (FAILED(pInst->InitializePrototype(pShader, pVIBuffer)))
     {
-        MSG_BOX("Failed to Created : CColBoudingBox");
+        SHOW_ERROR_MESSAGE("Failed to Created : CColBoudingBox");
         SafeRelease(pInst);
     }
 
@@ -132,7 +132,7 @@ Component* ColBoundingBox::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CColBoudingBox");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CColBoudingBox");
         SafeRelease(pInst);
     }
 

@@ -61,7 +61,7 @@ Light* Light::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const
 
 	if (FAILED(pInstance->Initialize(LightDesc)))
 	{
-		MSG_BOX("Failed to Created : CLight");
+		SHOW_ERROR_MESSAGE("Failed to Created : CLight");
 		SafeRelease(pInstance);
 	}
 

@@ -118,7 +118,7 @@ Effect* Effect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CEffect");
+		SHOW_ERROR_MESSAGE("Failed to Created : CEffect");
 		SafeRelease(pInstance);
 	}
 
@@ -131,7 +131,7 @@ GameObject* Effect::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CEffect");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CEffect");
 		SafeRelease(pInstance);
 	}
 

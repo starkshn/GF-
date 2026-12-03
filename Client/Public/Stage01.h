@@ -2,14 +2,15 @@
 #include "ClientDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Stage01 final : public GameObject
 {
@@ -40,4 +41,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

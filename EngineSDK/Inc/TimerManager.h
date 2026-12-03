@@ -2,7 +2,8 @@
 
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class TimerManager final : public Base 
 {
@@ -30,4 +31,4 @@ public:
 	virtual void Free(void) override;
 };
 
-END
+}

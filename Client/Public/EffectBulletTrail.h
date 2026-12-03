@@ -3,7 +3,8 @@
 #include "Effect.h"
 
 
-BEGIN(Client)
+namespace Client
+{
 
 class EffectBulletTrail final : public Effect
 {
@@ -30,4 +31,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

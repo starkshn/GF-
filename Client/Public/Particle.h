@@ -6,15 +6,16 @@
 #include "VIBufferParticleRect.h"
 #include "VIBufferParticlePoint.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferParticleRect;
 class Texture;
 class Shader;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Particle abstract : public GameObject
 {
@@ -61,4 +62,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

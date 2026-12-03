@@ -4,7 +4,8 @@
 
 // 1. 이 애니매이션은(IDLE, ATT etc..)이 컨트롤 해야하는 뼈(Channel)의 정보를 가진다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 class Bone;
@@ -122,4 +123,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

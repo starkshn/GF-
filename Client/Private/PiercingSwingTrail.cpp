@@ -146,7 +146,7 @@ PiercingSwingTrail* PiercingSwingTrail::Create(ID3D11Device* pDevice, ID3D11Devi
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CPiercingSwingTrail");
+        SHOW_ERROR_MESSAGE("Failed to Created : CPiercingSwingTrail");
         SafeRelease(pInstance);
     }
 
@@ -159,7 +159,7 @@ GameObject* PiercingSwingTrail::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CPiercingSwingTrail");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CPiercingSwingTrail");
         SafeRelease(pInstance);
     }
 

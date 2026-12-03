@@ -153,7 +153,7 @@ ToolCamera* ToolCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTool_Camera");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Camera");
 		Safe_Release(pInst);
 	}
 
@@ -166,7 +166,7 @@ GameObject* ToolCamera::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTool_Camera");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Camera");
 		Safe_Release(pInst);
 	}
 

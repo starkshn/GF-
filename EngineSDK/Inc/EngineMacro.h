@@ -1,37 +1,33 @@
-#ifndef Engine_Macro_h__
-#define Engine_Macro_h__
+#pragma once
 
 namespace Engine
 {
-#ifndef			MSG_BOX
-#define			MSG_BOX(_message)			MessageBox(NULL, TEXT(_message), L"System Message", MB_OK)
+#ifndef			SHOW_ERROR_MESSAGE
+#define			SHOW_ERROR_MESSAGE(_message)			MessageBox(NULL, TEXT(_message), L"System Message", MB_OK)
 #endif
 
-#define			BEGIN(NAMESPACE)		namespace NAMESPACE {
-#define			END						}
 
-#define			USING(NAMESPACE)	using namespace NAMESPACE;
 
 #ifdef	ENGINE_EXPORTS
-#define ENGINE_DLL		_declspec(dllexport)
+#define ENGINE_API		_declspec(dllexport)
 #else
-#define ENGINE_DLL		_declspec(dllimport)
+#define ENGINE_API		_declspec(dllimport)
 #endif	
 
-#define NO_COPY(CLASSNAME)											\
+#define DISABLE_COPY(CLASSNAME)											\
 			private:												\
 			CLASSNAME(const CLASSNAME&) = delete;					\
 			CLASSNAME& operator = (const CLASSNAME&) = delete;		
 
-#define DECLARE_SINGLETON(CLASSNAME)								\
-			NO_COPY(CLASSNAME)										\
+#define DECLARE_SINGLETON_ACCESS(CLASSNAME)								\
+			DISABLE_COPY(CLASSNAME)										\
 			private:												\
 			static CLASSNAME*	instance;						\
 			public:													\
 			static CLASSNAME*	GetInstance( void );				\
 			static unsigned int DestroyInstance( void );			
 
-#define IMPLEMENT_SINGLETON(CLASSNAME)								\
+#define DEFINE_SINGLETON_ACCESS(CLASSNAME)								\
 			CLASSNAME*	CLASSNAME::instance = nullptr;			\
 			CLASSNAME*	CLASSNAME::GetInstance( void )	{			\
 			if(nullptr == instance) {							\
@@ -50,4 +46,3 @@ namespace Engine
 			}
 }
 
-#endif // Engine_Macro_h__

@@ -1,9 +1,10 @@
 #pragma once
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL PartObject abstract : public GameObject
+class ENGINE_API PartObject abstract : public GameObject
 {
 public:
 	typedef struct partobject_desc : public GAMEOBJECT_DESC
@@ -36,4 +37,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

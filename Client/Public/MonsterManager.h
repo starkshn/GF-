@@ -3,20 +3,19 @@
 #include "Base.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 class Layer;
 
-END
-
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class MonsterManager : public Base
 {
-	DECLARE_SINGLETON(MonsterManager)
+	DECLARE_SINGLETON_ACCESS(MonsterManager)
 
 private:
 	MonsterManager();
@@ -107,4 +106,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

@@ -1,7 +1,8 @@
 #pragma once
 #include "Bounding.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class SphereBounds final : public Bounding
 {
@@ -37,4 +38,4 @@ public:
 	virtual void Free() override;
 };
 
-END
+}

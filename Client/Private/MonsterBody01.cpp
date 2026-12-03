@@ -420,7 +420,7 @@ MonsterBody01* MonsterBody01::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CMonsterBody01");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterBody01");
 		SafeRelease(pInstance);
 	}
 
@@ -433,7 +433,7 @@ GameObject* MonsterBody01::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CMonsterBody01");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterBody01");
 		SafeRelease(pInstance);
 	}
 

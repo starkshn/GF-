@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIElement.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UIDamageFont final : public UIElement
 {
@@ -54,4 +55,4 @@ public:
 
 };
 
-END
+}

@@ -4,7 +4,8 @@
 // 객체들을 Layer 별로 묶어서 다수 보관한다.
 // CLayer는 Object Manager가 들고 있는다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
 // forward declarations...
 class GameObject;
@@ -50,4 +51,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

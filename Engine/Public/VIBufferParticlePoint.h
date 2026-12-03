@@ -1,9 +1,10 @@
 #pragma once
 #include "VIBufferParticleInstance.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferParticlePoint final : public VIBufferParticleInstance
+class ENGINE_API VIBufferParticlePoint final : public VIBufferParticleInstance
 {
 private:
 	VIBufferParticlePoint(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -20,4 +21,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

@@ -4,14 +4,14 @@
 #include "ParticleMonsterHit.h"
 #include "Projectile.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class WallAABB final : public GameObject
 {
@@ -56,4 +56,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

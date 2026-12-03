@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Effect.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class Monster04Fire final : public Effect
 {
@@ -29,4 +30,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

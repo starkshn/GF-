@@ -2,14 +2,14 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class ColBoundingBox;
 
-END
-
+}
 class BossTool : public GameObject
 {
 private:

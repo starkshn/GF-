@@ -74,7 +74,7 @@ SpawnTrigger* SpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CSpawnTrigger");
+        SHOW_ERROR_MESSAGE("Failed to Created : CSpawnTrigger");
         SafeRelease(pInstance);
     }
 
@@ -87,7 +87,7 @@ GameObject* SpawnTrigger::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CSpawnTrigger");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CSpawnTrigger");
         SafeRelease(pInstance);
     }
 

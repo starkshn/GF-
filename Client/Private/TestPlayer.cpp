@@ -134,7 +134,7 @@ TestPlayer* TestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTestPlayer");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTestPlayer");
         SafeRelease(pInstance);
     }
 
@@ -147,7 +147,7 @@ GameObject* TestPlayer::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTestPlayer");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTestPlayer");
         SafeRelease(pInstance);
     }
 

@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Trigger.h"
 
-BEGIN(Client)
+namespace Client
+{
 class UITrigger final : public Trigger
 {
 private:
@@ -36,4 +37,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

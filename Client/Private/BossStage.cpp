@@ -117,7 +117,7 @@ BossStage* BossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CBossStage");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBossStage");
 		SafeRelease(pInst);
 	}
 
@@ -130,7 +130,7 @@ GameObject* BossStage::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CBossStage");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossStage");
 		SafeRelease(pInst);
 	}
 

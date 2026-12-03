@@ -2,13 +2,14 @@
 #include "ClientDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Spawner final : public GameObject
 {
@@ -72,4 +73,4 @@ public:
 
 };
 
-END
+}

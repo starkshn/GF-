@@ -388,7 +388,7 @@ Navigation* Navigation::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->InitializePrototype(pNavigationDataFile)))
     {
-        MSG_BOX("Failed to Created : CNavigation");
+        SHOW_ERROR_MESSAGE("Failed to Created : CNavigation");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -400,7 +400,7 @@ Component* Navigation::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CNavigation");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CNavigation");
         SafeRelease(pInstance);
     }
 

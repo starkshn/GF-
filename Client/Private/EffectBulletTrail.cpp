@@ -125,7 +125,7 @@ EffectBulletTrail* EffectBulletTrail::Create(ID3D11Device* pDevice, ID3D11Device
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectBulletTrail");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectBulletTrail");
         SafeRelease(pInstance);
     }
 
@@ -138,7 +138,7 @@ GameObject* EffectBulletTrail::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectBulletTrail");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectBulletTrail");
         SafeRelease(pInstance);
     }
 

@@ -115,7 +115,7 @@ EffectTrail* EffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectTrail");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectTrail");
         SafeRelease(pInstance);
     }
 
@@ -128,7 +128,7 @@ GameObject* EffectTrail::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectTrail");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectTrail");
         SafeRelease(pInstance);
     }
 

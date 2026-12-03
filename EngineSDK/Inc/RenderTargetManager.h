@@ -2,7 +2,8 @@
 #include "Base.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class RenderTarget;
 class Shader;
@@ -49,4 +50,4 @@ public:
 	virtual void								Free() override;
 };
 
-END
+}

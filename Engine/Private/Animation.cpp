@@ -300,7 +300,7 @@ Animation* Animation::Create(const aiAnimation* pAIAnimation, const Model* pMode
 
     if (FAILED(pInstance->Initialize(pAIAnimation, pModel)))
     {
-        MSG_BOX("Failed to Created : CAnimation");
+        SHOW_ERROR_MESSAGE("Failed to Created : CAnimation");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -312,7 +312,7 @@ Animation* Animation::Create(AI_ANIMATION_INFO AnimInfo)
 
     if (FAILED(pInstance->Initialize(AnimInfo)))
     {
-        MSG_BOX("Failed to Created : CAnimation");
+        SHOW_ERROR_MESSAGE("Failed to Created : CAnimation");
         SafeRelease(pInstance);
     }
     return pInstance;

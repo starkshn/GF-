@@ -19,7 +19,8 @@
 /* 특정 레벨에서 복제할 필요가 없는 원형들은 삭제하겠다. */
 /* 지정한 객체를 복제하여 리턴한다. */
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Base;
 
@@ -50,4 +51,4 @@ public:
 	virtual void						Free();
 };
 
-END
+}

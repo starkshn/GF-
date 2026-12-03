@@ -152,7 +152,7 @@ UITexPerspective* UITexPerspective::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUITexPerspective");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUITexPerspective");
 		SafeRelease(pInst);
 	}
 
@@ -165,7 +165,7 @@ UITexPerspective* UITexPerspective::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUITexPerspective");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUITexPerspective");
 		SafeRelease(pInst);
 	}
 

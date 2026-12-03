@@ -3,14 +3,15 @@
 #include "GameObject.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Texture;
 class ColBoundingBox;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 
 class TempCube final : public GameObject
@@ -42,4 +43,4 @@ public:
 
 };
 
-END
+}

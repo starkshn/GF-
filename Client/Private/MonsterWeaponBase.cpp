@@ -59,7 +59,7 @@ HRESULT MonsterWeaponBase::FireProjectile(MONSTER_PROJECTILE_TYPE eType)
     }
     else
     {
-        MSG_BOX("CMonsterWeaponBase::FireProjectile Error Owner is nullptr");
+        SHOW_ERROR_MESSAGE("CMonsterWeaponBase::FireProjectile Error Owner is nullptr");
         return E_FAIL;
     }
 
@@ -91,13 +91,13 @@ HRESULT MonsterWeaponBase::CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvec
             pCol->SetComOwner(pBullet);
         else
         {
-            MSG_BOX("CMonsterWeaponBase::CreateProjectile Error!!!");
+            SHOW_ERROR_MESSAGE("CMonsterWeaponBase::CreateProjectile Error!!!");
             return E_FAIL;
         }
     }
     else
     {
-        MSG_BOX("CMonsterWeaponBase::CreateProjectile Error!!!");
+        SHOW_ERROR_MESSAGE("CMonsterWeaponBase::CreateProjectile Error!!!");
         return E_FAIL;
     }
 

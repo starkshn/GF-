@@ -136,7 +136,7 @@ UICrossHair* UICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CUICrossHair");
+        SHOW_ERROR_MESSAGE("Failed to Created : CUICrossHair");
         SafeRelease(pInst);
     }
 
@@ -149,7 +149,7 @@ UICrossHair* UICrossHair::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CUICrossHair");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CUICrossHair");
         SafeRelease(pInst);
     }
 

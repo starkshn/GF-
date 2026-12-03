@@ -38,7 +38,7 @@ CustomFont* CustomFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->Initialize(pFontFilePath)))
     {
-        MSG_BOX("Failed to Created : CCustomFont");
+        SHOW_ERROR_MESSAGE("Failed to Created : CCustomFont");
         SafeRelease(pInstance);
     }
 

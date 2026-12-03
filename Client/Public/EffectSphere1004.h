@@ -2,15 +2,16 @@
 #include "ClientDefines.h"
 #include "Effect.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class Texture;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class EffectSphere1004 final : public Effect
 {
@@ -42,4 +43,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

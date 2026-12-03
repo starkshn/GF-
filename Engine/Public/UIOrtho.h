@@ -2,9 +2,10 @@
 #include "EngineDefines.h"
 #include "UIParent.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIOrtho abstract : public UIParent
+class ENGINE_API UIOrtho abstract : public UIParent
 {
 protected:
 	UIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -20,4 +21,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

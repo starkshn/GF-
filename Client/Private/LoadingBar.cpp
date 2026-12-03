@@ -126,7 +126,7 @@ LoadingBar* LoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CLoadingBar");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLoadingBar");
         SafeRelease(pInst);
     }
 
@@ -140,7 +140,7 @@ GameObject* LoadingBar::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CLoadingBar");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CLoadingBar");
         SafeRelease(pInst);
     }
 

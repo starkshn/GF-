@@ -4,17 +4,18 @@
 #include "Effect.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Transform;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class EffectManager : public Base
 {
-	DECLARE_SINGLETON(EffectManager)
+	DECLARE_SINGLETON_ACCESS(EffectManager)
 
 public:
 	enum EFFECT_TYPE 
@@ -161,4 +162,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

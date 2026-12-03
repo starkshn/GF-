@@ -280,7 +280,7 @@ VIBufferTerrain* VIBufferTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
 	if (FAILED(pInstance->InitializePrototype(pHeightMapFilePath)))
 	{
-		MSG_BOX("Failed to Created : CVIBuffer_Terrain");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_Terrain");
 		SafeRelease(pInstance);
 	}
 
@@ -293,7 +293,7 @@ Component* VIBufferTerrain::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBuffer_Terrain");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_Terrain");
 		SafeRelease(pInstance);
 	}
 

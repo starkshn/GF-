@@ -148,7 +148,7 @@ BossEyeTrail* BossEyeTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CBossEyeTrail");
+        SHOW_ERROR_MESSAGE("Failed to Created : CBossEyeTrail");
         SafeRelease(pInstance);
     }
 
@@ -161,7 +161,7 @@ GameObject* BossEyeTrail::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CBossEyeTrail");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CBossEyeTrail");
         SafeRelease(pInstance);
     }
 

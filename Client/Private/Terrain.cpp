@@ -151,7 +151,7 @@ Terrain* Terrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTerrain");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTerrain");
 		SafeRelease(pInstance);
 	}
 
@@ -164,7 +164,7 @@ GameObject* Terrain::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTerrain");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTerrain");
 		SafeRelease(pInstance);
 	}
 

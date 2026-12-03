@@ -170,7 +170,7 @@ UIDamageFont* UIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIDamageFont");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIDamageFont");
 		SafeRelease(pInst);
 	}
 
@@ -183,7 +183,7 @@ UIDamageFont* UIDamageFont::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIDamageFont");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIDamageFont");
 		SafeRelease(pInst);
 	}
 

@@ -102,7 +102,7 @@ MonsterWeapon04* MonsterWeapon04::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CMonsterWeapon04");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterWeapon04");
 		SafeRelease(pInstance);
 	}
 
@@ -115,7 +115,7 @@ GameObject* MonsterWeapon04::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CMonsterWeapon04");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterWeapon04");
 		SafeRelease(pInstance);
 	}
 

@@ -17,7 +17,8 @@
 /* 3. 사용 종료시에 엔진 기능 구현을 위해서 할당했던 모든 데이터를 삭제한다. Release_Engine*/
 /* 4. 엔진에서 갱신이 필요한 모든 객체를 한곳에 모아서 갱신해 준다. */
 
-BEGIN(Engine)
+namespace Engine
+{
 
 // forward declarations...
 class Level;
@@ -36,9 +37,9 @@ class Frustum;
 class UIManager;
 class SoundManager;
 
-class ENGINE_DLL GameInstance final : public Base
+class ENGINE_API GameInstance final : public Base
 {
-	DECLARE_SINGLETON(GameInstance)
+	DECLARE_SINGLETON_ACCESS(GameInstance)
 
 private:
 	GameInstance();
@@ -278,4 +279,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

@@ -140,7 +140,7 @@ TestModel* TestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTestModel");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTestModel");
 		SafeRelease(pInst);
 	}
 
@@ -153,7 +153,7 @@ GameObject* TestModel::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTestModel");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModel");
 		SafeRelease(pInst);
 	}
 

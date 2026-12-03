@@ -3,7 +3,8 @@
 #include "ClientDefines.h"
 #include "ContainerObject.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class TestPlayer final : public ContainerObject
 {
@@ -43,4 +44,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

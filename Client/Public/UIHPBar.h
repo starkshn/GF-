@@ -3,7 +3,8 @@
 #include "UIElement.h"
 #include "UIBG.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UIHPBar : public UIElement
 {
@@ -77,4 +78,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

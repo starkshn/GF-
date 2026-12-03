@@ -2,16 +2,15 @@
 #include "ClientDefines.h"
 #include "Level.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 class Transform;
 
-END
-
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class LevelBoss final : public Level
 {
@@ -55,4 +54,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

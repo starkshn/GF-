@@ -150,7 +150,7 @@ BackGround* BackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CBackGround");
+        SHOW_ERROR_MESSAGE("Failed to Created : CBackGround");
         SafeRelease(pInst);
     }
 
@@ -164,7 +164,7 @@ GameObject* BackGround::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CBackGround");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CBackGround");
         SafeRelease(pInst);
     }
 

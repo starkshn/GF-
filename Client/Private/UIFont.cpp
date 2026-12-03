@@ -238,7 +238,7 @@ UIFont* UIFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIFont");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIFont");
 		SafeRelease(pInst);
 	}
 
@@ -251,7 +251,7 @@ UIFont* UIFont::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIFont");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIFont");
 		SafeRelease(pInst);
 	}
 

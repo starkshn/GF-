@@ -3,7 +3,8 @@
 #include "MonsterWeaponBase.h"
 
 
-BEGIN(Client)
+namespace Client
+{
 
 class MonsterWeapon06 final : public MonsterWeaponBase
 {
@@ -30,4 +31,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

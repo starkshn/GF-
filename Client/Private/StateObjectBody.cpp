@@ -85,7 +85,7 @@ _int StateObjectBody::GetAnimationIndexByState(_uint iState, _uint iModelIndex)
     string strCurrentAnimationName = GetAnimationNameByState(iState);
     if (false == strcmp(strCurrentAnimationName.c_str(), "NONE"))
     {
-        MSG_BOX("GetModelAnimationIndexByState Error, 肋给等 iState 蔼");
+        SHOW_ERROR_MESSAGE("GetModelAnimationIndexByState Error, 肋给等 iState 蔼");
         return -1;
     }
     else 

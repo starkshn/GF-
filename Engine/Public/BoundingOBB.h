@@ -2,7 +2,8 @@
 #include "Bounding.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class BoundingOBB final : public Bounding
 {
@@ -52,4 +53,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

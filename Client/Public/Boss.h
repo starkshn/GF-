@@ -3,7 +3,8 @@
 #include "MonsterBase.h"
 #include "Meteor.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class BossRock;
 class Spawner;
@@ -112,4 +113,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

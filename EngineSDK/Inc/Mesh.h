@@ -4,7 +4,8 @@
 #include "Bone.h"
 #include "Shader.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Mesh final : public VIBuffer
 {
@@ -73,4 +74,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

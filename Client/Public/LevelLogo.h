@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Level.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class LevelLogo final : public Level
 {
@@ -23,4 +24,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

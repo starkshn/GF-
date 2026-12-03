@@ -29,19 +29,19 @@ HRESULT UIPanel::AddChild(UIElement* pUI, string strName, _float fSX, _float fSY
 {
 	if (showType != pUI->GetShowType())
 	{
-		MSG_BOX("CUIPanel::AddChild Error! Mismatch ShowType!");
+		SHOW_ERROR_MESSAGE("CUIPanel::AddChild Error! Mismatch ShowType!");
 		return E_FAIL;
 	}
 
 	if (!pUI)
 	{
-		MSG_BOX("CUIPanel::AddChild Error! pUI is nullptr!");
+		SHOW_ERROR_MESSAGE("CUIPanel::AddChild Error! pUI is nullptr!");
 		return E_FAIL;
 	}
 
 	if (GetChildUI(strName))
 	{
-		MSG_BOX("CUIPanel::AddChild Error! pUI is exist!");
+		SHOW_ERROR_MESSAGE("CUIPanel::AddChild Error! pUI is exist!");
 		return E_FAIL;
 	}
 

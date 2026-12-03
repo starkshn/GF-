@@ -142,7 +142,7 @@ TestModelBody* TestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CTestModelBody");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTestModelBody");
         SafeRelease(pInstance);
     }
 
@@ -155,7 +155,7 @@ GameObject* TestModelBody::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTestModelBody");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModelBody");
         SafeRelease(pInstance);
     }
 

@@ -66,7 +66,7 @@ LevelLoading* LevelLoading::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInst->Initialize(eNextLevelID)))
     {
-        MSG_BOX("Failed to Created : CLevel_Loading");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Loading");
         SafeRelease(pInst);
     }
 

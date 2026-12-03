@@ -3,9 +3,10 @@
 #include <deque>
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferTrail : public VIBuffer
+class ENGINE_API VIBufferTrail : public VIBuffer
 {
 public:
 	typedef struct
@@ -53,4 +54,4 @@ public:
 	virtual			void				Free() override;
 };
 
-END
+}

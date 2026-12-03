@@ -3,17 +3,17 @@
 #include "GameObject.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 class VIBufferTerrain;
 class Navigation;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Terrain final : public GameObject
 {
@@ -51,4 +51,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

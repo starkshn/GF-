@@ -59,7 +59,7 @@ Arrow* Arrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CArrow");
+		SHOW_ERROR_MESSAGE("Failed to Created : CArrow");
 		SafeRelease(pInstance);
 	}
 
@@ -72,7 +72,7 @@ GameObject* Arrow::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CArrow");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CArrow");
 		SafeRelease(pInstance);
 	}
 

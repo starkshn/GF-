@@ -1,12 +1,13 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 class GameObject;
 
-class ENGINE_DLL Component abstract : public Base
+class ENGINE_API Component abstract : public Base
 {
 protected:
 	Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -43,4 +44,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

@@ -115,7 +115,7 @@ ParticleMonsterDead* ParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11De
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleMonsterDead");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterDead");
         SafeRelease(pInstance);
     }
 
@@ -128,7 +128,7 @@ GameObject* ParticleMonsterDead::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleMonsterDead");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterDead");
         SafeRelease(pInstance);
     }
 

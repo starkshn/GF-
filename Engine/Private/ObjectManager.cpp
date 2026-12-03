@@ -250,7 +250,7 @@ ObjectManager* ObjectManager::Create(_uint iNumLevels)
 
     if (FAILED(pInst->Initialize(iNumLevels)))
     {
-        MSG_BOX("Failed to Created : CObject_Manager");
+        SHOW_ERROR_MESSAGE("Failed to Created : CObject_Manager");
         SafeRelease(pInst);
     }
 

@@ -724,7 +724,7 @@ BossBody* BossBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CBossBody");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBossBody");
 		SafeRelease(pInstance);
 	}
 
@@ -737,7 +737,7 @@ GameObject* BossBody::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CBossBody");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossBody");
 		SafeRelease(pInstance);
 	}
 

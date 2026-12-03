@@ -10,7 +10,7 @@
 
 class Converter final : public Engine::Base
 {
-	DECLARE_SINGLETON(Converter);
+	DECLARE_SINGLETON_ACCESS(Converter);
 
 private:
 	Converter();

@@ -153,7 +153,7 @@ Channel* Channel::Create(AI_CHANNEL_INFO CHInfo)
 
 	if (FAILED(pInstance->Initialize(CHInfo)))
 	{
-		MSG_BOX("Failed to Created : CChannel");
+		SHOW_ERROR_MESSAGE("Failed to Created : CChannel");
 		SafeRelease(pInstance);
 	}
 	return pInstance;
@@ -165,7 +165,7 @@ Channel* Channel::Create(const aiNodeAnim* pAIChannel, const Model* pModel)
 
 	if (FAILED(pInstance->Initialize(pAIChannel, pModel)))
 	{
-		MSG_BOX("Failed to Created : CChannel");
+		SHOW_ERROR_MESSAGE("Failed to Created : CChannel");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

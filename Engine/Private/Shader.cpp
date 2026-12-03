@@ -200,7 +200,7 @@ Shader* Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, con
 
     if (FAILED(pInstance->InitializePrototype(pShaderFilePath, pElements, iNumElements)))
     {
-        MSG_BOX("Failed to Created : CShader");
+        SHOW_ERROR_MESSAGE("Failed to Created : CShader");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -212,7 +212,7 @@ Component* Shader::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CShader");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CShader");
         SafeRelease(pInstance);
     }
 

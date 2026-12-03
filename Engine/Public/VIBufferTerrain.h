@@ -1,11 +1,12 @@
 #pragma once
 #include "VIBuffer.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class QuadTree;
 
-class ENGINE_DLL VIBufferTerrain final : public VIBuffer
+class ENGINE_API VIBufferTerrain final : public VIBuffer
 {
 private:
 	VIBufferTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -39,4 +40,4 @@ public:
 	virtual			void				Free() override;
 };
 
-END
+}

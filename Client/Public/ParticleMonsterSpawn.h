@@ -3,16 +3,16 @@
 #include "Particle.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferParticleRect;
 class Texture;
 class Shader;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 class ParticleMonsterSpawn : public Particle
 {
 private:
@@ -38,4 +38,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

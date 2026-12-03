@@ -136,7 +136,7 @@ TestModelWeapon* TestModelWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTestModelWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTestModelWeapon");
 		SafeRelease(pInstance);
 	}
 
@@ -149,7 +149,7 @@ GameObject* TestModelWeapon::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTestModelWeapon");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModelWeapon");
 		SafeRelease(pInstance);
 	}
 

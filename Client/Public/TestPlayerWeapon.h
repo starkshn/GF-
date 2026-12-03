@@ -5,14 +5,15 @@
 
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class TestPlayerWeapon final : public PartObject
 {
@@ -56,4 +57,4 @@ public:
 
 };
 
-END
+}

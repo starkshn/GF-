@@ -4,7 +4,8 @@
 // assimp에서는 뼈의 정보를 세가지 타입으로 제공한다.
 // aiNode, aiBone, aiAnimLoad
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Bone final : public Base
 {
@@ -44,4 +45,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

@@ -97,7 +97,7 @@ UIPlayerInfoBG* UIPlayerInfoBG::Create(ID3D11Device* pDevice, ID3D11DeviceContex
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIPlayerInfoBG");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerInfoBG");
 		SafeRelease(pInst);
 	}
 
@@ -110,7 +110,7 @@ UIPlayerInfoBG* UIPlayerInfoBG::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIPlayerInfoBG");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerInfoBG");
 		SafeRelease(pInst);
 	}
 

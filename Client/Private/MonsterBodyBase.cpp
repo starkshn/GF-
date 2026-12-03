@@ -67,7 +67,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::LOOP);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_CHASE)
     {
@@ -75,7 +75,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::LOOP);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_DEACTIVE)
     {
@@ -83,7 +83,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_ATTACK)
     {
@@ -95,7 +95,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_GETHIT)
     {
@@ -103,7 +103,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT)
     {
@@ -114,7 +114,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & MonsterBase::MONSTER_STATE::MS_ROLL_LEFT)
     {
@@ -125,7 +125,7 @@ void MonsterBodyBase::SetPlayAnimation(_uint iState)
         if (-1 != iCurAnimIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
 }
 

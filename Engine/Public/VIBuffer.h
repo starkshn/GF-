@@ -5,9 +5,10 @@
 // 여러 메쉬(사각형, 지형, 큐브)를 그려내기 위한 컴포넌트의 부모 클래슨
 // 메쉬를 구성하기 위해서는 정점, 인덱스가 필요하고 이를 저장한다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBuffer abstract : public Component
+class ENGINE_API VIBuffer abstract : public Component
 {
 protected:
 	// 외부에서 CVIBuffer의 생성을 막기 위해서 protected로 설정함.
@@ -54,4 +55,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

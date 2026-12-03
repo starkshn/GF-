@@ -97,7 +97,7 @@ UIPlayerTex* UIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CUIPlayerTex");
+		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerTex");
 		SafeRelease(pInst);
 	}
 
@@ -110,7 +110,7 @@ UIPlayerTex* UIPlayerTex::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CUIPlayerTex");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerTex");
 		SafeRelease(pInst);
 	}
 

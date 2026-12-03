@@ -141,7 +141,7 @@ VIBufferRect* VIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CVIBufferRect");
+		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferRect");
 		SafeRelease(pInstance);
 	}
 
@@ -154,7 +154,7 @@ Component* VIBufferRect::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CVIBufferRect");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferRect");
 		SafeRelease(pInstance);
 	}
 

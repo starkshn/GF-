@@ -6,7 +6,8 @@
 // 2. 현재 재생시간에 맞는 뼈의 상태 행렬을 만들어 낸다.
 // 3. 같은 이름을 가진 채널이 다수 존재할 수 있다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 class Bone;
@@ -44,4 +45,4 @@ public:
 
 };
 
-END
+}

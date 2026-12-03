@@ -1,7 +1,8 @@
 #pragma once
 #include "VIBuffer.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferCell final : public VIBuffer
 {
@@ -20,4 +21,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

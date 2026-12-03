@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class FontManager final : public Base
 {
@@ -31,4 +32,4 @@ public:
 
 };
 
-END
+}

@@ -4,15 +4,16 @@
 #include "Base.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 class GameInstance;
-END
-
+}
 #ifdef _DEBUG
 class RenderTargetPreview;
 #endif
 
-BEGIN(Client)
+namespace Client
+{
 
 class MainApp final : public Base
 {
@@ -59,4 +60,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -171,7 +171,7 @@ VIBufferParticleRect* VIBufferParticleRect::Create(ID3D11Device* pDevice, ID3D11
 
     if (FAILED(pInstance->InitializePrototype(ParticleDesc)))
     {
-        MSG_BOX("Failed to Created : CVIBufferParticleRect");
+        SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferParticleRect");
         SafeRelease(pInstance);
     }
 
@@ -184,7 +184,7 @@ Component* VIBufferParticleRect::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CVIBufferParticleRect");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferParticleRect");
         SafeRelease(pInstance);
     }
 

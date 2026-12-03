@@ -2,13 +2,14 @@
 #include "ClientDefines.h"
 #include "Projectile.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Model;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class BossRock final : public Projectile
 {
@@ -57,4 +58,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

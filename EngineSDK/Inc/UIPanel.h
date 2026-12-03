@@ -4,9 +4,10 @@
 #include "UIPanel.h"
 #include "UIElement.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIPanel : public UIParent
+class ENGINE_API UIPanel : public UIParent
 {
 protected:
 	UIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -43,4 +44,4 @@ public:
 	virtual	void				Free() override;
 };
 
-END
+}

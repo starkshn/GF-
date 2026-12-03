@@ -115,7 +115,7 @@ ParticleBossRockColDustLighting* ParticleBossRockColDustLighting::Create(ID3D11D
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleBossRockColDustLighting");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossRockColDustLighting");
         SafeRelease(pInstance);
     }
 
@@ -128,7 +128,7 @@ GameObject* ParticleBossRockColDustLighting::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleBossRockColDustLighting");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossRockColDustLighting");
         SafeRelease(pInstance);
     }
 

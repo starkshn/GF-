@@ -16,7 +16,7 @@
 #include "UITex.h"
 #include "Trigger.h"
 
-IMPLEMENT_SINGLETON(MonsterManager);
+DEFINE_SINGLETON_ACCESS(MonsterManager);
 
 
 MonsterManager::MonsterManager()
@@ -218,7 +218,7 @@ void MonsterManager::FindDeadMonster()
                     }
                     else
                     {
-                        MSG_BOX("FindDeadMonster Player nullptr");
+                        SHOW_ERROR_MESSAGE("FindDeadMonster Player nullptr");
                         return;
                     }
                 }
@@ -494,7 +494,7 @@ void MonsterManager::UpdateMiniMapDoor()
                         UIPanel* pPanel = gameInstance->GetPanelUI("UIMiniMapBG");
                         if (!pPanel)
                         {
-                            MSG_BOX("UpdateMiniMapDoor Error");
+                            SHOW_ERROR_MESSAGE("UpdateMiniMapDoor Error");
                         }
 
                         auto pCom = static_cast<Transform*>((*BreakIter)->GetComponent(TEXT("Com_Transform")));

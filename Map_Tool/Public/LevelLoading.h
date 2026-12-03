@@ -4,7 +4,8 @@
 #include "Level.h"
 
 
-BEGIN(Tool)
+namespace Tool
+{
 
 class Loader;
 
@@ -28,4 +29,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

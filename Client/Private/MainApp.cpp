@@ -316,7 +316,7 @@ MainApp* MainApp::Create()
     
     if (FAILED(pInst->Initialize()))
     {
-        MSG_BOX("Failed to Created : CMainApp");
+        SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
         SafeRelease(pInst);
     }
 

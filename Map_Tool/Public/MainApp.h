@@ -3,13 +3,14 @@
 #include "ToolDefines.h"
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class MainApp final : public Base
 {
@@ -35,4 +36,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

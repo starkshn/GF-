@@ -2,16 +2,16 @@
 #include "ClientDefines.h"
 #include "UIObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class VIBufferRect;
 class Texture;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class LoadingBar final : public UIObject
 {
@@ -43,4 +43,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

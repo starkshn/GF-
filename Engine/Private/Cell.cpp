@@ -189,7 +189,7 @@ Cell* Cell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _
 
 	if (FAILED(pInstance->Initialize(pPoints, iIndex)))
 	{
-		MSG_BOX("Failed to Created : CCell");
+		SHOW_ERROR_MESSAGE("Failed to Created : CCell");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

@@ -100,7 +100,7 @@ Picking* Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, H
 
     if (FAILED(pInstance->Initialize(hwnd)))
     {
-        MSG_BOX("Failed to Created : CPicking");
+        SHOW_ERROR_MESSAGE("Failed to Created : CPicking");
         SafeRelease(pInstance);
     }
 

@@ -5,14 +5,15 @@
 #include "EffectManager.h"
 #include "ParticleManager.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 class GameInstance;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Player;
 class Boss;
@@ -269,4 +270,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

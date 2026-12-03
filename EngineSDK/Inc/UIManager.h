@@ -5,9 +5,10 @@
 #include "UIParent.h"
 #include "UIPanel.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIManager : public Base
+class ENGINE_API UIManager : public Base
 {
 public:
 	UIManager();
@@ -71,4 +72,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

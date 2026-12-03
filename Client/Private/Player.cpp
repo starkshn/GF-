@@ -110,7 +110,7 @@ void Player::Update(_float fTimeDelta)
             auto pSkillMid = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
             if (!pSkillMid)
             {
-                MSG_BOX("CPlayer::KeySkillMid Error nullptr");
+                SHOW_ERROR_MESSAGE("CPlayer::KeySkillMid Error nullptr");
                 return;
             }
 
@@ -242,7 +242,7 @@ void Player::InitGunUI()
     _int iBullet = curMagCnt[iModelIdx];
     if (curMagCnt[iModelIdx] < 0)
     {
-        MSG_BOX("CurMag Can't Neg");
+        SHOW_ERROR_MESSAGE("CurMag Can't Neg");
     }
 
     static string strBulletFonts[6] =
@@ -920,7 +920,7 @@ void Player::KeySkillMid(_float fTimeDelta)
             auto pSkillMid = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
             if (!pSkillMid)
             {
-                MSG_BOX("CPlayer::KeySkillMid Error nullptr");
+                SHOW_ERROR_MESSAGE("CPlayer::KeySkillMid Error nullptr");
                 return;
             }
 
@@ -1148,7 +1148,7 @@ void Player::UpdateUIGunFire()
 
     if (curMagCnt[iModelIdx] < 0)
     {
-        MSG_BOX("CurMag Can't Neg");
+        SHOW_ERROR_MESSAGE("CurMag Can't Neg");
     }
 
     static string strBulletFonts[6] =
@@ -1203,7 +1203,7 @@ void Player::UpdateUIReload()
 
         if (0 >= magCnt[iCurModelIdx] && iCurModelIdx > 0)
         {
-            MSG_BOX("Bullet Cnt : 0");
+            SHOW_ERROR_MESSAGE("Bullet Cnt : 0");
         }
 
         if (magCnt[iCurModelIdx] >= iFillMagCnt)
@@ -1541,7 +1541,7 @@ Player* Player::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CPlayer");
+        SHOW_ERROR_MESSAGE("Failed to Created : CPlayer");
         SafeRelease(pInstance);
     }
 
@@ -1554,7 +1554,7 @@ GameObject* Player::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CPlayer");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayer");
         SafeRelease(pInstance);
     }
 

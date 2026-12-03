@@ -68,7 +68,7 @@ _uint Model::GetBoneIndex(const _char* pBoneName) const
 
     if (iter == bones.end())
     {
-        MSG_BOX("없어");
+        SHOW_ERROR_MESSAGE("없어");
     }
 
     return iBoneIndex;
@@ -120,7 +120,7 @@ void Model::SetAnimationName(_uint iAnimIndex, string strName)
 {
     if (iAnimIndex >= animations.size())
     {
-        MSG_BOX("Anim Index가 범위를 벗어남");
+        SHOW_ERROR_MESSAGE("Anim Index가 범위를 벗어남");
         return;
     }
 
@@ -1035,7 +1035,7 @@ Model* Model::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE 
 
     if (FAILED(pInstance->InitializePrototype(eModelType, pModelFilePath, PreTransformMatrix, UselessAnimIndex, bIsPlayer, bReadFromFile, bReverseLoad, strName)))
     {
-        MSG_BOX("Failed to Created : CModel");
+        SHOW_ERROR_MESSAGE("Failed to Created : CModel");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -1048,7 +1048,7 @@ Component* Model::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CModel");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CModel");
         SafeRelease(pInstance);
     }
 

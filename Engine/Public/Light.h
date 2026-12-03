@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class VIBufferRect;
@@ -42,4 +43,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

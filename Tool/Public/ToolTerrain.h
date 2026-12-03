@@ -2,15 +2,16 @@
 #include "GameObject.h"
 #include "ToolDefines.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 class VIBufferTerrain;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ToolTerrain final : public GameObject
 {
@@ -45,4 +46,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

@@ -122,7 +122,7 @@ void UIParent::UpdatePerspectiveMatrix()
 
 	if (!uiOwner)
 	{
-		MSG_BOX("UI Owner is nullptr");
+		SHOW_ERROR_MESSAGE("UI Owner is nullptr");
 		return;
 	}
 	

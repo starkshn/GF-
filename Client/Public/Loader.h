@@ -5,13 +5,14 @@
 // 서브 스레드를 생성한다.
 // 다음 레벨에 필요한 자원을 로드하는 역할
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Loader final : public Base
 {
@@ -98,4 +99,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -100,7 +100,7 @@ BossEye* BossEye::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CBossEye");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBossEye");
 		SafeRelease(pInstance);
 	}
 
@@ -113,7 +113,7 @@ GameObject* BossEye::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CBossEye");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossEye");
 		SafeRelease(pInstance);
 	}
 

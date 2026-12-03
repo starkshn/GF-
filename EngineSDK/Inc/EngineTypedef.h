@@ -1,5 +1,4 @@
-#ifndef Engine_Typedef_h__
-#define Engine_Typedef_h__
+#pragma once
 
 namespace Engine
 {
@@ -40,4 +39,3 @@ namespace Engine
 	typedef		FXMMATRIX					_fmatrix;
 }
 
-#endif // Engine_Typedef_h__

@@ -2,13 +2,14 @@
 #include "Component.h"
 #include "Animation.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Mesh;
 class Shader;
 class Bone;
 
-class ENGINE_DLL Model final : public Component
+class ENGINE_API Model final : public Component
 {
 public:
 	enum TYPE { TYPE_NONANIM, TYPE_ANIM, TYPE_END, };
@@ -150,4 +151,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

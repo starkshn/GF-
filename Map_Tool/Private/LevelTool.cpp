@@ -1259,14 +1259,14 @@ void LevelTool::RenderAnimTool()
 
 				if (ANIM_END == saveAnimNameType)
 				{
-					MSG_BOX("애니매이션 타입 설정해라...");
+					SHOW_ERROR_MESSAGE("애니매이션 타입 설정해라...");
 				}
 				else
 				{
 					if (FAILED(OpenKeyFrameDialog(saveAnimNameType)))
-						MSG_BOX(".Anim저장 실패");
+						SHOW_ERROR_MESSAGE(".Anim저장 실패");
 					else
-						MSG_BOX(".Anim저장 굿");
+						SHOW_ERROR_MESSAGE(".Anim저장 굿");
 				}
 					
 			}
@@ -2364,7 +2364,7 @@ void LevelTool::SaveCurrentSpawnTriggerInfo()
 	ofstream OutFile("../Bin/DataFiles/SpawnTrigger.dat", ios::out | ios_base::binary);
 	if (!OutFile.is_open())
 	{
-		MSG_BOX("SaveCurrentSpawnTriggerInfo Error!");
+		SHOW_ERROR_MESSAGE("SaveCurrentSpawnTriggerInfo Error!");
 		return;
 	}
 
@@ -2375,7 +2375,7 @@ void LevelTool::SaveCurrentSpawnTriggerInfo()
 	}
 	else
 	{
-		MSG_BOX("SaveCurrentSpawnTriggerInfo CSpawnTrigger Error!");
+		SHOW_ERROR_MESSAGE("SaveCurrentSpawnTriggerInfo CSpawnTrigger Error!");
 		return;
 	}
 
@@ -2436,7 +2436,7 @@ void LevelTool::SaveMoveEndPosInfo()
 	ofstream OutFile("../Bin/DataFiles/InterMove.dat", ios::out | ios_base::binary);
 	if (!OutFile.is_open())
 	{
-		MSG_BOX("Save Current InterMove Error!");
+		SHOW_ERROR_MESSAGE("Save Current InterMove Error!");
 		return;
 	}
 
@@ -2447,7 +2447,7 @@ void LevelTool::SaveMoveEndPosInfo()
 	}
 	else
 	{
-		MSG_BOX("Save Current InterMove Error!");
+		SHOW_ERROR_MESSAGE("Save Current InterMove Error!");
 		return;
 	}
 
@@ -2507,7 +2507,7 @@ LevelTool* LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 	if (FAILED(pInst->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CLevel_Tool");
+		SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Tool");
 		SafeRelease(pInst);
 	}
 

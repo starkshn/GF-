@@ -234,7 +234,7 @@ void Monster03::CheckTrailAlertPoint()
         {
             if (FAILED(pWeapon->FireProjectile(MonsterWeaponBase::MPT_01)))
             {
-                MSG_BOX("CMonster03::CheckTrailAlertPoint Fire Projectile Error!");
+                SHOW_ERROR_MESSAGE("CMonster03::CheckTrailAlertPoint Fire Projectile Error!");
             }
         }
 
@@ -248,7 +248,7 @@ Monster03* Monster03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CMonster03");
+        SHOW_ERROR_MESSAGE("Failed to Created : CMonster03");
         SafeRelease(pInstance);
     }
 
@@ -261,7 +261,7 @@ GameObject* Monster03::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CMonster03");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster03");
         SafeRelease(pInstance);
     }
 

@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class VIBufferCell;
 
@@ -60,4 +61,4 @@ public:
 
 };
 
-END
+}

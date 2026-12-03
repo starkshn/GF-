@@ -125,7 +125,7 @@ BoundingAABB* BoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
-		MSG_BOX("Failed to Created : CBoundingAABB");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBoundingAABB");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

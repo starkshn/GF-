@@ -146,7 +146,7 @@ BoundingOBB* BoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
-		MSG_BOX("Failed to Created : CBoundingOBB");
+		SHOW_ERROR_MESSAGE("Failed to Created : CBoundingOBB");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

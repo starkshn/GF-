@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "MonsterWeaponBase.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class BossWeapon final : public MonsterWeaponBase
 {
@@ -37,4 +38,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

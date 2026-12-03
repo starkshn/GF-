@@ -96,7 +96,7 @@ TestPanel* TestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CTestPanel");
+		SHOW_ERROR_MESSAGE("Failed to Created : CTestPanel");
 		SafeRelease(pInst);
 	}
 
@@ -109,7 +109,7 @@ TestPanel* TestPanel::Clone(void* pArg)
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CTestPanel");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestPanel");
 		SafeRelease(pInst);
 	}
 

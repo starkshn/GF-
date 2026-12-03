@@ -4,9 +4,10 @@
 // 클라에서 만든 UI용 객체들의 부모가 되는 클래스이다.
 // 직교 투영을 위한 데이터와 기능을 가지고 있다.
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIObject abstract : public GameObject
+class ENGINE_API UIObject abstract : public GameObject
 {
 public:
 	typedef struct ui_desc : GameObject::GAMEOBJECT_DESC
@@ -37,4 +38,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

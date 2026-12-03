@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIElement.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UIPlayerTex final : public UIElement
 {
@@ -30,4 +31,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

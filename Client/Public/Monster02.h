@@ -3,13 +3,14 @@
 #include "MonsterBase.h"
 #include "MonsterBody02.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Monster02 final : public MonsterBase
 {
@@ -54,4 +55,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

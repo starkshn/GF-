@@ -3,13 +3,14 @@
 #include "PartObject.h"
 #include "Model.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class StateObjectContainer;
 
@@ -108,4 +109,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

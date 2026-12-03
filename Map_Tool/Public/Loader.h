@@ -10,13 +10,14 @@
 
 // 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class Loader final : public Engine::Base
 {
@@ -78,4 +79,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

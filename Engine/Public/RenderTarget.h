@@ -1,7 +1,8 @@
 #pragma once
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class VIBufferRect;
@@ -58,4 +59,4 @@ public:
 	
 };
 
-END
+}

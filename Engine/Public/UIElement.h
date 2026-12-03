@@ -2,9 +2,10 @@
 #include "EngineDefines.h"
 #include "UIParent.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL UIElement : public UIParent
+class ENGINE_API UIElement : public UIParent
 {
 
 
@@ -25,4 +26,4 @@ public:
 	virtual	void				Free() override;
 };
 
-END
+}

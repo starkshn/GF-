@@ -1,11 +1,12 @@
 #pragma once
 #include "Transform.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-class ENGINE_DLL GameObject abstract : public Base
+class ENGINE_API GameObject abstract : public Base
 {
 public:
 	typedef struct GameObjDesc : public Transform::TRANSFORM_DESC
@@ -100,4 +101,4 @@ public:
 	virtual void						Free() override;
 };
 
-END
+}

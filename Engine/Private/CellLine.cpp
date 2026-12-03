@@ -87,7 +87,7 @@ CellLine* CellLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CCellLine");
+        SHOW_ERROR_MESSAGE("Failed to Created : CCellLine");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -99,7 +99,7 @@ GameObject* CellLine::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CCellLine");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CCellLine");
         SafeRelease(pInstance);
     }
 

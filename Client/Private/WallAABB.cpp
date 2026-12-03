@@ -364,7 +364,7 @@ WallAABB* WallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CWallAABB");
+        SHOW_ERROR_MESSAGE("Failed to Created : CWallAABB");
         SafeRelease(pInstance);
     }
 
@@ -377,7 +377,7 @@ GameObject* WallAABB::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CWallAABB");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CWallAABB");
         SafeRelease(pInstance);
     }
 

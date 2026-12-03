@@ -133,7 +133,7 @@ DebugCamera* DebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CDebugCamera");
+		SHOW_ERROR_MESSAGE("Failed to Created : CDebugCamera");
 		SafeRelease(pInstance);
 	}
 
@@ -146,7 +146,7 @@ GameObject* DebugCamera::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
-		MSG_BOX("Failed to Cloned : CDebugCamera");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CDebugCamera");
 		SafeRelease(pInstance);
 	}
 

@@ -2,14 +2,14 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Collider;
 
-END
-
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class AABB final : public GameObject
 {
@@ -39,4 +39,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

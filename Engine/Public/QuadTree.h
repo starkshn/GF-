@@ -2,7 +2,8 @@
 #include "Base.h"
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
@@ -37,4 +38,4 @@ public:
 	virtual void Free() override;
 };
 
-END
+}

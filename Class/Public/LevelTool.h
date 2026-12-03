@@ -10,7 +10,8 @@
 #include "GameObject.h"
 #include "CellLine.h"
 
-BEGIN(Tool)
+namespace Tool
+{
 
 class TempWater;
 class Base;
@@ -51,4 +52,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

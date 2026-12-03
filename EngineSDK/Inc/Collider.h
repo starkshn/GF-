@@ -6,11 +6,12 @@
 // Sphere, AABB, OBB
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Bounding;
 
-class ENGINE_DLL Collider final : public Component
+class ENGINE_API Collider final : public Component
 {
 public:
 	enum COLLIDER_TYPE {TYPE_SPHERE, TYPE_AABB, TYPE_OBB, TYPE_END};
@@ -81,4 +82,4 @@ public:
 	virtual void							Free() override;
 };
 
-END
+}

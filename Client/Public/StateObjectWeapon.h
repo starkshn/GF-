@@ -4,15 +4,16 @@
 #include "Effect.h"
 #include "EffectTrail.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class Collider;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class StateObjectContainer;
 
@@ -71,4 +72,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

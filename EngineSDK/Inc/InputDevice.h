@@ -1,9 +1,9 @@
-#ifndef InputDev_h__
-#define InputDev_h__
+#pragma once
 
 #include "Base.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 enum class KEY_STATE
 {
@@ -84,19 +84,19 @@ struct tKeyInfo
 
 
 // KeyMgr
-#define KEY_CHECK(key, state)   Engine::Get_KeyState(key) == state
-#define KEY_PRESSING(key)       KEY_CHECK(key, KEY_STATE::PRESSING)
-#define KEY_DOWN(key)           KEY_CHECK(key, KEY_STATE::DOWN)
-#define KEY_UP(key)				KEY_CHECK(key, KEY_STATE::UP)
-#define KEY_NONE(key)           KEY_CHECK(key, KEY_STATE::NONE)
+#define IS_KEY_STATE(key, state)   Engine::Get_KeyState(key) == state
+#define IS_KEY_HOLD(key)       IS_KEY_STATE(key, KEY_STATE::PRESSING)
+#define IS_KEY_PRESSED(key)           IS_KEY_STATE(key, KEY_STATE::DOWN)
+#define IS_KEY_RELEASED(key)				IS_KEY_STATE(key, KEY_STATE::UP)
+#define IS_KEY_NONE(key)           IS_KEY_STATE(key, KEY_STATE::NONE)
 
-#define MOUSE_CHECK(key, state)	Engine::Get_MouseKeyState(key) == state
-#define MOUSE_PRESSING(key)		MOUSE_CHECK(key, KEY_STATE::PRESSING)
-#define MOUSE_DOWN(key)			MOUSE_CHECK(key, KEY_STATE::DOWN)
-#define MOUSE_UP(key)			MOUSE_CHECK(key, KEY_STATE::UP)
-#define MOUSE_NONE(key)			MOUSE_CHECK(key, KEY_STATE::NONE)
+#define IS_MOUSE_BUTTON_STATE(key, state)	Engine::Get_MouseKeyState(key) == state
+#define IS_MOUSE_BUTTON_HOLD(key)		IS_MOUSE_BUTTON_STATE(key, KEY_STATE::PRESSING)
+#define IS_MOUSE_BUTTON_PRESSED(key)			IS_MOUSE_BUTTON_STATE(key, KEY_STATE::DOWN)
+#define IS_MOUSE_BUTTON_RELEASED(key)			IS_MOUSE_BUTTON_STATE(key, KEY_STATE::UP)
+#define IS_MOUSE_BUTTON_NONE(key)			IS_MOUSE_BUTTON_STATE(key, KEY_STATE::NONE)
 
-#define MOUSE_MOVE(key)			Engine::Get_DIMouseMove(key)
+#define GET_MOUSE_DELTA(key)			Engine::Get_DIMouseMove(key)
 
 class InputDevice : public Base
 {
@@ -160,5 +160,4 @@ public:
 	virtual void			Free(void);
 
 };
-END
-#endif // InputDev_h__
+}

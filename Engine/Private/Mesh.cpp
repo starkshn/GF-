@@ -500,7 +500,7 @@ Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::
 
 	if (FAILED(pInstance->InitializePrototype(eModelType, pModel, pAIMesh, PreTransformMatrix)))
 	{
-		MSG_BOX("Failed to Created : CMesh");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
 		SafeRelease(pInstance);
 	}
 	return pInstance;
@@ -512,7 +512,7 @@ Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const c
 
 	if (FAILED(pInstance->InitializePrototype(pMeshName, iMeshMaterialIndex, vecVtxInfos, vecIndixesInfo)))
 	{
-		MSG_BOX("Failed to Created : CMesh");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
 		SafeRelease(pInstance);
 	}
 	return pInstance;
@@ -525,7 +525,7 @@ Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatri
 
 	if (FAILED(pInstance->InitializePrototype(PreTransformMatrix, AnimMeshInfo, vecVtxAnimMesh, vecAnimMeshIndex, vecBoneIndexOffsetMatrix)))
 	{
-		MSG_BOX("Failed to Created : CMesh");
+		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

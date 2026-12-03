@@ -101,7 +101,7 @@ ParticleSnow* ParticleSnow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleSnow");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleSnow");
         SafeRelease(pInstance);
     }
 
@@ -114,7 +114,7 @@ GameObject* ParticleSnow::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleSnow");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleSnow");
         SafeRelease(pInstance);
     }
 

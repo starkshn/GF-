@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Bullet.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class PlayerBullet final : public Bullet
 {
@@ -32,4 +33,4 @@ public:
 	virtual	void			Free() override;
 };
 
-END
+}

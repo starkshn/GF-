@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Trigger.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class Spawner;
 
@@ -45,4 +46,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

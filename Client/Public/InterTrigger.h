@@ -3,7 +3,8 @@
 #include "Trigger.h"
 
 
-BEGIN(Client)
+namespace Client
+{
 
 class InterTrigger : public Trigger
 {
@@ -46,4 +47,4 @@ public:
 	
 };
 
-END
+}

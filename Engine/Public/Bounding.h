@@ -6,7 +6,8 @@
 //	1. 각 충돌체 클래스들의 부모 클래스다.
 //	2. 원랜 구조체를 쓰면되는 구조체의 부모 구조체가 없더라.
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Bounding abstract : public Base
 {
@@ -46,4 +47,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

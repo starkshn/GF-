@@ -41,7 +41,7 @@ Engine::Timer* Engine::Timer::Create(void)
 
 	if (FAILED(pInstance->Ready_Timer()))
 	{
-		MSG_BOX("Failed To Created : CTimer");
+		SHOW_ERROR_MESSAGE("Failed To Created : CTimer");
 		SafeRelease(pInstance);
 	}
 	return pInstance;

@@ -1,9 +1,10 @@
 #pragma once
 #include "VIBuffer.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL VIBufferParticleInstance abstract : public VIBuffer
+class ENGINE_API VIBufferParticleInstance abstract : public VIBuffer
 {
 public:
 	typedef struct particle_desc
@@ -67,4 +68,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

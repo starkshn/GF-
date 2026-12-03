@@ -2,15 +2,16 @@
 #include "ToolDefines.h"
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class ColBoundingBox;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class Monster07 final : public GameObject
 {
@@ -42,4 +43,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

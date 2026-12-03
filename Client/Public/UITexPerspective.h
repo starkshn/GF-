@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIElement.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class UITexPerspective final : public UIElement
 {
@@ -46,4 +47,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

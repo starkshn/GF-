@@ -21,7 +21,7 @@ HRESULT SoundManager::Ready_SoundMgr()
 
 	if (FAILED(LoadSoundFile()))
 	{
-		MSG_BOX("Load Sound File Failed");
+		SHOW_ERROR_MESSAGE("Load Sound File Failed");
 		return E_FAIL;
 	}
 	id = SOUND_EFFECT0;
@@ -258,7 +258,7 @@ SoundManager* SoundManager::Create()
 
 	if (FAILED(pInstance->Ready_SoundMgr()))
 	{
-		MSG_BOX("Failed to Created : CSoundManager");
+		SHOW_ERROR_MESSAGE("Failed to Created : CSoundManager");
 		SafeRelease(pInstance);
 	}
 

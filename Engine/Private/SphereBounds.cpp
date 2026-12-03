@@ -99,7 +99,7 @@ SphereBounds* SphereBounds::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->Initialize(pBoundDesc)))
     {
-        MSG_BOX("Failed to Created : CBoundingSphere");
+        SHOW_ERROR_MESSAGE("Failed to Created : CBoundingSphere");
         SafeRelease(pInstance);
     }
     return pInstance;

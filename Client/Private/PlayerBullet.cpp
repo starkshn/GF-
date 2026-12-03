@@ -88,7 +88,7 @@ PlayerBullet* PlayerBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
-		MSG_BOX("Failed to Created : CPlayerBullet");
+		SHOW_ERROR_MESSAGE("Failed to Created : CPlayerBullet");
 		SafeRelease(pInstance);
 	}
 
@@ -101,7 +101,7 @@ GameObject* PlayerBullet::Clone(void* pArg)
 
 	if (FAILED(pInstance->Initialize(pArg)))	
 	{
-		MSG_BOX("Failed to Cloned : CPlayerBullet");
+		SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayerBullet");
 		SafeRelease(pInstance);
 	}
 

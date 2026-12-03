@@ -9,12 +9,13 @@
 // - 월드행렬을 정점에게 적용할 수 있도록 shader로 월드행렬을 던지는 기능을 수행한다.
 
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Navigation;
 
-class ENGINE_DLL Transform final : public Component
+class ENGINE_API Transform final : public Component
 {
 public:
 	enum STATE {STATE_RIGHT, STATE_UP, STATE_LOOK, STATE_POS, STATE_END, };
@@ -102,4 +103,4 @@ public:
 	
 };
 
-END
+}

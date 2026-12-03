@@ -131,7 +131,7 @@ void Projectile::CheckColPlayer()
                 }
                 else
                 {
-                    MSG_BOX("CProjectile::CheckColPlayer CPlayer Is NULL Error!!!");
+                    SHOW_ERROR_MESSAGE("CProjectile::CheckColPlayer CPlayer Is NULL Error!!!");
                 }
             }
         }

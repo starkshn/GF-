@@ -137,7 +137,7 @@ EffectHit1004* EffectHit1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectHit1004");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectHit1004");
         SafeRelease(pInstance);
     }
 
@@ -150,7 +150,7 @@ GameObject* EffectHit1004::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectHit1004");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectHit1004");
         SafeRelease(pInstance);
     }
 

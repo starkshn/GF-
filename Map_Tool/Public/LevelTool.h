@@ -10,7 +10,8 @@
 #include "CellLine.h"
 #include "ToolStage01.h"
 
-BEGIN(Tool)
+namespace Tool
+{
 
 class TempWater;
 class Base;
@@ -400,4 +401,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

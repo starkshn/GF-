@@ -104,7 +104,7 @@ QuadTree* QuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 
 	if (FAILED(pInstance->Initialize(iLT, iRT, iRB, iLB)))
 	{
-		MSG_BOX("Failed to Created : CQuadTree");
+		SHOW_ERROR_MESSAGE("Failed to Created : CQuadTree");
 		SafeRelease(pInstance);
 	}
 

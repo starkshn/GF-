@@ -129,7 +129,7 @@ EffectBossRockAlertFinal* EffectBossRockAlertFinal::Create(ID3D11Device* pDevice
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectBossRockAlertFinal");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectBossRockAlertFinal");
         SafeRelease(pInstance);
     }
 
@@ -142,7 +142,7 @@ GameObject* EffectBossRockAlertFinal::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectBossRockAlertFinal");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectBossRockAlertFinal");
         SafeRelease(pInstance);
     }
 

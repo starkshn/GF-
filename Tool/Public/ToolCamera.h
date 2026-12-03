@@ -2,13 +2,14 @@
 #include "GameObject.h"
 #include "Transform.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ToolCamera final : public GameObject
 {
@@ -43,4 +44,4 @@ public:
 	virtual void			Free() override;
 };
 
-END
+}

@@ -5,7 +5,7 @@
 #include "PlayerBullet.h"
 #include "StateObjectWeapon.h"
 
-IMPLEMENT_SINGLETON(EffectManager);
+DEFINE_SINGLETON_ACCESS(EffectManager);
 
 
 EffectManager::EffectManager()

@@ -126,7 +126,7 @@ RenderTarget* RenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
 	if (FAILED(pInstance->Initialize(iWidth, iHeight, ePixelFormat, vClearColor)))
 	{
-		MSG_BOX("Failed to Created : CRenderTarget");
+		SHOW_ERROR_MESSAGE("Failed to Created : CRenderTarget");
 		SafeRelease(pInstance);
 	}
 

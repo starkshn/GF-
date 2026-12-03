@@ -3,15 +3,16 @@
 #include "PartObject.h"
 #include "Model.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Model;
 class Collider;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class ToolPlayerWeapon final : public PartObject
 {
@@ -56,4 +57,4 @@ public:
 	virtual void					Free() override;
 };
 
-END
+}

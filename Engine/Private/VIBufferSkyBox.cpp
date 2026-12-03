@@ -135,7 +135,7 @@ VIBufferSkyBox* VIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContex
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CVIBufferSkyBox");
+        SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferSkyBox");
         SafeRelease(pInstance);
     }
 
@@ -148,7 +148,7 @@ Component* VIBufferSkyBox::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CVIBufferSkyBox");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferSkyBox");
         SafeRelease(pInstance);
     }
 

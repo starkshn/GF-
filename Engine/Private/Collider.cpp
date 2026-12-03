@@ -222,7 +222,7 @@ Collider* Collider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext,
 
     if (FAILED(pInstance->InitializePrototype(eType)))
     {
-        MSG_BOX("Failed to Created : CCollider");
+        SHOW_ERROR_MESSAGE("Failed to Created : CCollider");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -234,7 +234,7 @@ Component* Collider::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CCollider");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CCollider");
         SafeRelease(pInstance);
     }
 

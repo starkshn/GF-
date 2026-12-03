@@ -1,5 +1,4 @@
-#ifndef Engine_Struct_h__
-#define Engine_Struct_h__
+#pragma once
 
 #include "EngineTypedef.h"
 
@@ -45,7 +44,7 @@ namespace Engine
 	} MATERIAL_DESC;
 
 	
-	typedef struct ENGINE_DLL vtx_pos
+	typedef struct ENGINE_API vtx_pos
 	{
 		XMFLOAT3	vPosition;
 
@@ -57,7 +56,7 @@ namespace Engine
 
 
 	
-	typedef struct ENGINE_DLL hit_result
+	typedef struct ENGINE_API hit_result
 	{
 
 		XMFLOAT3		vHitPos;
@@ -67,7 +66,7 @@ namespace Engine
 	}	HIT_RESULT;
 
 
-	typedef struct ENGINE_DLL spawn_info
+	typedef struct ENGINE_API spawn_info
 	{
 
 		SPAWN_MONSTER_TYPE	eType;
@@ -78,7 +77,7 @@ namespace Engine
 
 
 
-	typedef struct ENGINE_DLL vtxposcolor
+	typedef struct ENGINE_API vtxposcolor
 	{
 		XMFLOAT3	vPosition;
 		XMFLOAT3	vColor;
@@ -88,7 +87,7 @@ namespace Engine
 	}	VTX_POSCOLOR;
 
 
-	typedef struct ENGINE_DLL vtxpostex
+	typedef struct ENGINE_API vtxpostex
 	{
 		XMFLOAT3	vPosition;
 		XMFLOAT2	vTexcoord;
@@ -99,7 +98,7 @@ namespace Engine
 
 
 
-	typedef struct ENGINE_DLL vtxpostextime
+	typedef struct ENGINE_API vtxpostextime
 	{
 		XMFLOAT3	vPosition;
 		XMFLOAT2	vTexcoord;
@@ -110,7 +109,7 @@ namespace Engine
 	}	VTX_POSTEX_TIME;
 
 
-	typedef struct ENGINE_DLL vtxnortex
+	typedef struct ENGINE_API vtxnortex
 	{
 		XMFLOAT3		vPosition;
 		XMFLOAT3		vNormal;
@@ -121,7 +120,7 @@ namespace Engine
 
 	}	VTX_NORTEX;
 
-	typedef struct ENGINE_DLL vtxcube
+	typedef struct ENGINE_API vtxcube
 	{
 		XMFLOAT3		vPosition;
 		XMFLOAT3		vTexcoord;
@@ -130,7 +129,7 @@ namespace Engine
 		static const D3D11_INPUT_ELEMENT_DESC		Elements[2];
 	}VTXCUBE;
 
-	typedef struct ENGINE_DLL vtxmesh
+	typedef struct ENGINE_API vtxmesh
 	{
 		XMFLOAT3		vPosition;
 		XMFLOAT3		vNormal;
@@ -143,7 +142,7 @@ namespace Engine
 	}	VTX_MESH;
 
 
-	typedef struct ENGINE_DLL vtxanimmesh
+	typedef struct ENGINE_API vtxanimmesh
 	{
 		XMFLOAT3		vPosition;
 		XMFLOAT3		vNormal;
@@ -156,7 +155,7 @@ namespace Engine
 	}	VTX_ANIMMESH;
 
 
-	typedef struct ENGINE_DLL keyframe
+	typedef struct ENGINE_API keyframe
 	{
 		XMFLOAT3	vScale;
 		XMFLOAT4	vRotation;
@@ -167,7 +166,7 @@ namespace Engine
 
 
 
-	typedef struct ENGINE_DLL AI_NON_ANIM_INFO
+	typedef struct ENGINE_API AI_NON_ANIM_INFO
 	{
 		_float3 vPosition;
 		_float3 vNormal;
@@ -176,7 +175,7 @@ namespace Engine
 	} AI_NONANIM_VTX;
 
 
-	typedef struct ENGINE_DLL ai_nonanim_indices
+	typedef struct ENGINE_API ai_nonanim_indices
 	{
 		_int iIndex0;
 		_int iIndex1;
@@ -184,7 +183,7 @@ namespace Engine
 	} AI_NONANIM_INDEX;
 
 
-	typedef struct ENGINE_DLL ai_bone_info
+	typedef struct ENGINE_API ai_bone_info
 	{
 		_int iParentIndex;
 		_int iNumChild;
@@ -196,7 +195,7 @@ namespace Engine
 	} AI_BONE_INFO;
 
 
-	typedef struct ENGINE_DLL ai_anim_info
+	typedef struct ENGINE_API ai_anim_info
 	{
 		_int iLenAnimName;
 		_char szAnimName[MAX_PATH];
@@ -207,7 +206,7 @@ namespace Engine
 	} AI_ANIMATION_INFO;
 
 
-	typedef struct ENGINE_DLL ai_anim_vtx_info
+	typedef struct ENGINE_API ai_anim_vtx_info
 	{
 		_int iLenAnimMeshName;
 		_char szAnimMeshName[MAX_PATH];
@@ -217,7 +216,7 @@ namespace Engine
 		_int iNumBones;
 	} AI_ANIM_MESH_INFO;
 	
-	typedef struct ENGINE_DLL ai_channel_info
+	typedef struct ENGINE_API ai_channel_info
 	{
 		_int		iLenChannelName;
 		_char		szChannelName[MAX_PATH];
@@ -227,7 +226,7 @@ namespace Engine
 	} AI_CHANNEL_INFO;
 
 
-	typedef struct ENGINE_DLL ai_bone_index_offsetmatrix
+	typedef struct ENGINE_API ai_bone_index_offsetmatrix
 	{
 		_int		iBoneIndex;
 		_float4x4	OffsetMatrix;
@@ -235,7 +234,7 @@ namespace Engine
 	} AI_BONEINDEX_OFFSETMATRX;
 
 
-	typedef struct ENGINE_DLL vtxinstance
+	typedef struct ENGINE_API vtxinstance
 	{
 
 		XMFLOAT4 vRight;
@@ -247,7 +246,7 @@ namespace Engine
 	} VTX_INSTANCE;
 
 	
-	typedef struct ENGINE_DLL vtx_rect_instance
+	typedef struct ENGINE_API vtx_rect_instance
 	{
 
 		static const unsigned int iNumElements = 7;
@@ -256,7 +255,7 @@ namespace Engine
 	} VTX_RECT_INSTANCE;
 
 
-	typedef struct ENGINE_DLL vtx_point
+	typedef struct ENGINE_API vtx_point
 	{
 
 		XMFLOAT3		vPosition;
@@ -264,7 +263,7 @@ namespace Engine
 
 	} VTX_POINT;
 
-	typedef struct ENGINE_DLL vtx_point_instance
+	typedef struct ENGINE_API vtx_point_instance
 	{
 
 		static const unsigned int					iNumElements = { 7 };
@@ -275,4 +274,3 @@ namespace Engine
 }
 
 
-#endif // Engine_Struct_h__

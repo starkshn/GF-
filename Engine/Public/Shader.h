@@ -2,9 +2,10 @@
 #include "Component.h"
 #include "ShaderPass.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
-class ENGINE_DLL Shader final : public Component
+class ENGINE_API Shader final : public Component
 {
 private:
 	Shader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -46,4 +47,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

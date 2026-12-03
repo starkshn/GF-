@@ -2,14 +2,15 @@
 
 #include "PartObject.h"
 #include "Model.h"
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Collider;
 
-END
-
-BEGIN(Tool)
+}
+namespace Tool
+{
 
 class TestModelBody final : public PartObject
 {
@@ -57,4 +58,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

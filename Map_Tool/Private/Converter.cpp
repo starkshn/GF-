@@ -1,6 +1,6 @@
 #include "Converter.h"
 
-IMPLEMENT_SINGLETON(Converter)
+DEFINE_SINGLETON_ACCESS(Converter)
 
 Converter::Converter()
 {
@@ -559,7 +559,7 @@ _int Converter::Get_BoneIndex(const _char* pBoneName)
 
     if (iter == bones.end())
     {
-        MSG_BOX("없어");
+        SHOW_ERROR_MESSAGE("없어");
         return 99999999;
     }
 

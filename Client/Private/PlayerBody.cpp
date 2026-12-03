@@ -465,7 +465,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::LOOP);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_WALK)
     {
@@ -473,7 +473,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::LOOP);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_JUMP)
     {
@@ -481,7 +481,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_FIRE)
     {
@@ -489,7 +489,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_RELOAD)
     {
@@ -497,7 +497,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_PUT)
     {
@@ -505,7 +505,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
     else if (*state & StateObjectContainer::STATE_DRAW)
     {
@@ -513,7 +513,7 @@ void PlayerBody::SetPlayAnimation(_uint iState)
         if (-1 != iIndex)
             modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
-            MSG_BOX("SetPlayAnimaion Index Error!");
+            SHOW_ERROR_MESSAGE("SetPlayAnimaion Index Error!");
     }
 }
 
@@ -787,7 +787,7 @@ _uint PlayerBody::GetAnimIndex(string strAnimName, _uint iModelIndex)
             return (_uint)PLAYER_MODEL_ANIM_INDEX_1508::DRAW;
     }
 
-    MSG_BOX("GetAnimIndex Error!");
+    SHOW_ERROR_MESSAGE("GetAnimIndex Error!");
     return 999;
 }
 
@@ -1145,7 +1145,7 @@ PlayerBody* PlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CPlayerBody");
+        SHOW_ERROR_MESSAGE("Failed to Created : CPlayerBody");
         SafeRelease(pInstance);
     }
 
@@ -1158,7 +1158,7 @@ GameObject* PlayerBody::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CPlayerBody");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayerBody");
         SafeRelease(pInstance);
     }
 

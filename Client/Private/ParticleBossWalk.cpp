@@ -117,7 +117,7 @@ ParticleBossWalk* ParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleBossWalk");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossWalk");
         SafeRelease(pInstance);
     }
 
@@ -130,7 +130,7 @@ GameObject* ParticleBossWalk::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleBossWalk");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossWalk");
         SafeRelease(pInstance);
     }
 

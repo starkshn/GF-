@@ -4,7 +4,7 @@
 #include "Layer.h"
 
 
-IMPLEMENT_SINGLETON(ParticleManager);
+DEFINE_SINGLETON_ACCESS(ParticleManager);
 
 ParticleManager::ParticleManager()
     :

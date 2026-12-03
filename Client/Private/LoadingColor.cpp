@@ -132,7 +132,7 @@ LoadingColor* LoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInst->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CLoadingColor");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLoadingColor");
         SafeRelease(pInst);
     }
 
@@ -146,7 +146,7 @@ GameObject* LoadingColor::Clone(void* pArg)
 
     if (FAILED(pInst->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CLoadingColor");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CLoadingColor");
         SafeRelease(pInst);
     }
 

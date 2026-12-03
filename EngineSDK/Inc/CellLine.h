@@ -1,14 +1,15 @@
 #pragma once
 #include "GameObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class VIBufferLine;
 
 // µð¹ö±×¿ë Draw ÄÄÆ÷³ÍÆ® °´Ã¼
 
-class ENGINE_DLL CellLine final : public GameObject
+class ENGINE_API CellLine final : public GameObject
 {
 private:
 	CellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
@@ -49,4 +50,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

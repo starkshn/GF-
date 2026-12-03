@@ -158,7 +158,7 @@ RenderTargetManager* RenderTargetManager::Create(ID3D11Device* pDevice, ID3D11De
 
     if (FAILED(pInstance->Initialize()))
     {
-        MSG_BOX("Failed to Created : CRenderTargetManager");
+        SHOW_ERROR_MESSAGE("Failed to Created : CRenderTargetManager");
         SafeRelease(pInstance);
     }
 

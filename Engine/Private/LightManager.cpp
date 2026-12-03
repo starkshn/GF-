@@ -136,7 +136,7 @@ LightManager* LightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 
     if (FAILED(pInstance->Initialize()))
     {
-        MSG_BOX("Failed to Created : CLightManager");
+        SHOW_ERROR_MESSAGE("Failed to Created : CLightManager");
         SafeRelease(pInstance);
     }
 

@@ -236,7 +236,7 @@ InputDevice * InputDevice::Create(HINSTANCE hInst, HWND hWnd)
 
 	if (FAILED(pInstance->Initialize(hInst, hWnd)))
 	{
-		MSG_BOX("Failed to Created : CInput_Device");
+		SHOW_ERROR_MESSAGE("Failed to Created : CInput_Device");
 		SafeRelease(pInstance);
 	}
 

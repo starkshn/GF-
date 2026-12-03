@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "Effect.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class BulletHit final : public Effect
 {
@@ -40,4 +41,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

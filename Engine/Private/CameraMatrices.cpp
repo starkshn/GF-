@@ -29,7 +29,7 @@ CameraMatrices* CameraMatrices::Create()
 
 	if (FAILED(pInstance->Initialize()))
 	{
-		MSG_BOX("Failed to Created : CPipeLine");
+		SHOW_ERROR_MESSAGE("Failed to Created : CPipeLine");
 		SafeRelease(pInstance);
 	}
 

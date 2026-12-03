@@ -146,7 +146,7 @@ EffectCircle1004* EffectCircle1004::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CEffectCircle1004");
+        SHOW_ERROR_MESSAGE("Failed to Created : CEffectCircle1004");
         SafeRelease(pInstance);
     }
 
@@ -159,7 +159,7 @@ GameObject* EffectCircle1004::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CEffectCircle1004");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectCircle1004");
         SafeRelease(pInstance);
     }
 

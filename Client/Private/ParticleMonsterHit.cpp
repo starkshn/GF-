@@ -124,7 +124,7 @@ ParticleMonsterHit* ParticleMonsterHit::Create(ID3D11Device* pDevice, ID3D11Devi
 
     if (FAILED(pInstance->InitializePrototype()))
     {
-        MSG_BOX("Failed to Created : CParticleMonsterHit");
+        SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterHit");
         SafeRelease(pInstance);
     }
 
@@ -137,7 +137,7 @@ GameObject* ParticleMonsterHit::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CParticleMonsterHit");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterHit");
         SafeRelease(pInstance);
     }
 

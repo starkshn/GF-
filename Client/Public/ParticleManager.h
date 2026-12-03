@@ -3,18 +3,18 @@
 #include "Base.h"
 #include "Particle.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class GameInstance;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class ParticleManager : public Base
 {
-	DECLARE_SINGLETON(ParticleManager)
+	DECLARE_SINGLETON_ACCESS(ParticleManager)
 
 public:
 	enum PARTICLE_TYPE 
@@ -70,4 +70,4 @@ public:
 	virtual void		Free() override;
 };
 
-END
+}

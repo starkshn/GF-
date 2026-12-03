@@ -3,17 +3,17 @@
 #include "ClientDefines.h"
 #include "AlphaObject.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 class VIBufferRect;
 class Model;
 
-END
-
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class Effect abstract : public AlphaObject
 {
@@ -93,4 +93,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}

@@ -224,7 +224,7 @@ GameObject* StateObjectContainer::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CStateObjectContainer");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CStateObjectContainer");
         SafeRelease(pInstance);
     }
 

@@ -2,7 +2,8 @@
 #include "ClientDefines.h"
 #include "UIPanel.h"
 
-BEGIN(Client)
+namespace Client
+{
 
 class TestPanel final : public UIPanel
 {
@@ -30,4 +31,4 @@ public:
 	
 };
 
-END
+}

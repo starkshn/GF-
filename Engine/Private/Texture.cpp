@@ -89,7 +89,7 @@ Texture* Texture::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, c
 
     if (FAILED(pInstance->InitializePrototype(pTextureFilePath, iNumTextures)))
     {
-        MSG_BOX("Failed to Created : CTexture");
+        SHOW_ERROR_MESSAGE("Failed to Created : CTexture");
         SafeRelease(pInstance);
     }
     return pInstance;
@@ -101,7 +101,7 @@ Component* Texture::Clone(void* pArg)
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
-        MSG_BOX("Failed to Cloned : CTexture");
+        SHOW_ERROR_MESSAGE("Failed to Cloned : CTexture");
         SafeRelease(pInstance);
     }
 

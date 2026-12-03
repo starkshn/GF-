@@ -4,14 +4,15 @@
 #include "Model.h"
 #include "MonsterBase.h"
 
-BEGIN(Engine)
+namespace Engine
+{
 
 class Shader;
 class Texture;
 
-END
-
-BEGIN(Client)
+}
+namespace Client
+{
 
 class MonsterBodyBase : public StateObjectBody
 {
@@ -87,4 +88,4 @@ public:
 	virtual void				Free() override;
 };
 
-END
+}
