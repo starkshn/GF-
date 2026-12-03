@@ -49,7 +49,9 @@ void AABB::LateUpdate(_float fTimeDelta)
 
 HRESULT AABB::Render()
 {
+#ifdef _DEBUG
     colliderCom->Render();
+#endif
 
     return S_OK;
 }

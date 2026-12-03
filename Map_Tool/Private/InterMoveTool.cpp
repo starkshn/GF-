@@ -48,7 +48,9 @@ void InterMoveTool::LateUpdate(_float fTimeDelta)
 
 HRESULT InterMoveTool::Render()
 {
+#ifdef _DEBUG
     colliderCom->Render();
+#endif
 
     return S_OK;
 }

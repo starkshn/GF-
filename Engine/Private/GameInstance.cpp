@@ -558,6 +558,8 @@ HRESULT GameInstance::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader,
 
 	return renderTargetManager->RenderRTVDebug(strMRTTag, pShader, pVIBuffer);
 }
+#endif
+
 void GameInstance::SetSceneBlurEnabled(_bool enabled)
 {
 	if (nullptr == renderer)
@@ -565,7 +567,7 @@ void GameInstance::SetSceneBlurEnabled(_bool enabled)
 
 	return renderer->SetSceneBlurEnabled(enabled);
 }
-#endif
+
 
 HRESULT GameInstance::SpawnObjectAtPickingPos(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, _float3 vSpawnPos, string strName, void* pArg)
 {

@@ -17,8 +17,8 @@
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "dxgi.lib")
 
-#include <tinyxml2.h>
-#pragma comment(lib, "tinyxml2.lib")
+#include "XmlParser.h"
+
 
 namespace Tool
 {

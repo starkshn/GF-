@@ -82,7 +82,9 @@ HRESULT TestModel::Render()
 			return E_FAIL;
 	}
 
+#ifdef _DEBUG
 	colliderCom[COLL_AABB]->Render();
+#endif
 
 	return S_OK;
 }

@@ -90,7 +90,9 @@ HRESULT ToolPlayer::Render()
             return E_FAIL;
     }
 
+#ifdef _DEBUG
     colliderCom->Render();
+#endif
 
     // m_pNavCom->Render();
 

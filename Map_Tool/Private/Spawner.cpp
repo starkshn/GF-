@@ -48,7 +48,9 @@ void Spawner::LateUpdate(_float fTimeDelta)
 
 HRESULT Spawner::Render()
 {
+#ifdef _DEBUG
     colliderCom->Render(_fvector{1.f, 0.f, 0.f, 1.f});
+#endif
 
     return S_OK;
 }

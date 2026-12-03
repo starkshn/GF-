@@ -82,7 +82,9 @@ HRESULT TestModelBody::Render()
     }
 
 
+#ifdef _DEBUG
     colliderCom->Render();
+#endif
 
     return S_OK;
 }

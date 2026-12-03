@@ -25,7 +25,7 @@ HRESULT MainApp::Initialize()
     if (FAILED(SetUp_StartLevel(LEVEL_TOOL)))
         return E_FAIL;
 
-    gameInstance->AdjustBlur();
+    gameInstance->SetSceneBlurEnabled(true);
 
     return S_OK;
 }
@@ -41,12 +41,12 @@ HRESULT MainApp::Render()
     if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(gameInstance->RenderBegin()))
+    if (FAILED(gameInstance->BeginFrame()))
         return E_FAIL;
 
     gameInstance->Draw();
 
-    if (FAILED(gameInstance->Render_End()))
+    if (FAILED(gameInstance->EndFrame()))
         return E_FAIL;
 
     return S_OK;

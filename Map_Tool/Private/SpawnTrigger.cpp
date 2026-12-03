@@ -48,7 +48,9 @@ void SpawnTrigger::LateUpdate(_float fTimeDelta)
 
 HRESULT SpawnTrigger::Render()
 {
+#ifdef _DEBUG
     colliderCom->Render();
+#endif
 
     return S_OK;
 }

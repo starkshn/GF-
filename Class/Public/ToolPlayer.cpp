@@ -115,14 +115,16 @@ HRESULT ToolPlayer::Render()
 {
 	// 바운딩 박스 렌더
 	{
-		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
-		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
+		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
+		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
 		if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 			return E_FAIL;
 	}
 
+#ifdef _DEBUG
 	colliderCom[COLL_AABB]->Render();
+#endif
 
 	return S_OK;
 }
