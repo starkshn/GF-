@@ -375,7 +375,7 @@ HRESULT LevelBoss::ReadySkyBox()
 
 HRESULT LevelBoss::LoadAABB()
 {
-    ReadAABB("../Bin/DataFiles/BossAABB.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Boss/Collision.dat");
     return S_OK;
 }
 
@@ -427,8 +427,8 @@ void LevelBoss::ReadAABB(string strFilePath)
 
 HRESULT LevelBoss::LoadSpawnTriggers()
 {
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss2.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Boss/Spawns/First.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Boss/Spawns/Second.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
 
     return S_OK;
 }
@@ -527,7 +527,7 @@ void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDi
 
 HRESULT LevelBoss::LoadPointLights()
 {
-    if (FAILED(ReadPointlights("../Bin/DataFiles/BossPointLight.dat", TEXT("Layer_BossTorch"), TEXT("Layer_BossTorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Boss/PointLights.dat", TEXT("Layer_BossTorch"), TEXT("Layer_BossTorchEffect"))))
         return E_FAIL;
 
     return S_OK;

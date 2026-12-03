@@ -3754,19 +3754,19 @@ void LevelGamePlay::RenderImgui()
 
 HRESULT LevelGamePlay::LoadAABB()
 {
-    ReadAABB("../Bin/DataFiles/AABB.dat");
-    ReadAABB("../Bin/DataFiles/AABB_Scene01_Second.dat");
-    ReadAABB("../Bin/DataFiles/AABBS01Floor.dat");
-    ReadAABB("../Bin/DataFiles/AABBS01Ceil.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage01/Collision/Primary.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage01/Collision/Secondary.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage01/Collision/Floor.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage01/Collision/Ceiling.dat");
 
     // S2
-    ReadAABB("../Bin/DataFiles/AABB_S2_FloorCeil.dat");
-    ReadAABB("../Bin/DataFiles/AABB_S2_Wall.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage02/Collision/FloorCeiling.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage02/Collision/Walls.dat");
 
 
     // S3
-    ReadAABB("../Bin/DataFiles/AABB_S3_Base.dat");
-    ReadAABB("../Bin/DataFiles/AABB_S3_Detail.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage03/Collision/Base.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage03/Collision/Detail.dat");
 
     return S_OK;
 }
@@ -3812,36 +3812,36 @@ void LevelGamePlay::ReadAABB(string strFilePath)
 HRESULT LevelGamePlay::LoadSpawnTriggers()
 {
     //// S1
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_Scene01_First.dat", 0, "FirstSpawnTrigger");
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/First.dat", 0, "FirstSpawnTrigger");
     //// ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_Scene01_Second.dat");
-    //ReadSpawnTriggers("../Bin/DataFiles/ST_01_Chang1.dat", 0, "SecondSpawnTrigger");
-    //ReadSpawnTriggers("../Bin/DataFiles/ST_01_ArrowRed_2.dat", 0, "ThridSpawnTrigger");
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/Chang01.dat", 0, "SecondSpawnTrigger");
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/ArrowRed02.dat", 0, "ThridSpawnTrigger");
 
     //// S2
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S2_ArrowYellowRed.dat", 1, "FourSpawnTrigger", 3);
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S2_ChangRedHorse.dat",  1, "FivSpawnTrigger");
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage02/Spawns/ArrowYellowRed.dat", 1, "FourSpawnTrigger", 3);
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage02/Spawns/ChangRedHorse.dat",  1, "FivSpawnTrigger");
 
     //// S3
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4.dat", 2, "SixSpawnTrigger");
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4_2.dat", 2, "SevenSpawnTrigger", 1);
-    //ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4_3.dat", 2, "EightSpawnTrigger", 1);
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04.dat", 2, "SixSpawnTrigger");
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Second.dat", 2, "SevenSpawnTrigger", 1);
+    //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Third.dat", 2, "EightSpawnTrigger", 1);
     
 
 
     // S1
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_Scene01_First.dat", "FirstSpawnTrigger", 0);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/First.dat", "FirstSpawnTrigger", 0);
     // ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_Scene01_Second.dat");
-    ReadSpawnTriggers("../Bin/DataFiles/ST_01_Chang1.dat", "SecondSpawnTrigger", 0);
-    ReadSpawnTriggers("../Bin/DataFiles/ST_01_ArrowRed_2.dat", "ThridSpawnTrigger", 0);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/Chang01.dat", "SecondSpawnTrigger", 0);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage01/Spawns/ArrowRed02.dat", "ThridSpawnTrigger", 0);
 
     // S2
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S2_ArrowYellowRed.dat", "FourSpawnTrigger", 1, 3);
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S2_ChangRedHorse.dat", "FivSpawnTrigger", 1);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage02/Spawns/ArrowYellowRed.dat", "FourSpawnTrigger", 1, 3);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage02/Spawns/ChangRedHorse.dat", "FivSpawnTrigger", 1);
 
     // S3
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4.dat", "SixSpawnTrigger", 2);
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4_2.dat", "SevenSpawnTrigger",2, 1);
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTrigger_S3_4_3.dat", "EightSpawnTrigger", 2, 1);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04.dat", "SixSpawnTrigger", 2);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Second.dat", "SevenSpawnTrigger",2, 1);
+    ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Third.dat", "EightSpawnTrigger", 2, 1);
 
     return S_OK;
 }
@@ -3940,11 +3940,11 @@ void LevelGamePlay::ReadSpawnTriggers(string strFilePath, string strSpawnTrigger
 HRESULT LevelGamePlay::LoadInterMove()
 {
     // S1 -> S2
-    ReadInterMoves("../Bin/DataFiles/InterMove_S1_To_S2.dat", 0);
+    ReadInterMoves("../Bin/DataFiles/Runtime/Stage01/Transitions/ToStage02.dat", 0);
 
-    ReadInterMoves("../Bin/DataFiles/InterMove_S2_To_S3.dat", 1);
+    ReadInterMoves("../Bin/DataFiles/Runtime/Stage02/Transitions/ToStage03.dat", 1);
 
-    ReadInterMoves("../Bin/DataFiles/InterMove_S3_To_Boss.dat", 2);
+    ReadInterMoves("../Bin/DataFiles/Runtime/Stage03/Transitions/ToBoss.dat", 2);
 
     return S_OK;
 }
@@ -4029,13 +4029,13 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
 
 HRESULT LevelGamePlay::LoadPointLights()
 {
-    if (FAILED(ReadPointlights("../Bin/DataFiles/S1PointLight.dat", TEXT("Layer_S1Torch"), TEXT("Layer_S1TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage01/PointLights.dat", TEXT("Layer_S1Torch"), TEXT("Layer_S1TorchEffect"))))
         return E_FAIL;
 
-    if (FAILED(ReadPointlights("../Bin/DataFiles/S2PointLight.dat", TEXT("Layer_S2Torch"), TEXT("Layer_S2TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage02/PointLights.dat", TEXT("Layer_S2Torch"), TEXT("Layer_S2TorchEffect"))))
         return E_FAIL;
 
-    if (FAILED(ReadPointlights("../Bin/DataFiles/S3PointLight.dat", TEXT("Layer_S3Torch"), TEXT("Layer_S3TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage03/PointLights.dat", TEXT("Layer_S3Torch"), TEXT("Layer_S3TorchEffect"))))
         return E_FAIL;
 
     return S_OK;
@@ -4118,13 +4118,13 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
 
 HRESULT LevelGamePlay::LoadUITrigger()
 {
-    if (FAILED(ReadUITrigger("../Bin/DataFiles/S1UITrigger.dat", TEXT("Layer_S1UITrigger"), "S1UITrigger")))
+    if (FAILED(ReadUITrigger("../Bin/DataFiles/Runtime/Stage01/UITriggers.dat", TEXT("Layer_S1UITrigger"), "S1UITrigger")))
         return E_FAIL;
 
-    if (FAILED(ReadUITrigger("../Bin/DataFiles/S2UITrigger.dat", TEXT("Layer_S2UITrigger"), "S2UITrigger")))
+    if (FAILED(ReadUITrigger("../Bin/DataFiles/Runtime/Stage02/UITriggers.dat", TEXT("Layer_S2UITrigger"), "S2UITrigger")))
         return E_FAIL;
 
-    if (FAILED(ReadUITrigger("../Bin/DataFiles/S3UITrigger.dat", TEXT("Layer_S3UITrigger"), "S3UITrigger")))
+    if (FAILED(ReadUITrigger("../Bin/DataFiles/Runtime/Stage03/UITriggers.dat", TEXT("Layer_S3UITrigger"), "S3UITrigger")))
         return E_FAIL;
 
     return S_OK;

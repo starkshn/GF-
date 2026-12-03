@@ -1410,17 +1410,17 @@ HRESULT Loader::LoadLevelGlobalComponents()
 
     {
         /* For.Prototype_Component_Navigation */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/NavMesh_Scene01.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage01/Navigation.dat")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/NavMeshBoss.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Boss/Navigation.dat")))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/NavMesh_S2.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage02/Navigation.dat")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/NavMesh_S3.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage03/Navigation.dat")))))
             return E_FAIL;
     }
 

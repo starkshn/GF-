@@ -467,3 +467,6 @@ FodyWeavers.xsd
 /Client/Bin/imgui.ini
 /Client/Bin/DataFiles/Navigation.dat
 /Client/Default/imgui.ini
+
+!/Client/Bin/DataFiles/Runtime/**/*.dat
+/Client/Bin/DataFiles/Tests/

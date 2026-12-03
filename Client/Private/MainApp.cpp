@@ -44,9 +44,6 @@ HRESULT MainApp::Initialize()
     if (FAILED(SetUpStartLevel(LEVEL_LOGO)))
         return E_FAIL;
 
-    if (FAILED(GenerateTestNavigation()))
-        return E_FAIL;
-
     if (FAILED(LoadFonts()))
         return E_FAIL;
 
@@ -271,10 +268,11 @@ HRESULT MainApp::ReadyLoadUI()
 
 HRESULT MainApp::GenerateTestNavigation()
 {
+    CreateDirectory(TEXT("../Bin/DataFiles/Tests"), nullptr);
     _ulong dwByte = {};
-    HANDLE hFile = CreateFile(TEXT("../Bin/DataFiles/Navigation.dat"), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFile(TEXT("../Bin/DataFiles/Tests/NavigationSample.dat"), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 
-    if (0 == hFile)
+    if (INVALID_HANDLE_VALUE == hFile)
         return E_FAIL;
 
     _float3     vPoints[3] = {};
@@ -282,22 +280,38 @@ HRESULT MainApp::GenerateTestNavigation()
     vPoints[0] = _float3(0.f, 0.f, 10.f);
     vPoints[1] = _float3(10.f, 0.f, 0.f);
     vPoints[2] = _float3(0.f, 3.f, 0.f);
-    WriteFile(hFile, vPoints, sizeof(_float3) * 3, &dwByte, nullptr);
+    if (!WriteFile(hFile, vPoints, sizeof(vPoints), &dwByte, nullptr) || dwByte != sizeof(vPoints))
+    {
+        CloseHandle(hFile);
+        return E_FAIL;
+    }
 
     vPoints[0] = _float3(0.f, 0.f, 10.f);
     vPoints[1] = _float3(10.f, 0.f, 10.f);
     vPoints[2] = _float3(10.f, 0.f, 0.f);
-    WriteFile(hFile, vPoints, sizeof(_float3) * 3, &dwByte, nullptr);
+    if (!WriteFile(hFile, vPoints, sizeof(vPoints), &dwByte, nullptr) || dwByte != sizeof(vPoints))
+    {
+        CloseHandle(hFile);
+        return E_FAIL;
+    }
 
     vPoints[0] = _float3(0.f, 0.f, 20.f);
     vPoints[1] = _float3(10.f, 0.f, 10.f);
     vPoints[2] = _float3(0.f, 0.f, 10.f);
-    WriteFile(hFile, vPoints, sizeof(_float3) * 3, &dwByte, nullptr);
+    if (!WriteFile(hFile, vPoints, sizeof(vPoints), &dwByte, nullptr) || dwByte != sizeof(vPoints))
+    {
+        CloseHandle(hFile);
+        return E_FAIL;
+    }
 
     vPoints[0] = _float3(10.f, 0.f, 10.f);
     vPoints[1] = _float3(20.f, 0.f, 0.f);
     vPoints[2] = _float3(10.f, 0.f, 0.f);
-    WriteFile(hFile, vPoints, sizeof(_float3) * 3, &dwByte, nullptr);
+    if (!WriteFile(hFile, vPoints, sizeof(vPoints), &dwByte, nullptr) || dwByte != sizeof(vPoints))
+    {
+        CloseHandle(hFile);
+        return E_FAIL;
+    }
 
     CloseHandle(hFile);
 
