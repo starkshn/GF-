@@ -1,27 +1,27 @@
 #include "Shadow.h"
 
 
-CShadow::CShadow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-	: m_pDevice(pDevice)
-	, m_pContext(pContext)
+Shadow::Shadow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+	: device(pDevice)
+	, deviceContext(pContext)
 {
 
-	SafeAddRef(m_pDevice);
-	SafeAddRef(m_pContext);
+	SafeAddRef(device);
+	SafeAddRef(deviceContext);
 }
 
-HRESULT CShadow::Initialize()
+HRESULT Shadow::Initialize()
 {
 	return S_OK;
 }
 
-void CShadow::Update()
+void Shadow::Update()
 {
 }
 
-CShadow* CShadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Shadow* Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CShadow* pInstance = new CShadow(pDevice, pContext);
+	Shadow* pInstance = new Shadow(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize()))
 	{
@@ -32,10 +32,10 @@ CShadow* CShadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-void CShadow::Free()
+void Shadow::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pDevice);
-	SafeRelease(m_pContext);
+	SafeRelease(device);
+	SafeRelease(deviceContext);
 }

@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "LevelBoss.h"
 #include "GameInstance.h"
-#include "Camera_Free.h"
+#include "CameraFree.h"
 #include "StateObjectContainer.h"
 #include "GameObject.h"
 
@@ -35,29 +35,29 @@
 #include "Torch.h"
 #include "TorchFire.h"
 
-CLevelBoss::CLevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LevelBoss::LevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CLevel(pDevice, pContext)
+	Level(pDevice, pContext)
 {
 }
 
-HRESULT CLevelBoss::Initialize()
+HRESULT LevelBoss::Initialize()
 {
-    auto pObj = m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
+    auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
     pObj->SetActive(false);
 
     {
         {
-            auto pObj = static_cast<CUIObject*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
             pObj->SetActive(false);
         }
 
         {
-            auto pObj = static_cast<CUIObject*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
+            auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingColor")));
             pObj->SetActive(false);
 
-            static_cast<CLoadingColor*>(pObj)->SetTotLoadCnt(0);
-            static_cast<CLoadingColor*>(pObj)->SetcurLoadCnt(0);
+            static_cast<LoadingColor*>(pObj)->SetTotLoadCnt(0);
+            static_cast<LoadingColor*>(pObj)->SetcurLoadCnt(0);
         }
     }
 
@@ -103,27 +103,27 @@ HRESULT CLevelBoss::Initialize()
             return E_FAIL;
     }
     
-    CMonsterManager::GetInstance()->SetUpdateDoor(false);
+    MonsterManager::GetInstance()->SetUpdateDoor(false);
 
-    m_pGameInstance->PlayBGM(TEXT("BossBGM.mp3"), 0.2f);
+    gameInstance->PlayBGM(TEXT("BossBGM.mp3"), 0.2f);
 
 	return S_OK;
 }
 
-void CLevelBoss::Update(const _float& fTimeDelta)
+void LevelBoss::Update(const _float& fTimeDelta)
 {
-    CParticleManager::GetInstance()->Update(fTimeDelta);
-    CEffectManager::GetInstance()->Update(fTimeDelta);
-    CMonsterManager::GetInstance()->Update(fTimeDelta);
+    ParticleManager::GetInstance()->Update(fTimeDelta);
+    EffectManager::GetInstance()->Update(fTimeDelta);
+    MonsterManager::GetInstance()->Update(fTimeDelta);
 }
 
-HRESULT CLevelBoss::Render()
+HRESULT LevelBoss::Render()
 {
     SetWindowText(g_hWnd, TEXT("Boss 레벨입니다."));
 	return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLights()
+HRESULT LevelBoss::ReadyLights()
 {
     LIGHT_DESC	LightDesc{};
     LightDesc.eType = LIGHT_DESC::TYPE_POINT;
@@ -134,10 +134,10 @@ HRESULT CLevelBoss::ReadyLights()
     LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
     LightDesc.strLightName = "BossRock";
 
-    if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+    if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;
 
-    m_pGameInstance->DeActivePointLight("BossRock");
+    gameInstance->DeActivePointLight("BossRock");
 
     // M1
     {
@@ -150,10 +150,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M1";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M1");
+        gameInstance->DeActivePointLight("M1");
     }
 
     // M2
@@ -167,10 +167,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M2";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M2");
+        gameInstance->DeActivePointLight("M2");
     }
 
     // M3
@@ -184,10 +184,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M3";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M3");
+        gameInstance->DeActivePointLight("M3");
     }
 
     // M4
@@ -201,10 +201,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M4";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M4");
+        gameInstance->DeActivePointLight("M4");
     }
 
     // M5
@@ -218,10 +218,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M5";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M5");
+        gameInstance->DeActivePointLight("M5");
     }
 
     // M6
@@ -235,10 +235,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M6";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M6");
+        gameInstance->DeActivePointLight("M6");
     }
 
     // M7
@@ -252,10 +252,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M7";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M7");
+        gameInstance->DeActivePointLight("M7");
     }
 
     // M8
@@ -269,10 +269,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M8";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M8");
+        gameInstance->DeActivePointLight("M8");
     }
 
     // M9
@@ -286,10 +286,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M9";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M9");
+        gameInstance->DeActivePointLight("M9");
     }
 
     // M10
@@ -303,10 +303,10 @@ HRESULT CLevelBoss::ReadyLights()
         LightDesc.vPosition = { 0.f, 0.f, 8.f, 1.f };
         LightDesc.strLightName = "M10";
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
-        m_pGameInstance->DeActivePointLight("M10");
+        gameInstance->DeActivePointLight("M10");
     }
 
 
@@ -315,34 +315,34 @@ HRESULT CLevelBoss::ReadyLights()
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadySkyBox(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadySkyBox(const _wstring& strLayerTag)
 {
-    CGameObject::GAMEOBJECT_DESC Desc = {};
+    GameObject::GAMEOBJECT_DESC Desc = {};
     Desc.iLevelIndex = LEVEL_BOSS;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), LEVEL_BOSS, strLayerTag, &Desc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), LEVEL_BOSS, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyBossRock(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyBossRock(const _wstring& strLayerTag)
 {
-    CGameObject::GAMEOBJECT_DESC     Desc = {};
+    GameObject::GAMEOBJECT_DESC     Desc = {};
     Desc.bUseSpawnPos = false;
     Desc.fRotSpeedPerSec = 0.f;
     Desc.fSpeedPerSec = 40.f;
     Desc.iLevelIndex = LEVEL_BOSS;
     Desc.strObjectTag = "BossRock";
     Desc.vSpawnPos = _float3{ 0.f, 0.f, 0.f };
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_BossRock"), LEVEL_BOSS, strLayerTag, &Desc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_BossRock"), LEVEL_BOSS, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyMeteors(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyMeteors(const _wstring& strLayerTag)
 {
-    CGameObject::GAMEOBJECT_DESC     Desc = {};
+    GameObject::GAMEOBJECT_DESC     Desc = {};
     Desc.bUseSpawnPos = false;
     Desc.fRotSpeedPerSec = 0.f;
     Desc.fSpeedPerSec = 40.f;
@@ -350,36 +350,36 @@ HRESULT CLevelBoss::ReadyMeteors(const _wstring& strLayerTag)
     Desc.strObjectTag = "Meteor";
     Desc.vSpawnPos = _float3{ 0.f, 0.f, 0.f };
 
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), LEVEL_BOSS, strLayerTag, &Desc))) return E_FAIL;
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadySkyBox()
+HRESULT LevelBoss::ReadySkyBox()
 {
-    CGameObject::GAMEOBJECT_DESC Desc = {};
+    GameObject::GAMEOBJECT_DESC Desc = {};
     Desc.iLevelIndex = LEVEL_BOSS;
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), LEVEL_BOSS, TEXT("Layer_SkyBox"), &Desc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), LEVEL_BOSS, TEXT("Layer_SkyBox"), &Desc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::LoadAABB()
+HRESULT LevelBoss::LoadAABB()
 {
     ReadAABB("../Bin/DataFiles/BossAABB.dat");
     return S_OK;
 }
 
-void CLevelBoss::ReadAABB(string strFilePath)
+void LevelBoss::ReadAABB(string strFilePath)
 {
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
@@ -407,7 +407,7 @@ void CLevelBoss::ReadAABB(string strFilePath)
         }
 
 
-        CWallAABB::WALL_AABB_DESC Desc = {};
+        WallAABB::WALL_AABB_DESC Desc = {};
         Desc.bUseSpawnPos = true;
         Desc.fRotSpeedPerSec = 0.f;
         Desc.fSpeedPerSec = 0.f;
@@ -417,7 +417,7 @@ void CLevelBoss::ReadAABB(string strFilePath)
         Desc.vExtents = vEx;
         Desc.iLevelIndex = LEVEL_BOSS;
 
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), Desc.iLevelIndex, TEXT("Layer_WallAABB"), &Desc)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), Desc.iLevelIndex, TEXT("Layer_WallAABB"), &Desc)))
         {
             MSG_BOX("ReadSpawnTriggers Prototype_GameObject_WallAABB Error!");
             return;
@@ -425,15 +425,15 @@ void CLevelBoss::ReadAABB(string strFilePath)
     }
 }
 
-HRESULT CLevelBoss::LoadSpawnTriggers()
+HRESULT LevelBoss::LoadSpawnTriggers()
 {
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss.dat", (_int)CStateObjectContainer::NAVMESH_IDX::S_BOSS);
-    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss2.dat", (_int)CStateObjectContainer::NAVMESH_IDX::S_BOSS);
+    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
+    ReadSpawnTriggers("../Bin/DataFiles/SpawnTriggerBoss2.dat", (_int)StateObjectContainer::NAVMESH_IDX::S_BOSS);
 
     return S_OK;
 }
 
-void CLevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDir)
+void LevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iDir)
 {
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
@@ -452,8 +452,8 @@ void CLevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iD
     InFile.read((_char*)&vCenter, sizeof _vector);
     InFile.read((_char*)&vExtents, sizeof _vector);
 
-    CTrigger::TRIGGER_DESC SpawnTriggerDesc{};
-    SpawnTriggerDesc.eTriggerType = CTrigger::TRIGGER_TYPE::TYPE_SPAWN_TRIGGER;
+    Trigger::TRIGGER_DESC SpawnTriggerDesc{};
+    SpawnTriggerDesc.eTriggerType = Trigger::TRIGGER_TYPE::TYPE_SPAWN_TRIGGER;
     SpawnTriggerDesc.bUseSpawnPos = true;
     SpawnTriggerDesc.fRotSpeedPerSec = 0.f;
     SpawnTriggerDesc.fSpeedPerSec = 0.f;
@@ -463,17 +463,17 @@ void CLevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iD
     XMStoreFloat3(&SpawnTriggerDesc.vSpawnPos, vCenter);
     XMStoreFloat3(&SpawnTriggerDesc.vExtents, vExtents);
 
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), SpawnTriggerDesc.iLevelIndex, TEXT("Layer_SpawnTrigger"), &SpawnTriggerDesc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), SpawnTriggerDesc.iLevelIndex, TEXT("Layer_SpawnTrigger"), &SpawnTriggerDesc)))
     {
         MSG_BOX("ReadSpawnTriggers Prototype_GameObject_SpawnTrigger Error!");
         return;
 
     }
 
-    CSpawnTrigger* pCurSpawnTrigger = static_cast<CSpawnTrigger*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_SpawnTrigger")));
+    SpawnTrigger* pCurSpawnTrigger = static_cast<SpawnTrigger*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_SpawnTrigger")));
 
     vector<pair<_vector, _int>> SpawnerInfos;
-    vector<CSpawner::SPAWNER_DESC> Descs;
+    vector<Spawner::SPAWNER_DESC> Descs;
 
     for (_int i = 0; i < iSpawnerCnt; ++i)
     {
@@ -484,7 +484,7 @@ void CLevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iD
 
         SpawnerInfos.push_back({ vSpawnerPos, iSpawnerType });
 
-        CSpawner::SPAWNER_DESC desc;
+        Spawner::SPAWNER_DESC desc;
         desc.bUseSpawnPos = true;
         desc.fRotSpeedPerSec = 0.f;
         desc.fSpeedPerSec = 0.f;
@@ -512,20 +512,20 @@ void CLevelBoss::ReadSpawnTriggers(string strFilePath, _int iNavMeshIdx, _int iD
 
     for (_int i = 0; i < Descs.size(); ++i)
     {
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), LEVEL_BOSS, TEXT("Layer_Spawner"), &Descs[i])))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), LEVEL_BOSS, TEXT("Layer_Spawner"), &Descs[i])))
         {
             MSG_BOX("ReadSpawnTriggers Prototype_GameObject_Spawner Error!");
             return;
         }
 
-        CSpawner* pSpawner = static_cast<CSpawner*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_Spawner")));
+        Spawner* pSpawner = static_cast<Spawner*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("Layer_Spawner")));
         pSpawner->SetSpawnMonsterType(static_cast<SPAWN_MONSTER_TYPE>(SpawnerInfos[i].second));
         pSpawner->SetSpawnNavMeshIdx(iNavMeshIdx);
         pCurSpawnTrigger->AddOwnSpawner(pSpawner);
     }
 }
 
-HRESULT CLevelBoss::LoadPointLights()
+HRESULT LevelBoss::LoadPointLights()
 {
     if (FAILED(ReadPointlights("../Bin/DataFiles/BossPointLight.dat", TEXT("Layer_BossTorch"), TEXT("Layer_BossTorchEffect"))))
         return E_FAIL;
@@ -533,7 +533,7 @@ HRESULT CLevelBoss::LoadPointLights()
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect)
+HRESULT LevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect)
 {
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
@@ -566,11 +566,11 @@ HRESULT CLevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayer
 
         LightDesc.strLightName = strPre + "TorchLight" + to_string(i);
 
-        if (FAILED(m_pGameInstance->AddLight(LightDesc)))
+        if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
 
 
-        CGameObject::GAMEOBJECT_DESC Desc = {};
+        GameObject::GAMEOBJECT_DESC Desc = {};
         Desc.bUseSpawnPos = true;
         Desc.fRotSpeedPerSec = 0.f;
         Desc.fSpeedPerSec = 0.f;
@@ -578,12 +578,12 @@ HRESULT CLevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayer
         Desc.strObjectTag = "Torch" + to_string(i);
         Desc.vSpawnPos = vPos;
 
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Torch"), LEVEL_BOSS, strLayerTagTorch, &Desc)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Torch"), LEVEL_BOSS, strLayerTagTorch, &Desc)))
             return E_FAIL;
 
         // TorchFire
         {
-            CTorchFire::TORCH_FIRE_DESC Desc = {};
+            TorchFire::TORCH_FIRE_DESC Desc = {};
             Desc.bUseSpawnPos = true;
             Desc.strObjectTag = "TorchFire" + to_string(i);
             Desc.fSpeedPerSec = 0.f;
@@ -592,19 +592,19 @@ HRESULT CLevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayer
             Desc.vSpawnPos = vPos;
             Desc.fNoiseMax = 3.f;
 
-            if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), LEVEL_BOSS, strLayerTagTorchEffect, &Desc)))
+            if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), LEVEL_BOSS, strLayerTagTorchEffect, &Desc)))
                 return E_FAIL;
 
-            static_cast<CEffect*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTagTorchEffect))->Active();
+            static_cast<Effect*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTagTorchEffect))->Active();
         }
     }
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerCameraFree(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyLayerCameraFree(const _wstring& strLayerTag)
 {
-    CCamera_Free::CAMERA_FREE_DESC		Desc{};
+    CameraFree::CAMERA_FREE_DESC		Desc{};
 
     Desc.fSpeedPerSec = 10.f;
     Desc.fRotSpeedPerSec = XMConvertToRadians(180.f);
@@ -617,13 +617,13 @@ HRESULT CLevelBoss::ReadyLayerCameraFree(const _wstring& strLayerTag)
     Desc.vAt = _float3(0.f, 0.f, 0.f);
     Desc.iLevelIndex = LEVEL_BOSS;
 
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Camera_Free"), LEVEL_BOSS, strLayerTag, &Desc))) 
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Camera_Free"), LEVEL_BOSS, strLayerTag, &Desc))) 
         return E_FAIL;
 
-    CCamera_Free* pCam = static_cast<CCamera_Free*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B")));
+    CameraFree* pCam = static_cast<CameraFree*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B")));
     if (pCam)
     {
-        pCam->SetCameraEffectType(CCamera_Free::EFFECT_CINEMATIC);
+        pCam->SetCameraEffectType(CameraFree::EFFECT_CINEMATIC);
 
     }
 
@@ -631,22 +631,22 @@ HRESULT CLevelBoss::ReadyLayerCameraFree(const _wstring& strLayerTag)
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerParticles(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyLayerParticles(const _wstring& strLayerTag)
 {
     // PLAYER GUN FIRE
     {
-        CGameObject::GAMEOBJECT_DESC Desc = {};
+        GameObject::GAMEOBJECT_DESC Desc = {};
         Desc.strObjectTag = "PlayerGunFire";
 
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_PlayerGunFire"), LEVEL_BOSS, strLayerTag, &Desc)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_PlayerGunFire"), LEVEL_BOSS, strLayerTag, &Desc)))
             return E_FAIL;
     }
     // MONSTER HIT
     {
-        CGameObject::GAMEOBJECT_DESC Desc = {};
+        GameObject::GAMEOBJECT_DESC Desc = {};
         Desc.strObjectTag = "MonsterHit";
 
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterHit"), LEVEL_BOSS, strLayerTag, &Desc)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterHit"), LEVEL_BOSS, strLayerTag, &Desc)))
             return E_FAIL;
     }
    
@@ -655,36 +655,36 @@ HRESULT CLevelBoss::ReadyLayerParticles(const _wstring& strLayerTag)
 }
 
 
-HRESULT CLevelBoss::ReadyLayerPlayer(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyLayerPlayer(const _wstring& strLayerTag)
 {
-    CContainerObject::CONTAINER_OBJECT_DESC Desc = {};
-    Desc.iNumPartObjects = CStateObjectContainer::PARTOBJECT::PART_END;
+    ContainerObject::CONTAINER_OBJECT_DESC Desc = {};
+    Desc.iNumPartObjects = StateObjectContainer::PARTOBJECT::PART_END;
     Desc.fSpeedPerSec = 5.f;
     Desc.fRotSpeedPerSec = XMConvertToRadians(90.f);
     Desc.strObjectTag = "Player";
     Desc.iLevelIndex = LEVEL_BOSS;
 
     // Desc.
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Player"), LEVEL_BOSS, strLayerTag, &Desc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Player"), LEVEL_BOSS, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerStages(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyLayerStages(const _wstring& strLayerTag)
 {
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_BossStage"), LEVEL_BOSS, strLayerTag)))  
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_BossStage"), LEVEL_BOSS, strLayerTag)))  
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerBoss(const _wstring& strLayerTag)
+HRESULT LevelBoss::ReadyLayerBoss(const _wstring& strLayerTag)
 {
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Boss"), LEVEL_BOSS, strLayerTag)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_BOSS, TEXT("Prototype_GameObject_Boss"), LEVEL_BOSS, strLayerTag)))
         return E_FAIL;
 
-    auto pBoss = m_pGameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
+    auto pBoss = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"));
     if (!pBoss)
         return E_FAIL;
 
@@ -694,25 +694,25 @@ HRESULT CLevelBoss::ReadyLayerBoss(const _wstring& strLayerTag)
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int iMaxHP)
+HRESULT LevelBoss::ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMaxHP)
 {
     vector<string> strNames;
 
     // Boss HP
     {
         _wstring strLayerTag = TEXT("Layer_UI_BG_BossHP");
-        auto ViewDesc = m_pGameInstance->GetViewPortDesc();
+        auto ViewDesc = gameInstance->GetViewPortDesc();
         _float fSX = ViewDesc.Width;
         _float fSY = ViewDesc.Height;
 
-        CUIBG::UI_BG_DESC PanelDesc = {};
+        UIBG::UI_BG_DESC PanelDesc = {};
         PanelDesc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
         PanelDesc.eUIType = UI_TYPE::UI_PANEL;
         PanelDesc.bUseSpawnPos = false;
         PanelDesc.fSpeedPerSec = 0.f;
         PanelDesc.fSpeedPerSec = 0.f;
         PanelDesc.iDepth = 5;
-        PanelDesc.eBGType = CUIBG::UI_BG_TYPE::BOSS_HP;
+        PanelDesc.eBGType = UIBG::UI_BG_TYPE::BOSS_HP;
         PanelDesc.fSSizeX = 550.f;
         PanelDesc.fSSizeY = 60.f;
         PanelDesc.fSX = fSX * 0.5f;
@@ -728,17 +728,17 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
         PanelDesc.pUIOwner = pOwner;
 
 
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), iLevelIdx, strLayerTag, &PanelDesc))) return E_FAIL;
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), iLevelIdx, strLayerTag, &PanelDesc))) return E_FAIL;
 
-        CUIPanel* pPanel = static_cast<CUIPanel*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+        UIPanel* pPanel = static_cast<UIPanel*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
         if (pPanel)
-            m_pGameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pPanel);
+            gameInstance->AddPanelUIToManager(PanelDesc.strObjectTag, pPanel);
         else
             return E_FAIL;
 
         // BossIcon
         {
-            CUITex::UI_TEX_DESC Desc = {};
+            UITex::UI_TEX_DESC Desc = {};
             Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
             Desc.eUIType = UI_TYPE::UI_TEX;
             Desc.fSSizeX = 100;
@@ -749,22 +749,22 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
             Desc.fSpeedPerSec = 0.f;
             Desc.fSpeedPerSec = 0.f;
             Desc.iDepth = 0;
-            Desc.eUITexType = CUITex::UI_TEX_TYPE::BOSS_ICON;
+            Desc.eUITexType = UITex::UI_TEX_TYPE::BOSS_ICON;
             Desc.strObjectTag = "UIBossIcon";
 
-            if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
-                m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+                gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
                 return E_FAIL;
-            m_pGameInstance->AddElementToPanel
+            gameInstance->AddElementToPanel
             (PanelDesc.strObjectTag, Desc.strObjectTag, -PanelDesc.fSSizeX * 0.5f, 0.f);
         }
 
         // BossHPBGBlue
         {
-            CUITex::UI_TEX_DESC Desc = {};
+            UITex::UI_TEX_DESC Desc = {};
             Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
             Desc.eUIType = UI_TYPE::UI_TEX;
             Desc.fSSizeX = 460.f;
@@ -775,23 +775,23 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
             Desc.fSpeedPerSec = 0.f;
             Desc.fSpeedPerSec = 0.f;
             Desc.iDepth = 2;
-            Desc.eUITexType = CUITex::UI_TEX_TYPE::BOSS_HP_BG;
+            Desc.eUITexType = UITex::UI_TEX_TYPE::BOSS_HP_BG;
             Desc.strObjectTag = "UIBossGPBGBlue";
 
-            if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
-                m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+                gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
                 return E_FAIL;
-            m_pGameInstance->AddElementToPanel
+            gameInstance->AddElementToPanel
             (PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, -7.f);
 
             // HPBar
             {
                 _wstring strLayerTag = TEXT("Layer_UI_BossHP");
 
-                CUIHPBar::UI_HP_BAR_DESC Desc = {};
+                UIHPBar::UI_HP_BAR_DESC Desc = {};
                 Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
                 Desc.eUIType = UI_TYPE::UI_BAR;
                 Desc.fSX = 0;
@@ -802,29 +802,29 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
                 Desc.fSpeedPerSec = 0.f;
                 Desc.fSpeedPerSec = 0.f;
                 Desc.iDepth = 0;
-                Desc.eHPType = CUIHPBar::HP_MONSTER;
+                Desc.eHPType = UIHPBar::HP_MONSTER;
                 Desc.pPerspectiveUIOwner = pPanel;
                 Desc.strObjectTag = "UIBossHPBarBlue";
-                Desc.eHPBarColor = CUIHPBar::HP_BLUE;
+                Desc.eHPBarColor = UIHPBar::HP_BLUE;
                 Desc.fMaxHPBarVal = (_float)(iMaxHP / 2.f);
 
                 strNames.push_back(Desc.strObjectTag);
 
 
-                if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-                CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+                if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
                 if (pObj)
-                    m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+                    gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
                     return E_FAIL;
 
-                m_pGameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, -7.f);
+                gameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, -7.f);
             }
         }
 
         // BossHPBGRed
         {
-            CUITex::UI_TEX_DESC Desc = {};
+            UITex::UI_TEX_DESC Desc = {};
             Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
             Desc.eUIType = UI_TYPE::UI_TEX;
             Desc.fSSizeX = 460;
@@ -835,20 +835,20 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
             Desc.fSpeedPerSec = 0.f;
             Desc.fSpeedPerSec = 0.f;
             Desc.iDepth = 2;
-            Desc.eUITexType = CUITex::UI_TEX_TYPE::BOSS_HP_BG;
+            Desc.eUITexType = UITex::UI_TEX_TYPE::BOSS_HP_BG;
             Desc.strObjectTag = "UIBossGPBGRed";
 
-            if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
-            CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+            if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), iLevelIdx, strLayerTag, &Desc))) return E_FAIL;
+            UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
             if (pObj)
-                m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+                gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
             else
                 return E_FAIL;
-            m_pGameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, 11.f);
+            gameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, 11.f);
 
             // HPBar
             {
-                CUIHPBar::UI_HP_BAR_DESC Desc = {};
+                UIHPBar::UI_HP_BAR_DESC Desc = {};
                 Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
                 Desc.eUIType = UI_TYPE::UI_BAR;
                 Desc.fSX = 0;
@@ -859,28 +859,28 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
                 Desc.fSpeedPerSec = 0.f;
                 Desc.fSpeedPerSec = 0.f;
                 Desc.iDepth = 0;
-                Desc.eHPType = CUIHPBar::HP_MONSTER;
+                Desc.eHPType = UIHPBar::HP_MONSTER;
                 Desc.pPerspectiveUIOwner = pPanel;
                 Desc.strObjectTag = "UIBossHPBarRed";
                 strNames.push_back(Desc.strObjectTag);
 
-                Desc.eHPBarColor = CUIHPBar::HP_RED;
+                Desc.eHPBarColor = UIHPBar::HP_RED;
                 Desc.fMaxHPBarVal = (_float)(iMaxHP / 2.f);
 
-                if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) 
+                if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), iLevelIdx, strLayerTag, &Desc))) 
                     return E_FAIL;
-                CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
+                UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevelIdx, strLayerTag));
                 if (pObj)
-                    m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+                    gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
                 else
                     return E_FAIL;
 
-                m_pGameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, 11.f);
+                gameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, 0.f, 11.f);
             }
         }
     }
 
-    CMonsterBase* pMon = static_cast<CMonsterBase*>(pOwner);
+    MonsterBase* pMon = static_cast<MonsterBase*>(pOwner);
     pMon->SetHPBarNames(strNames);
 
 
@@ -893,13 +893,13 @@ HRESULT CLevelBoss::ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int i
     return S_OK;
 }
 
-HRESULT CLevelBoss::ReadyLayerUI()
+HRESULT LevelBoss::ReadyLayerUI()
 {
     _wstring strLayerTag = TEXT("Layer_UI_Voctory");
 
-    auto ViewDesc = m_pGameInstance->GetViewPortDesc();
+    auto ViewDesc = gameInstance->GetViewPortDesc();
 
-    CUITex::UI_TEX_DESC Desc = {};
+    UITex::UI_TEX_DESC Desc = {};
     Desc.eShowType = UI_SHOW_TYPE::UI_ORTHO; // 직교
     Desc.eUIType = UI_TYPE::UI_TEX;
     Desc.fSSizeX = ViewDesc.Width;
@@ -910,22 +910,22 @@ HRESULT CLevelBoss::ReadyLayerUI()
     Desc.fSpeedPerSec = 0.f;
     Desc.fSpeedPerSec = 0.f;
     Desc.iDepth = 0;
-    Desc.eUITexType = CUITex::UI_TEX_TYPE::VICTORY;
-    Desc.eUITexEffectType = CUITex::UI_TEX_EFFECT_DEFAULT;
+    Desc.eUITexType = UITex::UI_TEX_TYPE::VICTORY;
+    Desc.eUITexEffectType = UITex::UI_TEX_EFFECT_DEFAULT;
     Desc.strObjectTag = "UITexVictory";
 
-    if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_BOSS, strLayerTag, &Desc)))
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), LEVEL_BOSS, strLayerTag, &Desc)))
         return E_FAIL;
-    CUIElement* pObj = static_cast<CUIElement*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTag));
-    m_pGameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
+    UIElement* pObj = static_cast<UIElement*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, strLayerTag));
+    gameInstance->AddElementUIToManager(Desc.strObjectTag, pObj);
     pObj->DeActiveRender();
 
     return S_OK;
 }
 
-CLevelBoss* CLevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LevelBoss* LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CLevelBoss* pInst = new CLevelBoss(pDevice, pContext);
+	LevelBoss* pInst = new LevelBoss(pDevice, pContext);
 
 	if (FAILED(pInst->Initialize()))
 	{
@@ -936,7 +936,7 @@ CLevelBoss* CLevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-void CLevelBoss::Free()
+void LevelBoss::Free()
 {
 	__super::Free();
 

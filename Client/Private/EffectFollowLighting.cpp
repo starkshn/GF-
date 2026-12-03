@@ -2,24 +2,24 @@
 #include "EffectFollowLighting.h"
 #include "GameInstance.h"
 
-CEffectFollowLighting::CEffectFollowLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectFollowLighting::EffectFollowLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectFollowLighting::CEffectFollowLighting(const CEffectFollowLighting& Prototype)
+EffectFollowLighting::EffectFollowLighting(const EffectFollowLighting& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectFollowLighting::InitializePrototype()
+HRESULT EffectFollowLighting::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectFollowLighting::Initialize(void* pArg)
+HRESULT EffectFollowLighting::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -30,97 +30,97 @@ HRESULT CEffectFollowLighting::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectFollowLighting::PriorityUpdate(_float fTimeDelta)
+void EffectFollowLighting::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectFollowLighting::Update(_float fTimeDelta)
+void EffectFollowLighting::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 
     if (IsActive())
     {
         BillBoard();
-        m_pTransformCom->Scaling(3.5f, 30.f, 2.f);
+        transformCom->Scaling(3.5f, 30.f, 2.f);
     }
 }
 
-void CEffectFollowLighting::LateUpdate(_float fTimeDelta)
+void EffectFollowLighting::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectFollowLighting::Render()
+HRESULT EffectFollowLighting::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(10);
+        shaderCom->ApplyPass(SpriteEffectsPass::Lightning);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectFollowLighting::ReadyComponents()
+HRESULT EffectFollowLighting::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_FollowLighting"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_FollowLighting"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectFollowLighting::BindShaderResources()
+HRESULT EffectFollowLighting::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectFollowLighting* CEffectFollowLighting::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectFollowLighting* EffectFollowLighting::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectFollowLighting* pInstance = new CEffectFollowLighting(pDevice, pContext);
+    EffectFollowLighting* pInstance = new EffectFollowLighting(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -131,9 +131,9 @@ CEffectFollowLighting* CEffectFollowLighting::Create(ID3D11Device* pDevice, ID3D
     return pInstance;
 }
 
-CGameObject* CEffectFollowLighting::Clone(void* pArg)
+GameObject* EffectFollowLighting::Clone(void* pArg)
 {
-    CEffectFollowLighting* pInstance = new CEffectFollowLighting(*this);
+    EffectFollowLighting* pInstance = new EffectFollowLighting(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -144,7 +144,7 @@ CGameObject* CEffectFollowLighting::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectFollowLighting::Free()
+void EffectFollowLighting::Free()
 {
     __super::Free();
 }

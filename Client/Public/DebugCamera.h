@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Camera.h"
 
 BEGIN(Client)
 
-class CPlayer;
+class Player;
 
-class CDebugCamera final : public CCamera
+class DebugCamera final : public Camera
 {
 public:
-	typedef struct camera_free_desc : public CCamera::CAMERA_DESC
+	typedef struct camera_free_desc : public Camera::CAMERA_DESC
 	{
 		_float fMouseSensor = {};
 	} CAMERA_FREE_DESC;
 
 private:
-	CDebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CDebugCamera(const CDebugCamera& Prototype);
-	virtual ~CDebugCamera() = default;
+	DebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	DebugCamera(const DebugCamera& Prototype);
+	virtual ~DebugCamera() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,13 +32,13 @@ private:
 	void					UpdateDebugModeCamera(_float fTimeDelta);
 
 private:
-	_float					m_fMouseSensor = {1.f};
-	_bool					m_bBlockCamMove = false;
-	_bool					m_bAttachToPlayer = true;
+	_float					mouseSensor = {1.f};
+	_bool					blockCamMove = false;
+	_bool					attachToPlayer = true;
 
 public:
-	static CDebugCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg) override;
+	static DebugCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

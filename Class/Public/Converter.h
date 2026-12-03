@@ -7,18 +7,18 @@
 #include <filesystem>
 
 
-class CConverter final : public Engine::CBase
+class Converter final : public Engine::Base
 {
-	DECLARE_SINGLETON(CConverter);
+	DECLARE_SINGLETON(Converter);
 
 private:
-	CConverter();
-	virtual ~CConverter() = default;
+	Converter();
+	virtual ~Converter() = default;
 	
 public:
-	void		ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, CModel::TYPE eModelType, _fmatrix PreTransformMatrix);
+	void		ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix);
 
-	void		ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, CModel::TYPE eModelType);
+	void		ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType);
 
 
 	void		ExportAnimToXML(const _char* pModelFilePath, const _char* pModelExportPath);
@@ -33,36 +33,36 @@ private:
 	
 
 private:
-	const aiScene*			m_pAIScene = nullptr;
-	Assimp::Importer		m_pImporter;
+	const aiScene*			aiScene = nullptr;
+	Assimp::Importer		importer;
 
 private:
-	_float4x4				m_PreTransformMatrix = {};
+	_float4x4				preTransformMatrix = {};
 
 private:
-	wstring		m_ModelPath = L"../Bin/Resources/Assets/Models/";
-	wstring		m_TexturePath = L"../Bin/Resources/Assets/Textures/";
-
-
-private:
-	vector<array<_char, MAX_PATH>>		m_Bones;
-	vector<AI_BONE_INFO>				m_BoneInfos;
+	wstring		modelPath = L"../Bin/Resources/Assets/Models/";
+	wstring		texturePath = L"../Bin/Resources/Assets/Textures/";
 
 
 private:
-	vector<_int>			m_BonesSizeCheck;
-	tinyxml2::XMLDocument*	m_pDocBone = nullptr;
-	tinyxml2::XMLElement*	m_pBoneRoot = nullptr;
+	vector<array<_char, MAX_PATH>>		bones;
+	vector<AI_BONE_INFO>				boneInfos;
 
 
 private:
-	tinyxml2::XMLDocument* m_pDocAnim = nullptr;
-	tinyxml2::XMLElement* m_pRootAnim = nullptr;
+	vector<_int>			bonesSizeCheck;
+	tinyxml2::XMLDocument*	docBone = nullptr;
+	tinyxml2::XMLElement*	boneRoot = nullptr;
+
+
+private:
+	tinyxml2::XMLDocument* docAnim = nullptr;
+	tinyxml2::XMLElement* rootAnim = nullptr;
 	
 
 
 private:
-	_bool		m_bTrans = false;
+	_bool		trans = false;
 
 private:
 	virtual void				Free() override;

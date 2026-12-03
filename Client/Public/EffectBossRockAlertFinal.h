@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectBossRockAlertFinal final : public CEffect
+class EffectBossRockAlertFinal final : public Effect
 {
 private:
-	CEffectBossRockAlertFinal(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectBossRockAlertFinal(const CEffectBossRockAlertFinal& Prototype);
-	virtual ~CEffectBossRockAlertFinal() = default;
+	EffectBossRockAlertFinal(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectBossRockAlertFinal(const EffectBossRockAlertFinal& Prototype);
+	virtual ~EffectBossRockAlertFinal() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,13 +24,13 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 private:
-	_float	m_fMaxScale = 12.f;
-	_float	m_fAccScale = 0.f;
-	_float	m_fSP = 10.f;
+	_float	maxScale = 12.f;
+	_float	accScale = 0.f;
+	_float	sp = 10.f;
 
 public:
-	static CEffectBossRockAlertFinal* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectBossRockAlertFinal* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CDoorEffect final : public CEffect
+class DoorEffect final : public Effect
 {
 private:
-	CDoorEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CDoorEffect(const CDoorEffect& Prototype);
-	virtual ~CDoorEffect() = default;
+	DoorEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	DoorEffect(const DoorEffect& Prototype);
+	virtual ~DoorEffect() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -28,8 +28,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CDoorEffect*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static DoorEffect*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

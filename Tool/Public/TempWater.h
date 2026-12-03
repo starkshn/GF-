@@ -1,23 +1,23 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CVIBuffer_TempWater;
-class CTexture;
+class Shader;
+class VIBufferTempWater;
+class Texture;
 
 END
 
 BEGIN(Tool)
 
-class CTempWater final : public CGameObject
+class TempWater final : public GameObject
 {
 private:
-	CTempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTempWater(const CTempWater& Prototype);
-	virtual ~CTempWater() override = default;
+	TempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TempWater(const TempWater& Prototype);
+	virtual ~TempWater() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,22 +35,22 @@ public:
 	void					Reset_Vtx_Cnt(_int iCntX, _int iCntZ);
 
 	
-	void					Set_Light_Direction(_fvector vLDir) { m_vLightDir = vLDir;  }
-	void					Set_Light_Diffuse(_fvector vAmbientLightColor) { m_vAmbientLightColor = vAmbientLightColor; }
-	void					Set_Light_Ambient(_fvector vAmbientMaterial) { m_vAmbientMaterial = vAmbientMaterial; }
+	void					Set_Light_Direction(_fvector vLDir) { lightDir = vLDir;  }
+	void					Set_Light_Diffuse(_fvector vAmbientLightColor) { ambientLightColor = vAmbientLightColor; }
+	void					Set_Light_Ambient(_fvector vAmbientMaterial) { ambientMaterial = vAmbientMaterial; }
 
 private:
-	CShader*				m_pShaderCom = nullptr;
-	CVIBuffer_TempWater*	m_pVIBufferCom = nullptr;
-	CTexture*				m_pTextureCom = nullptr;
+	Shader*				shaderCom = nullptr;
+	VIBufferTempWater*	viBufferCom = nullptr;
+	Texture*				textureCom = nullptr;
 
-	_vector					m_vLightDir = { 0.f, 1.f, 0.f };
-	_vector					m_vAmbientLightColor = { 1.f, 1.f, 1.f };
-	_vector					m_vAmbientMaterial = { 1.f, 1.f, 1.f };
+	_vector					lightDir = { 0.f, 1.f, 0.f };
+	_vector					ambientLightColor = { 1.f, 1.f, 1.f };
+	_vector					ambientMaterial = { 1.f, 1.f, 1.f };
 
 public:
-	static CTempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static TempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

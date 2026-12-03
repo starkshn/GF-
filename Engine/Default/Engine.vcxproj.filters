@@ -225,19 +225,19 @@
     <ClInclude Include="..\Public\Base.h">
       <Filter>01.Utility\99.SuperClass</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Engine_Defines.h">
+    <ClInclude Include="..\Public\EngineDefines.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Engine_Function.h">
+    <ClInclude Include="..\Public\EngineFunction.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Engine_Macro.h">
+    <ClInclude Include="..\Public\EngineMacro.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Engine_Struct.h">
+    <ClInclude Include="..\Public\EngineStruct.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Engine_Typedef.h">
+    <ClInclude Include="..\Public\EngineTypedef.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Timer.h">
@@ -246,16 +246,16 @@
     <ClInclude Include="..\Public\GameInstance.h">
       <Filter>01.Utility\00. GameInstance</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Timer_Manager.h">
+    <ClInclude Include="..\Public\TimerManager.h">
       <Filter>00.System\01.Timer\Mnager</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Level.h">
       <Filter>01.Utility\01.Level</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Manager.h">
+    <ClInclude Include="..\Public\LevelManager.h">
       <Filter>01.Utility\01.Level\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Prototype_Manager.h">
+    <ClInclude Include="..\Public\PrototypeManager.h">
       <Filter>01.Utility\02.Prototypes\Managers</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Component.h">
@@ -264,7 +264,7 @@
     <ClInclude Include="..\Public\GameObject.h">
       <Filter>01.Utility\03.Objects</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Object_Manager.h">
+    <ClInclude Include="..\Public\ObjectManager.h">
       <Filter>01.Utility\03.Objects\Manager</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Layer.h">
@@ -282,10 +282,10 @@
     <ClInclude Include="..\Public\Texture.h">
       <Filter>01.Utility\04.Component\Texture</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\VIBuffer_Terrain.h">
+    <ClInclude Include="..\Public\VIBufferTerrain.h">
       <Filter>01.Utility\04.Component\VIBuffer\Terrain</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\VIBuffer_TempWater.h">
+    <ClInclude Include="..\Public\VIBufferTempWater.h">
       <Filter>01.Utility\04.Component\VIBuffer\Temp_Warter</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\PipeLine.h">
@@ -294,13 +294,13 @@
     <ClInclude Include="..\Public\Camera.h">
       <Filter>01.Utility\03.Objects\Camera</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Graphic_Device.h">
+    <ClInclude Include="..\Public\GraphicDevice.h">
       <Filter>00.System\00.Device\Graphic</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Input_Device.h">
+    <ClInclude Include="..\Public\InputDevice.h">
       <Filter>00.System\00.Device\Input</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\VIBuffer_TempCube.h">
+    <ClInclude Include="..\Public\VIBufferTempCube.h">
       <Filter>01.Utility\04.Component\VIBuffer\TempCube</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Light.h">
@@ -315,7 +315,10 @@
     <ClInclude Include="..\Public\Shader.h">
       <Filter>01.Utility\04.Component\Shader</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\VIBuffer_ColCube.h">
+    <ClInclude Include="..\Public\ShaderPass.h">
+      <Filter>01.Utility\04.Component\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\VIBufferColCube.h">
       <Filter>01.Utility\04.Component\VIBuffer\ColCube</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\ColBoundingBox.h">
@@ -462,9 +465,6 @@
     <ClInclude Include="..\Public\Sounds\fmod.h">
       <Filter>01.Utility\14.Sound\Headers</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\tinyxml2\tinyxml2.h">
-      <Filter>01.Utility\15.xml</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\Base.cpp">
@@ -476,16 +476,16 @@
     <ClCompile Include="..\Private\GameInstance.cpp">
       <Filter>01.Utility\00. GameInstance</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Timer_Manager.cpp">
+    <ClCompile Include="..\Private\TimerManager.cpp">
       <Filter>00.System\01.Timer\Mnager</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Level.cpp">
       <Filter>01.Utility\01.Level</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Manager.cpp">
+    <ClCompile Include="..\Private\LevelManager.cpp">
       <Filter>01.Utility\01.Level\Manager</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Prototype_Manager.cpp">
+    <ClCompile Include="..\Private\PrototypeManager.cpp">
       <Filter>01.Utility\02.Prototypes\Managers</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Component.cpp">
@@ -494,7 +494,7 @@
     <ClCompile Include="..\Private\GameObject.cpp">
       <Filter>01.Utility\03.Objects</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Object_Manager.cpp">
+    <ClCompile Include="..\Private\ObjectManager.cpp">
       <Filter>01.Utility\03.Objects\Manager</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Layer.cpp">
@@ -518,13 +518,13 @@
     <ClCompile Include="..\Private\Texture.cpp">
       <Filter>01.Utility\04.Component\Texture</Filter>
     </ClCompile>
-    <ClCompile Include="..\Public\Engine_Struct.cpp">
+    <ClCompile Include="..\Public\EngineStruct.cpp">
       <Filter>99.Defines</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\VIBuffer_Terrain.cpp">
+    <ClCompile Include="..\Private\VIBufferTerrain.cpp">
       <Filter>01.Utility\04.Component\VIBuffer\Terrain</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\VIBuffer_TempWater.cpp">
+    <ClCompile Include="..\Private\VIBufferTempWater.cpp">
       <Filter>01.Utility\04.Component\VIBuffer\Temp_Warter</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\PipeLine.cpp">
@@ -533,13 +533,13 @@
     <ClCompile Include="..\Private\Camera.cpp">
       <Filter>01.Utility\03.Objects\Camera</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Graphic_Device.cpp">
+    <ClCompile Include="..\Private\GraphicDevice.cpp">
       <Filter>00.System\00.Device\Graphic</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Input_Device.cpp">
+    <ClCompile Include="..\Private\InputDevice.cpp">
       <Filter>00.System\00.Device\Input</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\VIBuffer_TempCube.cpp">
+    <ClCompile Include="..\Private\VIBufferTempCube.cpp">
       <Filter>01.Utility\04.Component\VIBuffer\TempCube</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Light.cpp">
@@ -551,7 +551,7 @@
     <ClCompile Include="..\Private\Mesh.cpp">
       <Filter>01.Utility\04.Component\Model\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\VIBuffer_ColCube.cpp">
+    <ClCompile Include="..\Private\VIBufferColCube.cpp">
       <Filter>01.Utility\04.Component\VIBuffer\ColCube</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\ColBoundingBox.cpp">
@@ -674,18 +674,15 @@
     <ClCompile Include="..\Private\SoundManager.cpp">
       <Filter>01.Utility\14.Sound</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\tinyxml2.cpp">
-      <Filter>01.Utility\15.xml</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\ShaderCell.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\NavigationCells.hlsl">
       <Filter>98.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\ShaderLine.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\DebugLines.hlsl">
       <Filter>98.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\ShaderDeferred.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\DeferredRendering.hlsl">
       <Filter>98.ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

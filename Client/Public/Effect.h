@@ -1,33 +1,33 @@
 #pragma once
 
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "AlphaObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CTexture;
-class CVIBufferRect;
-class CModel;
+class Shader;
+class Texture;
+class VIBufferRect;
+class Model;
 
 END
 
 
 BEGIN(Client)
 
-class CEffect abstract : public CAlphaObject
+class Effect abstract : public AlphaObject
 {
 public:
-	typedef struct effect_desc : public CGameObject::GAMEOBJECT_DESC
+	typedef struct effect_desc : public GameObject::GAMEOBJECT_DESC
 	{
 		_bool bUseFrameEffect;
 		_float fMaxLifeTime;
 	} EFFECT_DESC;
 
 protected:
-	CEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffect(const CEffect& Prototype);
-	virtual ~CEffect() = default;
+	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Effect(const Effect& Prototype);
+	virtual ~Effect() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -38,50 +38,50 @@ public:
 	virtual HRESULT				Render() override;
 
 public:
-	_bool						IsActive() { return m_bActive; }
-	void						Active() { m_bActive = true; }
-	void						DeActive() { m_bActive = false; }
+	_bool						IsActive() { return active; }
+	void						Active() { active = true; }
+	void						DeActive() { active = false; }
 	void						ForceDeActive();
 
-	void						Move() { m_bMove = true; }
-	void						StopMove() { m_bMove = false; }
-	void						SetMoveDir(_fvector vDir) { m_vMoveDir = vDir; }
+	void						Move() { move = true; }
+	void						StopMove() { move = false; }
+	void						SetMoveDir(_fvector vDir) { moveDir = vDir; }
 
 public:
-	void						SetOwner(CGameObject* pOwner) { m_pOwner = pOwner; }
-	CGameObject*				GetOwner() { return m_pOwner; }
+	void						SetOwner(GameObject* pOwner) { owner = pOwner; }
+	GameObject*				GetOwner() { return owner; }
 
 protected:
 	void						BillBoard();
 
 protected:
-	_float						m_fFrame = 0.f;
-	_bool						m_bUseFrameEffect = false;
+	_float						frame = 0.f;
+	_bool						useFrameEffect = false;
 	
-	_float						m_fMaxLifeTime = 0.f;
-	_float						m_fCurLifeTime = 0.f;
-	_float						m_fAccLifeTime = 0.f;
-	_bool						m_bActive = false;
+	_float						maxLifeTime = 0.f;
+	_float						curLifeTime = 0.f;
+	_float						accLifeTime = 0.f;
+	_bool						active = false;
 
 protected:
-	_bool						m_bMove = false;
-	_vector						m_vMoveDir;
+	_bool						move = false;
+	_vector						moveDir;
 
-	CGameObject*				m_pOwner = nullptr;
-
-protected:
-	_float	m_fMaxScale = 16.f;
-	_float	m_fAccScale = 0.f;
-	_float	m_fSP = 50.f;
+	GameObject*				owner = nullptr;
 
 protected:
-	CShader*					m_pShaderCom = nullptr;
-	CTexture*					m_pTextureCom = nullptr;
-	CVIBufferRect*				m_pVIBufferCom = nullptr;
-	CModel*						m_pModelCom = nullptr;
+	_float	maxScale = 16.f;
+	_float	accScale = 0.f;
+	_float	sp = 50.f;
 
-	CTexture*					m_pTextureDiffuseCom = nullptr;
-	CTexture*					m_pTextureNoiseCom = nullptr;
+protected:
+	Shader*					shaderCom = nullptr;
+	Texture*					textureCom = nullptr;
+	VIBufferRect*				viBufferCom = nullptr;
+	Model*						modelCom = nullptr;
+
+	Texture*					textureDiffuseCom = nullptr;
+	Texture*					textureNoiseCom = nullptr;
 
 
 

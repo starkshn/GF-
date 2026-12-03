@@ -1,22 +1,22 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 
 BEGIN(Tool)
 
-class CAABB final : public CGameObject
+class AABB final : public GameObject
 {
 private:
-	CAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CAABB(const CAABB& Prototype);
-	virtual ~CAABB() override = default;
+	AABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	AABB(const AABB& Prototype);
+	virtual ~AABB() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -31,11 +31,11 @@ private:
 
 
 private:
-	CCollider*				m_pColliderCom = nullptr;
+	Collider*				colliderCom = nullptr;
 
 public:
-	static CAABB*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static AABB*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

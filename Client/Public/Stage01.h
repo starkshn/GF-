@@ -1,22 +1,22 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
+class Shader;
+class Model;
 
 END
 
 BEGIN(Client)
 
-class CStage01 final : public CGameObject
+class Stage01 final : public GameObject
 {
 private:
-	CStage01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CStage01(const CStage01& Prototype);
-	virtual ~CStage01() override = default;
+	Stage01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Stage01(const Stage01& Prototype);
+	virtual ~Stage01() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -31,12 +31,12 @@ private:
 	HRESULT					BindShaderResources();
 
 private:
-	CShader* m_pShaderCom = nullptr;
-	CModel* m_pModelCom = nullptr;
+	Shader* shaderCom = nullptr;
+	Model* modelCom = nullptr;
 
 public:
-	static CStage01*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static Stage01*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

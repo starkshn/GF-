@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 
 namespace DX
 {

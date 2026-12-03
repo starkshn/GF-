@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 
 /* 1. 레퍼런스 카운트를 관리한다. */
 /* 1-1. 레퍼런스 카운트를 증가한다. AddRef */
@@ -8,18 +8,18 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CBase abstract
+class ENGINE_DLL Base abstract
 {
 protected:
-	CBase();
-	virtual ~CBase() = default;
+	Base();
+	virtual ~Base() = default;
 
 public:
 	_uint			AddRef();
 	_uint			Release();
 
 private:
-	_uint			m_iRefCnt = { 0 };
+	_uint			refCnt = { 0 };
 
 public:
 	virtual void Free();

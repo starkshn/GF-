@@ -2,24 +2,24 @@
 #include "EffectCircle1004.h"
 #include "GameInstance.h"
 
-CEffectCircle1004::CEffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectCircle1004::EffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectCircle1004::CEffectCircle1004(const CEffectCircle1004& Prototype)
+EffectCircle1004::EffectCircle1004(const EffectCircle1004& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectCircle1004::InitializePrototype()
+HRESULT EffectCircle1004::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectCircle1004::Initialize(void* pArg)
+HRESULT EffectCircle1004::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -27,122 +27,122 @@ HRESULT CEffectCircle1004::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_fMaxScale = 3.f;
-    m_fSP = m_fMaxScale/ m_fMaxLifeTime;
-    m_fAccScale = 0.f;
+    maxScale = 3.f;
+    sp = maxScale/ maxLifeTime;
+    accScale = 0.f;
 
     return S_OK;
 }
 
-void CEffectCircle1004::PriorityUpdate(_float fTimeDelta)
+void EffectCircle1004::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectCircle1004::Update(_float fTimeDelta)
+void EffectCircle1004::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
         // BillBoard();
 
-        m_fAccScale += fTimeDelta * m_fSP;
-        m_fAccScale = min(m_fMaxScale, m_fAccScale);
-        m_pTransformCom->Scaling(m_fAccScale, m_fAccScale, m_fAccScale);
+        accScale += fTimeDelta * sp;
+        accScale = min(maxScale, accScale);
+        transformCom->Scaling(accScale, accScale, accScale);
     }
     else
     {
-        m_fAccScale = 0.f;
+        accScale = 0.f;
     }
 }
 
-void CEffectCircle1004::LateUpdate(_float fTimeDelta)
+void EffectCircle1004::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectCircle1004::Render()
+HRESULT EffectCircle1004::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(11);
+        shaderCom->ApplyPass(SpriteEffectsPass::NoiseRing);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectCircle1004::ReadyComponents()
+HRESULT EffectCircle1004::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     ///* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Noise"), TEXT("Com_Texture_Noies"), reinterpret_cast<CComponent**>(&m_pNoiseTex))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Noise"), TEXT("Com_Texture_Noies"), reinterpret_cast<Component**>(&noiseTex))))
         return E_FAIL;
 
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Color"), TEXT("Com_Texture_Color"), reinterpret_cast<CComponent**>(&m_pColorTex))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Color"), TEXT("Com_Texture_Color"), reinterpret_cast<Component**>(&colorTex))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectCircle1004::BindShaderResources()
+HRESULT EffectCircle1004::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pNoiseTex->BindShaderResource(m_pShaderCom, "g_TextureNoise")))
+    if (FAILED(noiseTex->BindShaderResource(shaderCom, "g_TextureNoise")))
         return E_FAIL;
 
-    if (FAILED(m_pColorTex->BindShaderResource(m_pShaderCom, "g_TextureColor")))
+    if (FAILED(colorTex->BindShaderResource(shaderCom, "g_TextureColor")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectCircle1004* CEffectCircle1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectCircle1004* EffectCircle1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectCircle1004* pInstance = new CEffectCircle1004(pDevice, pContext);
+    EffectCircle1004* pInstance = new EffectCircle1004(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -153,9 +153,9 @@ CEffectCircle1004* CEffectCircle1004::Create(ID3D11Device* pDevice, ID3D11Device
     return pInstance;
 }
 
-CGameObject* CEffectCircle1004::Clone(void* pArg)
+GameObject* EffectCircle1004::Clone(void* pArg)
 {
-    CEffectCircle1004* pInstance = new CEffectCircle1004(*this);
+    EffectCircle1004* pInstance = new EffectCircle1004(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -166,7 +166,7 @@ CGameObject* CEffectCircle1004::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectCircle1004::Free()
+void EffectCircle1004::Free()
 {
     __super::Free();
 }

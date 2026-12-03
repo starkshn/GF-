@@ -1,21 +1,21 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBodyBase.h"
 
 
 BEGIN(Engine)
-class CShader;
+class Shader;
 END
 
 
 BEGIN(Client)
 
-class CMonsterBody06 final : public CMonsterBodyBase
+class MonsterBody06 final : public MonsterBodyBase
 {
 private:
-	CMonsterBody06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterBody06(const CMonsterBody06& Prototype);
-	virtual ~CMonsterBody06() = default;
+	MonsterBody06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterBody06(const MonsterBody06& Prototype);
+	virtual ~MonsterBody06() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -42,8 +42,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CMonsterBody06*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg) override;
+	static MonsterBody06*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg) override;
 	virtual void				Free() override;
 };
 

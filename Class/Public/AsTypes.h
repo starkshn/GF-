@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 
 using VertexType = VTX_MESH;
 using Color = XMFLOAT4;

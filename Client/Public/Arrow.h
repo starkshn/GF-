@@ -1,13 +1,13 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Projectile.h"
 
-class CArrow : public CProjectile
+class Arrow : public Projectile
 {
 protected:
-	CArrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CArrow(const CArrow& Prototype);
-	virtual ~CArrow() override = default;
+	Arrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Arrow(const Arrow& Prototype);
+	virtual ~Arrow() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -22,8 +22,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	CArrow*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	CGameObject*	Clone(void* pArg) override;
+	static	Arrow*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	GameObject*	Clone(void* pArg) override;
 	virtual	void			Free() override;
 };
 

@@ -5,277 +5,283 @@
 #include "AlphaObject.h"
 #include "Shadow.h"
 
-CRenderer::CRenderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Renderer::Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : 
-    m_pDevice(pDevice),
-    m_pContext(pContext),
-    m_pGameInst(CGameInstance::GetInstance())
+    device(pDevice),
+    deviceContext(pContext),
+    gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
-    SafeAddRef(m_pGameInst);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
+    SafeAddRef(gameInstance);
 }
 
-HRESULT CRenderer::Initialize()
+HRESULT Renderer::Initialize()
 {
     // 뷰포트 정보를 가져온다.
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewPortDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
-    m_iOriginalViewPortWidth =  (_uint)ViewPortDesc.Width;
-    m_iOriginalViewPortHeight = (_uint)ViewPortDesc.Height;
+    viewportWidth =  (_uint)ViewPortDesc.Width;
+    viewportHeight = (_uint)ViewPortDesc.Height;
     
-    // Target Diffuse
-    // - Clear 색상은 일단 검은색, PixelFormat은 색을 저장할 것이기 때문에 8비트로 설정
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetDiffuse"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_B8G8R8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(CreateTextures()))
         return E_FAIL;
 
-    // Target_Normal 
-    // - 노말의 경우 32비트로하면 프레임 드랍이 발생할 수 있다. 따라서 16비트로 한다. 문제 없으면 32비트도 ㄱㅊ
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetNormal"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+    if (FAILED(ConfigureRenderTargetGroups()))
         return E_FAIL;
 
-    // TargetDepth (241128)
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetDepth"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 1.f, 0.f, 1.f)))) 
+    shader = Shader::Create(device, deviceContext, TEXT("../../EngineSDK/hlsl/DeferredRendering.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements);
+    if (nullptr == shader)
         return E_FAIL;
 
-    // PickingWorld (241129)
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetPickingWorld"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f)))) 
-        return E_FAIL;
-
-    // 초록색으로 그려지는 렌더링 타겟
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetOuterPre"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
-        return E_FAIL;
-
-    // Target_Shade
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetShade"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
-        return E_FAIL;
-
-    // TargetSpecular
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetSpecular"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
-        return E_FAIL;
-    
-    // TargetHeight
-    //if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetHeight"), (_uint)g_iMaxWidth, (_uint)g_iMaxHeight, DXGI_FORMAT_R32_FLOAT, _float4(0.f, 0.f, 0.f, 1.f))))
-    //    return E_FAIL;
-
-    // Target_LightDepth
-    // - Shadow에 사용한다
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetLightDepth"), g_iMaxWidth, g_iMaxHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
-        return E_FAIL;
-
-    // TargetFinal
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetFinal"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
-        return E_FAIL;
-
-    // TargetBlurX
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetBlurX"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
-        return E_FAIL;
-    
-    if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetOuter"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-        return E_FAIL;
-
-    // Glow
-    {
-
-        ReadyDepthStencilView((_uint)ViewPortDesc.Width / 2, (_uint)ViewPortDesc.Height / 2, m_pGlowDepthStencilView);
-
-        // TargetGlow
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetGlow"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-
-        // GlowCopy
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetGlowCopy"), (_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-
-        // GlowCopyBlurX
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetGlowCopyBlurX"), (_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-
-        // GlowCopyBlurY
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetGlowCopyBlurY"), (_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-
-        // FinalGlow
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetGlowFinal"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-    }
-
-    // Distortion
-    {
-        if (FAILED(m_pGameInst->AddRenderTarget(TEXT("TargetDistortion"), (_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
-            return E_FAIL;
-    }
-
-
-
-    // 장치에 동시에 바인딩할 RTV들을 모아 놓는다.
-    // - 이름도 고민이 많았는데 게임오브젝트들의 Diffuse, Normal 정보를 담아 두기 때문에 MRTGameObjects로 설정했다.
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGameObjects"), TEXT("TargetDiffuse"))))
-            return E_FAIL;
-
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGameObjects"), TEXT("TargetNormal"))))
-            return E_FAIL;
-
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGameObjects"), TEXT("TargetDepth"))))
-            return E_FAIL;
-
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGameObjects"), TEXT("TargetPickingWorld"))))
-            return E_FAIL;
-
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGameObjects"), TEXT("TargetOuterPre"))))
-            return E_FAIL;
-    }
-   
-
-    // MRTLights
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTLightAcc"), TEXT("TargetShade"))))
-            return E_FAIL;
-
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTLightAcc"), TEXT("TargetSpecular"))))
-            return E_FAIL;
-    }
-
-    // MRTHeight
-    {
-        /*if (FAILED(m_pGameInst->AddMRT(TEXT("MRTHeight"), TEXT("TargetHeight"))))
-            return E_FAIL;*/
-    }
-
-    // MRTShadow
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTShadow"), TEXT("TargetLightDepth"))))
-            return E_FAIL;
-    }
-
-    // MRTFinal
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTFinal"), TEXT("TargetFinal"))))
-            return E_FAIL;
-    }
-
-    // MRTBlurX
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTBlurX"), TEXT("TargetBlurX"))))
-            return E_FAIL;
-    }
-
-    // Glow
-    {
-        // MRTGlow
-        {
-            if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGlow"), TEXT("TargetGlow"))))
-                return E_FAIL;
-        }
-
-        // MRTGlowCopy
-        {
-            if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGlowCopy"), TEXT("TargetGlowCopy"))))
-                return E_FAIL;
-        }
-
-        // MRTGlowBlurX
-        {
-            if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGlowBlurX"), TEXT("TargetGlowCopyBlurX"))))
-                return E_FAIL;
-        }
-
-        // MRTGlowBlurY
-        {
-            if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGlowBlurY"), TEXT("TargetGlowCopyBlurY"))))
-                return E_FAIL;
-        }
-
-        // MRTGlowFinal
-        {
-            if (FAILED(m_pGameInst->AddMRT(TEXT("MRTGlowFinal"), TEXT("TargetGlowFinal"))))
-                return E_FAIL;
-        }
-    }
-
-    // MRTDistortion
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTDistortion"), TEXT("TargetDistortion"))))
-            return E_FAIL;
-    }
-
-
-    // Outer
-    {
-        if (FAILED(m_pGameInst->AddMRT(TEXT("MRTOuter"), TEXT("TargetOuter"))))
-            return E_FAIL;
-    }
-
-    m_pShader = CShader::Create(m_pDevice, m_pContext, TEXT("../../EngineSDK/hlsl/ShaderDeferred.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements);
-    if (nullptr == m_pShader)
-        return E_FAIL;
-
-    m_pVIBuffer = CVIBufferRect::Create(m_pDevice, m_pContext);
-    if (nullptr == m_pVIBuffer)
+    viBuffer = VIBufferRect::Create(device, deviceContext);
+    if (nullptr == viBuffer)
         return E_FAIL;
 
     // ShadeRenderTarget을 위해 월드 행렬 저장
     // - 스케일만 조절하면 위치는 상관없다? 241125 수업 중
-    XMStoreFloat4x4(&m_WorldMatrix, XMMatrixScaling(ViewPortDesc.Width, ViewPortDesc.Height, 1.f));
-    XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-    XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewPortDesc.Width, ViewPortDesc.Height, 0.f, 1.f));
+    XMStoreFloat4x4(&worldMatrix, XMMatrixScaling(ViewPortDesc.Width, ViewPortDesc.Height, 1.f));
+    XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewPortDesc.Width, ViewPortDesc.Height, 0.f, 1.f));
 
-    if (FAILED(ReadyDepthStencilView(g_iMaxWidth, g_iMaxHeight)))
-        return E_FAIL;
 
 #ifdef _DEBUG
 
     _float Y = ViewPortDesc.Height;
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetDiffuse"), 50.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetNormal"), 150.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetShade"), 250.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetSpecular"), 350.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetPickingWorld"), 450.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("DiffuseTexture"), 50.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("NormalTexture"), 150.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("DiffuseLightTexture"), 250.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("SpecularLightTexture"), 350.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("WorldPositionTexture"), 450.f, Y, 100.f, 100.f);
     // m_pGameInst->ReadyRTVDebug(TEXT("TargetHeight"), 550.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetLightDepth"), 650.f, Y, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("ShadowDepthTexture"), 650.f, Y, 100.f, 100.f);
 
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetGlow"), 150.f, Y -150.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetGlowFinal"), 150.f, Y - 450.f, 300.f, 300.f);
-
-
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetGlowCopy"), 350.f, Y - 50.f, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetGlowCopyBlurX"), 450.f, Y - 150.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetGlowCopyBlurY"), 550.f, Y - 50.f, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("GlowSourceTexture"), 150.f, Y -150.f, 300.f, 300.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("GlowResultTexture"), 150.f, Y - 450.f, 300.f, 300.f);
 
 
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetDistortion"), 150.f, Y - 150.f, 300.f, 300.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("GlowDownsampleTexture"), 350.f, Y - 50.f, 100.f, 100.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("GlowBlurHorizontalTexture"), 450.f, Y - 150.f, 300.f, 300.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("GlowBlurVerticalTexture"), 550.f, Y - 50.f, 100.f, 100.f);
 
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetDistortion"), 150.f, Y - 150.f, 300.f, 300.f);
+
+    // m_pGameInst->ReadyRTVDebug(TEXT("DistortionTexture"), 150.f, Y - 150.f, 300.f, 300.f);
+
+    // m_pGameInst->ReadyRTVDebug(TEXT("DistortionTexture"), 150.f, Y - 150.f, 300.f, 300.f);
 
     // 외곽선
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetOuter"), 150.f, Y - 100.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetOuterPre"), 450.f, Y - 100.f, 300.f, 300.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("OutlineTexture"), 150.f, Y - 100.f, 300.f, 300.f);
+    // m_pGameInst->ReadyRTVDebug(TEXT("OutlineMaskTexture"), 450.f, Y - 100.f, 300.f, 300.f);
 
-   /* m_pGameInst->ReadyRTVDebug(TEXT("TargetFinal"), 150.f, Y - 150.f, 300.f, 300.f);
-    m_pGameInst->ReadyRTVDebug(TEXT("TargetShade"), 150.f, Y - 450.f, 300.f, 300.f);*/
+   /* m_pGameInst->ReadyRTVDebug(TEXT("SceneColorTexture"), 150.f, Y - 150.f, 300.f, 300.f);
+    m_pGameInst->ReadyRTVDebug(TEXT("DiffuseLightTexture"), 150.f, Y - 450.f, 300.f, 300.f);*/
 
 #endif
 
     return S_OK;
 }
 
-HRESULT CRenderer::AddRenderObject(RENDER_GROUP eRenderGroup, CGameObject* pRenderObject)
+HRESULT Renderer::CreateTextures()
+{
+    if (FAILED(CreateSurfaceDataTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateLightingTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateShadowTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateOutlineTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateGlowTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateDistortionTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateSceneBlurTextures()))
+        return E_FAIL;
+
+    if (FAILED(CreateDepthStencilTextures()))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateSurfaceDataTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("DiffuseTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_B8G8R8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("NormalTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("SceneDepthTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 1.f, 0.f, 1.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("WorldPositionTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("OutlineMaskTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateLightingTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("DiffuseLightTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("SpecularLightTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateShadowTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("ShadowDepthTexture"), g_iMaxWidth, g_iMaxHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateOutlineTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("OutlineTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateGlowTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("GlowSourceTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("GlowDownsampleTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("GlowBlurHorizontalTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("GlowBlurVerticalTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("GlowResultTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateDistortionTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("DistortionTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateSceneBlurTextures()
+{
+    if (FAILED(gameInstance->CreateTexture(TEXT("SceneColorTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->CreateTexture(TEXT("SceneBlurHorizontalTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::ConfigureRenderTargetGroups()
+{
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("DiffuseTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("NormalTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("SceneDepthTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("WorldPositionTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("OutlineMaskTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("LightingTargets"), TEXT("DiffuseLightTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("LightingTargets"), TEXT("SpecularLightTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("ShadowTargets"), TEXT("ShadowDepthTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SceneColorTargets"), TEXT("SceneColorTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SceneBlurHorizontalTargets"), TEXT("SceneBlurHorizontalTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowSourceTargets"), TEXT("GlowSourceTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowDownsampleTargets"), TEXT("GlowDownsampleTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowHorizontalTargets"), TEXT("GlowBlurHorizontalTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowVerticalTargets"), TEXT("GlowBlurVerticalTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowResultTargets"), TEXT("GlowResultTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("DistortionTargets"), TEXT("DistortionTexture"))))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("OutlineTargets"), TEXT("OutlineTexture"))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CreateDepthStencilTextures()
+{
+    if (FAILED(CreateDepthStencilBuffer(viewportWidth / 2, viewportHeight / 2, glowDepthStencilView)))
+        return E_FAIL;
+
+    if (FAILED(CreateDepthStencilBuffer(g_iMaxWidth, g_iMaxHeight)))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject)
 {
     if (_uint(eRenderGroup) >= _uint(RG_END) || nullptr == pRenderObject)
         return E_FAIL;
 
-    m_RenderObjects[_uint(eRenderGroup)].push_back(pRenderObject);
+    renderObjects[_uint(eRenderGroup)].push_back(pRenderObject);
     
     SafeAddRef(pRenderObject);
     
     return S_OK;
 }
 
-HRESULT CRenderer::DrawRenderObject()
+HRESULT Renderer::DrawRenderObject()
 {
+    ID3D11ShaderResourceView* emptyResources[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
+    deviceContext->PSSetShaderResources(0, D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT, emptyResources);
+
     if (FAILED(RenderPriority()))
         return E_FAIL;
 
@@ -285,47 +291,28 @@ HRESULT CRenderer::DrawRenderObject()
     if (FAILED(RenderShadow()))
         return E_FAIL;
 
-    if (FAILED(RenderNonBlend()))
+    if (FAILED(RenderSurfaceData()))
         return E_FAIL;
 
     // NonBlend의 렌더가 끝나야 NormalRTV의 값이 기록이 되어 있기때문에 이때 호출한다.
-    // 아래 함수가 호출되고 나면 빛연산을 수행한 뒤, TargetShade, TargetSpecular에 값을 기록한 상태가 끝난다.
+    // 아래 함수가 호출되고 나면 빛연산을 수행한 뒤, DiffuseLightTexture, SpecularLightTexture에 값을 기록한 상태가 끝난다.
     if (FAILED(RenderLights()))
         return E_FAIL;
 
-    if (FAILED(RenderOuter()))
+    if (FAILED(RenderOutline()))
         return E_FAIL;
 
-    // RenderFinal(수업 기준과 같다)
-    if (FAILED(RenderShade()))
-        return E_FAIL;
-
-    if (m_bAdjustBlur)
-    {
-        if (FAILED(RenderBlurX()))
-            return E_FAIL;
-
-        if (FAILED(RenderBlurY()))
-            return E_FAIL;
-    }
-
-
-    if(FAILED(RenderGlow()))
-        return E_FAIL;
-
-    if (FAILED(RenderGlowCopy()))
-        return E_FAIL;
-
-    if (FAILED(RenderGlowBlurX()))
-        return E_FAIL;
-
-    if (FAILED(RenderGlowBlurY()))
-        return E_FAIL;
-
-    if (FAILED(RenderGlowFinal()))
+    // Produce effect textures before the final composite reads them.
+    if (FAILED(RenderGlow()))
         return E_FAIL;
 
     if (FAILED(RenderDistortion()))
+        return E_FAIL;
+
+
+
+    // RenderFinal(수업 기준과 같다)
+    if (FAILED(RenderScene()))
         return E_FAIL;
 
     if (FAILED(RenderNonLight()))
@@ -349,14 +336,14 @@ HRESULT CRenderer::DrawRenderObject()
     return S_OK;
 }
 
-HRESULT CRenderer::RenderPriority()
+HRESULT Renderer::RenderPriority()
 {
     // 241206
-    // - 스카이 박스도 Blur 대상이기 때문에 TargetFinal에 그리도록 한다.
-   /* if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTFinal"))))
+    // - 스카이 박스도 Blur 대상이기 때문에 SceneColorTexture에 그리도록 한다.
+   /* if (FAILED(m_pGameInst->BeginMRT(TEXT("SceneColorTargets"))))
         return E_FAIL;*/
 
-    for (auto& pRenderObj : m_RenderObjects[RG_PRIORITY])
+    for (auto& pRenderObj : renderObjects[RG_PRIORITY])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
@@ -364,7 +351,7 @@ HRESULT CRenderer::RenderPriority()
         SafeRelease(pRenderObj);
     }
 
-    m_RenderObjects[RG_PRIORITY].clear();
+    renderObjects[RG_PRIORITY].clear();
 
     //if (FAILED(m_pGameInst->EndMRT()))
     //    return E_FAIL;
@@ -372,61 +359,61 @@ HRESULT CRenderer::RenderPriority()
     return S_OK;
 }
 
-HRESULT CRenderer::RenderHeight()
+HRESULT Renderer::RenderHeight()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTHeight"), m_pMaxDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), shadowDepthStencilView)))
         return E_FAIL;
 
     if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
         return E_FAIL;
 
-    for (auto& pRenderObject : m_RenderObjects[RG_HEIGHT])
+    for (auto& pRenderObject : renderObjects[RG_HEIGHT])
     {
         if (nullptr != pRenderObject)
             pRenderObject->RenderHeight();
 
         SafeRelease(pRenderObject);
     }
-    m_RenderObjects[RG_HEIGHT].clear();
+    renderObjects[RG_HEIGHT].clear();
 
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(m_iOriginalViewPortWidth, m_iOriginalViewPortHeight)))
+    if (FAILED(SetUpViewPort(viewportWidth, viewportHeight)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderShadow()
+HRESULT Renderer::RenderShadow()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTShadow"), m_pMaxDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("ShadowTargets"), shadowDepthStencilView)))
         return E_FAIL;
 
     if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
         return E_FAIL;
 
-    for (auto& pRenderObj : m_RenderObjects[RG_SHADOW])
+    for (auto& pRenderObj : renderObjects[RG_SHADOW])
     {
         if (nullptr != pRenderObj)
             pRenderObj->RenderShadow();
 
         SafeRelease(pRenderObj);
     }
-    m_RenderObjects[RG_SHADOW].clear();
+    renderObjects[RG_SHADOW].clear();
 
     
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(m_iOriginalViewPortWidth, m_iOriginalViewPortHeight)))
+    if (FAILED(SetUpViewPort(viewportWidth, viewportHeight)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderNonBlend()
+HRESULT Renderer::RenderSurfaceData()
 {
     /* Diffuse + vNormal */
     // 241119 이제 이곳에서 뭔가를 해야한다.
@@ -438,190 +425,225 @@ HRESULT CRenderer::RenderNonBlend()
     /* 명암만 계산한다라과 가정한다면 Normal정보가 필요하다.(후처리로 명암연산이 가능) */
     /* 색상을 입혀서 그려주기위해 Diffuse정보도 필요했다. */
 
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGameObjects")))) 
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SurfaceDataTargets")))) 
         return E_FAIL;
 
-    for (auto& pRenderObj : m_RenderObjects[RG_NONBLEND])
+    for (auto& pRenderObj : renderObjects[RG_NONBLEND])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
         SafeRelease(pRenderObj);
     }
-    m_RenderObjects[RG_NONBLEND].clear();
+    renderObjects[RG_NONBLEND].clear();
 
-    for (auto& pRenderObj : m_RenderObjects[RG_NONPICKING])
+    for (auto& pRenderObj : renderObjects[RG_NONPICKING])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
         SafeRelease(pRenderObj);
     }
-    m_RenderObjects[RG_NONPICKING].clear();
+    renderObjects[RG_NONPICKING].clear();
 
-    if (FAILED(m_pGameInst->EndMRT())) 
+    if (FAILED(gameInstance->EndRenderTargetGroup())) 
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderLights()
+HRESULT Renderer::RenderLights()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTLightAcc"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("LightingTargets"))))
         return E_FAIL;
 
     // 행렬들을 바인딩한다.
-    m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix);
-    m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix);
-    m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix);
+    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
+    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
+    shader->BindMatrix("g_ProjMatrix", &projMatrix);
     
 
     // 뷰스페이스 변환 행렬의 역행렬, 원근 투영 변환 행렬의 역행렬을 바인딩한다. (241128)
     {
-        _float4x4 ViewInv = m_pGameInst->GetTransformMatrixFloat4x4Inverse(CPipeLine::D3DTS_VIEW);
-        m_pShader->BindMatrix("g_ViewMatrixInv", &ViewInv);
+        _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_VIEW);
+        shader->BindMatrix("g_ViewMatrixInv", &ViewInv);
 
-        _float4x4 ProjInv = m_pGameInst->GetTransformMatrixFloat4x4Inverse(CPipeLine::D3DTS_PROJ);
-        m_pShader->BindMatrix("g_ProjMatrixInv", &ProjInv);
+        _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_PROJ);
+        shader->BindMatrix("g_ProjMatrixInv", &ProjInv);
     }
 
 
-    m_pShader->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4);
+    shader->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4);
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_NormalTexture", TEXT("TargetNormal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", TEXT("NormalTexture"))))
         return E_FAIL;
 
     // 깊이기록을 한 DepthTexture 바인딩
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    m_pVIBuffer->BindBufferDesc();
+    viBuffer->BindBufferDesc();
 
     // LightManager에 현재 자신의 Shader, VIBuffer를 넘겨준다.
-    if (FAILED(m_pGameInst->RenderLights(m_pShader, m_pVIBuffer)))
+    if (FAILED(gameInstance->RenderLights(shader, viBuffer)))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
     
     return S_OK;
 }
 
 // Render Final
-HRESULT CRenderer::RenderShade()
-{   
-    if (m_bAdjustBlur)
+HRESULT Renderer::RenderScene()
+{
+    if (FAILED(CombineScene()))
+        return E_FAIL;
+
+    if (!adjustBlur)
+        return S_OK;
+
+    if (FAILED(BlurSceneHorizontal()))
+        return E_FAIL;
+
+    if (FAILED(BlurSceneVertical()))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::CombineScene()
+{
+    _int distortionFlag = distortionEnabled ? 1 : 0;
+    if (FAILED(shader->BindRawValue("g_EnableDistortion", &distortionFlag, sizeof(distortionFlag))))
+        return E_FAIL;
+
+    if (adjustBlur)
     {
-        if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTFinal"), nullptr, false)))
+        if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SceneColorTargets"), nullptr, false)))
             return E_FAIL;
     }
 
-    m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix);
-    m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix);
-    m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix);
+    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
+    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
+    shader->BindMatrix("g_ProjMatrix", &projMatrix);
 
-    _float4x4 ViewInv = m_pGameInst->GetTransformMatrixFloat4x4Inverse(CPipeLine::D3DTS_VIEW);
-    _float4x4 ProjInv = m_pGameInst->GetTransformMatrixFloat4x4Inverse(CPipeLine::D3DTS_PROJ);
-    m_pShader->BindMatrix("g_ViewMatrixInv", &ViewInv);
-    m_pShader->BindMatrix("g_ProjMatrixInv", &ProjInv);
+    _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_VIEW);
+    _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_PROJ);
+    shader->BindMatrix("g_ViewMatrixInv", &ViewInv);
+    shader->BindMatrix("g_ProjMatrixInv", &ProjInv);
 
-    m_pShader->BindMatrix("g_LightViewMatrix", m_pGameInst->GetShadowTransform(CShadow::D3DTS_VIEW));
-    m_pShader->BindMatrix("g_LightProjMatrix", m_pGameInst->GetShadowTransform(CShadow::D3DTS_PROJ));
+    shader->BindMatrix("g_LightViewMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_VIEW));
+    shader->BindMatrix("g_LightProjMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_PROJ));
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_DiffuseTexture", TEXT("TargetDiffuse"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseTexture", TEXT("DiffuseTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_ShadeTexture", TEXT("TargetShade"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseLightTexture", TEXT("DiffuseLightTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_SpecularTexture", TEXT("TargetSpecular"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SpecularLightTexture", TEXT("SpecularLightTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_LightDepthTexture", TEXT("TargetLightDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_ShadowDepthTexture", TEXT("ShadowDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_OuterTexture", TEXT("TargetOuter"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineTexture", TEXT("OutlineTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetGlowFinal", TEXT("TargetGlowFinal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowResultTexture", glowEnabled ? TEXT("GlowResultTexture") : TEXT("GlowSourceTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetDistortion", TEXT("TargetDistortion"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DistortionTexture", TEXT("DistortionTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_NormalTexture", TEXT("TargetNormal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", TEXT("NormalTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_FinalFinalTexture", TEXT("TargetFinal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneSourceTexture", TEXT("SceneColorTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(3);
+    shader->ApplyPass(DeferredRenderingPass::CombineScene);
 
-    m_pVIBuffer->BindBufferDesc();
+    viBuffer->BindBufferDesc();
 
-    m_pVIBuffer->Render();
+    viBuffer->Render();
 
 
     /*if (FAILED(m_pGameInst->EndMRT()))
         return E_FAIL;*/
 
-    if (m_bAdjustBlur) 
+    if (adjustBlur) 
     {
-        if (FAILED(m_pGameInst->EndMRT()))
+        if (FAILED(gameInstance->EndRenderTargetGroup()))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderBlurX()
+HRESULT Renderer::BlurSceneHorizontal()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTBlurX"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SceneBlurHorizontalTargets"))))
         return E_FAIL;
 
-    m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix);
-    m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix);
-    m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix);
+    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
+    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
+    shader->BindMatrix("g_ProjMatrix", &projMatrix);
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_FinalTexture", TEXT("TargetFinal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", TEXT("SceneColorTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(4);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::SceneBlurHorizontal);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
     return S_OK;
 }
 
-HRESULT CRenderer::RenderBlurY()
+HRESULT Renderer::BlurSceneVertical()
 {
-    m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix);
-    m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix);
-    m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix);
+    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
+    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
+    shader->BindMatrix("g_ProjMatrix", &projMatrix);
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_BlurXTexture", TEXT("TargetBlurX"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneBlurHorizontalTexture", TEXT("SceneBlurHorizontalTexture"))))
         return E_FAIL;
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_FinalTexture", TEXT("TargetFinal"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", TEXT("SceneColorTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(5);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::SceneBlurVertical);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderOuter()
+HRESULT Renderer::RenderOutline()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTOuter"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("OutlineTargets"))))
         return E_FAIL;
 
-    for (auto& pRenderObj : m_RenderObjects[RG_OUTER])
+    if (FAILED(RenderOutlineObjects()))
+        return E_FAIL;
+
+    if (FAILED(RenderOutlineEdges()))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+HRESULT Renderer::RenderOutlineObjects()
+{
+    for (auto& pRenderObj : renderObjects[RG_OUTER])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
@@ -629,67 +651,92 @@ HRESULT CRenderer::RenderOuter()
         SafeRelease(pRenderObj);
     }
 
-    m_RenderObjects[RG_OUTER].clear();
+    renderObjects[RG_OUTER].clear();
 
-    m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix);
-    m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix);
-    m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix);
+    return S_OK;
+}
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_OuterPreTexture", TEXT("TargetOuterPre"))))
+HRESULT Renderer::RenderOutlineEdges()
+{
+    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
+    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
+    shader->BindMatrix("g_ProjMatrix", &projMatrix);
+
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineMaskTexture", TEXT("OutlineMaskTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(6);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::OutlineEdges);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    return S_OK;
+}
+
+HRESULT Renderer::RenderGlow()
+{
+    if (FAILED(RenderGlowObjects()))
+        return E_FAIL;
+
+    if (!glowEnabled)
+        return S_OK;
+
+    if (FAILED(DownsampleGlow()))
+        return E_FAIL;
+
+    if (FAILED(BlurGlowHorizontal()))
+        return E_FAIL;
+
+    if (FAILED(BlurGlowVertical()))
+        return E_FAIL;
+
+    if (FAILED(UpsampleGlow()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderGlow()
+HRESULT Renderer::RenderGlowObjects()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGlow"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowSourceTargets"))))
         return E_FAIL;
 
-    for (auto& pRenderObj : m_RenderObjects[RG_GLOW])
+    for (auto& pRenderObj : renderObjects[RG_GLOW])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
         SafeRelease(pRenderObj);
     }
-    m_RenderObjects[RG_GLOW].clear();
+    renderObjects[RG_GLOW].clear();
 
-    /*m_pShader->Begin(7);
+    /*m_pShader->ApplyPass(DeferredRenderingPass::GlowTexture);
     m_pVIBuffer->BindBufferDesc();
     m_pVIBuffer->Render();*/
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderGlowCopy()
+HRESULT Renderer::DownsampleGlow()
 {
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewPortDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
     SetUpViewPort((_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2));
 
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGlowCopy"), m_pGlowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowDownsampleTargets"), glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetGlow", TEXT("TargetGlow"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowSourceTexture", TEXT("GlowSourceTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(8);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::GlowDownsample);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     SetUpViewPort((_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height);
@@ -697,25 +744,25 @@ HRESULT CRenderer::RenderGlowCopy()
     return S_OK;
 }
 
-HRESULT CRenderer::RenderGlowBlurX()
+HRESULT Renderer::BlurGlowHorizontal()
 {
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewPortDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGlowBlurX"), m_pGlowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowHorizontalTargets"), glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetGlowCopy", TEXT("TargetGlowCopy"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowDownsampleTexture", TEXT("GlowDownsampleTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(9);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::GlowBlurHorizontal);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     SetUpViewPort(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
@@ -723,25 +770,25 @@ HRESULT CRenderer::RenderGlowBlurX()
     return S_OK;
 }
 
-HRESULT CRenderer::RenderGlowBlurY()
+HRESULT Renderer::BlurGlowVertical()
 {
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewPortDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGlowBlurY"), m_pGlowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowVerticalTargets"), glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetGlowCopyBlurX", TEXT("TargetGlowCopyBlurX"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurHorizontalTexture", TEXT("GlowBlurHorizontalTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(10);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::GlowBlurVertical);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     SetUpViewPort(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
@@ -749,67 +796,83 @@ HRESULT CRenderer::RenderGlowBlurY()
     return S_OK;
 }
 
-HRESULT CRenderer::RenderGlowFinal()
+HRESULT Renderer::UpsampleGlow()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTGlowFinal"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowResultTargets"))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShader, "g_TargetGlowCopyBlurY", TEXT("TargetGlowCopyBlurY"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurVerticalTexture", TEXT("GlowBlurVerticalTexture"))))
         return E_FAIL;
 
-    m_pShader->Begin(11);
-    m_pVIBuffer->BindBufferDesc();
-    m_pVIBuffer->Render();
+    shader->ApplyPass(DeferredRenderingPass::GlowUpsample);
+    viBuffer->BindBufferDesc();
+    viBuffer->Render();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderDistortion()
+HRESULT Renderer::RenderDistortion()
 {
-    if (FAILED(m_pGameInst->BeginMRT(TEXT("MRTDistortion"))))
+    if (!distortionEnabled)
+    {
+        for (auto& object : renderObjects[RG_DISTORTION])
+            SafeRelease(object);
+        renderObjects[RG_DISTORTION].clear();
+        return S_OK;
+    }
+
+    if (FAILED(RenderDistortionObjects()))
         return E_FAIL;
 
-    for (auto& pRenderObject : m_RenderObjects[RG_DISTORTION])
+    return S_OK;
+}
+
+HRESULT Renderer::RenderDistortionObjects()
+{
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("DistortionTargets"))))
+        return E_FAIL;
+
+    for (auto& pRenderObject : renderObjects[RG_DISTORTION])
     {
         if (nullptr != pRenderObject)
             pRenderObject->Render();
 
         SafeRelease(pRenderObject);
     }
-    m_RenderObjects[RG_DISTORTION].clear();
+    renderObjects[RG_DISTORTION].clear();
 
-    if (FAILED(m_pGameInst->EndMRT()))
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderNonLight()
+HRESULT Renderer::RenderNonLight()
 {
-    for (auto& pRenderObject : m_RenderObjects[RG_NONLIGHT])
+    for (auto& pRenderObject : renderObjects[RG_NONLIGHT])
     {
         if (nullptr != pRenderObject)
             pRenderObject->Render();
 
         SafeRelease(pRenderObject);
     }
-    m_RenderObjects[RG_NONLIGHT].clear();
+    renderObjects[RG_NONLIGHT].clear();
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderBlend()
+HRESULT Renderer::RenderBlend()
 {
     // 알파 블렌딩을 해야하는 객체들을 카메라 기준 Z값을 기준으로 하여 정렬을 수행한다. : Alpha Sorting
-    m_RenderObjects[RG_BLEND].sort([](CGameObject* pSrc, CGameObject* pDst)
+    renderObjects[RG_BLEND].sort([](GameObject* pSrc, GameObject* pDst)
         {
-            return static_cast<CAlphaObject*>(pSrc)->GetViewZ() > static_cast<CAlphaObject*>(pDst)->GetViewZ();
+            return static_cast<AlphaObject*>(pSrc)->GetViewZ() > static_cast<AlphaObject*>(pDst)->GetViewZ();
         });
 
-    for (auto& pRenderObj : m_RenderObjects[RG_BLEND])
+    for (auto& pRenderObj : renderObjects[RG_BLEND])
     {
         if (nullptr != pRenderObj)
             pRenderObj->Render();
@@ -817,19 +880,19 @@ HRESULT CRenderer::RenderBlend()
         SafeRelease(pRenderObj);
     }
 
-    m_RenderObjects[RG_BLEND].clear();
+    renderObjects[RG_BLEND].clear();
 
     return S_OK;
 }
 
-HRESULT CRenderer::RenderUI()
+HRESULT Renderer::RenderUI()
 {
-    m_RenderObjects[RG_UI].sort([](CGameObject* pSrc, CGameObject* pDst)
+    renderObjects[RG_UI].sort([](GameObject* pSrc, GameObject* pDst)
         {
-            return static_cast<CUIObject*>(pSrc)->GetDepth() > static_cast<CUIObject*>(pDst)->GetDepth();
+            return static_cast<UIObject*>(pSrc)->GetDepth() > static_cast<UIObject*>(pDst)->GetDepth();
         });
 
-    for (auto& pRenderObj : m_RenderObjects[RG_UI])
+    for (auto& pRenderObj : renderObjects[RG_UI])
     {
 
         if (nullptr != pRenderObj)
@@ -838,14 +901,14 @@ HRESULT CRenderer::RenderUI()
         SafeRelease(pRenderObj);
     }
 
-    m_RenderObjects[RG_UI].clear();
+    renderObjects[RG_UI].clear();
 
     return S_OK;
 }
 
 #ifdef _DEBUG
 
-HRESULT CRenderer::RenderRTVDebug()
+HRESULT Renderer::RenderRTVDebug()
 {
     /*if (FAILED(m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
         return E_FAIL;
@@ -854,39 +917,39 @@ HRESULT CRenderer::RenderRTVDebug()
     if (FAILED(m_pVIBuffer->BindBufferDesc()))
         return E_FAIL;*/
 
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGameObjects"), m_pShader, m_pVIBuffer)))
+   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("SurfaceDataTargets"), m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTLightAcc"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("LightingTargets"), m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
     //// if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTHeight"), m_pShader, m_pVIBuffer)))
     //    // return E_FAIL;
 
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTShadow"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("ShadowTargets"), m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     // Outer
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTOuter"), m_pShader, m_pVIBuffer)))
+   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("OutlineTargets"), m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
     // Glow 디버그 렌더 타겟
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGlow"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowSourceTargets"), m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     // 아래 주석을 해제하면 단계적으로 디버그 렌더 타겟을 볼 수 있다.
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGlowCopy"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGlowBlurX"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGlowBlurY"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTGlowFinal"), m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowDownsampleTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowHorizontalTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowVerticalTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowResultTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
 
-    /*if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTDistortion"), m_pShader, m_pVIBuffer)))
+    /*if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("DistortionTargets"), m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTFinal"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("SceneColorTargets"), m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTLightAcc"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("LightingTargets"), m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     return S_OK;
@@ -894,9 +957,9 @@ HRESULT CRenderer::RenderRTVDebug()
 
 #endif
 
-HRESULT CRenderer::ReadyDepthStencilView(_uint iWidth, _uint iHeight)
+HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight)
 {
-    if (nullptr == m_pDevice)
+    if (nullptr == device)
         return E_FAIL;
 
     ID3D11Texture2D*        pDST = nullptr;
@@ -915,10 +978,10 @@ HRESULT CRenderer::ReadyDepthStencilView(_uint iWidth, _uint iHeight)
     TexDesc.CPUAccessFlags = 0;
     TexDesc.MiscFlags = 0;
 
-    if (FAILED(m_pDevice->CreateTexture2D(&TexDesc, nullptr, &pDST)))
+    if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pDST)))
         return E_FAIL;
     
-    if (FAILED(m_pDevice->CreateDepthStencilView(pDST, nullptr, &m_pMaxDepthStencilView)))
+    if (FAILED(device->CreateDepthStencilView(pDST, nullptr, &shadowDepthStencilView)))
         return E_FAIL;
     
     SafeRelease(pDST);
@@ -926,9 +989,9 @@ HRESULT CRenderer::ReadyDepthStencilView(_uint iWidth, _uint iHeight)
     return S_OK;
 }
 
-HRESULT CRenderer::ReadyDepthStencilView(_uint iWidth, _uint iHeight, ID3D11DepthStencilView* pDSV)
+HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11DepthStencilView*& pDSV)
 {
-    if (nullptr == m_pDevice)
+    if (nullptr == device)
         return E_FAIL;
 
     ID3D11Texture2D* pDST = nullptr;
@@ -947,18 +1010,21 @@ HRESULT CRenderer::ReadyDepthStencilView(_uint iWidth, _uint iHeight, ID3D11Dept
     TexDesc.CPUAccessFlags = 0;
     TexDesc.MiscFlags = 0;
 
-    if (FAILED(m_pDevice->CreateTexture2D(&TexDesc, nullptr, &pDST)))
+    if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pDST)))
         return E_FAIL;
 
-    if (FAILED(m_pDevice->CreateDepthStencilView(pDST, nullptr, &pDSV)))
+    if (FAILED(device->CreateDepthStencilView(pDST, nullptr, &pDSV)))
+    {
+        SafeRelease(pDST);
         return E_FAIL;
+    }
 
     SafeRelease(pDST);
 
     return S_OK;
 }
 
-HRESULT CRenderer::SetUpViewPort(_uint iWidth, _uint iHeight)
+HRESULT Renderer::SetUpViewPort(_uint iWidth, _uint iHeight)
 {
     D3D11_VIEWPORT  Desc = {};
     ZERO(&Desc, sizeof D3D11_VIEWPORT);
@@ -969,14 +1035,14 @@ HRESULT CRenderer::SetUpViewPort(_uint iWidth, _uint iHeight)
     Desc.MinDepth = 0.f;
     Desc.MaxDepth = 1.f;
 
-    m_pContext->RSSetViewports(1, &Desc);
+    deviceContext->RSSetViewports(1, &Desc);
 
     return S_OK;
 }
 
-CRenderer* CRenderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Renderer* Renderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CRenderer* pInst = new CRenderer(pDevice, pContext);
+    Renderer* pInst = new Renderer(pDevice, pContext);
 
     if (FAILED(pInst->Initialize()))
     {
@@ -987,22 +1053,23 @@ CRenderer* CRenderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
     return pInst;
 }
 
-void CRenderer::Free()
+void Renderer::Free()
 {
     __super::Free();
 
     for (_uint i = 0; i < RG_END; ++i)
     {
-        for (auto& pRenderObj : m_RenderObjects[i])
+        for (auto& pRenderObj : renderObjects[i])
             SafeRelease(pRenderObj);
 
-        m_RenderObjects[i].clear();
+        renderObjects[i].clear();
     }
 
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
-    SafeRelease(m_pGameInst);
-    SafeRelease(m_pShader);
-    SafeRelease(m_pVIBuffer);
-    SafeRelease(m_pMaxDepthStencilView);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
+    SafeRelease(gameInstance);
+    SafeRelease(shader);
+    SafeRelease(viBuffer);
+    SafeRelease(shadowDepthStencilView);
+    SafeRelease(glowDepthStencilView);
 }

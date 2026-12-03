@@ -1,30 +1,30 @@
 #include "Level.h"
 
-CLevel::CLevel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-	: m_pDevice{ pDevice }
-	, m_pContext{ pContext }
-	, m_pGameInstance{ CGameInstance::GetInstance() }
+Level::Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+	: device{ pDevice }
+	, deviceContext{ pContext }
+	, gameInstance{ GameInstance::GetInstance() }
 {
-	SafeAddRef(m_pGameInstance);
-	SafeAddRef(m_pContext);
-	SafeAddRef(m_pDevice);
+	SafeAddRef(gameInstance);
+	SafeAddRef(deviceContext);
+	SafeAddRef(device);
 }
 
-HRESULT CLevel::Initialize()
-{
-	return S_OK;
-}
-
-void CLevel::Update(const _float& fTimeDelta)
-{
-}
-
-HRESULT CLevel::Render()
+HRESULT Level::Initialize()
 {
 	return S_OK;
 }
 
-HRESULT CLevel::ReadyGaraMaskTexture()
+void Level::Update(const _float& fTimeDelta)
+{
+}
+
+HRESULT Level::Render()
+{
+	return S_OK;
+}
+
+HRESULT Level::ReadyGaraMaskTexture()
 {
 	ID3D11Texture2D* pTexture2D = { nullptr };
 	D3D11_TEXTURE2D_DESC    TexDesc = {};
@@ -69,12 +69,12 @@ HRESULT CLevel::ReadyGaraMaskTexture()
 	InitialData.pSysMem = pPixel;
 	InitialData.SysMemPitch = 256 * 4;
 
-	if (FAILED(m_pDevice->CreateTexture2D(&TexDesc, &InitialData, &pTexture2D)))
+	if (FAILED(device->CreateTexture2D(&TexDesc, &InitialData, &pTexture2D)))
 		return E_FAIL;
 
 	D3D11_MAPPED_SUBRESOURCE		Subresource{};
 
-	m_pContext->Map(pTexture2D, 0, D3D11_MAP_READ_WRITE, 0, &Subresource);
+	deviceContext->Map(pTexture2D, 0, D3D11_MAP_READ_WRITE, 0, &Subresource);
 
 	for (_uint i = 0; i < 256; i++)
 	{
@@ -90,9 +90,9 @@ HRESULT CLevel::ReadyGaraMaskTexture()
 		}
 	}
 
-	m_pContext->Unmap(pTexture2D, 0);
+	deviceContext->Unmap(pTexture2D, 0);
 
-	if (FAILED(SaveDDSTextureToFile(m_pContext, pTexture2D, TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"))))
+	if (FAILED(SaveDDSTextureToFile(deviceContext, pTexture2D, TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"))))
 		return E_FAIL;
 
 	SafeRelease(pTexture2D);
@@ -103,11 +103,11 @@ HRESULT CLevel::ReadyGaraMaskTexture()
 	return S_OK;
 }
 
-void CLevel::Free()
+void Level::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pGameInstance);
-	SafeRelease(m_pContext);
-	SafeRelease(m_pDevice);
+	SafeRelease(gameInstance);
+	SafeRelease(deviceContext);
+	SafeRelease(device);
 }

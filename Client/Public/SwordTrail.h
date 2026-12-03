@@ -1,16 +1,16 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "EffectTrail.h"
 
 
 BEGIN(Client)
 
-class CSwordTrail final : public CEffectTrail
+class SwordTrail final : public EffectTrail
 {
 private:
-	CSwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSwordTrail(const CSwordTrail& Prototype);
-	virtual ~CSwordTrail() = default;
+	SwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	SwordTrail(const SwordTrail& Prototype);
+	virtual ~SwordTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -25,8 +25,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CSwordTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static SwordTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

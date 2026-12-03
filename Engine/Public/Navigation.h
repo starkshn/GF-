@@ -3,10 +3,10 @@
 
 BEGIN(Engine)
 
-class CCell;
-class CShader;
+class Cell;
+class Shader;
 
-class ENGINE_DLL CNavigation final : public CComponent
+class ENGINE_DLL Navigation final : public Component
 {
 public:
 	typedef struct nav_desc
@@ -16,9 +16,9 @@ public:
 	} NAVIGATION_DESC;
 
 private:
-	CNavigation(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CNavigation(const CNavigation& Prototype);
-	virtual ~CNavigation() = default;
+	Navigation(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Navigation(const Navigation& Prototype);
+	virtual ~Navigation() = default;
 
 public:
 	virtual HRESULT		InitializePrototype(const _tchar* pNavigationDataFile);
@@ -49,19 +49,19 @@ private:
 	_float				ComputeCellHeight(_int iCellIndex, _fvector vPosition);	// 셀의 높이 계산하는 함수
 
 public:
-	_int				GetCurrentCellIndex() { return m_iCurrentCellIndex; }
+	_int				GetCurrentCellIndex() { return currentCellIndex; }
 
 private:
-	CShader*			m_pShader = nullptr;
+	Shader*			shader = nullptr;
 
 private:
-	vector<CCell*>		m_Cells;
-	static _float4x4	m_WorldMatrix;
-	_int				m_iCurrentCellIndex = -1;
+	vector<Cell*>		cells;
+	static _float4x4	worldMatrix;
+	_int				currentCellIndex = -1;
 
 public:
-	static CNavigation* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile);
-	virtual CComponent* Clone(void* pArg) override;
+	static Navigation* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile);
+	virtual Component* Clone(void* pArg) override;
 	virtual void		Free() override;
 };
 

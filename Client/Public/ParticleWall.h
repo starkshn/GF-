@@ -1,25 +1,25 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Particle.h"
 
 
 BEGIN(Engine)
 
-class CVIBufferParticleRect;
-class CTexture;
-class CShader;
+class VIBufferParticleRect;
+class Texture;
+class Shader;
 
 END
 
 
 BEGIN(Client)
 
-class CParticleWall final : public CParticle
+class ParticleWall final : public Particle
 {
 private:
-	CParticleWall(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CParticleWall(const CParticleWall& Prototype);
-	virtual ~CParticleWall() = default;
+	ParticleWall(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ParticleWall(const ParticleWall& Prototype);
+	virtual ~ParticleWall() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -34,8 +34,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static CParticleWall*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*			Clone(void* pArg);
+	static ParticleWall*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*			Clone(void* pArg);
 	virtual void					Free() override;
 };
 

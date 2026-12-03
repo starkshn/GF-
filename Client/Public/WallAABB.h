@@ -1,19 +1,19 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 #include "ParticleMonsterHit.h"
 #include "Projectile.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 
 BEGIN(Client)
 
-class CWallAABB final : public CGameObject
+class WallAABB final : public GameObject
 {
 public:
 	typedef struct wallAABB_desc : public GAMEOBJECT_DESC
@@ -23,9 +23,9 @@ public:
 	} WALL_AABB_DESC;
 
 private:
-	CWallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CWallAABB(const CWallAABB& Prototype);
-	virtual ~CWallAABB() override = default;
+	WallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	WallAABB(const WallAABB& Prototype);
+	virtual ~WallAABB() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -48,11 +48,11 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 private:
-	CCollider*				m_pColliderCom = nullptr;
+	Collider*				colliderCom = nullptr;
 
 public:
-	static CWallAABB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static WallAABB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

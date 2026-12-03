@@ -1,25 +1,25 @@
 #include "UIElement.h"
 
-CUIElement::CUIElement(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIElement::UIElement(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIParent(pDevice, pContext)
+    UIParent(pDevice, pContext)
 {
 
 }
 
-CUIElement::CUIElement(const CUIElement& Prototype)
+UIElement::UIElement(const UIElement& Prototype)
     :
-    CUIParent(Prototype)
+    UIParent(Prototype)
 {
 
 }
 
-HRESULT CUIElement::InitializePrototype()
+HRESULT UIElement::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CUIElement::Initialize(void* pArg)
+HRESULT UIElement::Initialize(void* pArg)
 {
     if (!pArg) 
         return E_FAIL;
@@ -30,7 +30,7 @@ HRESULT CUIElement::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUIElement::Free()
+void UIElement::Free()
 {
     __super::Free();
 }

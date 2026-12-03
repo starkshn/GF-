@@ -1,6 +1,6 @@
 ﻿//{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ generated include file.
-// Used by Map_Tool.rc
+// Used by MapTool.rc
 
 #define IDS_APP_TITLE			103
 

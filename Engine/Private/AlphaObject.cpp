@@ -2,26 +2,26 @@
 #include "Transform.h"
 #include "GameInstance.h"
 
-CAlphaObject::CAlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+AlphaObject::AlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 
 }
 
-CAlphaObject::CAlphaObject(const CAlphaObject& Prototype)
+AlphaObject::AlphaObject(const AlphaObject& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CAlphaObject::InitializePrototype()
+HRESULT AlphaObject::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CAlphaObject::Initialize(void* pArg)
+HRESULT AlphaObject::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,34 +29,34 @@ HRESULT CAlphaObject::Initialize(void* pArg)
     return S_OK;
 }
 
-void CAlphaObject::PriorityUpdate(_float fTimeDelta)
+void AlphaObject::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CAlphaObject::Update(_float fTimeDelta)
+void AlphaObject::Update(_float fTimeDelta)
 {
 }
 
-void CAlphaObject::LateUpdate(_float fTimeDelta)
+void AlphaObject::LateUpdate(_float fTimeDelta)
 {
 }
 
-HRESULT CAlphaObject::Render()
+HRESULT AlphaObject::Render()
 {
     return S_OK;
 }
 
-void CAlphaObject::ComputeViewZ()
+void AlphaObject::ComputeViewZ()
 {
-    _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+    _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 
     // 현재 월드 위치에 뷰 행렬을 곱하여 Z성분을 가져온다. 
     // - 뷰 스페이스상에서 카메라 기준 Z값을 담게 된다.
-    vPos = XMVector3TransformCoord(vPos, m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW));
-    m_fViewZ = XMVectorGetZ(vPos);
+    vPos = XMVector3TransformCoord(vPos, gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
+    viewZ = XMVectorGetZ(vPos);
 }
 
-void CAlphaObject::Free()
+void AlphaObject::Free()
 {
     __super::Free();
 }

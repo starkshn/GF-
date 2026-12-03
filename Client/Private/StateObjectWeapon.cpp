@@ -4,35 +4,35 @@
 #include "Model.h"
 #include "StateObjectContainer.h"
 
-CStateObjectWeapon::CStateObjectWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+StateObjectWeapon::StateObjectWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CPartObject(pDevice, pContext)
+    PartObject(pDevice, pContext)
 {
 
 }
 
-CStateObjectWeapon::CStateObjectWeapon(const CStateObjectWeapon& Prototype)
+StateObjectWeapon::StateObjectWeapon(const StateObjectWeapon& Prototype)
     :
-    CPartObject(Prototype)
+    PartObject(Prototype)
 {
 
 }
 
-HRESULT CStateObjectWeapon::InitializePrototype()
+HRESULT StateObjectWeapon::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectWeapon::Initialize(void* pArg)
+HRESULT StateObjectWeapon::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         STATE_OBJECT_WEAPON_DESC* pDesc = static_cast<STATE_OBJECT_WEAPON_DESC*>(pArg);
         if (nullptr != pDesc)
         {
-            m_pOwner = pDesc->pOwner;
-            m_pState = pDesc->pState;
-            m_pSocketMatrix = pDesc->pSocketMatrix;
+            owner = pDesc->pOwner;
+            state = pDesc->pState;
+            socketMatrix = pDesc->pSocketMatrix;
         }
 
     }
@@ -43,19 +43,19 @@ HRESULT CStateObjectWeapon::Initialize(void* pArg)
     return S_OK;
 }
 
-void CStateObjectWeapon::Free()
+void StateObjectWeapon::Free()
 {
     __super::Free();
 
-    if (nullptr != m_pShaderCom)
-        SafeRelease(m_pShaderCom);
+    if (nullptr != shaderCom)
+        SafeRelease(shaderCom);
 
-    if (nullptr != m_pModelCom)
-        SafeRelease(m_pModelCom);
+    if (nullptr != modelCom)
+        SafeRelease(modelCom);
 
-    if (nullptr != m_pColliderCom)
-        SafeRelease(m_pColliderCom);
+    if (nullptr != colliderCom)
+        SafeRelease(colliderCom);
 
-    if (nullptr != m_pOwner)
-        SafeRelease(m_pOwner);
+    if (nullptr != owner)
+        SafeRelease(owner);
 }

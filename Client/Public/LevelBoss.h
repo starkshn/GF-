@@ -1,11 +1,11 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Level.h"
 
 BEGIN(Engine)
 
-class CModel;
-class CTransform;
+class Model;
+class Transform;
 
 END
 
@@ -13,11 +13,11 @@ END
 
 BEGIN(Client)
 
-class CLevelBoss final : public CLevel
+class LevelBoss final : public Level
 {
 private:
-	CLevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CLevelBoss() = default;
+	LevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~LevelBoss() = default;
 
 public:
 	virtual HRESULT			Initialize() override;
@@ -31,7 +31,7 @@ private:
 	HRESULT					ReadyLayerPlayer(const _wstring& strLayerTag);
 	HRESULT					ReadyLayerStages(const _wstring& strLayerTag);
 	HRESULT					ReadyLayerBoss(const _wstring& strLayerTag);
-	HRESULT					ReadyLayerBossUI(CGameObject* pOwner, _int iLevelIdx, _int iMaxHP);
+	HRESULT					ReadyLayerBossUI(GameObject* pOwner, _int iLevelIdx, _int iMaxHP);
 	HRESULT					ReadyLayerUI();
 
 	HRESULT					ReadySkyBox(const _wstring& strLayerTag);
@@ -51,7 +51,7 @@ private:
 	HRESULT					ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect);
 	
 public:
-	static CLevelBoss*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static LevelBoss*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual void			Free() override;
 };
 

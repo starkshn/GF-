@@ -1,32 +1,32 @@
 #pragma once
 
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "PartObject.h"
 
 
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
+class Shader;
+class Model;
 
 END
 
 BEGIN(Client)
 
-class CTestPlayerWeapon final : public CPartObject
+class TestPlayerWeapon final : public PartObject
 {
 public:
-	typedef struct weapon_desc : CPartObject::PARTOBJECT_DESC
+	typedef struct weapon_desc : PartObject::PARTOBJECT_DESC
 	{
 		_uint* pState;
 		const _float4x4* pSocketMatrix;
 	}	TESTWEAPON_DESC;
 
 private:
-	CTestPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestPlayerWeapon(const CTestPlayerWeapon& Prototype);
-	virtual ~CTestPlayerWeapon() = default;
+	TestPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestPlayerWeapon(const TestPlayerWeapon& Prototype);
+	virtual ~TestPlayerWeapon() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -37,20 +37,20 @@ public:
 	virtual HRESULT					Render() override;
 
 private:
-	CShader*						m_pShaderCom = { nullptr };
-	CModel*							m_pModelCom = { nullptr };
+	Shader*						shaderCom = { nullptr };
+	Model*							modelCom = { nullptr };
 
 private:
-	_uint*							m_pState = { nullptr };
-	const _float4x4*				m_pSocketMatrix = { nullptr };
+	_uint*							state = { nullptr };
+	const _float4x4*				socketMatrix = { nullptr };
 
 private:
 	HRESULT							ReadyComponents();
 	HRESULT							BindShaderResources();
 
 public:
-	static CTestPlayerWeapon*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*			Clone(void* pArg);
+	static TestPlayerWeapon*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*			Clone(void* pArg);
 	virtual void					Free() override;
 
 

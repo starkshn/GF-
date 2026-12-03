@@ -1,22 +1,22 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBodyBase.h"
 
 BEGIN(Engine)
 
-class CShader;
+class Shader;
 
 END
 
 
 BEGIN(Client)
 
-class CBossBody final : public CMonsterBodyBase
+class BossBody final : public MonsterBodyBase
 {
 private:
-	CBossBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossBody(const CBossBody& Prototype);
-	virtual ~CBossBody() = default;
+	BossBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossBody(const BossBody& Prototype);
+	virtual ~BossBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -52,22 +52,22 @@ private:
 
 
 private:
-	map<string, _bool>			m_AttackAlertChecks;
+	map<string, _bool>			attackAlertChecks;
 
 
 private:
-	_float						m_fDeadMaxTime = 8.f;
-	_float						m_fDeadAccTime = 0.f;
+	_float						deadMaxTime = 8.f;
+	_float						deadAccTime = 0.f;
 
-	_bool m_bRender = true;
+	_bool render = true;
 
 private:
 	virtual HRESULT				ReadyComponents() override;
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CBossBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg) override;
+	static BossBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg) override;
 	virtual void				Free() override;
 };
 

@@ -3,26 +3,26 @@
 #include "ColBoundingBox.h"
 #include "Transform.h"
 
-CColFloor::CColFloor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ColFloor::ColFloor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 
 }
 
-CColFloor::CColFloor(const CColFloor& Prototype)
+ColFloor::ColFloor(const ColFloor& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CColFloor::InitializePrototype()
+HRESULT ColFloor::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CColFloor::Initialize(void* pArg)
+HRESULT ColFloor::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -30,54 +30,54 @@ HRESULT CColFloor::Initialize(void* pArg)
     if (FAILED(Ready_Components()))
         return E_FAIL;
 
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, _vector{ 0.f, 0.f, 0.f, 1.f });
-    m_pTransformCom->Scaling(10.f, 0.5f, 10.f);
+    transformCom->SetTransformState(Transform::STATE_POS, _vector{ 0.f, 0.f, 0.f, 1.f });
+    transformCom->Scaling(10.f, 0.5f, 10.f);
 
     return S_OK;
 }
 
-void CColFloor::PriorityUpdate(_float fTimeDelta)
+void ColFloor::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CColFloor::Update(_float fTimeDelta)
+void ColFloor::Update(_float fTimeDelta)
 {
-    m_pBoundingBox->Update_Bouding_Box(m_pTransformCom);
+    boundingBox->Update_Bouding_Box(transformCom);
 }
 
-void CColFloor::LateUpdate(_float fTimeDelta)
+void ColFloor::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 
     // m_pGameInst->AddDebugComponent(m_pBoundingBox);
 }
 
-HRESULT CColFloor::Render()
+HRESULT ColFloor::Render()
 {
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pBoundingBox->Render_Bounding_Box(m_pTransformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+    if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CColFloor::Ready_Components()
+HRESULT ColFloor::Ready_Components()
 {
     // Com_BoudingBox
     {
-        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<CComponent**>(&m_pBoundingBox))))
+        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<Component**>(&boundingBox))))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CColFloor* CColFloor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ColFloor* ColFloor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CColFloor* pInst = new CColFloor(pDevice, pContext);
+    ColFloor* pInst = new ColFloor(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
@@ -88,9 +88,9 @@ CColFloor* CColFloor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
     return pInst;
 }
 
-CGameObject* CColFloor::Clone(void* pArg)
+GameObject* ColFloor::Clone(void* pArg)
 {
-    CColFloor* pInst = new CColFloor(*this);
+    ColFloor* pInst = new ColFloor(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -101,9 +101,9 @@ CGameObject* CColFloor::Clone(void* pArg)
     return pInst;
 }
 
-void CColFloor::Free()
+void ColFloor::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pBoundingBox);
+    SafeRelease(boundingBox);
 }

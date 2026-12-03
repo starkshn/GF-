@@ -1,25 +1,25 @@
 #pragma once
 
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "AlphaObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CTexture;
-class CVIBufferRect;
+class Shader;
+class Texture;
+class VIBufferRect;
 
 END
 
 
 BEGIN(Tool)
 
-class CEffect final : public CAlphaObject
+class Effect final : public AlphaObject
 {
 private:
-	CEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffect(const CEffect& Prototype);
-	virtual ~CEffect() = default;
+	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Effect(const Effect& Prototype);
+	virtual ~Effect() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -30,20 +30,20 @@ public:
 	virtual HRESULT				Render() override;
 
 private:
-	CShader*					m_pShaderCom = nullptr;
-	CTexture*					m_pTextureCom = nullptr;
-	CVIBufferRect*				m_pVIBufferCom = nullptr;
+	Shader*					shaderCom = nullptr;
+	Texture*					textureCom = nullptr;
+	VIBufferRect*				viBufferCom = nullptr;
 
 private:
-	_float						m_fFrame = 0.f;
+	_float						frame = 0.f;
 
 private:
 	HRESULT						ReadyComponents();
 	HRESULT						BindShaderResources();
 
 public:
-	static CEffect*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static Effect*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

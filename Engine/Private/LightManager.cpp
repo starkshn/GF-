@@ -1,45 +1,45 @@
 #include "LightManager.h"
 #include "Light.h"
 
-CLightManager::CLightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LightManager::LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    m_pDevice{ pDevice },
-    m_pContext{ pContext }
+    device{ pDevice },
+    deviceContext{ pContext }
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
 
 }
 
-const LIGHT_DESC* CLightManager::GetLightDesc(_uint iIdx) const
+const LIGHT_DESC* LightManager::GetLightDesc(_uint iIdx) const
 {
-    auto iter = m_Lights.begin();
+    auto iter = lights.begin();
 
     for (_uint i = 0; i < iIdx; ++i) ++iter;
 
     return (*iter)->GetLightDesc();
 }
 
-HRESULT CLightManager::Initialize()
+HRESULT LightManager::Initialize()
 {
     return S_OK;
 }
 
-HRESULT CLightManager::AddLight(const LIGHT_DESC& LightDesc)
+HRESULT LightManager::AddLight(const LIGHT_DESC& LightDesc)
 {
-    CLight* pLight = CLight::Create(m_pDevice, m_pContext, LightDesc);
+    Light* pLight = Light::Create(device, deviceContext, LightDesc);
 
     if (nullptr == pLight)
         return E_FAIL;
 
-    m_Lights.push_back(pLight);
+    lights.push_back(pLight);
 
     return S_OK;
 }
 
-HRESULT CLightManager::Render(CShader* pShader, CVIBufferRect* pVIBuffer)
+HRESULT LightManager::Render(Shader* pShader, VIBufferRect* pVIBuffer)
 {
-    for (auto& pLight : m_Lights)
+    for (auto& pLight : lights)
     {
         if (pLight->IsActive())
             pLight->Render(pShader, pVIBuffer);
@@ -48,18 +48,18 @@ HRESULT CLightManager::Render(CShader* pShader, CVIBufferRect* pVIBuffer)
     return S_OK;
 }
 
-_bool CLightManager::IsActiveLight(const string& strLightName)
+_bool LightManager::IsActiveLight(const string& strLightName)
 {
-    CLight* pLight = FindLight(strLightName);
+    Light* pLight = FindLight(strLightName);
     if (nullptr == pLight)
         return false;
 
     return pLight->IsActive();
 }
 
-void CLightManager::ActiveLight(const string& strLightName)
+void LightManager::ActiveLight(const string& strLightName)
 {
-    CLight* pLight = FindLight(strLightName);
+    Light* pLight = FindLight(strLightName);
     if (nullptr == pLight)
         return;
 
@@ -69,9 +69,9 @@ void CLightManager::ActiveLight(const string& strLightName)
     pLight->ActiveLight();
 }
 
-void CLightManager::DeActiveLight(const string& strLightName)
+void LightManager::DeActiveLight(const string& strLightName)
 {
-    CLight* pLight = FindLight(strLightName);
+    Light* pLight = FindLight(strLightName);
     if (nullptr == pLight)
         return;
 
@@ -81,9 +81,9 @@ void CLightManager::DeActiveLight(const string& strLightName)
     pLight->DeActiveLight();
 }
 
-void CLightManager::UpdateLightPos(const string& strLightName, _fvector vWorldPos)
+void LightManager::UpdateLightPos(const string& strLightName, _fvector vWorldPos)
 {
-    CLight* pLight = FindLight(strLightName);
+    Light* pLight = FindLight(strLightName);
     if (nullptr == pLight)
         return;
 
@@ -94,9 +94,9 @@ void CLightManager::UpdateLightPos(const string& strLightName, _fvector vWorldPo
         pLight->SetPointLightPos(vWorldPos);
 }
 
-void CLightManager::UpdatePointLightRange(const string& strLightName, _float fRange)
+void LightManager::UpdatePointLightRange(const string& strLightName, _float fRange)
 {
-    CLight* pLight = FindLight(strLightName);
+    Light* pLight = FindLight(strLightName);
     if (nullptr == pLight)
         return;
 
@@ -107,9 +107,9 @@ void CLightManager::UpdatePointLightRange(const string& strLightName, _float fRa
         pLight->SetPointLightRange(fRange);
 }
 
-CLight* CLightManager::FindLight(const string& strLightName)
+Light* LightManager::FindLight(const string& strLightName)
 {
-    auto iter = find_if(m_Lights.begin(), m_Lights.end(), [&](CLight* pLight)->_bool
+    auto iter = find_if(lights.begin(), lights.end(), [&](Light* pLight)->_bool
         {
             if (false == strcmp(strLightName.c_str(), pLight->GetLightDesc()->strLightName.c_str()))
                 return true;
@@ -117,22 +117,22 @@ CLight* CLightManager::FindLight(const string& strLightName)
         }
     );
     
-    if (iter == m_Lights.end())
+    if (iter == lights.end())
         return nullptr;
     return *iter;
 }
 
-void CLightManager::Clear(_uint iLevelID)
+void LightManager::Clear(_uint iLevelID)
 {
-    for (auto& pLight : m_Lights)
+    for (auto& pLight : lights)
         SafeRelease(pLight);
 
-    m_Lights.clear();
+    lights.clear();
 }
 
-CLightManager* CLightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LightManager* LightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CLightManager* pInstance = new CLightManager(pDevice, pContext);
+    LightManager* pInstance = new LightManager(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize()))
     {
@@ -143,15 +143,15 @@ CLightManager* CLightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-void CLightManager::Free()
+void LightManager::Free()
 {
     __super::Free();
 
-    for (auto& pLight : m_Lights)
+    for (auto& pLight : lights)
         SafeRelease(pLight);
 
-    m_Lights.clear();
+    lights.clear();
 
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
 }

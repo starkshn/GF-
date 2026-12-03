@@ -5,26 +5,26 @@
 #include "Shader.h"
 #include "Texture.h"
 #include "Transform.h"
-#include "Level_GamePlay.h"
+#include "LevelGamePlay.h"
 
-CUITexPerspective::CUITexPerspective(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UITexPerspective::UITexPerspective(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIElement(pDevice, pContext)
+	UIElement(pDevice, pContext)
 {
 }
 
-CUITexPerspective::CUITexPerspective(const CUITexPerspective& Prototype)
+UITexPerspective::UITexPerspective(const UITexPerspective& Prototype)
 	:
-	CUIElement(Prototype)
+	UIElement(Prototype)
 {
 }
 
-HRESULT CUITexPerspective::InitializePrototype()
+HRESULT UITexPerspective::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUITexPerspective::Initialize(void* pArg)
+HRESULT UITexPerspective::Initialize(void* pArg)
 {
 	if (!pArg)
 		return E_FAIL;
@@ -32,7 +32,7 @@ HRESULT CUITexPerspective::Initialize(void* pArg)
 	UI_TEX_P_DESC* pDesc = static_cast<UI_TEX_P_DESC*>(pArg);
 	if (pDesc)
 	{
-		m_eUITexPType = pDesc->eUITexPType;
+		uiTexPType = pDesc->eUITexPType;
 	}
 
 	if (FAILED(__super::Initialize(pArg)))
@@ -44,24 +44,24 @@ HRESULT CUITexPerspective::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUITexPerspective::PriorityUpdate(_float fTimeDelta)
+void UITexPerspective::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUITexPerspective::Update(_float fTimeDelta)
+void UITexPerspective::Update(_float fTimeDelta)
 {
-	if (m_eShowType != UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType != UI_SHOW_TYPE::UI_PERSPECTIVE)
 		return;
 
 	if (IsActiveRender())
 	{
 		if (GetTargetObj())
 		{
-			auto pCurLevel = m_pGameInst->GetCurrentLevel();
+			auto pCurLevel = gameInstance->GetCurrentLevel();
 			if (!pCurLevel)
 				return;
 
-			if (static_cast<CLevel_GamePlay*>(pCurLevel)->IsGoToBossLevel())
+			if (static_cast<LevelGamePlay*>(pCurLevel)->IsGoToBossLevel())
 			{
 				DeActiveRender();
 				return;
@@ -70,74 +70,74 @@ void CUITexPerspective::Update(_float fTimeDelta)
 			if (!GetTargetObj()->IsObjInCam(LEVEL_GLOBAL))
 				return;
 
-			CTransform* pCom = static_cast<CTransform*>(GetTargetObj()->GetComponent(TEXT("Com_Transform")));
+			Transform* pCom = static_cast<Transform*>(GetTargetObj()->GetComponent(TEXT("Com_Transform")));
 			if (pCom)
 			{
-				_vector vWorldPos = pCom->GetTransformState(CTransform::STATE_POS);
+				_vector vWorldPos = pCom->GetTransformState(Transform::STATE_POS);
 
 				// Cal World -> View -> World
 				_float4 vWorldPosTmp = { };
 				XMStoreFloat4(&vWorldPosTmp, CalScreenPosFromWorldPos(vWorldPos));
 				_vector vNewWorldPos = CalWorldPosFromScreenPos(vWorldPosTmp.x, vWorldPosTmp.y);
-				m_pTransformCom->SetTransformState(CTransform::STATE_POS, vNewWorldPos);
-				m_pTransformCom->Scaling(m_fSSizeX, m_fSSizeY, 1.f);
+				transformCom->SetTransformState(Transform::STATE_POS, vNewWorldPos);
+				transformCom->Scaling(sSizeX, sSizeY, 1.f);
 			}
 		}
 	}
 }
 
-void CUITexPerspective::LateUpdate(_float fTimeDelta)
+void UITexPerspective::LateUpdate(_float fTimeDelta)
 {
 	if (IsActiveRender())
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUITexPerspective::Render()
+HRESULT UITexPerspective::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(0);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::Textured);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CUITexPerspective::BindShaderResources()
+HRESULT UITexPerspective::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUITexPerspective::ReadyComponents(void* pArg)
+HRESULT UITexPerspective::ReadyComponents(void* pArg)
 {
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
-	switch (m_eUITexPType)
+	switch (uiTexPType)
 	{
-	case Client::CUITexPerspective::UI_TEX_P_DOOR:
+	case Client::UITexPerspective::UI_TEX_P_DOOR:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Door"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Door"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 		break;
-	case Client::CUITexPerspective::UI_TEX_P_END:
+	case Client::UITexPerspective::UI_TEX_P_END:
 		break;
 	default:
 		break;
@@ -146,9 +146,9 @@ HRESULT CUITexPerspective::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-CUITexPerspective* CUITexPerspective::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UITexPerspective* UITexPerspective::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CUITexPerspective* pInst = new CUITexPerspective(pDevice, pContext);
+	UITexPerspective* pInst = new UITexPerspective(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -159,9 +159,9 @@ CUITexPerspective* CUITexPerspective::Create(ID3D11Device* pDevice, ID3D11Device
 	return pInst;
 }
 
-CUITexPerspective* CUITexPerspective::Clone(void* pArg)
+UITexPerspective* UITexPerspective::Clone(void* pArg)
 {
-	CUITexPerspective* pInst = new CUITexPerspective(*this);
+	UITexPerspective* pInst = new UITexPerspective(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -172,11 +172,11 @@ CUITexPerspective* CUITexPerspective::Clone(void* pArg)
 	return pInst;
 }
 
-void CUITexPerspective::Free()
+void UITexPerspective::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

@@ -3,86 +3,86 @@
 #include "BoundingSphere.h"
 
 
-CBoundingOBB::CBoundingOBB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-    : CBounding{ pDevice, pContext }
+BoundingOBB::BoundingOBB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+    : Bounding{ pDevice, pContext }
 {
 }
 
-HRESULT CBoundingOBB::Initialize(const BOUND_DESC* pBoundDesc)
+HRESULT BoundingOBB::Initialize(const BOUND_DESC* pBoundDesc)
 {
 	const BOUND_OBB_DESC* pDesc = static_cast<const BOUND_OBB_DESC*>(pBoundDesc);
 
 	_float4		vRotation;
 	XMStoreFloat4(&vRotation, XMQuaternionRotationRollPitchYaw(pDesc->vRotation.x, pDesc->vRotation.y, pDesc->vRotation.z));
 
-	m_pOriginBoundingBox = new BoundingOrientedBox(pDesc->vCenter, pDesc->vExtents, vRotation);
-	m_pBoundingBox = new BoundingOrientedBox(*m_pOriginBoundingBox);
+	originBoundingBox = new BoundingOrientedBox(pDesc->vCenter, pDesc->vExtents, vRotation);
+	boundingBox = new BoundingOrientedBox(*originBoundingBox);
 
 	return S_OK;
 }
 
-void CBoundingOBB::Update(_fmatrix WorldMatrix)
+void BoundingOBB::Update(_fmatrix WorldMatrix)
 {
-	m_pOriginBoundingBox->Transform(*m_pBoundingBox, WorldMatrix);
+	originBoundingBox->Transform(*boundingBox, WorldMatrix);
 }
 
-void CBoundingOBB::Render(PrimitiveBatch<VertexPositionColor>* pBatch)
+void BoundingOBB::Render(PrimitiveBatch<VertexPositionColor>* pBatch)
 {
-	DX::Draw(pBatch, *m_pBoundingBox, m_bIsCollsionEnter == true ? XMVectorSet(1.f, 0.f, 0.f, 1.f) : XMVectorSet(0.f, 1.f, 0.f, 1.f));
+	DX::Draw(pBatch, *boundingBox, isCollsionEnter == true ? XMVectorSet(1.f, 0.f, 0.f, 1.f) : XMVectorSet(0.f, 1.f, 0.f, 1.f));
 }
 
-_bool CBoundingOBB::Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding)
+_bool BoundingOBB::Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding)
 {
-	m_bIsCollsionEnter = false;
+	isCollsionEnter = false;
 
 	switch (eType)
 	{
-	case CCollider::TYPE_AABB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_AABB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingAABB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_OBB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingOBB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_OBB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingOBB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_SPHERE:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingSphere*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_SPHERE:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<SphereBounds*>(pOtherBounding)->GetBounding());
 		break;
 	}
 
-	return m_bIsCollsionEnter;
+	return isCollsionEnter;
 }
 
-_bool CBoundingOBB::Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding, HIT_RESULT& HitResult)
+_bool BoundingOBB::Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult)
 {
-	m_bIsCollsionEnter = false;
+	isCollsionEnter = false;
 
 	switch (eType)
 	{
-	case CCollider::TYPE_AABB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_AABB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingAABB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_OBB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingOBB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_OBB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingOBB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_SPHERE:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingSphere*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_SPHERE:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<SphereBounds*>(pOtherBounding)->GetBounding());
 		break;
 	}
 
-	return m_bIsCollsionEnter;
+	return isCollsionEnter;
 }
 
-_bool CBoundingOBB::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+_bool BoundingOBB::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
 	return _bool();
 }
 
-_bool CBoundingOBB::IntersectToOBB(CBoundingOBB* pTarget)
+_bool BoundingOBB::IntersectToOBB(BoundingOBB* pTarget)
 {
-	m_bIsCollsionEnter = false;
+	isCollsionEnter = false;
 
 	OBBDESC		OBBDesc[2];
 
@@ -108,22 +108,22 @@ _bool CBoundingOBB::IntersectToOBB(CBoundingOBB* pTarget)
 				fabs(XMVectorGetX(XMVector3Dot(XMLoadFloat3(&OBBDesc[1].vExtentDir[2]), XMLoadFloat3(&OBBDesc[i].vAlignDir[j]))));
 
 			if (fLength[0] > fLength[1] + fLength[2])
-				return m_bIsCollsionEnter;
+				return isCollsionEnter;
 		}
 	}
 
-	return m_bIsCollsionEnter = true;
+	return isCollsionEnter = true;
 }
 
-CBoundingOBB::OBBDESC CBoundingOBB::ComputeOBB()
+BoundingOBB::OBBDESC BoundingOBB::ComputeOBB()
 {
 	OBBDESC		OBBDesc{};
 
 	_float3		vPoints[8];
 
-	m_pBoundingBox->GetCorners(vPoints);
+	boundingBox->GetCorners(vPoints);
 
-	OBBDesc.vCenter = m_pBoundingBox->Center;
+	OBBDesc.vCenter = boundingBox->Center;
 
 	_float3		vAxis[3] = {};
 
@@ -140,9 +140,9 @@ CBoundingOBB::OBBDESC CBoundingOBB::ComputeOBB()
 	return OBBDesc;
 }
 
-CBoundingOBB* CBoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
+BoundingOBB* BoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
 {
-	CBoundingOBB* pInstance = new CBoundingOBB(pDevice, pContext);
+	BoundingOBB* pInstance = new BoundingOBB(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
@@ -152,10 +152,10 @@ CBoundingOBB* CBoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInstance;
 }
 
-void CBoundingOBB::Free()
+void BoundingOBB::Free()
 {
 	__super::Free();
 
-	SafeDelete(m_pOriginBoundingBox);
-	SafeDelete(m_pBoundingBox);
+	SafeDelete(originBoundingBox);
+	SafeDelete(boundingBox);
 }

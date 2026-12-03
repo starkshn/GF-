@@ -8,38 +8,38 @@
 
 BEGIN(Engine)
 
-class CModel;
-class CBone;
+class Model;
+class Bone;
 
-class CChannel final : public CBase
+class Channel final : public Base
 {
 private:
-	CChannel();
-	virtual ~CChannel() override;
+	Channel();
+	virtual ~Channel() override;
 
 public:
-	HRESULT				Initialize(const aiNodeAnim* pAIChannel, const CModel* pModel);
+	HRESULT				Initialize(const aiNodeAnim* pAIChannel, const Model* pModel);
 	HRESULT				Initialize(AI_CHANNEL_INFO CHInfo);
-	void				UpdateTransformationMatrix(_float fCurrentTraackPosition, _uint* pKeyFrameIndex, const vector<CBone*>& Bones);
-	void				UpdateTransformationMatrix(_float fCurrentTraackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<CBone*>& Bones);
+	void				UpdateTransformationMatrix(_float fCurrentTraackPosition, _uint* pKeyFrameIndex, const vector<Bone*>& Bones);
+	void				UpdateTransformationMatrix(_float fCurrentTraackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<Bone*>& Bones);
 
 public:
-	void				AddKeyFrame(KEYFRAME Keyframe) { m_KeyFrames.push_back(Keyframe); }
-	vector<KEYFRAME>&	GetKeyFrameVector() { return m_KeyFrames; }
-	KEYFRAME			GetFirstKeyFrame() { return m_KeyFrames.front(); }
+	void				AddKeyFrame(KEYFRAME Keyframe) { keyFrames.push_back(Keyframe); }
+	vector<KEYFRAME>&	GetKeyFrameVector() { return keyFrames; }
+	KEYFRAME			GetFirstKeyFrame() { return keyFrames.front(); }
 	KEYFRAME			GetSecondKeyFrame();
-	_uint				GetBoneIndex() { return m_iBoneIndex; }
-	const _char*		GetChannelName() { return m_szName; }
+	_uint				GetBoneIndex() { return boneIndex; }
+	const _char*		GetChannelName() { return name; }
 	
 private:
-	_char				m_szName[MAX_PATH] = {};
-	_uint				m_iNumKeyFrames = {};
-	vector<KEYFRAME>	m_KeyFrames;
-	_uint				m_iBoneIndex = {};
+	_char				name[MAX_PATH] = {};
+	_uint				numKeyFrames = {};
+	vector<KEYFRAME>	keyFrames;
+	_uint				boneIndex = {};
 
 public:
-	static	CChannel*	Create(AI_CHANNEL_INFO CHInfo);
-	static	CChannel*	Create(const aiNodeAnim* pAIChannel, const CModel* pModel);
+	static	Channel*	Create(AI_CHANNEL_INFO CHInfo);
+	static	Channel*	Create(const aiNodeAnim* pAIChannel, const Model* pModel);
 	virtual void		Free() override;
 
 };

@@ -1,10 +1,10 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 #include "UIParent.h"
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIPerpective abstract : public CUIParent
+class ENGINE_DLL UIPerpective abstract : public UIParent
 {
 	
 };

@@ -3,24 +3,24 @@
 #include "GameInstance.h"
 #include "Navigation.h"
 
-CTerrain::CTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Terrain::Terrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CGameObject{ pDevice, pContext }
+	GameObject{ pDevice, pContext }
 {
 }
 
-CTerrain::CTerrain(const CTerrain& Prototype)
+Terrain::Terrain(const Terrain& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CTerrain::InitializePrototype()
+HRESULT Terrain::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CTerrain::Initialize(void* pArg)
+HRESULT Terrain::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(nullptr)))
 		return E_FAIL;
@@ -31,21 +31,21 @@ HRESULT CTerrain::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CTerrain::PriorityUpdate(_float fTimeDelta)
+void Terrain::PriorityUpdate(_float fTimeDelta)
 {
-	m_pNavigationCom->Update(m_pTransformCom->GetWorldMatrix());
-	m_pNavigationComS2->Update(m_pTransformCom->GetWorldMatrix());
-	m_pNavigationComS3->Update(m_pTransformCom->GetWorldMatrix());
+	navigationCom->Update(transformCom->GetWorldMatrix());
+	navigationComS2->Update(transformCom->GetWorldMatrix());
+	navigationComS3->Update(transformCom->GetWorldMatrix());
 }
 
-void CTerrain::Update(_float fTimeDelta)
+void Terrain::Update(_float fTimeDelta)
 {
 
 }
 
-void CTerrain::LateUpdate(_float fTimeDelta)
+void Terrain::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
 #ifdef _DEBUG
 	// m_pGameInst->AddDebugComponent(m_pNavigationCom);
@@ -54,7 +54,7 @@ void CTerrain::LateUpdate(_float fTimeDelta)
 #endif
 }
 
-HRESULT CTerrain::Render()
+HRESULT Terrain::Render()
 {
 
 #ifdef _DEBUG
@@ -67,7 +67,7 @@ HRESULT CTerrain::Render()
 	//if (FAILED(Bind_ShaderResources()))
 	//	return E_FAIL;
 
-	//m_pShaderCom->Begin(0);
+	//m_pShaderCom->ApplyPass(TerrainBrushPass::Textured);
 
 	//m_pVIBufferCom->BindBufferDesc();
 
@@ -78,76 +78,76 @@ HRESULT CTerrain::Render()
 	return S_OK;
 }
 
-HRESULT CTerrain::Ready_Components()
+HRESULT Terrain::Ready_Components()
 {
 	/* Com_Shader */
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
 	/* Com_VIBuffer */
 	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_VIBuffer_Terrain"),
-		TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+		TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
 	/* Com_Texture */
 	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain"),
-		TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 		return E_FAIL;
 
 	// Com_Texture_Mask
-	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Mask"), TEXT("Com_Texture_Mask"), reinterpret_cast<CComponent**>(&m_pTextureCom[TYPE_MASK])))) 
+	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Mask"), TEXT("Com_Texture_Mask"), reinterpret_cast<Component**>(&textureCom[TYPE_MASK])))) 
 		return E_FAIL;
 
 	// Com_Texture_Brush
-	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Brush"), TEXT("Com_Texture_Brush"), reinterpret_cast<CComponent**>(&m_pTextureCom[TYPE_BRUSH])))) 
+	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Brush"), TEXT("Com_Texture_Brush"), reinterpret_cast<Component**>(&textureCom[TYPE_BRUSH])))) 
 		return E_FAIL;
 
 	/* Com_Navigation */
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"),
-		TEXT("Com_Navigation"), reinterpret_cast<CComponent**>(&m_pNavigationCom))))
+		TEXT("Com_Navigation"), reinterpret_cast<Component**>(&navigationCom))))
 		return E_FAIL;
 
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"),
-		TEXT("Com_Navigation_S2"), reinterpret_cast<CComponent**>(&m_pNavigationComS2))))
+		TEXT("Com_Navigation_S2"), reinterpret_cast<Component**>(&navigationComS2))))
 		return E_FAIL;
 
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"),
-		TEXT("Com_Navigation_S3"), reinterpret_cast<CComponent**>(&m_pNavigationComS3))))
+		TEXT("Com_Navigation_S3"), reinterpret_cast<Component**>(&navigationComS3))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CTerrain::Bind_ShaderResources()
+HRESULT Terrain::Bind_ShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-		return E_FAIL;
-
-	if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof(_float4)))) return E_FAIL;
-
-	if (FAILED(m_pTextureCom[TYPE_DIFFUSE]->BindShaderResources(m_pShaderCom, "g_DiffuseTexture")))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom[TYPE_MASK]->BindShaderResource(m_pShaderCom, "g_MaskTexture")))
+	if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof(_float4)))) return E_FAIL;
+
+	if (FAILED(textureCom[TYPE_DIFFUSE]->BindShaderResources(shaderCom, "g_DiffuseTexture")))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom[TYPE_BRUSH]->BindShaderResource(m_pShaderCom, "g_BrushTexture")))
+	if (FAILED(textureCom[TYPE_MASK]->BindShaderResource(shaderCom, "g_MaskTexture")))
+		return E_FAIL;
+
+	if (FAILED(textureCom[TYPE_BRUSH]->BindShaderResource(shaderCom, "g_BrushTexture")))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CTerrain* CTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Terrain* Terrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CTerrain* pInstance = new CTerrain(pDevice, pContext);
+	Terrain* pInstance = new Terrain(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -158,9 +158,9 @@ CTerrain* CTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-CGameObject* CTerrain::Clone(void* pArg)
+GameObject* Terrain::Clone(void* pArg)
 {
-	CTerrain* pInstance = new CTerrain(*this);
+	Terrain* pInstance = new Terrain(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -171,15 +171,15 @@ CGameObject* CTerrain::Clone(void* pArg)
 	return pInstance;
 }
 
-void CTerrain::Free()
+void Terrain::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
+	SafeRelease(shaderCom);
 
-	for (auto& pTextureCom : m_pTextureCom)
+	for (auto& pTextureCom : textureCom)
 		if (nullptr != pTextureCom)
 			SafeRelease(pTextureCom);
 
-	SafeRelease(m_pVIBufferCom);
+	SafeRelease(viBufferCom);
 }

@@ -3,7 +3,7 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CVIBufferParticleInstance abstract : public CVIBuffer
+class ENGINE_DLL VIBufferParticleInstance abstract : public VIBuffer
 {
 public:
 	typedef struct particle_desc
@@ -21,9 +21,9 @@ public:
 	} PARTICLE_DESC;
 
 protected:
-	CVIBufferParticleInstance(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CVIBufferParticleInstance(const CVIBufferParticleInstance& Prototype);
-	virtual ~CVIBufferParticleInstance() = default;
+	VIBufferParticleInstance(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	VIBufferParticleInstance(const VIBufferParticleInstance& Prototype);
+	virtual ~VIBufferParticleInstance() = default;
 
 public:
 	virtual HRESULT			InitializePrototype();
@@ -38,32 +38,32 @@ public:
 
 public:
 	void					ResetParticles();
-	_bool					IsActivate() { return m_bActivate; }
-	void					Activate() { m_bActivate = true; }
-	void					DeActivate() { m_bActivate = false; }
-	_bool					IsLoop() { return m_bIsLoopParticle; }
+	_bool					IsActivate() { return activate; }
+	void					Activate() { activate = true; }
+	void					DeActivate() { activate = false; }
+	_bool					IsLoop() { return isLoopParticle; }
 
 public:
-	void					SetPivot(_fvector vPivotDir) { XMStoreFloat3(&m_vPivot, vPivotDir); }
+	void					SetPivot(_fvector vPivotDir) { XMStoreFloat3(&pivot, vPivotDir); }
 	
 protected:
-	ID3D11Buffer*			m_pVBInstance = nullptr;
-	D3D11_BUFFER_DESC		m_InstanceBufferDesc = {};
-	D3D11_SUBRESOURCE_DATA	m_InstanceInitialDesc = {};
-	_uint					m_iNumInstances = 0;
-	_uint					m_iNumIndexPerInstance = 0;
-	_uint					m_iInstanceStride = 0;
-	VTX_INSTANCE*			m_pInstanceVertices = nullptr;
-	_float3					m_vPivot = _float3{ 0.f, 0.f, 0.f };
-	_bool					m_bIsLoopParticle = false;
-	_float*					m_pSpeeds = nullptr;
+	ID3D11Buffer*			vbInstance = nullptr;
+	D3D11_BUFFER_DESC		instanceBufferDesc = {};
+	D3D11_SUBRESOURCE_DATA	instanceInitialDesc = {};
+	_uint					numInstances = 0;
+	_uint					numIndexPerInstance = 0;
+	_uint					instanceStride = 0;
+	VTX_INSTANCE*			instanceVertices = nullptr;
+	_float3					pivot = _float3{ 0.f, 0.f, 0.f };
+	_bool					isLoopParticle = false;
+	_float*					speeds = nullptr;
 
 
-	_float					m_fMaxLifeTime = 0.f;
-	_bool					m_bActivate = false;
+	_float					maxLifeTime = 0.f;
+	_bool					activate = false;
 
 public:
-	virtual CComponent*		Clone(void* pArg) abstract;
+	virtual Component*		Clone(void* pArg) abstract;
 	virtual void			Free() override;
 };
 

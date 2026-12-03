@@ -1,20 +1,20 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Base.h"
 #include "Effect.h"
 
 
 BEGIN(Engine)
 
-class CTransform;
+class Transform;
 
 END
 
 BEGIN(Client)
 
-class CEffectManager : public CBase
+class EffectManager : public Base
 {
-	DECLARE_SINGLETON(CEffectManager)
+	DECLARE_SINGLETON(EffectManager)
 
 public:
 	enum EFFECT_TYPE 
@@ -69,8 +69,8 @@ public:
 	};
 
 private:
-	CEffectManager();
-	virtual ~CEffectManager() = default;
+	EffectManager();
+	virtual ~EffectManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -79,83 +79,83 @@ public:
 	void				Update(_float fTimeDelta);
 
 	void				CheckOwner();
-	void				ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, CGameObject* pOwner = nullptr);
+	void				ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameObject* pOwner = nullptr);
 	void				DeActiveEffect(EFFECT_TYPE eType);
 
 private:
 	// HitResult로 부터 Right, Up, Look을 계산하는 함수
-	void				CalNormal(CTransform* pCom, HIT_RESULT Hit);
-	void				CalNormalWallHitFront(CTransform* pCom, HIT_RESULT Hit);
+	void				CalNormal(Transform* pCom, HIT_RESULT Hit);
+	void				CalNormalWallHitFront(Transform* pCom, HIT_RESULT Hit);
 
 public:
 	// void				StopEffect();
 
 private:
-	CEffect* m_pEffectBullets[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CEffect* m_pEffectBulletTrails[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CEffect* m_pEffectProjectileWallHitSpots[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectBullets[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectBulletTrails[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectProjectileWallHitSpots[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
 
-	CEffect* m_pEffectProjectileWallHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CEffect* m_pEffectProjectileWallHitFronts[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectProjectileWallHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectProjectileWallHitFronts[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
 
-	CEffect* m_pEffectFollowLightings[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectFollowLightings[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CEffect* m_pEffectCircle1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectCircle1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CEffect* m_pEffectHit1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectHit1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CEffect* m_pEffectProjectileMonsterHits[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Effect* effectProjectileMonsterHits[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CEffect* m_pEffectSphere1004[10] = {};
+	Effect* effectSphere1004[10] = {};
 
 
-	CEffect* m_pEffectBossRockAlert[3] = { nullptr , nullptr, nullptr };
-	CEffect* m_pEffectBossRockAlertFinal[3] = { nullptr, nullptr , nullptr };
+	Effect* effectBossRockAlert[3] = { nullptr , nullptr, nullptr };
+	Effect* effectBossRockAlertFinal[3] = { nullptr, nullptr , nullptr };
 
-	CEffect* m_pEffectTestTrail = nullptr;
+	Effect* effectTestTrail = nullptr;
 
 	// Trails
-	CEffect* m_pEffectSwordTrails[10];
-	CEffect* m_pEffectPiercingTrails[10];
-	CEffect* m_pEffectPiercingSwingTrails[10];
-	CEffect* m_pEffectChaseTrails[10];
+	Effect* effectSwordTrails[10];
+	Effect* effectPiercingTrails[10];
+	Effect* effectPiercingSwingTrails[10];
+	Effect* effectChaseTrails[10];
 
 	// Monster fire Effect
-	CEffect* m_pEffectMonster03Fire[5] = {};
-	CEffect* m_pEffectMonster04Fire[5] = {};
+	Effect* effectMonster03Fire[5] = {};
+	Effect* effectMonster04Fire[5] = {};
 
 	// Player Trail
-	CEffect* m_pEffectPlayer01Trail[30] = {};
-	CEffect* m_pEffectPlayer02Trail[30] = {};
-	CEffect* m_pEffectPlayer03Trail[30] = {};
-	CEffect* m_pEffectPlayer04Trail[30] = {};
+	Effect* effectPlayer01Trail[30] = {};
+	Effect* effectPlayer02Trail[30] = {};
+	Effect* effectPlayer03Trail[30] = {};
+	Effect* effectPlayer04Trail[30] = {};
 
 	// Monster Trail
-	CEffect* m_pEffectMonster03Trail[20] = {};
-	CEffect* m_pEffectMonster04Trail[20] = {};
+	Effect* effectMonster03Trail[20] = {};
+	Effect* effectMonster04Trail[20] = {};
 
 	// Muzzle
-	CEffect* m_pEffectPlayer01Muzzle[5] = {};
-	CEffect* m_pEffectPlayer02Muzzle[5] = {};
-	CEffect* m_pEffectPlayer03Muzzle[5] = {};
-	CEffect* m_pEffectPlayer04Muzzle[5] = {};
+	Effect* effectPlayer01Muzzle[5] = {};
+	Effect* effectPlayer02Muzzle[5] = {};
+	Effect* effectPlayer03Muzzle[5] = {};
+	Effect* effectPlayer04Muzzle[5] = {};
 
-	CEffect* m_pEffectBulletHit03[5] = {};
-	CEffect* m_pEffectBulletHit04[10] = {};
+	Effect* effectBulletHit03[5] = {};
+	Effect* effectBulletHit04[10] = {};
 
 
 
-	CEffect* m_pEffectBossEye[2] = {};
+	Effect* effectBossEye[2] = {};
 
-	CEffect* m_pEffectDoor = {};
-	CEffect* m_pEffectRoarNoise = { nullptr };
+	Effect* effectDoor = {};
+	Effect* effectRoarNoise = { nullptr };
 
 
 
 private:
-	CGameInstance*		m_pGameInst = nullptr;
+	GameInstance*		gameInstance = nullptr;
 
 public:
 	virtual void		Free() override;

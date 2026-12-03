@@ -3,7 +3,7 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CPartObject abstract : public CGameObject
+class ENGINE_DLL PartObject abstract : public GameObject
 {
 public:
 	typedef struct partobject_desc : public GAMEOBJECT_DESC
@@ -13,9 +13,9 @@ public:
 	} PARTOBJECT_DESC;
 	
 protected:
-	CPartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CPartObject(const CPartObject& Prototype);
-	virtual ~CPartObject() = default;
+	PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	PartObject(const PartObject& Prototype);
+	virtual ~PartObject() = default;
 
 public:
 	virtual HRESULT		InitializePrototype() override;
@@ -25,12 +25,12 @@ public:
 	virtual void		LateUpdate(_float fTimeDelta) override;
 	virtual HRESULT		Render() override;
 
-	_matrix				GetSocketWorldMatrix() { return XMLoadFloat4x4(&m_WorldMatrix); }
+	_matrix				GetSocketWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
 
 
 protected:
-	const _float4x4*	m_pParentMatrix = {};
-	_float4x4			m_WorldMatrix = {};
+	const _float4x4*	parentMatrix = {};
+	_float4x4			worldMatrix = {};
 
 public:
 	virtual void		Free() override;

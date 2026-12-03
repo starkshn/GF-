@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "GameControls.h"
 #include "Player.h"
 #include "GameInstance.h"
 #include "Collider.h"
@@ -6,7 +7,7 @@
 #include "Navigation.h"
 #include "GlobalFuncs.h"
 
-#include "Level_Loading.h"
+#include "LevelLoading.h"
 #include "LevelBoss.h"
 
 #include "UIHPBar.h"
@@ -15,32 +16,32 @@
 #include "UITex.h"
 #include "UICrossHair.h"
 
-CPlayer::CPlayer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Player::Player(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CStateObjectContainer(pDevice, pContext)
+    StateObjectContainer(pDevice, pContext)
 {
 }
 
-CPlayer::CPlayer(const CPlayer& Prototype)
+Player::Player(const Player& Prototype)
     :
-    CStateObjectContainer(Prototype)
+    StateObjectContainer(Prototype)
 {
 }
 
-HRESULT CPlayer::InitializePrototype()
+HRESULT Player::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CPlayer::Initialize(void* pArg)
+HRESULT Player::Initialize(void* pArg)
 {
-    m_fMouseSensor = 0.5f;
+    mouseSensor = 0.5f;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
 
-    if (m_iLevelIndex == LEVEL_BOSS)
-        SetNavMeshIdx(CStateObjectContainer::NAVMESH_IDX::S_BOSS);
+    if (levelIndex == LEVEL_BOSS)
+        SetNavMeshIdx(StateObjectContainer::NAVMESH_IDX::S_BOSS);
 
     if (FAILED(ReadyComponents()))
         return E_FAIL;
@@ -48,10 +49,10 @@ HRESULT CPlayer::Initialize(void* pArg)
     if (FAILED(ReadyPartObjects()))
         return E_FAIL;
 
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, _vector{0.f, 0.f, 0.f, 1.f});
+    transformCom->SetTransformState(Transform::STATE_POS, _vector{0.f, 0.f, 0.f, 1.f});
 
     SetForceState(OBJECT_STATE::STATE_IDLE);
-    m_iPrevState = OBJECT_STATE::STATE_IDLE;
+    prevState = OBJECT_STATE::STATE_IDLE;
     LockCursorToCenter();
 
     SetHP(200);
@@ -62,15 +63,15 @@ HRESULT CPlayer::Initialize(void* pArg)
     return S_OK;
 }
 
-void CPlayer::PriorityUpdate(_float fTimeDelta)
+void Player::PriorityUpdate(_float fTimeDelta)
 {
     static _float fAcc = 0.f;
-    if (!m_bGetDamageCoolDone)
+    if (!getDamageCoolDone)
     {
         fAcc += fTimeDelta;
         if (fAcc > 0.5f)
         {
-            m_bGetDamageCoolDone = true;
+            getDamageCoolDone = true;
             fAcc = false;
         }
     }
@@ -78,35 +79,35 @@ void CPlayer::PriorityUpdate(_float fTimeDelta)
     UpdateCurrentEndAnimation();
     Keyinput(fTimeDelta);
 
-    if (m_pNavigationComs[GetNavMeshIdx()])
+    if (navigationComs[GetNavMeshIdx()])
     {
-        _vector vPos = m_pNavigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(m_pTransformCom->GetTransformState(CTransform::STATE_POS));
+        _vector vPos = navigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(transformCom->GetTransformState(Transform::STATE_POS));
         vPos.m128_f32[1] += 1.5f;
-        m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+        transformCom->SetTransformState(Transform::STATE_POS, vPos);
     }
     __super::PriorityUpdate(fTimeDelta);
 }
 
-void CPlayer::Update(_float fTimeDelta)
+void Player::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
     __super::Update(fTimeDelta);
 
-    if (m_bSkillMid)
+    if (skillMid)
     {
-        m_fAccSkillMid += fTimeDelta;
-        if (m_fAccSkillMid > m_fSkillMidCoolTime)
+        accSkillMid += fTimeDelta;
+        if (accSkillMid > skillMidCoolTime)
         {
-            m_fAccSkillMid = 0.f;
-            m_bSkillMid = false;
+            accSkillMid = 0.f;
+            skillMid = false;
 
 
-            auto pSkillMidAnim = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMidAnim"));
+            auto pSkillMidAnim = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMidAnim"));
             pSkillMidAnim->StartAnim();
         }
         else
         {
-            auto pSkillMid = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
+            auto pSkillMid = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
             if (!pSkillMid)
             {
                 MSG_BOX("CPlayer::KeySkillMid Error nullptr");
@@ -114,7 +115,7 @@ void CPlayer::Update(_float fTimeDelta)
             }
 
             pSkillMid->SetUseTexCoordFlex();
-            pSkillMid->SetTexCoordX(m_fAccSkillMid / m_fSkillMidCoolTime);
+            pSkillMid->SetTexCoordX(accSkillMid / skillMidCoolTime);
             
         }
     }
@@ -122,20 +123,20 @@ void CPlayer::Update(_float fTimeDelta)
     static _float fAcc = 0.f;
     static _int iIdx = 0;
 
-    if (m_iState & WALK)
+    if (state & WALK)
     {
         fAcc += fTimeDelta;
         if (fAcc > 0.35f)
         {
             if (iIdx == 0)
             {
-                m_pGameInst->PlayEffect(TEXT("PlayerWalk1.mp3"), 2.5f);
+                gameInstance->PlayEffect(TEXT("PlayerWalk1.mp3"), 2.5f);
                 iIdx = 1;
                 fAcc = 0.f;
             }
             else if (iIdx == 1)
             {
-                m_pGameInst->PlayEffect(TEXT("PlayerWalk2.mp3"), 2.5f);
+                gameInstance->PlayEffect(TEXT("PlayerWalk2.mp3"), 2.5f);
                 iIdx = 0;
                 fAcc = 0.f;
             }
@@ -148,44 +149,44 @@ void CPlayer::Update(_float fTimeDelta)
     }
 }
 
-void CPlayer::LateUpdate(_float fTimeDelta)
+void Player::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
     __super::LateUpdate(fTimeDelta);
 
 #ifdef _DEBUG
-    m_pGameInst->AddDebugComponent(m_pColliderCom);
+    gameInstance->AddDebugComponent(colliderCom);
 #endif
 }
 
-HRESULT CPlayer::Render()
+HRESULT Player::Render()
 {
     // m_pColliderCom->Render();
 
     return S_OK;
 }
 
-void CPlayer::InitHPUI()
+void Player::InitHPUI()
 {
     
     {
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFive"))->SetNum(1);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueSix"))->SetNum(0);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueSeven"))->SetNum(0);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFour"))->SetNum(11);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFive"))->SetNum(1);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueSix"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueSeven"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFour"))->SetNum(11);
 
 
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFour"))->SetNum(11);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFive"))->SetNum(1);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenSix"))->SetNum(0);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenSeven"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFour"))->SetNum(11);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFive"))->SetNum(1);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenSix"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenSeven"))->SetNum(0);
     }
 
-    if (m_iHP > 100)
+    if (hp > 100)
     {
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(100);
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(100);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(100);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(100);
 
 
         _uint iHP = 100;
@@ -195,24 +196,24 @@ void CPlayer::InitHPUI()
 
         // Blue
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(iOne);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(iTwo);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(iThree);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(iOne);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(iTwo);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(iThree);
         }
 
         // Green
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFirst"))->SetNum(1);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenTwo"))->SetNum(0);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenThree"))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenFirst"))->SetNum(1);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenTwo"))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPGreenThree"))->SetNum(0);
         }
     }
     else
     {
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(0);
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(m_iHP);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(0);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(hp);
 
-        _uint iHP = (m_iHP % 100);
+        _uint iHP = (hp % 100);
         _uint iOne = iHP / 100;
         _uint iTwo = (iHP % 100) / 10;
         _uint iThree = iHP % 10;
@@ -220,26 +221,26 @@ void CPlayer::InitHPUI()
 
         // Blue
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(0);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(0);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(0);
         }
 
 
         // Green
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(iOne);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(iTwo);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(iThree);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(iOne);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(iTwo);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(iThree);
         }
     }
 }
 
-void CPlayer::InitGunUI()
+void Player::InitGunUI()
 {
     _int iModelIdx = GetCurrentModelIndex();
-    _int iBullet = m_CurMagCnt[iModelIdx];
-    if (m_CurMagCnt[iModelIdx] < 0)
+    _int iBullet = curMagCnt[iModelIdx];
+    if (curMagCnt[iModelIdx] < 0)
     {
         MSG_BOX("CurMag Can't Neg");
     }
@@ -257,81 +258,81 @@ void CPlayer::InitGunUI()
         _int iFirst = iBullet / 10;
         _int iTwo = iBullet % 10;
 
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->ActiveRender();
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
 
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0]))->SetNum(iFirst);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0]))->SetNum(iFirst);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
     }
     // 1자리 라면
     else
     {
         _int iTwo = iBullet % 10;
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->DeActiveRender();
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->DeActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
 
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
     }
 
 
     {
         // 슬래쉬로 설정
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[2]))->SetNum(11);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[2]))->SetNum(11);
         if (0 == iModelIdx)
         {
             for (_int i = 4; i < 6; ++i)
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->DeActiveRender();
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(10);
         }
         else
         {
             // 3자리 
-            if (m_CurMagCnt[iModelIdx] / 100)
+            if (curMagCnt[iModelIdx] / 100)
             {
                 for (_int i = 3; i < 6; ++i)
-                    static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->ActiveRender();
+                    static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->ActiveRender();
 
-                _int iTemp = m_CurMagCnt[iModelIdx];
+                _int iTemp = curMagCnt[iModelIdx];
 
                 // 192
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 100);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 100);
                 iTemp %= 100;
 
                 // 92
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 10);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 10);
                 iTemp %= 10;
 
                 // 2
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(m_CurMagCnt[iModelIdx] / 1);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(curMagCnt[iModelIdx] / 1);
             }
             // 두자리
-            else if (m_CurMagCnt[iModelIdx] / 10)
+            else if (curMagCnt[iModelIdx] / 10)
             {
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[5]))->DeActiveRender();
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[5]))->DeActiveRender();
 
                 for (_int i = 3; i < 5; ++i)
-                    static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->ActiveRender();
+                    static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->ActiveRender();
 
-                _int iTemp = m_CurMagCnt[iModelIdx];
+                _int iTemp = curMagCnt[iModelIdx];
 
                 // 92
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 10);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp / 10);
                 iTemp %= 10;
 
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[4]))->SetNum(iTemp);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[4]))->SetNum(iTemp);
             }
             // 한자리
             else
             {
                 for (_int i = 4; i < 6; ++i)
-                    static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->DeActiveRender();
+                    static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[i]))->DeActiveRender();
 
-                _int iTemp = m_CurMagCnt[iModelIdx];
+                _int iTemp = curMagCnt[iModelIdx];
 
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->ActiveRender();
-                static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp);
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->ActiveRender();
+                static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[3]))->SetNum(iTemp);
             }
 
         }
@@ -340,11 +341,19 @@ void CPlayer::InitGunUI()
     }
 }
 
-void CPlayer::Keyinput(_float fTimeDelta)
+void Player::Keyinput(_float fTimeDelta)
 {
-    KeyMove(fTimeDelta);
+    if (g_bGameInputEnabled)
+        KeyMove(fTimeDelta);
+    else
+    {
+        keyDir = 0;
+        movePressCount = 0;
+        if (state & WALK)
+            SetForceState(IDLE);
+    }
 
-    if (!m_bDash)
+    if (!dash && g_bGameInputEnabled)
     {
         KeyFire(fTimeDelta);
         KeyReload(fTimeDelta);
@@ -352,15 +361,16 @@ void CPlayer::Keyinput(_float fTimeDelta)
         KeyDash(fTimeDelta);
 
     }
-    else
+    else if (dash)
     {
         UpdateDash(fTimeDelta);
     }
 
-    KeySkillMid(fTimeDelta);
+    if (g_bGameInputEnabled)
+        KeySkillMid(fTimeDelta);
     UpdateDashUI(fTimeDelta);
 
-    if (m_1508Fire)
+    if (fireSoundRepeatActive)
     {
         static _float fAcc = 0.f;
         static _int iNum = 0;
@@ -370,293 +380,290 @@ void CPlayer::Keyinput(_float fTimeDelta)
             fAcc = 0.f;
             ++iNum;
             // m_pGameInst->PlayEffect(TEXT("1508_Fire2.mp3"), 1.f);
-            m_pGameInst->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
             if (iNum >= 2)
             {
                 iNum = 0;
-                m_1508Fire = false;
+                fireSoundRepeatActive = false;
             }
         }
     }
 
 }
 
-void CPlayer::KeyMove(_float fTimeDelta)
+void Player::KeyMove(_float fTimeDelta)
 {
-    if (!m_pNavigationComs[GetNavMeshIdx()])
+    if (!navigationComs[GetNavMeshIdx()])
         return;
 
-    if (m_pGameInst->KeyDown(KEY::W))
+    if (gameInstance->KeyDown(KEY::W))
     {
         // 키 입력 횟수 증가
-        m_iMovePressCount++;
+        movePressCount++;
 
         // FRONT추가
-        m_iKeyDir |= FRONT;
+        keyDir |= FRONT;
 
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
     }
-    else if (m_pGameInst->KeyPressing(KEY::W))
+    else if (gameInstance->KeyPressing(KEY::W))
     {
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
 
-        if (1 == m_iMovePressCount)
-            m_pTransformCom->GoFoward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+        if (1 == movePressCount)
+            transformCom->GoFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
     }
-    else if (m_pGameInst->KeyUp(KEY::W))
+    else if (gameInstance->KeyUp(KEY::W))
     {
-        m_iMovePressCount--;
+        movePressCount--;
 
-        if (m_iKeyDir & FRONT)
-            m_iKeyDir &= ~FRONT;
+        if (keyDir & FRONT)
+            keyDir &= ~FRONT;
 
         // 누른 키가 하나도 없을 때
-        if (0 == m_iMovePressCount)
+        if (0 == movePressCount)
         {
-            if (WALK & m_iState)
+            if (WALK & state)
                 SetForceState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
-            else if (RELOAD & m_iState)
+            else if (RELOAD & state)
                 SetReserverState(IDLE);
-            else if (PUT & m_iState)
+            else if (PUT & state)
                 SetReserverState(IDLE);
-            else if (DRAW & m_iState)
+            else if (DRAW & state)
                 SetReserverState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
         }
     }
 
-    if (m_pGameInst->KeyDown(KEY::S))
+    if (gameInstance->KeyDown(KEY::S))
     {
-        m_iMovePressCount++;
+        movePressCount++;
 
-        m_iKeyDir |= BACK;
+        keyDir |= BACK;
 
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
     }
-    else if (m_pGameInst->KeyPressing(KEY::S))
+    else if (gameInstance->KeyPressing(KEY::S))
     {
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
 
-        if (1 == m_iMovePressCount)
-            m_pTransformCom->GoBackward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+        if (1 == movePressCount)
+            transformCom->GoBackward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
     }
-    else if (m_pGameInst->KeyUp(KEY::S))
+    else if (gameInstance->KeyUp(KEY::S))
     {
-        m_iMovePressCount--;
+        movePressCount--;
 
-        if (m_iKeyDir & BACK)
-            m_iKeyDir &= ~BACK;
+        if (keyDir & BACK)
+            keyDir &= ~BACK;
 
         // 누른 키가 하나도 없을 때
-        if (0 == m_iMovePressCount)
+        if (0 == movePressCount)
         {
-            if (WALK & m_iState)
+            if (WALK & state)
                 SetForceState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
-            else if (RELOAD & m_iState)
+            else if (RELOAD & state)
                 SetReserverState(IDLE);
-            else if (PUT & m_iState)
+            else if (PUT & state)
                 SetReserverState(IDLE);
-            else if (DRAW & m_iState)
+            else if (DRAW & state)
                 SetReserverState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
         }
     }
 
-    if (m_pGameInst->KeyDown(KEY::A))
+    if (gameInstance->KeyDown(KEY::A))
     {
-        m_iMovePressCount++;
+        movePressCount++;
 
-        m_iKeyDir |= LEFT;
+        keyDir |= LEFT;
 
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
     }
-    else if (m_pGameInst->KeyPressing(KEY::A))
+    else if (gameInstance->KeyPressing(KEY::A))
     {
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
 
-        if (1 == m_iMovePressCount)
-            m_pTransformCom->GoLeft(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+        if (1 == movePressCount)
+            transformCom->GoLeft(fTimeDelta, navigationComs[GetNavMeshIdx()]);
     }
-    else if (m_pGameInst->KeyUp(KEY::A))
+    else if (gameInstance->KeyUp(KEY::A))
     {
-        m_iMovePressCount--;
+        movePressCount--;
 
-        if (m_iKeyDir & LEFT)
-            m_iKeyDir &= ~LEFT;
+        if (keyDir & LEFT)
+            keyDir &= ~LEFT;
 
         // 누른 키가 하나도 없을 때
-        if (0 == m_iMovePressCount)
+        if (0 == movePressCount)
         {
-            if (WALK & m_iState)
+            if (WALK & state)
                 SetForceState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
-            else if (RELOAD & m_iState)
+            else if (RELOAD & state)
                 SetReserverState(IDLE);
-            else if (PUT & m_iState)
+            else if (PUT & state)
                 SetReserverState(IDLE);
-            else if (DRAW & m_iState)
+            else if (DRAW & state)
                 SetReserverState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
         }
     }
 
-    if (m_pGameInst->KeyDown(KEY::D))
+    if (gameInstance->KeyDown(KEY::D))
     {
-        m_iMovePressCount++;
-        m_iKeyDir |= RIGHT;
+        movePressCount++;
+        keyDir |= RIGHT;
 
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
     }
-    else if (m_pGameInst->KeyPressing(KEY::D))
+    else if (gameInstance->KeyPressing(KEY::D))
     {
-        if (IDLE & m_iState)
+        if (IDLE & state)
             SetForceState(WALK);
-        else if ((RELOAD & m_iState) && (RELOAD ^ m_iReserveState))
+        else if ((RELOAD & state) && (RELOAD ^ reserveState))
             SetReserverState(WALK);
-        else if ((PUT & m_iState) && (PUT ^ m_iReserveState))
+        else if ((PUT & state) && (PUT ^ reserveState))
             SetReserverState(WALK);
-        else if ((DRAW & m_iState) && (DRAW ^ m_iReserveState))
+        else if ((DRAW & state) && (DRAW ^ reserveState))
             SetReserverState(WALK);
-        else if ((FIRE & m_iState) && (FIRE ^ m_iReserveState))
+        else if ((FIRE & state) && (FIRE ^ reserveState))
             SetReserverState(WALK);
 
-        if (1 == m_iMovePressCount)
-            m_pTransformCom->GoRight(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+        if (1 == movePressCount)
+            transformCom->GoRight(fTimeDelta, navigationComs[GetNavMeshIdx()]);
     }
-    else if (m_pGameInst->KeyUp(KEY::D))
+    else if (gameInstance->KeyUp(KEY::D))
     {
-        m_iMovePressCount--;
+        movePressCount--;
 
-        if (m_iKeyDir & RIGHT)
-            m_iKeyDir &= ~RIGHT;
+        if (keyDir & RIGHT)
+            keyDir &= ~RIGHT;
 
         // 누른 키가 하나도 없을 때
-        if (0 == m_iMovePressCount)
+        if (0 == movePressCount)
         {
-            if (WALK & m_iState)
+            if (WALK & state)
                 SetForceState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
-            else if (RELOAD & m_iState)
+            else if (RELOAD & state)
                 SetReserverState(IDLE);
-            else if (PUT & m_iState)
+            else if (PUT & state)
                 SetReserverState(IDLE);
-            else if (DRAW & m_iState)
+            else if (DRAW & state)
                 SetReserverState(IDLE);
-            else if (FIRE & m_iState)
+            else if (FIRE & state)
                 SetReserverState(IDLE);
         }
     }
 
-    if (2 == m_iMovePressCount)
+    if (2 == movePressCount)
     {
-        if ((RIGHT & m_iKeyDir) && (FRONT & m_iKeyDir))
-            m_pTransformCom->GoRightFoward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
-        else if ((RIGHT & m_iKeyDir) && (BACK & m_iKeyDir))
-            m_pTransformCom->GoRightBack(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
-        else if ((LEFT & m_iKeyDir) && (FRONT & m_iKeyDir))
-            m_pTransformCom->GoLeftFoward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
-        else if ((LEFT & m_iKeyDir) && (BACK & m_iKeyDir))
-            m_pTransformCom->GoLeftBack(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+        if ((RIGHT & keyDir) && (FRONT & keyDir))
+            transformCom->GoRightFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
+        else if ((RIGHT & keyDir) && (BACK & keyDir))
+            transformCom->GoRightBack(fTimeDelta, navigationComs[GetNavMeshIdx()]);
+        else if ((LEFT & keyDir) && (FRONT & keyDir))
+            transformCom->GoLeftFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
+        else if ((LEFT & keyDir) && (BACK & keyDir))
+            transformCom->GoLeftBack(fTimeDelta, navigationComs[GetNavMeshIdx()]);
     }
-    else if (3 <= m_iMovePressCount)
+    else if (3 <= movePressCount)
     {
         
     }
 
-    if (m_pGameInst->KeyDown(KEY::TAB))
-        m_bLockCursorPos ? m_bLockCursorPos = false : m_bLockCursorPos = true;
-
-    if (m_bLockCursorPos)
+    if (lockCursorPos)
         LockCursorToCenter();
 
     _long MouseMove = {};
 
-    if (MouseMove = m_pGameInst->GetMouseMove(MOUSE_MOVE::X))
-        m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * m_fMouseSensor);
+    if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
+        transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
 
-    if (MouseMove = m_pGameInst->GetMouseMove(MOUSE_MOVE::Y))
-        m_pTransformCom->Turn(m_pTransformCom->GetTransformState(CTransform::STATE_RIGHT), MouseMove * fTimeDelta * m_fMouseSensor);
+    if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
+        transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * fTimeDelta * mouseSensor);
 }
 
-void CPlayer::KeyReload(_float fTimeDelta)
+void Player::KeyReload(_float fTimeDelta)
 {
-    if ((IDLE & m_iState) || (WALK & m_iState) || (JUMP & m_iState))
+    if ((IDLE & state) || (WALK & state) || (JUMP & state))
     {
-        if (m_pGameInst->KeyDown(KEY::R))
+        if (gameInstance->KeyDown(KEY::R))
         {
             SetForceState(RELOAD);
             UpdateUIReload();
@@ -664,13 +671,13 @@ void CPlayer::KeyReload(_float fTimeDelta)
     }
 }
 
-void CPlayer::KeyFire(_float fTimeDelta)
+void Player::KeyFire(_float fTimeDelta)
 {
-    if (m_pGameInst->MouseDown(MOUSE_KEY::LB) && CheckMag())
+    if (gameInstance->MouseDown(MOUSE_KEY::LB) && CheckMag())
     {
-        if (false == m_bStartAcc)
+        if (false == startAcc)
         {
-            if ((m_iState & IDLE) || (m_iState & WALK))
+            if ((state & IDLE) || (state & WALK))
             {
                 _int iFire = GetPlayerBody()->GetAnimationIndexByAnimationName("FIRE", GetCurrentModelIndex());
                 _int iCur = GetPlayerBody()->GetCurrentPlayingAnimIndex();
@@ -680,48 +687,48 @@ void CPlayer::KeyFire(_float fTimeDelta)
                 {
                     if (0 == GetCurrentModelIndex() || 1 == GetCurrentModelIndex())
                     {
-                        m_iDefaultFireCount++;
-                        m_iDefaultFireCount %= m_iDefaultFireCountMax;
+                        defaultFireCount++;
+                        defaultFireCount %= defaultFireCountMax;
                     }
 
                     RememberPrevState();
                     SetForceState(FIRE);
-                    ActivateGunMuzzleEffect(m_iDefaultFireCount);
+                    ActivateGunMuzzleEffect(defaultFireCount);
                     GetPlayerWeapon()->Fire();
-                    m_bStartAcc = true;
+                    startAcc = true;
 
                     UpdateUIGunFire();
 
-                    m_bStartAccFontSize = true;
+                    startAccFontSize = true;
 
-                    static_cast<CUICrossHair*>(m_pGameInst->GetEleUI("UIPlayerCrossHair"))->StartScaling();
+                    static_cast<UICrossHair*>(gameInstance->GetEleUI("UIPlayerCrossHair"))->StartScaling();
 
 
                     if (iModel == 0)
                     {
-                        m_pGameInst->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 1)
                     {
-                        m_pGameInst->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
 
                     }
                     else if (iModel == 2)
                     {
-                        m_pGameInst->PlayEffect(TEXT("1503_Fire3.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1503_Fire3.ogg"), 1.f);
                     }
                     else if (iModel == 3)
                     {
-                        m_1508Fire = true;
+                        fireSoundRepeatActive = true;
                         // m_pGameInst->PlayEffect(TEXT("1508_Fire2.mp3"), 1.f);
-                        m_pGameInst->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1508_Fire.ogg"), 1.f);
                     }
                 }
 
                
                 
             }
-            else if (m_iState & FIRE)
+            else if (state & FIRE)
             {
                 _int iFire = GetPlayerBody()->GetAnimationIndexByAnimationName("FIRE", GetCurrentModelIndex());
                 _int iCur = GetPlayerBody()->GetCurrentPlayingAnimIndex();
@@ -731,28 +738,28 @@ void CPlayer::KeyFire(_float fTimeDelta)
                 {
                     if (0 == GetCurrentModelIndex() || 1 == GetCurrentModelIndex())
                     {
-                        m_iDefaultFireCount++;
-                        m_iDefaultFireCount %= m_iDefaultFireCountMax;
+                        defaultFireCount++;
+                        defaultFireCount %= defaultFireCountMax;
                     }
 
                     SetResetState(FIRE);
-                    ActivateGunMuzzleEffect(m_iDefaultFireCount);
+                    ActivateGunMuzzleEffect(defaultFireCount);
                     GetPlayerWeapon()->Fire();
-                    m_bStartAcc = true;
-                    m_fAccAttackCoolTime = 0.f;
+                    startAcc = true;
+                    accAttackCoolTime = 0.f;
 
                     UpdateUIGunFire();
-                    m_bStartAccFontSize = true;
-                    static_cast<CUICrossHair*>(m_pGameInst->GetEleUI("UIPlayerCrossHair"))->StartScaling();
+                    startAccFontSize = true;
+                    static_cast<UICrossHair*>(gameInstance->GetEleUI("UIPlayerCrossHair"))->StartScaling();
 
 
                     if (iModel == 0)
                     {
-                        m_pGameInst->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1205_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 1)
                     {
-                        m_pGameInst->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
+                        gameInstance->PlayEffect(TEXT("1004_Fire.ogg"), 1.f);
                     }
                     else if (iModel == 3)
                     {
@@ -761,26 +768,26 @@ void CPlayer::KeyFire(_float fTimeDelta)
 
                 }
             }
-            else if ((m_iState & JUMP))
+            else if ((state & JUMP))
             {
 
             }
         }
     }
 
-    if (m_bStartAcc)
+    if (startAcc)
     {
-        m_fAccAttackCoolTime += fTimeDelta;
-        if (m_fAccAttackCoolTime >= m_fAttackCoolTimes[GetCurrentModelIndex()])
+        accAttackCoolTime += fTimeDelta;
+        if (accAttackCoolTime >= attackCoolTimes[GetCurrentModelIndex()])
         {
-            m_fAccAttackCoolTime = 0.f;
-            m_bStartAcc = false;
+            accAttackCoolTime = 0.f;
+            startAcc = false;
         }
     }
 
 
     // UIPlayerGunInfoBG
-    if (m_bStartAccFontSize)
+    if (startAccFontSize)
     {
         const static _float fMaxTime = 0.2f;
         static _float fAcc = 0.f;
@@ -790,7 +797,7 @@ void CPlayer::KeyFire(_float fTimeDelta)
         fAcc += fTimeDelta;
         if (fAcc < fMaxTime / 2.f)
         {
-            CUIFont* pUIFont = static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
+            UIFont* pUIFont = static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
             if (pUIFont)
             {
                 pUIFont->StartIncreaseScaling();
@@ -798,7 +805,7 @@ void CPlayer::KeyFire(_float fTimeDelta)
         }
         else if (fAcc < fMaxTime)
         {
-            CUIFont* pUIFont = static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
+            UIFont* pUIFont = static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
             if (pUIFont)
             {
                 pUIFont->StartDecreaseScaling();
@@ -807,9 +814,9 @@ void CPlayer::KeyFire(_float fTimeDelta)
         else
         {
             fAcc = 0.f;
-            m_bStartAccFontSize = false;
+            startAccFontSize = false;
 
-            CUIFont* pUIFont = static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
+            UIFont* pUIFont = static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerBulletFontTwo"));
             if (pUIFont)
             {
                 pUIFont->StopScaling();
@@ -818,39 +825,39 @@ void CPlayer::KeyFire(_float fTimeDelta)
     }
 }
 
-void CPlayer::KeySwap(_float fTimeDelta)
+void Player::KeySwap(_float fTimeDelta)
 {
     // IDLE 또는 Walk상태에서만 스왑이 가능하도록 한다.
-    if ((m_iState & IDLE) || (m_iState & WALK))
+    if ((state & IDLE) || (state & WALK))
     {
         // 1번 무기로 변경
-        if (m_pGameInst->KeyDown(KEY::NUM1))
+        if (gameInstance->KeyDown(KEY::NUM1))
         {
-            if (PLAYER_MODEL_INDEX::RIGHT_1201 != (PLAYER_MODEL_INDEX)m_iNextDrawModelIndex)
+            if (PLAYER_MODEL_INDEX::RIGHT_1201 != (PLAYER_MODEL_INDEX)nextDrawModelIndex)
                 ReadyToPlayPutAnimation(static_cast<_uint>(PLAYER_MODEL_INDEX::RIGHT_1201));
 
             UpdateUIGunMagSwap(0);
         }
         // 2번 무기로 변경
-        else if (m_pGameInst->KeyDown(KEY::NUM2))
+        else if (gameInstance->KeyDown(KEY::NUM2))
         {
-            if (PLAYER_MODEL_INDEX::RIGHT_1004 != (PLAYER_MODEL_INDEX)m_iNextDrawModelIndex)
+            if (PLAYER_MODEL_INDEX::RIGHT_1004 != (PLAYER_MODEL_INDEX)nextDrawModelIndex)
                 ReadyToPlayPutAnimation(static_cast<_uint>(PLAYER_MODEL_INDEX::RIGHT_1004));
 
             UpdateUIGunMagSwap(1);
         }
         // 3번 무기로 변경
-        else if (m_pGameInst->KeyDown(KEY::NUM3))
+        else if (gameInstance->KeyDown(KEY::NUM3))
         {
-            if (PLAYER_MODEL_INDEX::RIGHT_1503 != (PLAYER_MODEL_INDEX)m_iNextDrawModelIndex)
+            if (PLAYER_MODEL_INDEX::RIGHT_1503 != (PLAYER_MODEL_INDEX)nextDrawModelIndex)
                 ReadyToPlayPutAnimation(static_cast<_uint>(PLAYER_MODEL_INDEX::RIGHT_1503));
 
             UpdateUIGunMagSwap(2);
         }
         // 4번 무기로 변경
-        else if (m_pGameInst->KeyDown(KEY::NUM4))
+        else if (gameInstance->KeyDown(KEY::NUM4))
         {
-            if (PLAYER_MODEL_INDEX::RIGHT_1508 != (PLAYER_MODEL_INDEX)m_iNextDrawModelIndex)
+            if (PLAYER_MODEL_INDEX::RIGHT_1508 != (PLAYER_MODEL_INDEX)nextDrawModelIndex)
                 ReadyToPlayPutAnimation(static_cast<_uint>(PLAYER_MODEL_INDEX::RIGHT_1508));
 
             UpdateUIGunMagSwap(3);
@@ -861,27 +868,27 @@ void CPlayer::KeySwap(_float fTimeDelta)
 }
 
 // UITexPlayerDashEffect
-void CPlayer::KeyDash(_float fTimeDelta)
+void Player::KeyDash(_float fTimeDelta)
 {
-    if (!m_bDashReStart)
+    if (!dashReStart)
         return;
 
-    if (m_pGameInst->KeyDown(KEY::LSHIFT))
+    if (gameInstance->KeyDown(KEY::LSHIFT))
     {
-        if (((WALK & m_iState) || RELOAD & m_iState) && m_iMovePressCount == 1)
+        if (((WALK & state) || RELOAD & state) && movePressCount == 1)
         {
-            if (LEFT & m_iKeyDir)
-                m_iDashDir = LEFT;
-            else if (RIGHT & m_iKeyDir)
-                m_iDashDir = RIGHT;
-            else if (FRONT & m_iKeyDir)
-                m_iDashDir = FRONT;
-            else if (BACK & m_iKeyDir)
-                m_iDashDir = BACK;
+            if (LEFT & keyDir)
+                dashDir = LEFT;
+            else if (RIGHT & keyDir)
+                dashDir = RIGHT;
+            else if (FRONT & keyDir)
+                dashDir = FRONT;
+            else if (BACK & keyDir)
+                dashDir = BACK;
 
-            m_bDash = true;
+            dash = true;
 
-            auto pDashUI = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexPlayerDashEffect"));
+            auto pDashUI = static_cast<UITex*>(gameInstance->GetEleUI("UITexPlayerDashEffect"));
             if (pDashUI)
             {
                 pDashUI->ActiveRender();
@@ -891,11 +898,11 @@ void CPlayer::KeyDash(_float fTimeDelta)
 
             static _int g_iRand = 0;
 
-            g_iRand = (_int)m_pGameInst->ComputeRandom(0.f, 1.99f);
+            g_iRand = (_int)gameInstance->ComputeRandom(0.f, 1.99f);
             if (g_iRand == 0)
-                m_pGameInst->PlayEffect(TEXT("PlayerDash.mp3"), 1.f);
+                gameInstance->PlayEffect(TEXT("PlayerDash.mp3"), 1.f);
             else if (g_iRand == 1)
-                m_pGameInst->PlayEffect(TEXT("PlayerDash2.mp3"), 1.f);
+                gameInstance->PlayEffect(TEXT("PlayerDash2.mp3"), 1.f);
         }
     }
 }
@@ -903,14 +910,14 @@ void CPlayer::KeyDash(_float fTimeDelta)
 // UIPlayerSkillMidBG : parent
 // UIPlayerSkillMid : child
 // UIPlayerSkillMidAnim
-void CPlayer::KeySkillMid(_float fTimeDelta)
+void Player::KeySkillMid(_float fTimeDelta)
 {
-    if (m_pGameInst->KeyDown(KEY::Q))
+    if (gameInstance->KeyDown(KEY::Q))
     {
-        if (((WALK & m_iState) || IDLE & m_iState))
+        if (((WALK & state) || IDLE & state))
         {
-            m_bSkillMid = true;
-            auto pSkillMid = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
+            skillMid = true;
+            auto pSkillMid = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMid"));
             if (!pSkillMid)
             {
                 MSG_BOX("CPlayer::KeySkillMid Error nullptr");
@@ -937,14 +944,17 @@ void CPlayer::KeySkillMid(_float fTimeDelta)
             }*/
 
 
-            auto pSkillMidAnim = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMidAnim"));
+            auto pSkillMidAnim = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillMidBG", "UIPlayerSkillMidAnim"));
             pSkillMidAnim->StopAnim();
         }
     }
 }
 
-void CPlayer::LockCursorToCenter()
+void Player::LockCursorToCenter()
 {
+    if (!g_bGameInputEnabled || GetForegroundWindow() != g_hWnd)
+        return;
+
     // 클라이언트 영역의 가운데 위치 계산
     RECT rect;
     GetClientRect(g_hWnd, &rect);
@@ -959,52 +969,50 @@ void CPlayer::LockCursorToCenter()
     SetCursorPos(centerPos.x, centerPos.y);
 }
 
-void CPlayer::UpdateCurrentEndAnimation()
+void Player::UpdateCurrentEndAnimation()
 {
-    if (false == strcmp("FIRE", m_strCurrentEndAnimationName.c_str()))
+    if (false == strcmp("FIRE", currentEndAnimationName.c_str()))
     {
-        if (RESET == m_iReserveState)
+        if (RESET == reserveState)
             SetForceState(IDLE);
         else
-            SetForceState(m_iReserveState);
+            SetForceState(reserveState);
 
         ResetReserveState();
-        m_strCurrentEndAnimationName = "NONE";
+        currentEndAnimationName = "NONE";
     }
-    else if (false == strcmp("RELOAD", m_strCurrentEndAnimationName.c_str()))
+    else if (false == strcmp("RELOAD", currentEndAnimationName.c_str()))
     {   
-        if (RESET == m_iReserveState)
+        if (RESET == reserveState)
             SetForceState(IDLE);
         else
-            SetForceState(m_iReserveState);
+            SetForceState(reserveState);
 
         ResetReserveState();
-        m_strCurrentEndAnimationName = "NONE";
+        currentEndAnimationName = "NONE";
     }
-    else if (false == strcmp("PUT", m_strCurrentEndAnimationName.c_str()))
+    else if (false == strcmp("PUT", currentEndAnimationName.c_str()))
     {
-        cout << "Accep Alert PUT End" << endl;
         SetForceState(DRAW);
         ResetReserveState();
-        m_strCurrentEndAnimationName = "NONE";
+        currentEndAnimationName = "NONE";
     }
-    else if (false == strcmp("DRAW", m_strCurrentEndAnimationName.c_str()))
+    else if (false == strcmp("DRAW", currentEndAnimationName.c_str()))
     {
-        cout << "Accep Alert DRAW End" << endl;
 
-        if (RESET == m_iReserveState)
+        if (RESET == reserveState)
         {
             SetForceState(IDLE);
         }
         else
         {
-            SetForceState(m_iReserveState);
+            SetForceState(reserveState);
         }
         
         ResetReserveState();
-        m_strCurrentEndAnimationName = "NONE";
+        currentEndAnimationName = "NONE";
 
-        CUITex* pUITex = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerGunTex"));
+        UITex* pUITex = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", "UIPlayerGunTex"));
         if (pUITex)
         {
             pUITex->SetGunTexIdx(GetCurrentModelIndex());
@@ -1012,30 +1020,30 @@ void CPlayer::UpdateCurrentEndAnimation()
     }
 }
 
-CPlayerBody* CPlayer::GetPlayerBody()
+PlayerBody* Player::GetPlayerBody()
 {
-    return static_cast<CPlayerBody*>(m_PartObjects[PART_BODY]);
+    return static_cast<PlayerBody*>(partObjects[PART_BODY]);
 }
 
-CPlayerWeapon* CPlayer::GetPlayerWeapon()
+PlayerWeapon* Player::GetPlayerWeapon()
 {
-    return static_cast<CPlayerWeapon*>(m_PartObjects[PART_WEAPON]);
+    return static_cast<PlayerWeapon*>(partObjects[PART_WEAPON]);
 }
 
-_uint CPlayer::GetCurrentModelIndex()
+_uint Player::GetCurrentModelIndex()
 {
     return GetPlayerBody()->GetCurrentModelIndex();
 }
 
-void CPlayer::ReadyToPlayPutAnimation(_uint iNextDrawModelIndex)
+void Player::ReadyToPlayPutAnimation(_uint iNextDrawModelIndex)
 {
     SetForceState(PUT);
     SetNextDrawModelIndex(iNextDrawModelIndex);   
 }
 
-void CPlayer::ActivateGunMuzzleEffect(_uint iGunFireCount)
+void Player::ActivateGunMuzzleEffect(_uint iGunFireCount)
 {
-    dynamic_cast<CPlayerWeapon*>(m_PartObjects[PART_WEAPON])->ActivateGunMuzzleEffect(GetCurrentModelIndex());
+    dynamic_cast<PlayerWeapon*>(partObjects[PART_WEAPON])->ActivateGunMuzzleEffect(GetCurrentModelIndex());
 }
 
 
@@ -1048,21 +1056,21 @@ void CPlayer::ActivateGunMuzzleEffect(_uint iGunFireCount)
 // UIPlayerHPBlueFirst
 
 // UITexPlayerDamagedEffect
-void CPlayer::SetDamage(_int iDamage)
+void Player::SetDamage(_int iDamage)
 {
-    if (!m_bGetDamageCoolDone)
+    if (!getDamageCoolDone)
         return;
 
-    m_bGetDamageCoolDone = false;
+    getDamageCoolDone = false;
 
     __super::SetDamage(iDamage);
 
-    if (m_iHP < 0)
+    if (hp < 0)
         return;
 
     UpdateHPUI();
 
-    auto pUITex = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexPlayerDamagedEffect"));
+    auto pUITex = static_cast<UITex*>(gameInstance->GetEleUI("UITexPlayerDamagedEffect"));
     if (pUITex)
     {
         pUITex->ActiveRender();
@@ -1073,72 +1081,72 @@ void CPlayer::SetDamage(_int iDamage)
     static _int iRand = 1;
     if (iRand == 0)
     {
-        m_pGameInst->PlayEffect(TEXT("PlayerGetDamage1.mp3"), 1.f);
+        gameInstance->PlayEffect(TEXT("PlayerGetDamage1.mp3"), 1.f);
         iRand = 1;
     }
     else if (iRand == 1)
     {
-        m_pGameInst->PlayEffect(TEXT("PlayerGetDamage2.mp3"), 1.f);
+        gameInstance->PlayEffect(TEXT("PlayerGetDamage2.mp3"), 1.f);
         iRand = 0;
     }
 }
 
-void CPlayer::UpdateHPUI()
+void Player::UpdateHPUI()
 {
     _int iHalf = 200 >> 1;
 
-    if (iHalf < m_iHP)
+    if (iHalf < hp)
     {
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(m_iHP % 100);
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(100);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(hp % 100);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(100);
 
-        _uint iHP = m_iHP - 100;
+        _uint iHP = hp - 100;
         _uint iMod = 100;
 
         for (_int i = 0; i < 3; ++i)
         {
-            m_iFontBlueNums[i] = iHP / iMod;
-            iHP -= m_iFontBlueNums[i] * iMod;
+            fontBlueNums[i] = iHP / iMod;
+            iHP -= fontBlueNums[i] * iMod;
             iMod /= 10;
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", m_strHPFontBlueNames[i]))->SetNum(m_iFontBlueNums[i]);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", hpFontBlueNames[i]))->SetNum(fontBlueNums[i]);
         }
     }
     else
     {
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(0);
-        static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(m_iHP);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarBlue"))->SetHPValPlayer(0);
+        static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerBPBarGreen"))->SetHPValPlayer(hp);
         
         // FontBlue
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(0);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(0);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueFirst"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueTwo"))->SetNum(0);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", "UIPlayerHPBlueThree"))->SetNum(0);
 
-        _uint iHP = m_iHP;
+        _uint iHP = hp;
         _uint iMod = 100;
 
         for (_int i = 0; i < 3; ++i)
         {
-            m_iFontGreenNums[i] = iHP / iMod;
-            iHP -= m_iFontGreenNums[i] * iMod;
+            fontGreenNums[i] = iHP / iMod;
+            iHP -= fontGreenNums[i] * iMod;
             iMod /= 10;
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerInfoBG", m_strHPFontGreenNames[i]))->SetNum(m_iFontGreenNums[i]);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerInfoBG", hpFontGreenNames[i]))->SetNum(fontGreenNums[i]);
         }
     }
 }
 
-_bool CPlayer::CheckMag()
+_bool Player::CheckMag()
 {
-    return m_CurMagCnt[GetCurrentModelIndex()];
+    return curMagCnt[GetCurrentModelIndex()];
 }
 
 
 // UIPlayerGunInfoBG
-void CPlayer::UpdateUIGunFire()
+void Player::UpdateUIGunFire()
 {
     _int iModelIdx = GetCurrentModelIndex();
-    _int iBullet = --m_CurMagCnt[iModelIdx];
+    _int iBullet = --curMagCnt[iModelIdx];
 
-    if (m_CurMagCnt[iModelIdx] < 0)
+    if (curMagCnt[iModelIdx] < 0)
     {
         MSG_BOX("CurMag Can't Neg");
     }
@@ -1155,142 +1163,142 @@ void CPlayer::UpdateUIGunFire()
         _int iFirst = iBullet / 10;
         _int iTwo = iBullet % 10;
 
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->ActiveRender();
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
 
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0]))->SetNum(iFirst);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0]))->SetNum(iFirst);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
     }
     // 1자리 라면
     else
     {
         _int iTwo = iBullet % 10;
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->DeActiveRender();
-        m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[0])->DeActiveRender();
+        gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1])->ActiveRender();
 
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", strBulletFonts[1]))->SetNum(iTwo);
     }
 
 
     // GameInst->GetEleUIFromPanel("");
 }
 
-void CPlayer::UpdateUIReload()
+void Player::UpdateUIReload()
 {
     _int iCurModelIdx = GetCurrentModelIndex();
 
-    if (!m_MagCnt[iCurModelIdx])
+    if (!magCnt[iCurModelIdx])
         return;
 
     if (0 == iCurModelIdx)
     {
-        m_CurMagCnt[iCurModelIdx] = 9;
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(9);
+        curMagCnt[iCurModelIdx] = 9;
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(9);
     }
     else
     {
-        _int iMaxGunMag = m_MaxMagCnt[iCurModelIdx];
-        _int iCurBulletCnt = m_CurMagCnt[iCurModelIdx];
-        _int iFillMagCnt = m_MaxMagCnt[iCurModelIdx] - iCurBulletCnt;
+        _int iMaxGunMag = maxMagCnt[iCurModelIdx];
+        _int iCurBulletCnt = curMagCnt[iCurModelIdx];
+        _int iFillMagCnt = maxMagCnt[iCurModelIdx] - iCurBulletCnt;
 
-        if (0 >= m_MagCnt[iCurModelIdx] && iCurModelIdx > 0)
+        if (0 >= magCnt[iCurModelIdx] && iCurModelIdx > 0)
         {
             MSG_BOX("Bullet Cnt : 0");
         }
 
-        if (m_MagCnt[iCurModelIdx] >= iFillMagCnt)
+        if (magCnt[iCurModelIdx] >= iFillMagCnt)
         {
-            m_MagCnt[iCurModelIdx] -= iFillMagCnt;
+            magCnt[iCurModelIdx] -= iFillMagCnt;
         }
         else
         {
-            iFillMagCnt = m_MagCnt[iCurModelIdx];
-            m_MagCnt[iCurModelIdx] = 0;
+            iFillMagCnt = magCnt[iCurModelIdx];
+            magCnt[iCurModelIdx] = 0;
         }
 
-        m_CurMagCnt[iCurModelIdx] += iFillMagCnt;
+        curMagCnt[iCurModelIdx] += iFillMagCnt;
 
-        _int iCurCnt = m_CurMagCnt[iCurModelIdx];
+        _int iCurCnt = curMagCnt[iCurModelIdx];
 
         // 두자리 라면
-        if (m_CurMagCnt[iCurModelIdx] / 10)
+        if (curMagCnt[iCurModelIdx] / 10)
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->SetNum(iCurCnt / 10);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(iCurCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->SetNum(iCurCnt / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(iCurCnt % 10);
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
         }
         // 한자리 라면
-        else if (m_CurMagCnt[iCurModelIdx] % 10)
+        else if (curMagCnt[iCurModelIdx] % 10)
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(iCurCnt % 10);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(iCurCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
         }
         // 0이라면
         else
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(0);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
         }
 
-        _int iMagCnt = m_MagCnt[iCurModelIdx];
+        _int iMagCnt = magCnt[iCurModelIdx];
         if (iMagCnt / 100)
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->ActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iMagCnt / 100);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->SetNum((iMagCnt % 100) / 10);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->SetNum((iMagCnt % 10));
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iMagCnt / 100);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->SetNum((iMagCnt % 100) / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->SetNum((iMagCnt % 10));
         }
         else if (iMagCnt / 10)
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum((iMagCnt % 100) / 10);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->SetNum(iMagCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum((iMagCnt % 100) / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->SetNum(iMagCnt % 10);
         }
         else if (iMagCnt % 10)
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iMagCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iMagCnt % 10);
         }
         else
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(0);
         }
     }
 }
 
-void CPlayer::UpdateUIGunMagSwap(_int iNextModel)
+void Player::UpdateUIGunMagSwap(_int iNextModel)
 {
 
-    _int iCurBulletCnt = m_CurMagCnt[iNextModel];
-    _int iCurMagCnt = m_MagCnt[iNextModel];
+    _int iCurBulletCnt = curMagCnt[iNextModel];
+    _int iCurMagCnt = magCnt[iNextModel];
 
     if (0 == iNextModel)
     {
         // Render
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->DeActiveRender();
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->DeActiveRender();
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->DeActiveRender();
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->DeActiveRender();
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
         // Bullet, Mag Cnt
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(iCurBulletCnt);
-        static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(10);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(iCurBulletCnt);
+        static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(10);
     }
     else
     {
@@ -1298,32 +1306,32 @@ void CPlayer::UpdateUIGunMagSwap(_int iNextModel)
         if (iCurBulletCnt / 10)
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
 
             // Bullet
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->SetNum(iCurBulletCnt / 10);
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(iCurBulletCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->SetNum(iCurBulletCnt / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(iCurBulletCnt % 10);
         }
         // 한자리 인 경우
         else if (iCurBulletCnt % 10)
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
 
             // Bullet
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(iCurBulletCnt % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(iCurBulletCnt % 10);
         }
         // 0 인경우
         else
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[0]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[0]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->ActiveRender();
 
             // Bullet
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[1]))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[1]))->SetNum(0);
         }
 
         _int iTmp = iCurMagCnt;
@@ -1331,98 +1339,98 @@ void CPlayer::UpdateUIGunMagSwap(_int iNextModel)
         if (iCurMagCnt / 100) // 3자리
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->ActiveRender();
 
             // Bullet
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iTmp / 100);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iTmp / 100);
             iTmp -= (100 * (iTmp / 100));
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->SetNum(iTmp / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->SetNum(iTmp / 10);
             iTmp -= (10 * (iTmp / 10));
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iTmp % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iTmp % 10);
         }
         // 2자리 인경우
         else if (iCurMagCnt / 10)
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iTmp / 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iTmp / 10);
             iTmp -= (10 * (iTmp / 10));
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->SetNum(iTmp % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->SetNum(iTmp % 10);
         }
         // 한자리 인경우
         else if (iCurMagCnt % 10)
         {
             // Render
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(iTmp % 10);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(iTmp % 10);
 
         }
         // 0인 경우
         else
         {
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->ActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[4]))->DeActiveRender();
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[5]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->ActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[4]))->DeActiveRender();
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[5]))->DeActiveRender();
 
-            static_cast<CUIFont*>(m_pGameInst->GetEleUIFromPanel("UIPlayerGunInfoBG", m_strBulletFonts[3]))->SetNum(0);
+            static_cast<UIFont*>(gameInstance->GetEleUIFromPanel("UIPlayerGunInfoBG", bulletFonts[3]))->SetNum(0);
         }
     }
 }
 
-void CPlayer::UpdateDash(_float fTimeDelta)
+void Player::UpdateDash(_float fTimeDelta)
 {
     static _float fAcc = 0.f;
 
     fAcc += fTimeDelta;
 
-    if (fAcc >= m_fDashTime)
+    if (fAcc >= dashTime)
     {
         fAcc = 0.f;
         // UpdateDashUI(fAcc);
-        m_bDash = false;
+        dash = false;
         return;
     }
 
-    if (LEFT & m_iDashDir)
+    if (LEFT & dashDir)
     {
-        m_pTransformCom->GoLeft(fTimeDelta * m_fDashSP, m_pNavigationComs[GetNavMeshIdx()]);
+        transformCom->GoLeft(fTimeDelta * dashSP, navigationComs[GetNavMeshIdx()]);
     }
-    else if (RIGHT & m_iDashDir)
+    else if (RIGHT & dashDir)
     {
-        m_pTransformCom->GoRight(fTimeDelta * m_fDashSP, m_pNavigationComs[GetNavMeshIdx()]);
+        transformCom->GoRight(fTimeDelta * dashSP, navigationComs[GetNavMeshIdx()]);
     }
-    else if (FRONT & m_iDashDir)
+    else if (FRONT & dashDir)
     {
-        m_pTransformCom->GoFoward(fTimeDelta * m_fDashSP, m_pNavigationComs[GetNavMeshIdx()]);
+        transformCom->GoFoward(fTimeDelta * dashSP, navigationComs[GetNavMeshIdx()]);
     }
-    else if (BACK & m_iDashDir)
+    else if (BACK & dashDir)
     {
-        m_pTransformCom->GoBackward(fTimeDelta * m_fDashSP, m_pNavigationComs[GetNavMeshIdx()]);
+        transformCom->GoBackward(fTimeDelta * dashSP, navigationComs[GetNavMeshIdx()]);
     }
 }
 
 // UIPlayerSkillBG
-void CPlayer::UpdateDashUI(_float fTimeDelta)
+void Player::UpdateDashUI(_float fTimeDelta)
 {
     static _bool bDash = false;
     static _float fCurRatio = 0.f;
     const static _float fCoolTime = 1.f;
 
-    if (m_bDash)
+    if (dash)
     {
-        m_bDashReStart = false;
+        dashReStart = false;
         bDash = true;
     }
 
@@ -1434,10 +1442,10 @@ void CPlayer::UpdateDashUI(_float fTimeDelta)
         {
             fCurRatio = fCoolTime;
             bDash = false;
-            m_bDashReStart = true;
+            dashReStart = true;
         }
 
-        CUITex* pUITex = static_cast<CUITex*>(m_pGameInst->GetEleUIFromPanel("UIPlayerSkillBG", "UIPlayerSkillDash"));
+        UITex* pUITex = static_cast<UITex*>(gameInstance->GetEleUIFromPanel("UIPlayerSkillBG", "UIPlayerSkillDash"));
         if (pUITex)
         {
             pUITex->SetUseTexCoordFlex();
@@ -1449,23 +1457,23 @@ void CPlayer::UpdateDashUI(_float fTimeDelta)
     }
 }
 
-void CPlayer::UpdateDashUIEffect(_float fTimeDelta)
+void Player::UpdateDashUIEffect(_float fTimeDelta)
 {
 
 }
 
-HRESULT CPlayer::ReadyComponents()
+HRESULT Player::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.3f, 0.7f, 0.3f);
         ColliderDesc.vCenter = _float3(0.f, ColliderDesc.vExtents.y - 1.5f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        m_pColliderCom->SetComOwner(this);
+        colliderCom->SetComOwner(this);
     }
 
     /* Com_Navigation */
@@ -1477,34 +1485,34 @@ HRESULT CPlayer::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CPlayer::ReadyPartObjects()
+HRESULT Player::ReadyPartObjects()
 {
     // Body
     {
-        CStateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pState = &m_iState;
-        Desc.pPrevState = &m_iPrevState;
+        StateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
+        Desc.pPrevState = &prevState;
         Desc.pOwner = this;
         Desc.iNumModels = 4;
         Desc.strObjectTag = "PLAYER_BODY";
-        Desc.iLevelIndex = m_iLevelIndex;
+        Desc.iLevelIndex = levelIndex;
 
-        m_PartObjects[PART_BODY] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), &Desc));
-        if (nullptr == m_PartObjects[PART_BODY]) 
+        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), &Desc));
+        if (nullptr == partObjects[PART_BODY]) 
             return E_FAIL;
     }
 
     // Weapon
     {
-        CPlayerWeapon::PLAYER_WEAPON_DESC PlayerWeaponDesc = {};
+        PlayerWeapon::PLAYER_WEAPON_DESC PlayerWeaponDesc = {};
 
-        PlayerWeaponDesc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
+        PlayerWeaponDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 
         PlayerWeaponDesc.iNumModels = 4;
 
         vector<const _float4x4*> pSocketMatrices;
-        CPlayerBody* pBody = static_cast<CPlayerBody*>(m_PartObjects[PART_BODY]);
+        PlayerBody* pBody = static_cast<PlayerBody*>(partObjects[PART_BODY]);
         PlayerWeaponDesc.pSocketMatrix = pBody->GetModelSocketMatrix("Bip001 Prop1", 0);
 
         pSocketMatrices.push_back(pBody->GetModelSocketMatrix("Bip001 Prop1", 0));
@@ -1513,23 +1521,23 @@ HRESULT CPlayer::ReadyPartObjects()
         pSocketMatrices.push_back(pBody->GetModelSocketMatrix("Bip001 Prop1", 3));
 
         PlayerWeaponDesc.pOwner = this;
-        PlayerWeaponDesc.pState = &m_iState;
+        PlayerWeaponDesc.pState = &state;
         PlayerWeaponDesc.strObjectTag = "PLAYER_WEAPON";
         PlayerWeaponDesc.pSocketMatrices = &pSocketMatrices;
-        PlayerWeaponDesc.iLevelIndex = m_iLevelIndex;
+        PlayerWeaponDesc.iLevelIndex = levelIndex;
 
         
-        m_PartObjects[PART_WEAPON] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), &PlayerWeaponDesc));
-        if (nullptr == m_PartObjects[PART_WEAPON])
+        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), &PlayerWeaponDesc));
+        if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CPlayer* CPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Player* Player::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CPlayer* pInstance = new CPlayer(pDevice, pContext);
+    Player* pInstance = new Player(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -1540,9 +1548,9 @@ CPlayer* CPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     return pInstance;
 }
 
-CGameObject* CPlayer::Clone(void* pArg)
+GameObject* Player::Clone(void* pArg)
 {
-    CPlayer* pInstance = new CPlayer(*this);
+    Player* pInstance = new Player(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -1553,7 +1561,7 @@ CGameObject* CPlayer::Clone(void* pArg)
     return pInstance;
 }
 
-void CPlayer::Free()
+void Player::Free()
 {
     __super::Free();
 }

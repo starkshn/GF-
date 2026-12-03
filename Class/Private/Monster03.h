@@ -1,23 +1,23 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CColBoundingBox;
+class Shader;
+class Model;
+class ColBoundingBox;
 
 END
 
 BEGIN(Tool)
 
-class CMonster03 final : public CGameObject
+class Monster03 final : public GameObject
 {
 private:
-	CMonster03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonster03(const CMonster03& Prototype);
-	virtual ~CMonster03() override = default;
+	Monster03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Monster03(const Monster03& Prototype);
+	virtual ~Monster03() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,13 +32,13 @@ private:
 	HRESULT					Bind_ShaderResources();
 
 private:
-	CShader*				m_pShaderCom = nullptr;
-	CModel*					m_pModelCom = nullptr;
-	CColBoundingBox*		m_pBoundingBox = nullptr;
+	Shader*				shaderCom = nullptr;
+	Model*					modelCom = nullptr;
+	ColBoundingBox*		boundingBox = nullptr;
 
 public:
-	static CMonster03*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static Monster03*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

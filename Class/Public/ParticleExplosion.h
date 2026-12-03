@@ -1,25 +1,25 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 
 BEGIN(Engine)
 
-class CVIBufferParticleRect;
-class CTexture;
-class CShader;
+class VIBufferParticleRect;
+class Texture;
+class Shader;
 
 END
 
 
 BEGIN(Tool)
 
-class CParticleExplosion final : public CGameObject
+class ParticleExplosion final : public GameObject
 {
 private:
-	CParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CParticleExplosion(const CParticleExplosion& Prototype);
-	virtual ~CParticleExplosion() = default;
+	ParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ParticleExplosion(const ParticleExplosion& Prototype);
+	virtual ~ParticleExplosion() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -30,17 +30,17 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	CShader*				m_pShaderCom = nullptr;
-	CTexture*				m_pTextureCom = nullptr;
-	CVIBufferParticleRect*	m_pVIBufferCom = nullptr;
+	Shader*				shaderCom = nullptr;
+	Texture*				textureCom = nullptr;
+	VIBufferParticleRect*	viBufferCom = nullptr;
 
 private:
 	HRESULT					ReadyComponents();
 	HRESULT					BindShaderResources();
 
 public:
-	static CParticleExplosion*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static ParticleExplosion*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

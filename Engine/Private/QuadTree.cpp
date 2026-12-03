@@ -1,61 +1,61 @@
 #include "QuadTree.h"
 #include "GameInstance.h"
 
-CQuadTree::CQuadTree()
+QuadTree::QuadTree()
 	:
-	m_pGameInst(CGameInstance::GetInstance())
+	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(m_pGameInst);
+	SafeAddRef(gameInstance);
 }
 
-HRESULT CQuadTree::Initialize(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
+HRESULT QuadTree::Initialize(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 {
-	m_iCorners[COR_LT] = iLT;
-	m_iCorners[COR_RT] = iRT;
-	m_iCorners[COR_RB] = iRB;
-	m_iCorners[COR_LB] = iLB;
+	corners[COR_LT] = iLT;
+	corners[COR_RT] = iRT;
+	corners[COR_RB] = iRB;
+	corners[COR_LB] = iLB;
 
 	// 가장 마지막으로 옴
-	if (1 == m_iCorners[COR_RT] - m_iCorners[COR_LT])
+	if (1 == corners[COR_RT] - corners[COR_LT])
 		return S_OK;
 
 	// 중심은 (LT + RB) / 2
-	m_iCenter = (m_iCorners[COR_LT] + m_iCorners[COR_RB]) >> 1;
+	center = (corners[COR_LT] + corners[COR_RB]) >> 1;
 
 	_uint iLC, iTC, iRC, iBC; // LeftCenter, TopCenter, RightCenter, BottomCenter
-	iLC = (m_iCorners[COR_LT] + m_iCorners[COR_LB]) >> 1;
-	iTC = (m_iCorners[COR_LT] + m_iCorners[COR_RT]) >> 1;
-	iRC = (m_iCorners[COR_RT] + m_iCorners[COR_RB]) >> 1;
-	iBC = (m_iCorners[COR_LB] + m_iCorners[COR_RB]) >> 1;
+	iLC = (corners[COR_LT] + corners[COR_LB]) >> 1;
+	iTC = (corners[COR_LT] + corners[COR_RT]) >> 1;
+	iRC = (corners[COR_RT] + corners[COR_RB]) >> 1;
+	iBC = (corners[COR_LB] + corners[COR_RB]) >> 1;
 
-	m_pChildren[COR_LT] = CQuadTree::Create(m_iCorners[COR_LT], iTC, m_iCenter, iLC);
-	m_pChildren[COR_RT] = CQuadTree::Create(iTC, m_iCorners[COR_RT], iRC, m_iCenter);
-	m_pChildren[COR_RB] = CQuadTree::Create(m_iCenter, iRC, m_iCorners[COR_RB], iBC);
-	m_pChildren[COR_LB] = CQuadTree::Create(iLC, m_iCenter, iBC, m_iCorners[COR_LB]);
+	children[COR_LT] = QuadTree::Create(corners[COR_LT], iTC, center, iLC);
+	children[COR_RT] = QuadTree::Create(iTC, corners[COR_RT], iRC, center);
+	children[COR_RB] = QuadTree::Create(center, iRC, corners[COR_RB], iBC);
+	children[COR_LB] = QuadTree::Create(iLC, center, iBC, corners[COR_LB]);
 
 	return S_OK;
 }
 
-void CQuadTree::MakeNeighbors()
+void QuadTree::MakeNeighbors()
 {
 }
 
-void CQuadTree::Culling(const _float3* pVertexPositions, _uint* pIndices, _uint* pNumIndices, _fmatrix WorldMatrix)
+void QuadTree::Culling(const _float3* pVertexPositions, _uint* pIndices, _uint* pNumIndices, _fmatrix WorldMatrix)
 {
-	if (nullptr == m_pChildren[COR_LT])
+	if (nullptr == children[COR_LT])
 	{
 		_uint		iIndices[] = {
-			m_iCorners[COR_LT],
-			m_iCorners[COR_RT],
-			m_iCorners[COR_RB],
-			m_iCorners[COR_LB],
+			corners[COR_LT],
+			corners[COR_RT],
+			corners[COR_RB],
+			corners[COR_LB],
 		};
 
 		_bool		isIn[4] = {
-			m_pGameInst->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[0]])),
-			m_pGameInst->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[1]])),
-			m_pGameInst->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[2]])),
-			m_pGameInst->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[3]]))
+			gameInstance->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[0]])),
+			gameInstance->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[1]])),
+			gameInstance->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[2]])),
+			gameInstance->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[iIndices[3]]))
 		};
 
 		if (true == isIn[0] &&
@@ -81,26 +81,26 @@ void CQuadTree::Culling(const _float3* pVertexPositions, _uint* pIndices, _uint*
 	}
 
 
-	_float		fRange = XMVectorGetX(XMVector3Length(XMLoadFloat3(&pVertexPositions[m_iCorners[COR_LT]]) - XMLoadFloat3(&pVertexPositions[m_iCenter])));
+	_float		fRange = XMVectorGetX(XMVector3Length(XMLoadFloat3(&pVertexPositions[corners[COR_LT]]) - XMLoadFloat3(&pVertexPositions[center])));
 
-	if (true == m_pGameInst->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[m_iCenter]), fRange))
+	if (true == gameInstance->IsInFrustumLocalSpace(XMLoadFloat3(&pVertexPositions[center]), fRange))
 	{
 		for (size_t i = 0; i < COR_END; i++)
 		{
-			if (nullptr != m_pChildren[i])
-				m_pChildren[i]->Culling(pVertexPositions, pIndices, pNumIndices, WorldMatrix);
+			if (nullptr != children[i])
+				children[i]->Culling(pVertexPositions, pIndices, pNumIndices, WorldMatrix);
 		}
 	}
 }
 
-_bool CQuadTree::IsDraw(const _float3* pVertexPos, _fmatrix WorldMatrixInv)
+_bool QuadTree::IsDraw(const _float3* pVertexPos, _fmatrix WorldMatrixInv)
 {
 	return false;
 }
 
-CQuadTree* CQuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
+QuadTree* QuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 {
-	CQuadTree* pInstance = new CQuadTree();
+	QuadTree* pInstance = new QuadTree();
 
 	if (FAILED(pInstance->Initialize(iLT, iRT, iRB, iLB)))
 	{
@@ -111,12 +111,12 @@ CQuadTree* CQuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 	return pInstance;
 }
 
-void CQuadTree::Free()
+void QuadTree::Free()
 {
 	__super::Free();
 
-	for (auto& pChild : m_pChildren)
+	for (auto& pChild : children)
 		SafeRelease(pChild);
 
-	SafeRelease(m_pGameInst);
+	SafeRelease(gameInstance);
 }

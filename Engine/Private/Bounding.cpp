@@ -6,61 +6,61 @@
 #undef min
 #undef max
 
-CBounding::CBounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Bounding::Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    m_pDevice(pDevice),
-    m_pContext(pContext)
+    device(pDevice),
+    deviceContext(pContext)
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
 }
 
-HRESULT CBounding::Initialize()
+HRESULT Bounding::Initialize()
 {
     return S_OK;
 }
 
-void CBounding::FillHitResult(CCollider::COLLIDER_TYPE eTypeSrc, CCollider::COLLIDER_TYPE eTypeDst, CBounding* pSrc, CBounding* pDst, HIT_RESULT& HitResult)
+void Bounding::FillHitResult(Collider::COLLIDER_TYPE eTypeSrc, Collider::COLLIDER_TYPE eTypeDst, Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult)
 {
     switch (eTypeSrc)
     {
-    case Engine::CCollider::TYPE_SPHERE:
+    case Engine::Collider::TYPE_SPHERE:
     {
         switch (eTypeDst)
         {
-        case Engine::CCollider::TYPE_SPHERE:
+        case Engine::Collider::TYPE_SPHERE:
             break;
-        case Engine::CCollider::TYPE_AABB:
+        case Engine::Collider::TYPE_AABB:
         {
             ComputeHitPointSphereAABB(pSrc, pDst, HitResult);
         }
             break;
-        case Engine::CCollider::TYPE_OBB:
+        case Engine::Collider::TYPE_OBB:
             break;
-        case Engine::CCollider::TYPE_END:
+        case Engine::Collider::TYPE_END:
             break;
         default:
             break;
         }
     }
         break;
-    case Engine::CCollider::TYPE_AABB:
+    case Engine::Collider::TYPE_AABB:
         break;
-    case Engine::CCollider::TYPE_OBB:
+    case Engine::Collider::TYPE_OBB:
         break;
-    case Engine::CCollider::TYPE_END:
+    case Engine::Collider::TYPE_END:
         break;
     default:
         break;
     }
 }
 
-void CBounding::ComputeHitPointSphereAABB(CBounding* pSrc, CBounding* pDst, HIT_RESULT& HitResult)
+void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult)
 {
-    _float3 vSphereCenter = static_cast<CBoundingSphere*>(pSrc)->GetBounding()->Center;
-    _float  vRadius = static_cast<CBoundingSphere*>(pSrc)->GetBounding()->Radius;
+    _float3 vSphereCenter = static_cast<SphereBounds*>(pSrc)->GetBounding()->Center;
+    _float  vRadius = static_cast<SphereBounds*>(pSrc)->GetBounding()->Radius;
 
-    const BoundingBox* pAABB = static_cast<CBoundingAABB*>(pDst)->GetBounding();
+    const BoundingBox* pAABB = static_cast<BoundingAABB*>(pDst)->GetBounding();
     _float3 vAABBCenter = pAABB->Center;
     _float3 vAABBExtents = pAABB->Extents;
 
@@ -115,10 +115,10 @@ void CBounding::ComputeHitPointSphereAABB(CBounding* pSrc, CBounding* pDst, HIT_
 }
 
 
-void CBounding::Free()
+void Bounding::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
 }

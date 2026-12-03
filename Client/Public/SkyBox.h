@@ -1,22 +1,22 @@
 #pragma once
 
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
-class CShader;
-class CTexture;
-class CVIBufferSkyBox;
+class Shader;
+class Texture;
+class VIBufferSkyBox;
 END
 
 BEGIN(Client)
 
-class CSkyBox final : public CGameObject
+class SkyBox final : public GameObject
 {
 private:
-	CSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSkyBox(const CSkyBox& Prototype);
-	virtual ~CSkyBox() = default;
+	SkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	SkyBox(const SkyBox& Prototype);
+	virtual ~SkyBox() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -27,17 +27,17 @@ public:
 	virtual HRESULT			Render() override;
 	
 private:
-	CShader*				m_pShaderCom = { nullptr };
-	CTexture*				m_pTextureCom = { nullptr };
-	CVIBufferSkyBox*		m_pVIBufferCom = { nullptr };
+	Shader*				shaderCom = { nullptr };
+	Texture*				textureCom = { nullptr };
+	VIBufferSkyBox*		viBufferCom = { nullptr };
 
 private:
 	HRESULT					ReadyComponents();
 	HRESULT					BindShaderResources();
 
 public:
-	static CSkyBox*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static SkyBox*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 
 };

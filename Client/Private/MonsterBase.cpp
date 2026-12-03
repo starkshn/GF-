@@ -8,41 +8,41 @@
 #include "UIManager.h"
 #include "UIHPBar.h"
 
-CMonsterBase::CMonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBase::MonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CStateObjectContainer(pDevice, pContext)
+	StateObjectContainer(pDevice, pContext)
 {
 }
 
-CMonsterBase::CMonsterBase(const CMonsterBase& Prototype)
+MonsterBase::MonsterBase(const MonsterBase& Prototype)
 	:
-	CStateObjectContainer(Prototype)
+	StateObjectContainer(Prototype)
 {
 }
 
-HRESULT CMonsterBase::InitializePrototype()
+HRESULT MonsterBase::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CMonsterBase::Initialize(void* pArg)
+HRESULT MonsterBase::Initialize(void* pArg)
 {
 	if (nullptr != pArg)
 	{
 		MONSTER_DESC* pDesc = static_cast<MONSTER_DESC*>(pArg);
 		
-		m_iNumAttackRanges = pDesc->iNumAttackRanges;
-		m_iMaxHP = pDesc->iHP;
+		numAttackRanges = pDesc->iNumAttackRanges;
+		maxHP = pDesc->iHP;
 		SetHP(pDesc->iHP);
-		for (_int i = 0; i < m_iNumAttackRanges; ++i)
+		for (_int i = 0; i < numAttackRanges; ++i)
 		{
-			m_AttackRanges.push_back(static_cast<_float>(*(pDesc->pAttackRanges + i)));
-			m_AttackCoolTimes.push_back(static_cast<_float>(*(pDesc->pAttackCoolTimes + i)));
-			m_AttackCoolTimeList.push_back(false);
-			m_CurrentAccAttackCoolTimes.push_back(0.f);
+			attackRanges.push_back(static_cast<_float>(*(pDesc->pAttackRanges + i)));
+			attackCoolTimes.push_back(static_cast<_float>(*(pDesc->pAttackCoolTimes + i)));
+			attackCoolTimeList.push_back(false);
+			currentAccAttackCoolTimes.push_back(0.f);
 		}
 
-		m_iNavMeshIdx = pDesc->iNavMeshIdx;
+		navMeshIdx = pDesc->iNavMeshIdx;
 	}
 
 	if (FAILED(__super::Initialize(pArg)))
@@ -51,46 +51,46 @@ HRESULT CMonsterBase::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CMonsterBase::PriorityUpdate(_float fTimeDelta)
+void MonsterBase::PriorityUpdate(_float fTimeDelta)
 {
 	__super::PriorityUpdate(fTimeDelta);
 }
 
-void CMonsterBase::Update(_float fTimeDelta)
+void MonsterBase::Update(_float fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 	CheckTrailAlertPoint();
 	UpdateChaseParticle(fTimeDelta);
 
 
-	if (!m_bDamageSoundOnce)
+	if (!damageSoundOnce)
 	{
-		m_fDAcc += fTimeDelta;
-		if (m_fDAcc > 0.3f)
+		dAcc += fTimeDelta;
+		if (dAcc > 0.3f)
 		{
-			m_fDAcc = 0.f;
-			m_bDamageSoundOnce = 1;
+			dAcc = 0.f;
+			damageSoundOnce = 1;
 		}
 	}
 }
 
-void CMonsterBase::LateUpdate(_float fTimeDelta)
+void MonsterBase::LateUpdate(_float fTimeDelta)
 {
 	__super::LateUpdate(fTimeDelta);
 }
 
-HRESULT CMonsterBase::Render()
+HRESULT MonsterBase::Render()
 {
 	return S_OK;
 }
 
-_bool CMonsterBase::CheckActive()
+_bool MonsterBase::CheckActive()
 {
 	if (false == GetActive())
 		return false;
 	else
 	{
-		if (MONSTER_STATE::MS_DEACTIVE & m_iState)
+		if (MONSTER_STATE::MS_DEACTIVE & state)
 		{
 			SetForcePrevState(MONSTER_STATE::MS_DEACTIVE);
 			SetForceState(MONSTER_STATE::MS_ACTIVE);
@@ -100,86 +100,86 @@ _bool CMonsterBase::CheckActive()
 	}
 }
 
-_bool CMonsterBase::CheckUpdateStateTime(_float fTimeDelta)
+_bool MonsterBase::CheckUpdateStateTime(_float fTimeDelta)
 {
-	m_fAccCycleTime += fTimeDelta;
+	accCycleTime += fTimeDelta;
 
 	UpdateAttackCoolTimes(fTimeDelta);
 
-	if (m_fCycleTime <= m_fAccCycleTime)
+	if (cycleTime <= accCycleTime)
 	{
-		m_fAccCycleTime = 0.f;
+		accCycleTime = 0.f;
 		return true;
 	}
 	return false;
 }
 
-void CMonsterBase::UpdateAttackCoolTimes(_float fTimeDelta)
+void MonsterBase::UpdateAttackCoolTimes(_float fTimeDelta)
 {
-	for (_int i = 0; i < m_iNumAttackRanges; ++i)
+	for (_int i = 0; i < numAttackRanges; ++i)
 	{
 		// 쿨타임이 0초가 아니고 뭔가 공격을 한번해서 i번째 공격이 불가능 한 상태라면, 즉 쿨타임 상태라면 fTimeDelta를 i번째 공격에 누적한다.
-		if (m_AttackCoolTimes[i] != 0.f && m_AttackCoolTimeList[i])
+		if (attackCoolTimes[i] != 0.f && attackCoolTimeList[i])
 		{
-			m_CurrentAccAttackCoolTimes[i] += fTimeDelta;
-			if (m_CurrentAccAttackCoolTimes[i] >= m_AttackCoolTimes[i])
+			currentAccAttackCoolTimes[i] += fTimeDelta;
+			if (currentAccAttackCoolTimes[i] >= attackCoolTimes[i])
 			{
-				m_CurrentAccAttackCoolTimes[i] = 0.f;
+				currentAccAttackCoolTimes[i] = 0.f;
 
 				// 사용할 수 있으므로 false로 만들어준다.
-				m_AttackCoolTimeList[i] = false;
+				attackCoolTimeList[i] = false;
 			}
 		}
 	}
 }
 
-void CMonsterBase::UpdateChaseParticle(_float fTimeDelta)
+void MonsterBase::UpdateChaseParticle(_float fTimeDelta)
 {
-	if ((MS_CHASE & m_iState) || (MS_MOVE_BACK & m_iState) || (MS_MOVE_FRONT & m_iState) || (MS_MOVE_RIGHT & m_iState) || (MS_MOVE_LEFT & m_iState) || (MS_MOVE_BACK & m_iState))
+	if ((MS_CHASE & state) || (MS_MOVE_BACK & state) || (MS_MOVE_FRONT & state) || (MS_MOVE_RIGHT & state) || (MS_MOVE_LEFT & state) || (MS_MOVE_BACK & state))
 	{
-		m_fChaseParticleAccTime += fTimeDelta;
-		if (m_fChaseParticleAccTime >= m_fChaseParticleMaxTime)
+		chaseParticleAccTime += fTimeDelta;
+		if (chaseParticleAccTime >= chaseParticleMaxTime)
 		{
-			m_fChaseParticleAccTime = 0.f;
-			_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+			chaseParticleAccTime = 0.f;
+			_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 			HIT_RESULT Hit = {};
 			XMStoreFloat3(&Hit.vHitPos, vPos);
-			CParticleManager::GetInstance()->ActiveParticle(CParticleManager::MONSTER_CHASE, Hit);
+			ParticleManager::GetInstance()->ActiveParticle(ParticleManager::MONSTER_CHASE, Hit);
 		}
 	}
 }
 
 
-_bool CMonsterBase::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
+_bool MonsterBase::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 {
 	if (CheckActive())
 		return true;
 
 	// ActiveAnimation이 끝나지 않았다면 애니매이션을 변경 못하도록 막는다.
-	if (false == m_bEndActiveAnim)
+	if (false == endActiveAnim)
 		return false;
 
 	if (CheckUpdateStateTime(fTimeDelta))
 	{
-		if (false == m_bFindPlayer)
-			m_bFindPlayer = SearchPlayer();
+		if (false == findPlayer)
+			findPlayer = SearchPlayer();
 
 		// 최초에 한번 실행되는 분기문
-		if (m_bFindPlayer)
+		if (findPlayer)
 		{
-			if (MONSTER_STATE::MS_IDLE & m_iState)
+			if (MONSTER_STATE::MS_IDLE & state)
 			{
 				SetForceState(MONSTER_STATE::MS_CHASE);
 				return true;
 			}
 
-			if (MONSTER_STATE::MS_CHASE & m_iState)
+			if (MONSTER_STATE::MS_CHASE & state)
 			{
 				// CHASE상태인데, 구르는 범위안에 있고 구르는 상태가 아니라면 구르는 상태로 상태를 변경한다.
 				if (IsTargetInRollRange() && IsNotRollState())
 				{
 					RememberPrevState();
-					SubState(m_iState);
+					SubState(state);
 					_int iRand = rand() % 2;
 					MONSTER_STATE eRollState = iRand == 0 ? MONSTER_STATE::MS_ROLL_LEFT : MONSTER_STATE::MS_ROLL_RIGHT;
 					SetForceState(eRollState);
@@ -187,10 +187,10 @@ _bool CMonsterBase::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 				}
 
 				// CHASE 상태인데, 공격 범위 안에 타겟이 있고, 시야각 안에 타겟이 있고, 공격 상태가 아니라면 공격 상태로 변경한다.
-				if (IsTargetInAttackRange() && IsTargetInLookRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+				if (IsTargetInAttackRange() && IsTargetInLookRange() && (MONSTER_STATE::MS_ATTACK ^ state))
 				{
 					RememberPrevState();
-					SubState(m_iState);
+					SubState(state);
 					SetForceState(MONSTER_STATE::MS_ATTACK);
 					return true;
 				}
@@ -204,7 +204,7 @@ _bool CMonsterBase::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 		else
 		{
 			// 플레이어 못찾았다면 IDLE로 되돌린다.
-			m_bFindPlayer = false;
+			findPlayer = false;
 			SetForceState(MONSTER_STATE::MS_IDLE);
 			return true;
 		}
@@ -213,34 +213,34 @@ _bool CMonsterBase::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 	return false;
 }
 
-_bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
+_bool MonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 {
 	if (CheckActive())
 		return true;
 
 	// ActiveAnimation이 끝나지 않았다면 애니매이션을 변경 못하도록 막는다.
-	if (false == m_bEndActiveAnim)
+	if (false == endActiveAnim)
 		return false;
 
 	if (CheckUpdateStateTime(fTimeDelta))
 	{
-		if (false == m_bFindPlayer)
-			m_bFindPlayer = SearchPlayer();
+		if (false == findPlayer)
+			findPlayer = SearchPlayer();
 
-		if (m_bFindPlayer)
+		if (findPlayer)
 		{
 			// CHASE상태 일때
-			if (MONSTER_STATE::MS_CHASE & m_iState)
+			if (MONSTER_STATE::MS_CHASE & state)
 			{
 				if (IsTargetInRollRange())
 				{
-					if (m_bCanRollBack && ((MONSTER_STATE::MS_ROLL_RIGHT ^ m_iState) && (MONSTER_STATE::MS_ROLL_LEFT ^ m_iState) && (MONSTER_STATE::MS_ROLL_BACK ^ m_iState)))
+					if (canRollBack && ((MONSTER_STATE::MS_ROLL_RIGHT ^ state) && (MONSTER_STATE::MS_ROLL_LEFT ^ state) && (MONSTER_STATE::MS_ROLL_BACK ^ state)))
 					{
 						SetForceState(MONSTER_STATE::MS_ROLL_BACK);
 					}
 					else
 					{
-						if ((MONSTER_STATE::MS_ROLL_RIGHT ^ m_iState) && (MONSTER_STATE::MS_ROLL_LEFT ^ m_iState))
+						if ((MONSTER_STATE::MS_ROLL_RIGHT ^ state) && (MONSTER_STATE::MS_ROLL_LEFT ^ state))
 						{
 							_int iRand = rand() % 2;
 							MONSTER_STATE eRollState = iRand == 0 ? MONSTER_STATE::MS_ROLL_LEFT : MONSTER_STATE::MS_ROLL_RIGHT;
@@ -250,13 +250,13 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 
 					return true;
 				}
-				else if (IsTargetInMinDistance() && (MONSTER_STATE::MS_MOVE_BACK ^ m_iState))
+				else if (IsTargetInMinDistance() && (MONSTER_STATE::MS_MOVE_BACK ^ state))
 				{
 					SetForceState(MONSTER_STATE::MS_MOVE_BACK);
 					return true;
 				}
 				// 타겟까지의 거리가 공격 범위보다는 크고 AmingRange 보다는 작을 때
-				else if (IsTargetInAimingRange() && (MONSTER_STATE::MS_MOVE_FRONT ^ m_iState) && (MONSTER_STATE::MS_MOVE_LEFT ^ m_iState) && (MONSTER_STATE::MS_MOVE_RIGHT ^ m_iState))
+				else if (IsTargetInAimingRange() && (MONSTER_STATE::MS_MOVE_FRONT ^ state) && (MONSTER_STATE::MS_MOVE_LEFT ^ state) && (MONSTER_STATE::MS_MOVE_RIGHT ^ state))
 				{
 					_int iRand = rand() % 3;
 
@@ -271,16 +271,16 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 					return true;
 				}
 				// 타겟까지의 거리가 MinDistance보다는 크고 AttackRange중 쿨타임 중이 아닌 공격 범위 안에 있을 때
-				else if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+				else if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ state))
 				{
 					SetForceState(MONSTER_STATE::MS_ATTACK);
 					return true;
 				}
 			}
 			// 앞으로 걷는 중일 때 Aiming 범위 안에 들어와서 걷는다.
-			else if (MONSTER_STATE::MS_MOVE_FRONT & m_iState)
+			else if (MONSTER_STATE::MS_MOVE_FRONT & state)
 			{
-				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ state))
 				{
 					SetForceState(MONSTER_STATE::MS_ATTACK);
 					return true;
@@ -288,9 +288,9 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 				
 			}
 			// 앞으로 걷는 중일 때 Aiming 범위 안에 들어와서 걷는다.
-			else if (MONSTER_STATE::MS_MOVE_LEFT & m_iState)
+			else if (MONSTER_STATE::MS_MOVE_LEFT & state)
 			{
-				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ state))
 				{
 					SetForceState(MONSTER_STATE::MS_ATTACK);
 					return true;
@@ -298,26 +298,26 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 
 			}
 			// 앞으로 걷는 중일 때 Aiming 범위 안에 들어와서 걷는다.
-			else if (MONSTER_STATE::MS_MOVE_RIGHT & m_iState)
+			else if (MONSTER_STATE::MS_MOVE_RIGHT & state)
 			{
-				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+				if (IsTargetInAttackRange() && (MONSTER_STATE::MS_ATTACK ^ state))
 				{
 					SetForceState(MONSTER_STATE::MS_ATTACK);
 					return true;
 				}
 
 			}
-			else if (MONSTER_STATE::MS_MOVE_BACK & m_iState)
+			else if (MONSTER_STATE::MS_MOVE_BACK & state)
 			{
 				
 			}
 
-			if (MONSTER_STATE::MS_IDLE & m_iState)
+			if (MONSTER_STATE::MS_IDLE & state)
 			{
 				SetForceState(MONSTER_STATE::MS_CHASE);
 				return true;
 			}
-			else if (GetDistanceFromMonsterToTarget(m_pTargetPlayer) >= m_fAimingRange && (MONSTER_STATE::MS_CHASE ^ m_iState))
+			else if (GetDistanceFromMonsterToTarget(targetPlayer) >= aimingRange && (MONSTER_STATE::MS_CHASE ^ state))
 			{
 				SetForceState(MONSTER_STATE::MS_CHASE);
 				return true;
@@ -326,7 +326,7 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 		else
 		{
 			// 플레이어 못찾았다면 IDLE로 되돌린다.
-			m_bFindPlayer = false;
+			findPlayer = false;
 			SetForceState(MONSTER_STATE::MS_IDLE);
 		}
 	}
@@ -335,16 +335,16 @@ _bool CMonsterBase::UpdateStateFarRangeAttackMonster(_float fTimeDelta)
 }
 
 // 내적의 결과에 따라서 true, false반환한다. 0~1사이라면 true반환 하여 찾았다고 해준다.
-_bool CMonsterBase::SearchPlayer()
+_bool MonsterBase::SearchPlayer()
 {
-	m_pTargetPlayer = dynamic_cast<CPlayer*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, m_iLevelIndex, TEXT("A")));
-	if (nullptr == m_pTargetPlayer)
+	targetPlayer = dynamic_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, levelIndex, TEXT("A")));
+	if (nullptr == targetPlayer)
 		return false;
 
-	_vector vTargetDir = GetDirectionToTarget(m_pTargetPlayer);
+	_vector vTargetDir = GetDirectionToTarget(targetPlayer);
 	
 	_vector vMonsterLook;
-	vMonsterLook = XMVector4Normalize(m_pTransformCom->GetTransformState(CTransform::STATE_LOOK));
+	vMonsterLook = XMVector4Normalize(transformCom->GetTransformState(Transform::STATE_LOOK));
 
 	_vector vDotResult = XMVector4Dot(vMonsterLook, vTargetDir);
 	_float vDotRet = XMVectorGetX(vDotResult);
@@ -355,14 +355,14 @@ _bool CMonsterBase::SearchPlayer()
 	return false;
 }
 
-void CMonsterBase::RotateMonsterToPlayer(_float fTimeDelta)
+void MonsterBase::RotateMonsterToPlayer(_float fTimeDelta)
 {
 	// TODO
 	_vector vTargetDir, vMonsterLook;
-	vTargetDir = GetDirectionToTarget(m_pTargetPlayer);
+	vTargetDir = GetDirectionToTarget(targetPlayer);
 	vTargetDir = XMVector3Normalize(XMVectorSet(XMVectorGetX(vTargetDir), 0.0f, XMVectorGetZ(vTargetDir), 0.0f));
 
-	vMonsterLook = XMVector3Normalize(m_pTransformCom->GetTransformState(CTransform::STATE_LOOK));
+	vMonsterLook = XMVector3Normalize(transformCom->GetTransformState(Transform::STATE_LOOK));
 	vMonsterLook = XMVector3Normalize(XMVectorSet(XMVectorGetX(vMonsterLook), 0.0f, XMVectorGetZ(vMonsterLook), 0.0f));
 	
 	_float fDot = XMVectorGetX(XMVector3Dot(vTargetDir, vMonsterLook));
@@ -381,82 +381,82 @@ void CMonsterBase::RotateMonsterToPlayer(_float fTimeDelta)
 		fMinus = fMinus * -1.f;
 	}
 	
-	m_pTransformCom->Turn(m_pTransformCom->GetTransformState(CTransform::STATE_UP), fTimeDelta * fMinus);
+	transformCom->Turn(transformCom->GetTransformState(Transform::STATE_UP), fTimeDelta * fMinus);
 }
 
-_vector CMonsterBase::GetTargetPos(CGameObject* pTarget)
+_vector MonsterBase::GetTargetPos(GameObject* pTarget)
 {
-	_vector vTargetPos = static_cast<CTransform*>(pTarget->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+	_vector vTargetPos = static_cast<Transform*>(pTarget->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
 	return vTargetPos;
 }
 
-_float CMonsterBase::GetDistanceFromMonsterToTarget(CGameObject* pTarget)
+_float MonsterBase::GetDistanceFromMonsterToTarget(GameObject* pTarget)
 {
 	_vector vTargetPos = GetTargetPos(pTarget);
 	vTargetPos.m128_f32[1] = 0.f;
-	_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+	_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 	return XMVectorGetX(XMVector3Length(vTargetPos - vPos));
 }
 
-_vector CMonsterBase::GetDirectionToTarget(CGameObject* pTarget)
+_vector MonsterBase::GetDirectionToTarget(GameObject* pTarget)
 {
 	_vector vTargetPos = GetTargetPos(pTarget);
-	_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+	_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 	return XMVector3Normalize(vTargetPos - vPos);
 }
 
-_vector CMonsterBase::GetPlayerPos()
+_vector MonsterBase::GetPlayerPos()
 {
-	if (m_pTargetPlayer)
-		return static_cast<CTransform*>(m_pTargetPlayer->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+	if (targetPlayer)
+		return static_cast<Transform*>(targetPlayer->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
 
 	return _vector{};
 }
 
-_float CMonsterBase::GetDistanceFromMonsterToPlayer()
+_float MonsterBase::GetDistanceFromMonsterToPlayer()
 {
-	if (m_pTargetPlayer)
+	if (targetPlayer)
 	{
-		_vector vTargetPos = GetTargetPos(m_pTargetPlayer);
-		_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+		_vector vTargetPos = GetTargetPos(targetPlayer);
+		_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 		return XMVectorGetX(XMVector3Length(vTargetPos - vPos));
 	}
 		
 	return _float{0.f};
 }
 
-_vector CMonsterBase::GetDirectionToPlayer()
+_vector MonsterBase::GetDirectionToPlayer()
 {
-	if (m_pTargetPlayer)
+	if (targetPlayer)
 	{
 		_vector vTargetPos = GetPlayerPos();
-		_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+		_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 		return XMVector3Normalize(vTargetPos - vPos);
 	}
 	return _vector{};
 }
 
 
-_bool CMonsterBase::IsTargetInAttackRange()
+_bool MonsterBase::IsTargetInAttackRange()
 {
-	_float fDistance = GetDistanceFromMonsterToTarget(m_pTargetPlayer);
+	_float fDistance = GetDistanceFromMonsterToTarget(targetPlayer);
 
 	// 구를 수 있는데 RollRange보다 Dist가 작다면 false
-	if (m_bCanRoll && fDistance <= m_fRollRange)
+	if (canRoll && fDistance <= rollRange)
 		return false;
 
 	// 0.f != m_fMinDistanceFromTarget : FarRangeAttack 몬스터이다.
 	// - fDistance가 m_fMinDistanceFromTarget 보다 더 작다면 공격을 못하는 범위안에 있다. 즉, 너무 가깝다 -> 내가 그냥 공격 못하도록 막는다.
-	if (0.f != m_fMinDistanceFromTarget && fDistance < m_fMinDistanceFromTarget)
+	if (0.f != minDistanceFromTarget && fDistance < minDistanceFromTarget)
 		return false;
 	
-	for (_int i = 0; i < m_iNumAttackRanges; ++i)
+	for (_int i = 0; i < numAttackRanges; ++i)
 	{
-		if (fDistance <= m_AttackRanges[i])
+		if (fDistance <= attackRanges[i])
 		{
 			if (false == IsAttackAnimIndexInCoolTime(i))
 			{
-				m_iAttackAnimIndex = i;
+				attackAnimIndex = i;
 				return true;
 			}
 			// true라면 현재 쿨탐임 중이기 때문에 continue로 다른 공격 인덱스를 찾는다.
@@ -469,10 +469,10 @@ _bool CMonsterBase::IsTargetInAttackRange()
 	return false;
 }
 
-_bool CMonsterBase::IsTargetInLookRange()
+_bool MonsterBase::IsTargetInLookRange()
 {
-	_vector vLook = m_pTransformCom->GetTransformState(CTransform::STATE_LOOK);
-	_vector vTargetDir = GetDirectionToTarget(m_pTargetPlayer);
+	_vector vLook = transformCom->GetTransformState(Transform::STATE_LOOK);
+	_vector vTargetDir = GetDirectionToTarget(targetPlayer);
 
 	_float fDot = XMVectorGetX(XMVector3Dot(vLook, vTargetDir));
 
@@ -483,88 +483,88 @@ _bool CMonsterBase::IsTargetInLookRange()
 	return false;
 }
 
-_bool CMonsterBase::IsTargetInRollRange()
+_bool MonsterBase::IsTargetInRollRange()
 {
-	if (!m_bCanRoll)
+	if (!canRoll)
 		return false;
 
-	_float vDistance = GetDistanceFromMonsterToTarget(m_pTargetPlayer);
+	_float vDistance = GetDistanceFromMonsterToTarget(targetPlayer);
 
 	// 가장 짧은 공격 범위보다 Distance가 더 작다면 '구른다'
-	if (vDistance <= m_fRollRange)
+	if (vDistance <= rollRange)
 		return true;
 	return false;
 }
 
-_bool CMonsterBase::IsTargetInAimingRange()
+_bool MonsterBase::IsTargetInAimingRange()
 {
-	_float fDistFromTarget = GetDistanceFromMonsterToTarget(m_pTargetPlayer);
+	_float fDistFromTarget = GetDistanceFromMonsterToTarget(targetPlayer);
 
-	if (m_fMinDistanceFromTarget > fDistFromTarget)
+	if (minDistanceFromTarget > fDistFromTarget)
 		return false;
 
-	if (0 != m_fAimingRange && fDistFromTarget > m_fAimingRange)
+	if (0 != aimingRange && fDistFromTarget > aimingRange)
 		return false;
 
 	// 공격 범위 안에 있는 어떤 공격 범위보다 더 작은게 있다면 false를 반환한다.
-	for (_int i = 0; i < m_iNumAttackRanges; ++i)
-		if (fDistFromTarget < m_AttackRanges[i])
+	for (_int i = 0; i < numAttackRanges; ++i)
+		if (fDistFromTarget < attackRanges[i])
 			return false;
 	
 	return true;
 }
 
-_bool CMonsterBase::IsTargetInMinDistance()
+_bool MonsterBase::IsTargetInMinDistance()
 {
-	_float fDist = GetDistanceFromMonsterToTarget(m_pTargetPlayer);
+	_float fDist = GetDistanceFromMonsterToTarget(targetPlayer);
 
-	if (m_fRollRange > fDist)
+	if (rollRange > fDist)
 		return false;
 
-	if (0.f != m_fMinDistanceFromTarget && fDist <= m_fMinDistanceFromTarget)
+	if (0.f != minDistanceFromTarget && fDist <= minDistanceFromTarget)
 		return true;
 	return false;
 }
 
-void CMonsterBase::CheckHP()
+void MonsterBase::CheckHP()
 {
-	auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A"));
+	auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"));
 	if (pObj)
 	{
-		_uint iModel = static_cast<CPlayer*>(pObj)->GetCurrentModelIndex();
+		_uint iModel = static_cast<Player*>(pObj)->GetCurrentModelIndex();
 		if (iModel == 2)
-			m_iHP -= 100;
+			hp -= 100;
 		else
-			m_iHP -= 25;
+			hp -= 25;
 	}
 
-	m_fHPVerticalRatio = (_float)(m_iHP / m_iMaxHP);
+	hpVerticalRatio = (_float)(hp / maxHP);
 
 
-	if (m_iHP <= 0)
+	if (hp <= 0)
 	{
-		m_iHP = 0;
-		m_bDead = true;
+		hp = 0;
+		dead = true;
 
-		if (m_bDeadOnce)
+		if (deadOnce)
 		{
-			m_bDeadOnce = false;
-			m_pGameInst->PlayEffect(TEXT("MonsterDead.mp3"), 1.f);
+			deadOnce = false;
+			gameInstance->PlayEffect(TEXT("MonsterDead.mp3"), 1.f);
 		}
 	}
 	else
 	{
-		if (m_bDamageSoundOnce)
+		if (damageSoundOnce)
 		{
-			m_bDamageSoundOnce = false;
-			m_pGameInst->PlayEffect(TEXT("MonsterHit.mp3"), 1.f);
+			damageSoundOnce = false;
+			gameInstance->PlayEffect(TEXT("MonsterHit.mp3"), 1.f);
 		}
 	}
 
 	UpdateHPBar();
 }
 
-void CMonsterBase::CheckColPlayerBullet()
+void MonsterBase::CheckColPlayerBullet()
 {
 	// if (m_pGameInst->CheckIntersectInLayer(m_iLevelIndex, TEXT("Layer_PlayerBullet"), m_pColliderCom, m_HitResult))
 	// {
@@ -574,14 +574,14 @@ void CMonsterBase::CheckColPlayerBullet()
 	// }
 }
 
-void CMonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
+void MonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
 {
-	CTransform* pCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
-	_vector vPlayerPos = pCom->GetTransformState(CTransform::STATE_POS); // Dst
-	_vector vNotAccuartePos = XMLoadFloat3(&m_HitRet.vHitPos);
+	Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+	_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS); // Dst
+	_vector vNotAccuartePos = XMLoadFloat3(&hitRet.vHitPos);
 	_vector vDir = vNotAccuartePos - vNotAccuartePos;
 	vDir = XMVector3Normalize(vDir);
-	CalNotAccuarteHitPosAndNormal(vPlayerPos, vNotAccuartePos, vDir, m_HitRet.vHitPos, m_HitRet.vNormal);
+	CalNotAccuarteHitPosAndNormal(vPlayerPos, vNotAccuartePos, vDir, hitRet.vHitPos, hitRet.vNormal);
 
 
 
@@ -589,24 +589,24 @@ void CMonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
 	{
 	case Client::PROJECTILE_TYPE::PJ_DEFAULT:
 	{
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT, m_HitRet);
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_MONSTER_HIT, m_HitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT, hitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_MONSTER_HIT, hitRet);
 	}
 		break;
 	case Client::PROJECTILE_TYPE::PJ_1004:
 	{
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::CIRCLE_1004, m_HitRet);
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::SPHERE_1004, m_HitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::CIRCLE_1004, hitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::SPHERE_1004, hitRet);
 	}
 		break;
 	case Client::PROJECTILE_TYPE::PJ_1503_DEFAULT:
 	{
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_HIT03, m_HitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::BULLET_HIT03, hitRet);
 	}
 		break;
 	case Client::PROJECTILE_TYPE::PJ_1508_DEFAULT:
 	{
-		CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_HIT04, m_HitRet);
+		EffectManager::GetInstance()->ActiveEffect(EffectManager::BULLET_HIT04, hitRet);
 	}
 		break;
 	case Client::PROJECTILE_TYPE::PJ_END:
@@ -618,20 +618,20 @@ void CMonsterBase::StartMonsterHitEffect(PROJECTILE_TYPE eType)
 
 }
 
-void CMonsterBase::StartMonsterHitParticle(PROJECTILE_TYPE eType)
+void MonsterBase::StartMonsterHitParticle(PROJECTILE_TYPE eType)
 {
-	CTransform* pCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
-	_vector vPlayerPos = pCom->GetTransformState(CTransform::STATE_POS); // Dst
-	_vector vNotAccuartePos = XMLoadFloat3(&m_HitRet.vHitPos);
+	Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+	_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS); // Dst
+	_vector vNotAccuartePos = XMLoadFloat3(&hitRet.vHitPos);
 	_vector vDir = vNotAccuartePos - vNotAccuartePos;
 	vDir = XMVector3Normalize(vDir);
-	CalNotAccuarteHitPosAndNormal(vPlayerPos, vNotAccuartePos, vDir, m_HitRet.vHitPos, m_HitRet.vNormal);
+	CalNotAccuarteHitPosAndNormal(vPlayerPos, vNotAccuartePos, vDir, hitRet.vHitPos, hitRet.vNormal);
 
 	switch (eType)
 	{
 	case Client::PROJECTILE_TYPE::PJ_DEFAULT:
 	{
-		CParticleManager::GetInstance()->ActiveParticle(CParticleManager::PARTICLE_TYPE::MONSTER_HIT, m_HitRet);
+		ParticleManager::GetInstance()->ActiveParticle(ParticleManager::PARTICLE_TYPE::MONSTER_HIT, hitRet);
 
 	}
 	break;
@@ -652,9 +652,9 @@ void CMonsterBase::StartMonsterHitParticle(PROJECTILE_TYPE eType)
 
 }
 
-void CMonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBulletDir, PROJECTILE_TYPE eType)
+void MonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBulletDir, PROJECTILE_TYPE eType)
 {
-	CBoundingAABB* pAABB = static_cast<CBoundingAABB*>(m_pColliderCom->GetBoundingRaw());
+	BoundingAABB* pAABB = static_cast<BoundingAABB*>(colliderCom->GetBoundingRaw());
 	if (nullptr == pAABB)
 		return;
 
@@ -663,10 +663,10 @@ void CMonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBul
 	if (pAABB->GetBounding()->Intersects(vPlayerPos, vPlayerToBulletDir, fDist))
 		vHitPos = vPlayerPos + vPlayerToBulletDir * fDist;
 
-	_float3 vCenter = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Center;
-	_float3 vExtents = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Extents;
-	_float3 vMin = const_cast<CBoundingAABB*>(pAABB)->GetMin();
-	_float3 vMax = const_cast<CBoundingAABB*>(pAABB)->GetMax();
+	_float3 vCenter = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Center;
+	_float3 vExtents = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Extents;
+	_float3 vMin = const_cast<BoundingAABB*>(pAABB)->GetMin();
+	_float3 vMax = const_cast<BoundingAABB*>(pAABB)->GetMax();
 
 	// 충돌 지점과 AABB 중심의 상대 위치 계산
 	_float3 vTempHitPos;
@@ -693,8 +693,8 @@ void CMonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBul
 		vNormal = (vRelativePos.z > 0) ? _float3(0, 0, 1) : _float3(0, 0, -1);
 	}
 
-	XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-	m_HitRet.vNormal = vNormal;
+	XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+	hitRet.vNormal = vNormal;
 
 
 	StartMonsterHitEffect(eType);
@@ -707,11 +707,11 @@ void CMonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBul
 	{
 		_vector vScreenPos = CalScreenPosFromWorldPos(vHitPos);
 
-		_int iColor = _int(m_pGameInst->ComputeRandom(0.f, 1.999f));
-		_int iRand = _int(m_pGameInst->ComputeRandom(100.f, 99999.f));
+		_int iColor = _int(gameInstance->ComputeRandom(0.f, 1.999f));
+		_int iRand = _int(gameInstance->ComputeRandom(100.f, 99999.f));
 		
 		// cout << "SetDamageFont : " << iColor << endl;
-		m_pGameInst->SetDamageFont(iRand, iColor, XMVectorGetX(vScreenPos), XMVectorGetY(vScreenPos));
+		gameInstance->SetDamageFont(iRand, iColor, XMVectorGetX(vScreenPos), XMVectorGetY(vScreenPos));
 
 		// cout << "맞은 부분 SX : " << XMVectorGetX(vScreenPos) << " SY : " << XMVectorGetY(vScreenPos) << endl;
 	}
@@ -719,30 +719,30 @@ void CMonsterBase::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBul
 
 }
 
-_vector CMonsterBase::GetSocketWorldPos()
+_vector MonsterBase::GetSocketWorldPos()
 {
-	if (m_PartObjects[PART_WEAPON])
+	if (partObjects[PART_WEAPON])
 	{
-		_matrix SocketWorldMatrix = static_cast<CMonsterWeaponBase*>(m_PartObjects[PART_WEAPON])->GetSocketWorldMatrix();
+		_matrix SocketWorldMatrix = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON])->GetSocketWorldMatrix();
 		return SocketWorldMatrix.r[3];
 	}
 	return _vector{};
 }
 
-void CMonsterBase::UpdateHPBar()
+void MonsterBase::UpdateHPBar()
 {
-	if (m_strHPBarNames.size() != 3)
+	if (hpBarNames.size() != 3)
 		return;
 
-	_int iMaxHP = m_iMaxHP;
+	_int iMaxHP = maxHP;
 	_int iHalf = iMaxHP / 2;
-	_int iCurHP = m_iHP;
+	_int iCurHP = hp;
 
 	// 절반 보다 큰 경우
 	if (iCurHP > iHalf)
 	{
-		CUIHPBar* pUIHPUp = static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel(m_strHPBarNames[0], m_strHPBarNames[1]));
-		CUIHPBar* pUIHPDown = static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel(m_strHPBarNames[0], m_strHPBarNames[2]));
+		UIHPBar* pUIHPUp = static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel(hpBarNames[0], hpBarNames[1]));
+		UIHPBar* pUIHPDown = static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel(hpBarNames[0], hpBarNames[2]));
 
 		if (GetObjectTag() == "Boss")
 		{
@@ -759,8 +759,8 @@ void CMonsterBase::UpdateHPBar()
 	// 절반과 같거나 작은 경우
 	else
 	{
-		CUIHPBar* pUIHPUp = static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel(m_strHPBarNames[0], m_strHPBarNames[1]));
-		CUIHPBar* pUIHPDown = static_cast<CUIHPBar*>(m_pGameInst->GetEleUIFromPanel(m_strHPBarNames[0], m_strHPBarNames[2]));
+		UIHPBar* pUIHPUp = static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel(hpBarNames[0], hpBarNames[1]));
+		UIHPBar* pUIHPDown = static_cast<UIHPBar*>(gameInstance->GetEleUIFromPanel(hpBarNames[0], hpBarNames[2]));
 
 		if (GetObjectTag() == "Boss")
 		{
@@ -776,23 +776,23 @@ void CMonsterBase::UpdateHPBar()
 
 }
 
-void CMonsterBase::ForceDead()
+void MonsterBase::ForceDead()
 {
-	m_iHP = 0;
-	if (m_iHP <= 0)
+	hp = 0;
+	if (hp <= 0)
 	{
-		m_iHP = 0;
-		m_bDead = true;
+		hp = 0;
+		dead = true;
 	}
 
 	UpdateHPBar();
 }
 
-_vector CMonsterBase::CalScreenPosFromWorldPos(_fvector vWorldPos)
+_vector MonsterBase::CalScreenPosFromWorldPos(_fvector vWorldPos)
 {
-	auto ViewDesc = m_pGameInst->GetViewPortDesc();
-	_matrix View = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW);
-	_matrix Proj = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_PROJ);
+	auto ViewDesc = gameInstance->GetViewPortDesc();
+	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
 
 	_vector vViewPos = XMVector4Transform(vWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);
@@ -809,56 +809,56 @@ _vector CMonsterBase::CalScreenPosFromWorldPos(_fvector vWorldPos)
 	return { (XMVectorGetX(vNDC) + 1.f) * ViewDesc.Width * 0.5f, -(XMVectorGetY(vNDC) - 1.f) * ViewDesc.Height * 0.5f };
 }
 
-void CMonsterBase::PlayWalkSound(_float fTimeDelta)
+void MonsterBase::PlayWalkSound(_float fTimeDelta)
 {
-	m_fCurDist = GetDistanceFromMonsterToPlayer();
-	if (m_fCurDist <= m_fMaxDist)
+	curDist = GetDistanceFromMonsterToPlayer();
+	if (curDist <= maxDist)
 	{
-		m_fRatio = 1.f - (m_fCurDist / m_fMaxDist);
-		m_fRatio = min(m_fRatio, 0.65f);
+		ratio = 1.f - (curDist / maxDist);
+		ratio = min(ratio, 0.65f);
 
-		if ((m_iState & MS_CHASE))
+		if ((state & MS_CHASE))
 		{
-			m_fWalkAcc += fTimeDelta;
-			if (m_fWalkAcc >= 0.3f)
+			walkAcc += fTimeDelta;
+			if (walkAcc >= 0.3f)
 			{
-				m_fWalkAcc = 0.f;
-				if (m_iWalkIdx++ == 0)
+				walkAcc = 0.f;
+				if (walkIdx++ == 0)
 				{
-					m_pGameInst->PlayEffect(TEXT("MonsterWalk1.mp3"), m_fRatio);
+					gameInstance->PlayEffect(TEXT("MonsterWalk1.mp3"), ratio);
 				}
 
-				if (m_iWalkIdx++ == 1)
+				if (walkIdx++ == 1)
 				{
-					m_pGameInst->PlayEffect(TEXT("MonsterWalk2.mp3"), m_fRatio);
+					gameInstance->PlayEffect(TEXT("MonsterWalk2.mp3"), ratio);
 				}
 
-				if (m_iWalkIdx == 2)
+				if (walkIdx == 2)
 				{
-					m_pGameInst->PlayEffect(TEXT("MonsterWalk3.mp3"), m_fRatio);
-					m_iWalkIdx = 0;
+					gameInstance->PlayEffect(TEXT("MonsterWalk3.mp3"), ratio);
+					walkIdx = 0;
 				}
 			}
 		}
 		else
 		{
-			m_fWalkAcc = 0.f;
+			walkAcc = 0.f;
 		}
 	}
 }
 
 
-HRESULT CMonsterBase::ReadyComponents()
+HRESULT MonsterBase::ReadyComponents()
 {
 	return S_OK;
 }
 
-HRESULT CMonsterBase::ReadyPartObjects()
+HRESULT MonsterBase::ReadyPartObjects()
 {
 	return S_OK;
 }
 
-void CMonsterBase::Free()
+void MonsterBase::Free()
 {
 	__super::Free();
 }

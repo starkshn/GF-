@@ -6,37 +6,37 @@
 #include "Player.h"
 #include "StateObjectContainer.h"
 #include "MonsterManager.h"
-#include "Level_Loading.h"
-#include "Level_GamePlay.h"
+#include "LevelLoading.h"
+#include "LevelGamePlay.h"
 #include "UITex.h"
 #include "Layer.h"
 
 
-CInterMove::CInterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMove::InterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CInterTrigger(pDevice, pContext)
+    InterTrigger(pDevice, pContext)
 {
 
 }
 
-CInterMove::CInterMove(const CInterMove& Prototype)
+InterMove::InterMove(const InterMove& Prototype)
     :
-    CInterTrigger(Prototype)
+    InterTrigger(Prototype)
 {
 
 }
 
-HRESULT CInterMove::InitializePrototype()
+HRESULT InterMove::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CInterMove::Initialize(void* pArg)
+HRESULT InterMove::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         INTER_MOVE_DESC* pDesc = static_cast<INTER_MOVE_DESC*>(pArg);
-        m_vMoveEndPos = pDesc->vMoveEndPos;
+        moveEndPos = pDesc->vMoveEndPos;
     }
 
     if (FAILED(__super::Initialize(pArg)))
@@ -48,80 +48,80 @@ HRESULT CInterMove::Initialize(void* pArg)
     return S_OK;
 }
 
-void CInterMove::PriorityUpdate(_float fTimeDelta)
+void InterMove::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CInterMove::Update(_float fTimeDelta)
+void InterMove::Update(_float fTimeDelta)
 {
-    if (m_pColliderCom)
-        m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    if (colliderCom)
+        colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
 // 
-void CInterMove::LateUpdate(_float fTimeDelta)
+void InterMove::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
-    if (m_pColliderCom->Intersect(GetTargetCollider()))
+    if (colliderCom->Intersect(GetTargetCollider()))
     {
-        m_bInterWithPlayer = true;
+        interWithPlayer = true;
         ShowUI();
     }
     else
     {
-        if (m_bInterWithPlayer)
+        if (interWithPlayer)
             CloseUI();
 
-        m_bInterWithPlayer = false;
+        interWithPlayer = false;
     }
 
-    if (m_bInterWithPlayer)
+    if (interWithPlayer)
     {
-        if (m_pGameInst->KeyDown(KEY::F))
+        if (gameInstance->KeyDown(KEY::F))
         {
             MovePlayerToEndPos();
             CloseUI();
             DeActivePointLightsAndTorchEffect();
-            m_bInterWithPlayer = false;
+            interWithPlayer = false;
 
-            m_pGameInst->PlayEffect(TEXT("InterMove.mp3"), 10.f);
+            gameInstance->PlayEffect(TEXT("InterMove.mp3"), 10.f);
         }
     }
 }
 
-HRESULT CInterMove::Render()
+HRESULT InterMove::Render()
 {
     return S_OK;
 }
 
-void CInterMove::MovePlayerToEndPos()
+void InterMove::MovePlayerToEndPos()
 {
-    if (m_eInterMoveIdx == IDX_END)
+    if (interMoveIdx == IDX_END)
         return;
 
-    CGameObject* pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
+    GameObject* pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
     if (pObj)
     {
-        CTransform* pTC = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")));
+        Transform* pTC = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));
         if (pTC)
         {
-            _vector vPos = XMVectorSet(m_vMoveEndPos.x, m_vMoveEndPos.y, m_vMoveEndPos.z, 1.f);
-            pTC->SetTransformState(CTransform::STATE_POS, vPos);
+            _vector vPos = XMVectorSet(moveEndPos.x, moveEndPos.y, moveEndPos.z, 1.f);
+            pTC->SetTransformState(Transform::STATE_POS, vPos);
             
-            switch (m_eInterMoveIdx)
+            switch (interMoveIdx)
             {
-            case Client::CInterMove::S1_TO_S2:
-                static_cast<CStateObjectContainer*>(pObj)->SetNavMeshIdx(1);
+            case Client::InterMove::S1_TO_S2:
+                static_cast<StateObjectContainer*>(pObj)->SetNavMeshIdx(1);
                 break;
-            case Client::CInterMove::S2_TO_S3:
-                static_cast<CStateObjectContainer*>(pObj)->SetNavMeshIdx(2);
+            case Client::InterMove::S2_TO_S3:
+                static_cast<StateObjectContainer*>(pObj)->SetNavMeshIdx(2);
                 break;
-            case Client::CInterMove::S_BOSS:
-                static_cast<CLevel_GamePlay*>(m_pGameInst->GetCurrentLevel())->GoBossLevel();
+            case Client::InterMove::S_BOSS:
+                static_cast<LevelGamePlay*>(gameInstance->GetCurrentLevel())->GoBossLevel();
                 break;
-            case Client::CInterMove::IDX_END:
+            case Client::InterMove::IDX_END:
                 break;
             default:
                 break;
@@ -131,9 +131,9 @@ void CInterMove::MovePlayerToEndPos()
 }
 
 // UITexPlayerKeyF
-void CInterMove::ShowUI()
+void InterMove::ShowUI()
 {
-    auto pUI = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexPlayerKeyF"));
+    auto pUI = static_cast<UITex*>(gameInstance->GetEleUI("UITexPlayerKeyF"));
     if (pUI)
     {
         pUI->ActiveRender();
@@ -141,32 +141,32 @@ void CInterMove::ShowUI()
     
 }
 
-void CInterMove::CloseUI()
+void InterMove::CloseUI()
 {
-    auto pUI = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexPlayerKeyF"));
+    auto pUI = static_cast<UITex*>(gameInstance->GetEleUI("UITexPlayerKeyF"));
     if (pUI)
     {
         pUI->DeActiveRender();
     }
 }
 
-void CInterMove::DeActivePointLightsAndTorchEffect()
+void InterMove::DeActivePointLightsAndTorchEffect()
 {
     if (GetObjectTag() == "InterMove0")
     {
         for (_int i = 0; i < 8; ++i)
         {
             string strLightName = "S1TorchLight";
-            m_pGameInst->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DeActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S1TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->DeActive();
+                    static_cast<Effect*>(pLightEffect)->DeActive();
         }
     }
     else if (GetObjectTag() == "InterMove1")
@@ -174,16 +174,16 @@ void CInterMove::DeActivePointLightsAndTorchEffect()
         for (_int i = 0; i < 3; ++i)
         {
             string strLightName = "S2TorchLight";
-            m_pGameInst->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DeActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S2TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->DeActive();
+                    static_cast<Effect*>(pLightEffect)->DeActive();
         }
     }
     else if (GetObjectTag() == "InterMove2")
@@ -191,42 +191,42 @@ void CInterMove::DeActivePointLightsAndTorchEffect()
         for (_int i = 0; i < 6; ++i)
         {
             string strLightName = "S3TorchLight";
-            m_pGameInst->DeActivePointLight(strLightName + to_string(i));
+            gameInstance->DeActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S3TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->DeActive();
+                    static_cast<Effect*>(pLightEffect)->DeActive();
         }
     }
 }
 
-HRESULT CInterMove::ReadyComponents()
+HRESULT InterMove::ReadyComponents()
 {
     return S_OK;
 }
 
-HRESULT CInterMove::ReadyComponents(void* pArg)
+HRESULT InterMove::ReadyComponents(void* pArg)
 {
     if (nullptr != pArg)
     {
-        TRIGGER_DESC* pDesc = static_cast<CTrigger::TRIGGER_DESC*>(pArg);
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        TRIGGER_DESC* pDesc = static_cast<Trigger::TRIGGER_DESC*>(pArg);
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = pDesc->vExtents;
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CInterMove* CInterMove::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMove* InterMove::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CInterMove* pInstance = new CInterMove(pDevice, pContext);
+    InterMove* pInstance = new InterMove(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -237,9 +237,9 @@ CInterMove* CInterMove::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-CGameObject* CInterMove::Clone(void* pArg)
+GameObject* InterMove::Clone(void* pArg)
 {
-    CInterMove* pInstance = new CInterMove(*this);
+    InterMove* pInstance = new InterMove(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -250,7 +250,7 @@ CGameObject* CInterMove::Clone(void* pArg)
     return pInstance;
 }
 
-void CInterMove::Free()
+void InterMove::Free()
 {
     __super::Free();
 }

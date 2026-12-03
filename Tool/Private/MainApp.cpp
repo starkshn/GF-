@@ -1,14 +1,14 @@
 #include "MainApp.h"
 #include "GameInstance.h"
-#include "Level_Loading.h"
+#include "LevelLoading.h"
 
-CMainApp::CMainApp()
-    : m_pGameInstance{ CGameInstance::GetInstance() }
+MainApp::MainApp()
+    : gameInstance{ GameInstance::GetInstance() }
 {
-    Safe_AddRef(m_pGameInstance);
+    Safe_AddRef(gameInstance);
 }
 
-HRESULT CMainApp::Initialize()
+HRESULT MainApp::Initialize()
 {
     ENGINE_DESC EngineDESC{};
 
@@ -19,7 +19,7 @@ HRESULT CMainApp::Initialize()
     EngineDESC.iViewportWidth = g_iWinSizeX;
     EngineDESC.iViewportHeight = g_iWinSizeY;
 
-    if (FAILED(m_pGameInstance->InitializeEngine(EngineDESC, &m_pDevice, &m_pContext)))
+    if (FAILED(gameInstance->InitializeEngine(EngineDESC, &device, &deviceContext)))
         return E_FAIL;
 
     if (FAILED(SetUp_StartLevel(LEVEL_TOOL)))
@@ -28,38 +28,38 @@ HRESULT CMainApp::Initialize()
     return S_OK;
 }
 
-void CMainApp::Update(const _float& fTimeDelta)
+void MainApp::Update(const _float& fTimeDelta)
 {
-    if (nullptr != m_pGameInstance)
-        m_pGameInstance->UpdateEngine(fTimeDelta);
+    if (nullptr != gameInstance)
+        gameInstance->UpdateEngine(fTimeDelta);
 }
 
-HRESULT CMainApp::Render()
+HRESULT MainApp::Render()
 {
-    if (nullptr == m_pGameInstance)
+    if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(m_pGameInstance->RenderBegin()))
+    if (FAILED(gameInstance->RenderBegin()))
         return E_FAIL;
 
-    m_pGameInstance->Draw();
+    gameInstance->Draw();
 
-    if (FAILED(m_pGameInstance->Render_End()))
+    if (FAILED(gameInstance->Render_End()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CMainApp::SetUp_StartLevel(const LEVELID eLevelID)
+HRESULT MainApp::SetUp_StartLevel(const LEVELID eLevelID)
 {
-    if (FAILED(m_pGameInstance->OpenLevel(Tool::LEVEL_LOADING, CLevel_Loading::Create(m_pDevice, m_pContext, eLevelID))))
+    if (FAILED(gameInstance->OpenLevel(Tool::LEVEL_LOADING, LevelLoading::Create(device, deviceContext, eLevelID))))
         return E_FAIL;
     return S_OK;
 }
 
-CMainApp* CMainApp::Create()
+MainApp* MainApp::Create()
 {
-    CMainApp* pInst = new CMainApp();
+    MainApp* pInst = new MainApp();
     
     if (FAILED(pInst->Initialize()))
     {
@@ -70,16 +70,16 @@ CMainApp* CMainApp::Create()
     return pInst;
 }
 
-void CMainApp::Free()
+void MainApp::Free()
 {
 
     // 부모 멤버를 먼저 정리한다.
     __super::Free();
 
     // 내 맴버를 정리한다.
-    Safe_Release(m_pGameInstance);
-    Safe_Release(m_pDevice);
-    Safe_Release(m_pContext);
+    Safe_Release(gameInstance);
+    Safe_Release(device);
+    Safe_Release(deviceContext);
     
-    CGameInstance::Release_Engine();
+    GameInstance::Release_Engine();
 }

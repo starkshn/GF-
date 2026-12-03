@@ -1,11 +1,11 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "InterTrigger.h"
 #include "InterMoveEndPos.h"
 
 BEGIN(Client)
 
-class CInterMove final : public CInterTrigger
+class InterMove final : public InterTrigger
 {
 public:
 	enum INTER_MOVE_TYPE { DEFAULT_MOVE, MOVE_BOSS, MOVE_NONE, };
@@ -20,9 +20,9 @@ public:
 	} INTER_MOVE_DESC;
 
 private:
-	CInterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CInterMove(const CInterMove& Prototype);
-	virtual ~CInterMove() = default;
+	InterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	InterMove(const InterMove& Prototype);
+	virtual ~InterMove() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -33,8 +33,8 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	void					SetInterMoveEndPos(CInterMoveEndPos* pInterMoveEndPos) { m_pInterMoveEndPos = pInterMoveEndPos ; }
-	void					SetInterMoveIdx(INTER_MOVE_IDX eType) { m_eInterMoveIdx = eType; }
+	void					SetInterMoveEndPos(InterMoveEndPos* pInterMoveEndPos) { interMoveEndPos = pInterMoveEndPos ; }
+	void					SetInterMoveIdx(INTER_MOVE_IDX eType) { interMoveIdx = eType; }
 
 private:
 	void					MovePlayerToEndPos();
@@ -46,21 +46,21 @@ private:
 	void					DeActivePointLightsAndTorchEffect();
 
 private:
-	_float3					m_vMoveEndPos = { 0.f, 0.f, 0.f };
-	CInterMoveEndPos*		m_pInterMoveEndPos = nullptr;
-	INTER_MOVE_TYPE			m_eInterMoveType = MOVE_NONE;
-	INTER_MOVE_IDX			m_eInterMoveIdx = IDX_END;
+	_float3					moveEndPos = { 0.f, 0.f, 0.f };
+	InterMoveEndPos*		interMoveEndPos = nullptr;
+	INTER_MOVE_TYPE			interMoveType = MOVE_NONE;
+	INTER_MOVE_IDX			interMoveIdx = IDX_END;
 
 private:
-	_bool					m_bInterWithPlayer = false;
+	_bool					interWithPlayer = false;
 
 private:
 	virtual HRESULT			ReadyComponents() override;
 	virtual HRESULT			ReadyComponents(void* pArg) override;
 
 public:
-	static CInterMove*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static InterMove*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

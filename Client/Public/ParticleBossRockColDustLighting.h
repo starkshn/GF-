@@ -1,12 +1,12 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Particle.h"
 
 BEGIN(Engine)
 
-class CVIBufferParticleRect;
-class CTexture;
-class CShader;
+class VIBufferParticleRect;
+class Texture;
+class Shader;
 
 END
 
@@ -14,12 +14,12 @@ END
 BEGIN(Client)
 
 
-class CParticleBossRockColDustLighting final : public CParticle
+class ParticleBossRockColDustLighting final : public Particle
 {
 private:
-	CParticleBossRockColDustLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CParticleBossRockColDustLighting(const CParticleBossRockColDustLighting& Prototype);
-	virtual ~CParticleBossRockColDustLighting() = default;
+	ParticleBossRockColDustLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ParticleBossRockColDustLighting(const ParticleBossRockColDustLighting& Prototype);
+	virtual ~ParticleBossRockColDustLighting() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -34,8 +34,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static CParticleBossRockColDustLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static ParticleBossRockColDustLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void					Free() override;
 };
 

@@ -9,24 +9,24 @@
 #include "Model.h"
 #include "ColBoundingBox.h"
 
-CMonster02::CMonster02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster02::Monster02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CMonster02::CMonster02(const CMonster02& Prototype)
+Monster02::Monster02(const Monster02& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 }
 
-HRESULT CMonster02::InitializePrototype()
+HRESULT Monster02::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CMonster02::Initialize(void* pArg)
+HRESULT Monster02::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -34,122 +34,122 @@ HRESULT CMonster02::Initialize(void* pArg)
     if (FAILED(Ready_Components()))
         return E_FAIL;
 
-    m_pTransformCom->SetSpeed(1.f);
+    transformCom->SetSpeed(1.f);
 
-    for (_int i = 0; i < m_pModelCom->GetNumAnimations(); ++i)
-        m_pModelCom->SetupAnimation(i, CAnimation::PLAY_TYPE::LOOP);
+    for (_int i = 0; i < modelCom->GetNumAnimations(); ++i)
+        modelCom->SetupAnimation(i, Animation::PLAY_TYPE::LOOP);
 
-	m_pModelCom->SetCurrentAnimationIndex(0);
+	modelCom->SetCurrentAnimationIndex(0);
 
     return S_OK;
 }
 
-void CMonster02::PriorityUpdate(_float fTimeDelta)
+void Monster02::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CMonster02::Update(_float fTimeDelta)
+void Monster02::Update(_float fTimeDelta)
 {
-    m_pModelCom->PlayAnimation(fTimeDelta);
-    m_pBoundingBox->Update_Bouding_Box(m_pTransformCom);
+    modelCom->PlayAnimation(fTimeDelta);
+    boundingBox->Update_Bouding_Box(transformCom);
 }
 
-void CMonster02::LateUpdate(_float fTimeDelta)
+void Monster02::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CMonster02::Render()
+HRESULT Monster02::Render()
 {
 	if (FAILED(Bind_ShaderResources()))
 		return E_FAIL;
 
 	// 현재 모델이 사용하고 있는 전체 메쉬수를 가지고 온다.
-	_uint		iNumMeshes = m_pModelCom->GetNumMeshes();
+	_uint		iNumMeshes = modelCom->GetNumMeshes();
 
 	for (_uint i = 0; i < iNumMeshes; ++i)
 	{
 		// i 번째에 해당하는 텍스쳐를 Bind 해준다.
-		if (FAILED(m_pModelCom->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0)))
+		if (FAILED(modelCom->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0)))
 			return E_FAIL;
 
-		if (FAILED(m_pModelCom->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+		if (FAILED(modelCom->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
 		// 0 default, 1 wireframe
-		m_pShaderCom->Begin(0);
+		shaderCom->Begin(0);
 
-		m_pModelCom->Render(i);
+		modelCom->Render(i);
 	}
 
 	// 바운딩 박스 렌더
 	{
-		_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-		_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-		if (FAILED(m_pBoundingBox->Render_Bounding_Box(m_pTransformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+		if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT CMonster02::Ready_Components()
+HRESULT Monster02::Ready_Components()
 {
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_Model
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster02"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster02"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
 			return E_FAIL;
 	}
 
 	// Com_BoudingBox
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<CComponent**>(&m_pBoundingBox))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<Component**>(&boundingBox))))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT CMonster02::Bind_ShaderResources()
+HRESULT Monster02::Bind_ShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-		return E_FAIL;
-
-	const LIGHT_DESC* pLightDesc = m_pGameInst->GetLightDesc(0);
-
-	if (FAILED(m_pShaderCom->BindRawValue("g_vLightDir", &pLightDesc->vDirection, sizeof(_float4))))
-		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindRawValue("g_vLightDiffuse", &pLightDesc->vDiffuse, sizeof(_float4))))
-		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindRawValue("g_vLightAmbient", &pLightDesc->vAmbient, sizeof(_float4))))
-		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindRawValue("g_vLightSpecular", &pLightDesc->vSpecular, sizeof(_float4))))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof(_float4))))
+	const LIGHT_DESC* pLightDesc = gameInstance->GetLightDesc(0);
+
+	if (FAILED(shaderCom->BindRawValue("g_vLightDir", &pLightDesc->vDirection, sizeof(_float4))))
+		return E_FAIL;
+	if (FAILED(shaderCom->BindRawValue("g_vLightDiffuse", &pLightDesc->vDiffuse, sizeof(_float4))))
+		return E_FAIL;
+	if (FAILED(shaderCom->BindRawValue("g_vLightAmbient", &pLightDesc->vAmbient, sizeof(_float4))))
+		return E_FAIL;
+	if (FAILED(shaderCom->BindRawValue("g_vLightSpecular", &pLightDesc->vSpecular, sizeof(_float4))))
+		return E_FAIL;
+
+	if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof(_float4))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CMonster02* CMonster02::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster02* Monster02::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CMonster02* pInst = new CMonster02(pDevice, pContext);
+	Monster02* pInst = new Monster02(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -160,9 +160,9 @@ CMonster02* CMonster02::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-CGameObject* CMonster02::Clone(void* pArg)
+GameObject* Monster02::Clone(void* pArg)
 {
-	CMonster02* pInst = new CMonster02(*this);
+	Monster02* pInst = new Monster02(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -173,11 +173,11 @@ CGameObject* CMonster02::Clone(void* pArg)
 	return pInst;
 }
 
-void CMonster02::Free()
+void Monster02::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pModelCom);
-	SafeRelease(m_pBoundingBox);
+	SafeRelease(shaderCom);
+	SafeRelease(modelCom);
+	SafeRelease(boundingBox);
 }

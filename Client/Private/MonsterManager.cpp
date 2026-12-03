@@ -16,22 +16,22 @@
 #include "UITex.h"
 #include "Trigger.h"
 
-IMPLEMENT_SINGLETON(CMonsterManager);
+IMPLEMENT_SINGLETON(MonsterManager);
 
 
-CMonsterManager::CMonsterManager()
+MonsterManager::MonsterManager()
     :
-    m_pGameInst(CGameInstance::GetInstance())
+    gameInstance(GameInstance::GetInstance())
 {
 
 }
 
-HRESULT CMonsterManager::Initialize()
+HRESULT MonsterManager::Initialize()
 {
     return S_OK;
 }
 
-void CMonsterManager::Update(_float fTimeDelta)
+void MonsterManager::Update(_float fTimeDelta)
 {
     UpdateMonsterLayers();
     UpdatePlayerBulletLayers();
@@ -41,12 +41,12 @@ void CMonsterManager::Update(_float fTimeDelta)
 
 
     static _float fAcc = 0.f;
-    if (!m_bDeadSoundOnce)
+    if (!deadSoundOnce)
     {
         fAcc += fTimeDelta;
         if (fAcc > 0.5f)
         {
-            m_bDeadSoundOnce = true;
+            deadSoundOnce = true;
             fAcc = 0.f;
         }
     }
@@ -54,19 +54,19 @@ void CMonsterManager::Update(_float fTimeDelta)
 
 
 
-void CMonsterManager::FindAndSetLayers()
+void MonsterManager::FindAndSetLayers()
 {
-    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
 
     for (_int i = 0; i < 6; ++i)
-        if (nullptr == m_pMonsterLayers[i])
-            m_pMonsterLayers[i] = m_pGameInst->FindLayer(iLevelID, m_strLayerNames[i]);
+        if (nullptr == monsterLayers[i])
+            monsterLayers[i] = gameInstance->FindLayer(iLevelID, layerNames[i]);
 
-    if (nullptr == m_pBossLayer)
-        m_pBossLayer = m_pGameInst->FindLayer(iLevelID, m_strBossLayer);
+    if (nullptr == bossLayer)
+        bossLayer = gameInstance->FindLayer(iLevelID, bossLayerName);
 }
 
-void CMonsterManager::UpdateMonsterLayers()
+void MonsterManager::UpdateMonsterLayers()
 {
     RemoveMonsterFromLayer();
     FindAndSetLayers();
@@ -75,7 +75,7 @@ void CMonsterManager::UpdateMonsterLayers()
 
 }
 
-void CMonsterManager::UpdatePlayerBulletLayers()
+void MonsterManager::UpdatePlayerBulletLayers()
 {
    RemoveBulletFromLayer();
    CheckBulletLayerSizes();
@@ -83,7 +83,7 @@ void CMonsterManager::UpdatePlayerBulletLayers()
    FindDeadBullet();
 }
 
-void CMonsterManager::UpdateMonsterHPUI()
+void MonsterManager::UpdateMonsterHPUI()
 {
     RemoveUIFromLayer();
     CheckUILayerSizes();
@@ -91,58 +91,58 @@ void CMonsterManager::UpdateMonsterHPUI()
     FindDeadMonsters();
 }
 
-void CMonsterManager::CheckLayerSizes()
+void MonsterManager::CheckLayerSizes()
 {
     for (_int i = 0; i < iLoop; ++i)
     {
-        if (nullptr != m_pMonsterLayers[i])
+        if (nullptr != monsterLayers[i])
         {
-            if (0 == m_pMonsterLayers[i]->GetGameObjectList().size())
-                m_pMonsterLayers[i] = nullptr;
+            if (0 == monsterLayers[i]->GetGameObjectList().size())
+                monsterLayers[i] = nullptr;
         }
     }
 
-    if (nullptr != m_pBossLayer)
-        if (0 == m_pBossLayer->GetGameObjectList().size())
-            m_pBossLayer = nullptr;
+    if (nullptr != bossLayer)
+        if (0 == bossLayer->GetGameObjectList().size())
+            bossLayer = nullptr;
 }
 
 // UIMiniMapBG
-void CMonsterManager::FindDeadMonster()
+void MonsterManager::FindDeadMonster()
 {
     static vector<_vector> vWorldPoses{};
 
     for (_int i = 0; i < iLoop; ++i)
     {
-        if (nullptr != m_pMonsterLayers[i])
+        if (nullptr != monsterLayers[i])
         {
-            auto Objs = m_pMonsterLayers[i]->GetGameObjectList();
+            auto Objs = monsterLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                CMonsterBase* pMonster = static_cast<CMonsterBase*>(pObj);
+                MonsterBase* pMonster = static_cast<MonsterBase*>(pObj);
                 if (nullptr != pMonster && pMonster->IsDead())
                 {
                     pMonster->SetRemoveFromLayerNextTick();
                     
                     HIT_RESULT Hit = {};
                     Hit.vHitPos = {};
-                    _vector vPos = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+                    _vector vPos = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
                     XMStoreFloat3(&Hit.vHitPos, vPos);
-                    CParticleManager::GetInstance()->ActiveParticle(CParticleManager::MONSTER_DEAD, Hit);
+                    ParticleManager::GetInstance()->ActiveParticle(ParticleManager::MONSTER_DEAD, Hit);
 
 
-                    if (m_bDeadSoundOnce)
+                    if (deadSoundOnce)
                     {
-                        m_bDeadSoundOnce = false;
+                        deadSoundOnce = false;
                     }
                 }
 
                 // 안 죽은 경우 (pMonster nullptr이 아니고 && 죽지 않았고 && 다음틱에 사라질 예정이 아닌 경우
                 if (nullptr != pMonster && !pMonster->IsDead() && !pMonster->GetRemoveFromLayerNextTick())
                 {
-                    _int iCurLevel = m_pGameInst->GetCurrentLevelIndex();
-                    CTransform* pPlayerTransformCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
-                    CTransform* pMonsterTransformCom = static_cast<CTransform*>(pMonster->GetComponent(TEXT("Com_Transform")));
+                    _int iCurLevel = gameInstance->GetCurrentLevelIndex();
+                    Transform* pPlayerTransformCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+                    Transform* pMonsterTransformCom = static_cast<Transform*>(pMonster->GetComponent(TEXT("Com_Transform")));
 
                     if (pPlayerTransformCom && pMonsterTransformCom)
                     {
@@ -158,8 +158,8 @@ void CMonsterManager::FindDeadMonster()
                         const static _float fMiniMapMaxPosY = fMiniMapCenterPosY + 80.f;   // MiniMap 최대 Y 위치
 
                         // --- 플레이어와 몬스터의 월드 좌표 가져오기 ---
-                        _vector vPlayerPos = pPlayerTransformCom->GetTransformState(CTransform::STATE_POS);
-                        _vector vMonsterPos = pMonsterTransformCom->GetTransformState(CTransform::STATE_POS);
+                        _vector vPlayerPos = pPlayerTransformCom->GetTransformState(Transform::STATE_POS);
+                        _vector vMonsterPos = pMonsterTransformCom->GetTransformState(Transform::STATE_POS);
 
                         // --- 플레이어와 몬스터 간 거리 계산 ---
                         // 월드에서 몬스터와 플레이어의 상대 거리 (fDistX, fDistZ)
@@ -173,13 +173,13 @@ void CMonsterManager::FindDeadMonster()
                         // 미니맵 크기 (250x250) 중 절반을 기준으로 비율을 조정하여 위치를 변환한다.
                         // (fDistX / fWorldRange) : 몬스터가 플레이어 기준으로 얼마나 떨어져 있는지를 비율(정규화 된 값)으로 변환. fWorldRange 안에서는 -1.0 ~ 1.0 사이의 값이 나오게 됩니다.
                         // (m_fMiniMapSize * 0.5f) : 미니맵의 크기를 반으로 나눈 값(125)를 곱하여 미니맵에서의 상대적 좌표를 구합니다.
-                        _float fInMiniMapPosX = fMiniMapCenterPosX + (fDistX / fWorldRange) * (m_fMiniMapSize * 0.5f);
+                        _float fInMiniMapPosX = fMiniMapCenterPosX + (fDistX / fWorldRange) * (miniMapSize * 0.5f);
 
                         // (fDistZ / fWorldRange) : Z축 거리도 X축과 같은 방식으로 정규화 합니다.
                         // (m_fMiniMapSize * 0.5f) : 마찬가지로 미니맵에서의 상대적인 거리 값을 구하기 위해 곱합니다.
                         // (fMiniMapCenterPosY - ) : Y축은 -를 붙여서 반전합니다. DX11 월드 좌표계에서는 Z축이 앞뒤 방향을 담당하는데 +Z는 앞으로 가는 방향 -Z는 뒤로가는 방향입니다.
                         // - 하지만 미니맵에서는 +Y 방향이 위쪽이 되어야 하므로, -fMiniMapCenterPosY - ... 로 Y축을 반전시켜줍니다.
-                        _float fInMiniMapPosY = fMiniMapCenterPosY - (fDistZ / fWorldRange) * (m_fMiniMapSize * 0.5f);  // Y축은 반전(-) 시켜야 미니맵과 월드의 방향이 일치
+                        _float fInMiniMapPosY = fMiniMapCenterPosY - (fDistZ / fWorldRange) * (miniMapSize * 0.5f);  // Y축은 반전(-) 시켜야 미니맵과 월드의 방향이 일치
                        
                         // 플레이어 (0, 0, 0), 몬스터 (10, 0, -15)인 경우
                         // 
@@ -200,7 +200,7 @@ void CMonsterManager::FindDeadMonster()
                             continue;
 
                         // --- 현재 뷰포트(화면 크기) 정보 가져오기 ---
-                        D3D11_VIEWPORT  ViewPortDesc = m_pGameInst->GetViewPortDesc();
+                        D3D11_VIEWPORT  ViewPortDesc = gameInstance->GetViewPortDesc();
 
                         // --- 미니맵 좌표를 화면 좌표계(World Space)로 변환 ---
                         // (뷰포트의 중심을 기준으로 위치를 조정)
@@ -226,7 +226,7 @@ void CMonsterManager::FindDeadMonster()
         }
     }
 
-    CUIPanel* pPanel = m_pGameInst->GetPanelUI("UIMiniMapBG");
+    UIPanel* pPanel = gameInstance->GetPanelUI("UIMiniMapBG");
     if (pPanel)
     {
         pPanel->SetTypeMiniMap();
@@ -234,22 +234,22 @@ void CMonsterManager::FindDeadMonster()
         vWorldPoses.clear();
     }
 
-    if (nullptr != m_pBossLayer)
+    if (nullptr != bossLayer)
     {
-        _int iCurLevel = m_pGameInst->GetCurrentLevelIndex();
+        _int iCurLevel = gameInstance->GetCurrentLevelIndex();
 
-        auto Objs = m_pBossLayer->GetGameObjectList();
+        auto Objs = bossLayer->GetGameObjectList();
         auto pBoss = Objs.back();
 
         _vector vBossPos = {}, vPlayerPos = {};
 
         if (pBoss)
         {
-            vBossPos = static_cast<CTransform*>(pBoss->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+            vBossPos = static_cast<Transform*>(pBoss->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
         }
 
-        CTransform* pCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
-        vPlayerPos = pCom->GetTransformState(CTransform::STATE_POS);
+        Transform* pCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+        vPlayerPos = pCom->GetTransformState(Transform::STATE_POS);
 
         const static _float fSCX = 125.f + 30.f;
         const static _float fSCY = 125.f + 30.f;
@@ -265,8 +265,8 @@ void CMonsterManager::FindDeadMonster()
         // 월드에서 미니맵이 표현할 최대 거리
         _float fWorldRange = 30.f;
 
-        _float fMiniMapX = fSCX + (fDistX / fWorldRange) * (m_fMiniMapSize * 0.5f);
-        _float fMiniMapY = fSCY - (fDistZ / fWorldRange) * (m_fMiniMapSize * 0.5f);
+        _float fMiniMapX = fSCX + (fDistX / fWorldRange) * (miniMapSize * 0.5f);
+        _float fMiniMapY = fSCY - (fDistZ / fWorldRange) * (miniMapSize * 0.5f);
 
         if (fMiniMapX < fMiniMapMinPosX || fMiniMapX > fMaxSX || fMiniMapY < fMinSY || fMiniMapY > fMaxSY)
         {
@@ -275,7 +275,7 @@ void CMonsterManager::FindDeadMonster()
             return;
         }
 
-        D3D11_VIEWPORT  ViewPortDesc = m_pGameInst->GetViewPortDesc();
+        D3D11_VIEWPORT  ViewPortDesc = gameInstance->GetViewPortDesc();
 
         _vector vNewWorldPos = { fMiniMapX - ViewPortDesc.Width * 0.5f, -fMiniMapY + ViewPortDesc.Height * 0.5f, 0.0f, 1.f };
 
@@ -288,19 +288,19 @@ void CMonsterManager::FindDeadMonster()
 
 }
 
-void CMonsterManager::RemoveMonsterFromLayer()
+void MonsterManager::RemoveMonsterFromLayer()
 {
     for (_int i = 0; i < iLoop; ++i)
     {
-        if (nullptr != m_pMonsterLayers[i])
+        if (nullptr != monsterLayers[i])
         {
-            auto Objs = m_pMonsterLayers[i]->GetGameObjectList();
+            auto Objs = monsterLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
                 if (pObj && pObj->GetRemoveFromLayerNextTick())
                 {
-                    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
-                    m_pGameInst->RemoveObject(iLevelID, pObj);
+                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    gameInstance->RemoveObject(iLevelID, pObj);
                 }
             }
         }
@@ -320,44 +320,44 @@ void CMonsterManager::RemoveMonsterFromLayer()
     //}
 }
 
-void CMonsterManager::CheckBulletLayerSizes()
+void MonsterManager::CheckBulletLayerSizes()
 {
     for (_int i = 0; i < 2; ++i)
     {
-        if (nullptr != m_pBulletLayers[i])
+        if (nullptr != bulletLayers[i])
         {
-            if (0 == m_pBulletLayers[i]->GetGameObjectList().size())
-                m_pBulletLayers[i] = nullptr;
+            if (0 == bulletLayers[i]->GetGameObjectList().size())
+                bulletLayers[i] = nullptr;
         }
     }
 }
 
-void CMonsterManager::FindAndSetBulletLayers()
+void MonsterManager::FindAndSetBulletLayers()
 {
-    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
 
     for (_int i = 0; i < 2; ++i)
-        if (nullptr == m_pBulletLayers[i])
-            m_pBulletLayers[i] = m_pGameInst->FindLayer(iLevelID, m_strBulletLayerNames[i]);
+        if (nullptr == bulletLayers[i])
+            bulletLayers[i] = gameInstance->FindLayer(iLevelID, bulletLayerNames[i]);
 }
 
-void CMonsterManager::FindDeadBullet()
+void MonsterManager::FindDeadBullet()
 {
     for (_int i = 0; i < 2; ++i)
     {
-        if (nullptr != m_pBulletLayers[i])
+        if (nullptr != bulletLayers[i])
         {
-            auto Objs = m_pBulletLayers[i]->GetGameObjectList();
+            auto Objs = bulletLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                CPlayerBullet* pBullet = static_cast<CPlayerBullet*>(pObj);
+                PlayerBullet* pBullet = static_cast<PlayerBullet*>(pObj);
                 if (nullptr != pBullet)
                 {
-                    CCollider* pCol = static_cast<CCollider*>(pBullet->GetComponent(TEXT("Com_Collider")));
+                    Collider* pCol = static_cast<Collider*>(pBullet->GetComponent(TEXT("Com_Collider")));
                     if (pCol->IsEndCollision())
                     {
-                        _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
-                        m_pGameInst->RemoveObject(iLevelID, pObj);
+                        _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                        gameInstance->RemoveObject(iLevelID, pObj);
                     }
                 }
             }
@@ -365,47 +365,47 @@ void CMonsterManager::FindDeadBullet()
     }
 }
 
-void CMonsterManager::RemoveBulletFromLayer()
+void MonsterManager::RemoveBulletFromLayer()
 {
     for (_int i = 0; i < 2; ++i)
     {
-        if (nullptr != m_pBulletLayers[i])
+        if (nullptr != bulletLayers[i])
         {
-            auto Objs = m_pBulletLayers[i]->GetGameObjectList();
+            auto Objs = bulletLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
                 if (pObj && pObj->GetRemoveFromLayerNextTick())
                 {
-                    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
-                    m_pGameInst->RemoveObject(iLevelID, pObj);
+                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    gameInstance->RemoveObject(iLevelID, pObj);
                 }
             }
         }
     }
 }
 
-void CMonsterManager::CheckUILayerSizes()
+void MonsterManager::CheckUILayerSizes()
 {
-    for (_int i = 0; i < m_iLayerSize; ++i)
+    for (_int i = 0; i < layerSize; ++i)
     {
-        if (nullptr != m_pUILayers[i])
+        if (nullptr != uiLayers[i])
         {
-            if (0 == m_pUILayers[i]->GetGameObjectList().size())
-                m_pUILayers[i] = nullptr;
+            if (0 == uiLayers[i]->GetGameObjectList().size())
+                uiLayers[i] = nullptr;
         }
     }
 }
 
-void CMonsterManager::FindAndSetUILayers()
+void MonsterManager::FindAndSetUILayers()
 {
-    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
 
-    for (_int i = 0; i < m_iLayerSize; ++i)
+    for (_int i = 0; i < layerSize; ++i)
     {
-        if (nullptr == m_pUILayers[i])
+        if (nullptr == uiLayers[i])
         {
-            m_pUILayers[i] = m_pGameInst->FindLayer(iLevelID, m_strUILayers[i]);
-            if (m_pUILayers[i])
+            uiLayers[i] = gameInstance->FindLayer(iLevelID, uiLayerNames[i]);
+            if (uiLayers[i])
             {
                 _int a = 10;
             }
@@ -413,19 +413,19 @@ void CMonsterManager::FindAndSetUILayers()
     }
 }
 
-void CMonsterManager::FindDeadMonsters()
+void MonsterManager::FindDeadMonsters()
 {
-    for (_int i = 0; i < m_iLayerSize; ++i)
+    for (_int i = 0; i < layerSize; ++i)
     {
-        if (nullptr != m_pUILayers[i])
+        if (nullptr != uiLayers[i])
         {
-            auto Objs = m_pUILayers[i]->GetGameObjectList();
+            auto Objs = uiLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                CUIParent* pUI = static_cast<CUIParent*>(pObj);
+                UIParent* pUI = static_cast<UIParent*>(pObj);
                 if (nullptr != pUI)
                 {
-                    if (CGameObject* pUIOwner = pUI->GetUIOwner())
+                    if (GameObject* pUIOwner = pUI->GetUIOwner())
                     {
                         if (pUIOwner->GetRemoveFromLayerNextTick() && !pUI->GetRemoveFromLayerNextTick())
                         {
@@ -440,23 +440,23 @@ void CMonsterManager::FindDeadMonsters()
     }
 }
 
-void CMonsterManager::RemoveUIFromLayer()
+void MonsterManager::RemoveUIFromLayer()
 {
 
 }
 
-void CMonsterManager::UpdateMiniMapDoor()
+void MonsterManager::UpdateMiniMapDoor()
 {
     static vector<_vector> vWorldPoses{};
 
-    if (m_bActiveUpdate)
+    if (activeUpdate)
     {
-        _uint iLevel = m_pGameInst->GetCurrentLevelIndex();
-        auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevel, TEXT("A"));
+        _uint iLevel = gameInstance->GetCurrentLevelIndex();
+        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, iLevel, TEXT("A"));
         if (pObj)
         {
-            CTransform* pCom = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")));
-            _vector vPlayerWorldPos = pCom->GetTransformState(CTransform::STATE_POS);
+            Transform* pCom = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));
+            _vector vPlayerWorldPos = pCom->GetTransformState(Transform::STATE_POS);
 
 
             if (pCom)
@@ -465,7 +465,7 @@ void CMonsterManager::UpdateMiniMapDoor()
 
                 
                 // Layer Loop
-                auto pLayer = m_pGameInst->FindLayer(iLevel, TEXT("Layer_InterMove"));
+                auto pLayer = gameInstance->FindLayer(iLevel, TEXT("Layer_InterMove"));
                 if (pLayer)
                 {
                     auto pObjs = pLayer->GetGameObjectList();
@@ -476,8 +476,8 @@ void CMonsterManager::UpdateMiniMapDoor()
                         {
                             if (*iter)
                             {
-                                auto pInterMoveCom = static_cast<CTransform*>((*iter)->GetComponent(TEXT("Com_Transform")));
-                                _vector vInterMoveWorldPos = pInterMoveCom->GetTransformState(CTransform::STATE_POS);
+                                auto pInterMoveCom = static_cast<Transform*>((*iter)->GetComponent(TEXT("Com_Transform")));
+                                _vector vInterMoveWorldPos = pInterMoveCom->GetTransformState(Transform::STATE_POS);
                                 
                                 _float fDist = XMVectorGetX(XMVector3Length(vPlayerWorldPos - vInterMoveWorldPos));
                                 if (fDist < fMax)
@@ -491,14 +491,14 @@ void CMonsterManager::UpdateMiniMapDoor()
 
                     
                     {
-                        CUIPanel* pPanel = m_pGameInst->GetPanelUI("UIMiniMapBG");
+                        UIPanel* pPanel = gameInstance->GetPanelUI("UIMiniMapBG");
                         if (!pPanel)
                         {
                             MSG_BOX("UpdateMiniMapDoor Error");
                         }
 
-                        auto pCom = static_cast<CTransform*>((*BreakIter)->GetComponent(TEXT("Com_Transform")));
-                        _vector vDoorMinWorldPos = pCom->GetTransformState(CTransform::STATE_POS);
+                        auto pCom = static_cast<Transform*>((*BreakIter)->GetComponent(TEXT("Com_Transform")));
+                        _vector vDoorMinWorldPos = pCom->GetTransformState(Transform::STATE_POS);
 
                         const static _float fSCX = 125.f + 30.f;
                         const static _float fSCY = 125.f + 30.f;
@@ -514,15 +514,15 @@ void CMonsterManager::UpdateMiniMapDoor()
                         // 월드에서 미니맵이 표현할 최대 거리
                         _float fWorldRange = 30.f;
 
-                        _float fMiniMapX = fSCX + (fDistX / fWorldRange) * (m_fMiniMapSize * 0.5f);
-                        _float fMiniMapY = fSCY - (fDistZ / fWorldRange) * (m_fMiniMapSize * 0.5f);
+                        _float fMiniMapX = fSCX + (fDistX / fWorldRange) * (miniMapSize * 0.5f);
+                        _float fMiniMapY = fSCY - (fDistZ / fWorldRange) * (miniMapSize * 0.5f);
 
                         if (fMiniMapX < fMiniMapMinPosX || fMiniMapX > fMaxSX || fMiniMapY < fMinSY || fMiniMapY > fMaxSY)
                         {
                             return;
                         }
 
-                        D3D11_VIEWPORT  ViewPortDesc = m_pGameInst->GetViewPortDesc();
+                        D3D11_VIEWPORT  ViewPortDesc = gameInstance->GetViewPortDesc();
                         _vector vNewWorldPos = { fMiniMapX - ViewPortDesc.Width * 0.5f, -fMiniMapY + ViewPortDesc.Height * 0.5f, 0.0f, 1.f };
 
                         vWorldPoses.push_back(vNewWorldPos);
@@ -539,7 +539,7 @@ void CMonsterManager::UpdateMiniMapDoor()
     }
     else
     {
-        CUIPanel* pPanel = m_pGameInst->GetPanelUI("UIMiniMapBG");
+        UIPanel* pPanel = gameInstance->GetPanelUI("UIMiniMapBG");
         if (pPanel)
         {
             if (pPanel)
@@ -548,16 +548,16 @@ void CMonsterManager::UpdateMiniMapDoor()
     }
 }
 
-void CMonsterManager::RemoveAllMonsters()
+void MonsterManager::RemoveAllMonsters()
 {
     for (_int i = 0; i < iLoop; ++i)
     {
-        if (nullptr != m_pMonsterLayers[i])
+        if (nullptr != monsterLayers[i])
         {
-            auto Objs = m_pMonsterLayers[i]->GetGameObjectList();
+            auto Objs = monsterLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                CMonsterBase* pMonster = static_cast<CMonsterBase*>(pObj);
+                MonsterBase* pMonster = static_cast<MonsterBase*>(pObj);
                 if (nullptr != pMonster && !pMonster->IsDead())
                 {
                     if (pMonster->GetObjectTag() == "Boss")
@@ -571,40 +571,40 @@ void CMonsterManager::RemoveAllMonsters()
     }
 }
 
-void CMonsterManager::Clear()
+void MonsterManager::Clear()
 {
     for (_int i = 0; i < 6; ++i)
-        m_pMonsterLayers[i] = nullptr;
+        monsterLayers[i] = nullptr;
 
     for (_int i = 0; i < 2; ++i)
     {
-        if (nullptr != m_pBulletLayers[i])
+        if (nullptr != bulletLayers[i])
         {
-            auto Objs = m_pBulletLayers[i]->GetGameObjectList();
+            auto Objs = bulletLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                CPlayerBullet* pBullet = static_cast<CPlayerBullet*>(pObj);
+                PlayerBullet* pBullet = static_cast<PlayerBullet*>(pObj);
                 if (nullptr != pBullet)
                 {
-                    _uint iLevelID = m_pGameInst->GetCurrentLevelIndex();
-                    m_pGameInst->RemoveObject(iLevelID, pObj);   
+                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    gameInstance->RemoveObject(iLevelID, pObj);   
                 }
             }
 
             Objs.clear();
         }
 
-        m_pBulletLayers[i] = nullptr;
+        bulletLayers[i] = nullptr;
     }
 
     for (_int i = 0; i < 1; ++i)
     {
-        m_pUILayers[i] = nullptr;
+        uiLayers[i] = nullptr;
     }
 
 
 
-    CUIPanel* pPanel = m_pGameInst->GetPanelUI("UIMiniMapBG");
+    UIPanel* pPanel = gameInstance->GetPanelUI("UIMiniMapBG");
     if (pPanel)
     {
         if (pPanel)
@@ -612,37 +612,37 @@ void CMonsterManager::Clear()
     }
 
     {
-        auto pLayer = m_pGameInst->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S1UITrigger"));
+        auto pLayer = gameInstance->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S1UITrigger"));
         if (pLayer)
         {
             auto Objs = pLayer->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                static_cast<CTrigger*>(pObj)->SetNotUse();
+                static_cast<Trigger*>(pObj)->SetNotUse();
             }
         }
     }
 
     {
-        auto pLayer = m_pGameInst->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S2UITrigger"));
+        auto pLayer = gameInstance->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S2UITrigger"));
         if (pLayer)
         {
             auto Objs = pLayer->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                static_cast<CTrigger*>(pObj)->SetNotUse();
+                static_cast<Trigger*>(pObj)->SetNotUse();
             }
         }
     }
 
     {
-        auto pLayer = m_pGameInst->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S3UITrigger"));
+        auto pLayer = gameInstance->FindLayer(LEVEL_GAMEPLAY, TEXT("Layer_S3UITrigger"));
         if (pLayer)
         {
             auto Objs = pLayer->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                static_cast<CTrigger*>(pObj)->SetNotUse();
+                static_cast<Trigger*>(pObj)->SetNotUse();
             }
         }
     }
@@ -652,7 +652,7 @@ void CMonsterManager::Clear()
     // m_pUILayers
 }
 
-void CMonsterManager::Free()
+void MonsterManager::Free()
 {
     __super::Free();
 }

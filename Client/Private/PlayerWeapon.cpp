@@ -11,36 +11,36 @@
 
 #include "EffectManager.h"
 
-CPlayerWeapon::CPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+PlayerWeapon::PlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CStateObjectWeapon(pDevice, pContext)
+    StateObjectWeapon(pDevice, pContext)
 {
 
 }
 
-CPlayerWeapon::CPlayerWeapon(const CPlayerWeapon& Prototype)
+PlayerWeapon::PlayerWeapon(const PlayerWeapon& Prototype)
     :
-    CStateObjectWeapon(Prototype)
+    StateObjectWeapon(Prototype)
 {
 
 }
 
-HRESULT CPlayerWeapon::InitializePrototype()
+HRESULT PlayerWeapon::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CPlayerWeapon::Initialize(void* pArg)
+HRESULT PlayerWeapon::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         PLAYER_WEAPON_DESC* pDesc = static_cast<PLAYER_WEAPON_DESC*>(pArg);
 
         for (_uint i = 0; i < pDesc->iNumModels; ++i)
-            m_pSocketMatrices.push_back((*pDesc->pSocketMatrices)[i]);
+            socketMatrices.push_back((*pDesc->pSocketMatrices)[i]);
 
-        m_pPlayer = dynamic_cast<CPlayer*>(pDesc->pOwner);
-        if (nullptr == m_pPlayer)
+        player = dynamic_cast<Player*>(pDesc->pOwner);
+        if (nullptr == player)
             return E_FAIL;
     }
 
@@ -51,20 +51,20 @@ HRESULT CPlayerWeapon::Initialize(void* pArg)
         return E_FAIL;
 
     
-    m_pParticlePlayerGunFire = dynamic_cast<CParticlePlayerGunFire*>(m_pGameInst->GetGameObjctInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Particles"), "PlayerGunFire"));
-    if (nullptr == m_pParticlePlayerGunFire)
+    particlePlayerGunFire = dynamic_cast<ParticlePlayerGunFire*>(gameInstance->GetGameObjctInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Particles"), "PlayerGunFire"));
+    if (nullptr == particlePlayerGunFire)
         return E_FAIL;
 
     return S_OK;
 }
 
-void CPlayerWeapon::PriorityUpdate(_float fTimeDelta)
+void PlayerWeapon::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CPlayerWeapon::Update(_float fTimeDelta)
+void PlayerWeapon::Update(_float fTimeDelta)
 {
-    _uint       iCurModelIdx = m_pPlayer->GetCurrentModelIndex();
+    _uint       iCurModelIdx = player->GetCurrentModelIndex();
     _matrix     SocketMatrix = XMMatrixIdentity();
 
     _float      fOffSetX = 0.f;
@@ -73,47 +73,47 @@ void CPlayerWeapon::Update(_float fTimeDelta)
 
     if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1201 == iCurModelIdx)
     {
-        SocketMatrix = XMLoadFloat4x4(m_pSocketMatrices[iCurModelIdx]);
+        SocketMatrix = XMLoadFloat4x4(socketMatrices[iCurModelIdx]);
         fOffSetX = 0.1f;
         fOffSetZ = -0.7f;
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1004 == iCurModelIdx)
     {
-        SocketMatrix = XMLoadFloat4x4(m_pSocketMatrices[iCurModelIdx]);
+        SocketMatrix = XMLoadFloat4x4(socketMatrices[iCurModelIdx]);
         fOffSetZ = -1.f;
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1503 == iCurModelIdx)
     {
-        SocketMatrix = XMLoadFloat4x4(m_pSocketMatrices[iCurModelIdx]);
+        SocketMatrix = XMLoadFloat4x4(socketMatrices[iCurModelIdx]);
         fOffSetZ = -1.f;
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1508 == iCurModelIdx)
     {
-        SocketMatrix = XMLoadFloat4x4(m_pSocketMatrices[iCurModelIdx]);
+        SocketMatrix = XMLoadFloat4x4(socketMatrices[iCurModelIdx]);
         fOffSetZ = -1.f;
     }
 
     for (_int i = 0; i < 3; ++i)
         SocketMatrix.r[i] = XMVector3Normalize(SocketMatrix.r[i]);
 
-    m_pTransformCom->Scaling(0.2f, 0.2f, 0.2f);
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(fOffSetX, fOffSetY, fOffSetZ, 1.f));
-    XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
+    transformCom->Scaling(0.2f, 0.2f, 0.2f);
+    transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(fOffSetX, fOffSetY, fOffSetZ, 1.f));
+    XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
 
-    if (m_bActivate)
+    if (activate)
     {
-        m_bActivate = false;
-        m_pParticlePlayerGunFire->ResetParticles();
-        m_pParticlePlayerGunFire->Activate();
+        activate = false;
+        particlePlayerGunFire->ResetParticles();
+        particlePlayerGunFire->Activate();
     }
 
-    if (m_pParticlePlayerGunFire->IsActivate())
-        m_pParticlePlayerGunFire->UpdateParticleWorldMatrix(XMLoadFloat4x4(&m_WorldMatrix));
+    if (particlePlayerGunFire->IsActivate())
+        particlePlayerGunFire->UpdateParticleWorldMatrix(XMLoadFloat4x4(&worldMatrix));
 
-    m_pColliderCom->Update(XMLoadFloat4x4(&m_WorldMatrix));
+    colliderCom->Update(XMLoadFloat4x4(&worldMatrix));
 }
 
-void CPlayerWeapon::LateUpdate(_float fTimeDelta)
+void PlayerWeapon::LateUpdate(_float fTimeDelta)
 {
     // m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
 
@@ -122,16 +122,16 @@ void CPlayerWeapon::LateUpdate(_float fTimeDelta)
 #endif 
 }
 
-HRESULT CPlayerWeapon::Render()
+HRESULT PlayerWeapon::Render()
 {
 #ifdef _DEBUG
-    m_pColliderCom->Render();
+    colliderCom->Render();
 #endif
 
     return S_OK;
 }
 
-void CPlayerWeapon::ActivateGunMuzzleEffect(_uint iPlayerModelIdx)
+void PlayerWeapon::ActivateGunMuzzleEffect(_uint iPlayerModelIdx)
 {
     // m_pParticlePlayerGunFire->SetGunFireCount(iGunFireCount);
     //m_pParticlePlayerGunFire->ResetParticles();
@@ -141,11 +141,11 @@ void CPlayerWeapon::ActivateGunMuzzleEffect(_uint iPlayerModelIdx)
     _vector vWorldPos = GetSocketWorldMatrix().r[3];
     // _vector vWorldPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
     _vector vLook = {}, vUp = {};
-    if (m_pOwner)
+    if (owner)
     {
-        CTransform* pTC = static_cast<CTransform*>(m_pOwner->GetComponent(TEXT("Com_Transform")));
-        vLook = XMVector3Normalize(pTC->GetTransformState(CTransform::STATE_LOOK));
-        vUp = XMVector3Normalize(pTC->GetTransformState(CTransform::STATE_UP));
+        Transform* pTC = static_cast<Transform*>(owner->GetComponent(TEXT("Com_Transform")));
+        vLook = XMVector3Normalize(pTC->GetTransformState(Transform::STATE_LOOK));
+        vUp = XMVector3Normalize(pTC->GetTransformState(Transform::STATE_UP));
     }
 
     XMStoreFloat3(&Hit.vHitPos, vWorldPos);
@@ -163,31 +163,31 @@ void CPlayerWeapon::ActivateGunMuzzleEffect(_uint iPlayerModelIdx)
     XMStoreFloat3(&Hit.vHitPos, vWorldPos);
 
     if (0 == iPlayerModelIdx)
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER01_MUZZLE, Hit);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER01_MUZZLE, Hit);
     else if (1 == iPlayerModelIdx)
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER02_MUZZLE, Hit);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER02_MUZZLE, Hit);
     else if (2 == iPlayerModelIdx)
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER03_MUZZLE, Hit);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER03_MUZZLE, Hit);
     else if (3 == iPlayerModelIdx)
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER04_MUZZLE, Hit);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER04_MUZZLE, Hit);
 }
 
-void CPlayerWeapon::Fire()
+void PlayerWeapon::Fire()
 {
-    m_Projectiles.clear();
-    m_BulletEffectInfos.clear();
-    m_BulletTrailEffectInfos.clear();
+    projectiles.clear();
+    bulletEffectInfos.clear();
+    bulletTrailEffectInfos.clear();
 
-    _uint       iCurModelIdx = m_pPlayer->GetCurrentModelIndex();
+    _uint       iCurModelIdx = player->GetCurrentModelIndex();
     CreateBullet(iCurModelIdx);
     ActiveEffectAndParticle(iCurModelIdx);
 }
 
-_vector CPlayerWeapon::CalWorldEndPos()
+_vector PlayerWeapon::CalWorldEndPos()
 {
     // 뷰, 투영(원근) 행렬을 얻어온다.
-    _matrix     viewMatrix = m_pGameInst->GetTransformMatrix(CPipeLine::DTS::D3DTS_VIEW);
-    _matrix     projMatrix = m_pGameInst->GetTransformMatrix(CPipeLine::DTS::D3DTS_PROJ);
+    _matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
+    _matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
 
     // 화면 정 가운데의 스크린 좌표를 NDC로 변환 한다.
     _float fNdcX = G_CalNDCX(g_iWinSizeX / 2.f, g_iWinSizeX);
@@ -206,10 +206,10 @@ _vector CPlayerWeapon::CalWorldEndPos()
     return XMVector3TransformCoord(vFarPoint, invVP);
 }
 
-_vector CPlayerWeapon::CalWorldEndPos(_float fSX, _float fSY)
+_vector PlayerWeapon::CalWorldEndPos(_float fSX, _float fSY)
 {
-    _matrix     viewMatrix = m_pGameInst->GetTransformMatrix(CPipeLine::DTS::D3DTS_VIEW);
-    _matrix     projMatrix = m_pGameInst->GetTransformMatrix(CPipeLine::DTS::D3DTS_PROJ);
+    _matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
+    _matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
 
     _float      fNdcX = G_CalNDCX(fSX, g_iWinSizeX); // 스크린 -> NDC 변환
     _float      fNdcY = G_CalNDCY(fSY, g_iWinSizeY);
@@ -222,15 +222,15 @@ _vector CPlayerWeapon::CalWorldEndPos(_float fSX, _float fSY)
     return      XMVector3TransformCoord(vFarPoint, invVP);
 }
 
-void CPlayerWeapon::ActiveEffectAndParticle(_uint iModelIdx)
+void PlayerWeapon::ActiveEffectAndParticle(_uint iModelIdx)
 {
     if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1201 == iModelIdx)
     {
         _vector     vWorldFar = CalWorldEndPos();
-        _vector     vSrcPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+        _vector     vSrcPos = transformCom->GetTransformState(Transform::STATE_POS);
         _vector     vBulletDir = XMVector3Normalize(vWorldFar - vSrcPos);
 
-        for (_int i = 0; i < m_Projectiles.size(); ++i)
+        for (_int i = 0; i < projectiles.size(); ++i)
         {
             /*HIT_RESULT Hit = {};
             XMStoreFloat3(&Hit.vNormal, vBulletDir);
@@ -243,69 +243,69 @@ void CPlayerWeapon::ActiveEffectAndParticle(_uint iModelIdx)
             XMStoreFloat3(&Hit.vHitPos, vecPos);
             CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_TRAIL, Hit, m_Projectiles[i]);*/
 
-            CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER01_TRAIL, HIT_RESULT{}, m_Projectiles[i]);
+            EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER01_TRAIL, HIT_RESULT{}, projectiles[i]);
         }
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1004 == iModelIdx)
     {
-        for (_int i = 0; i < m_Projectiles.size(); ++i)
+        for (_int i = 0; i < projectiles.size(); ++i)
         {
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET, m_BulletEffectInfos[i], m_Projectiles[i]);
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_TRAIL, m_BulletTrailEffectInfos[i], m_Projectiles[i]);
-            CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER02_TRAIL, HIT_RESULT{}, m_Projectiles[i]);
+            EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER02_TRAIL, HIT_RESULT{}, projectiles[i]);
         }
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1503 == iModelIdx)
     {
-        for (_int i = 0; i < m_Projectiles.size(); ++i)
+        for (_int i = 0; i < projectiles.size(); ++i)
         {
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET, m_BulletEffectInfos[i], m_Projectiles[i]);
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_TRAIL, m_BulletTrailEffectInfos[i], m_Projectiles[i]);
 
-            CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER03_TRAIL, HIT_RESULT{}, m_Projectiles[i]);
+            EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER03_TRAIL, HIT_RESULT{}, projectiles[i]);
         }
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1508 == iModelIdx)
     {
-        for (_int i = 0; i < m_Projectiles.size(); ++i)
+        for (_int i = 0; i < projectiles.size(); ++i)
         {
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET, m_BulletEffectInfos[i], m_Projectiles[i]);
             // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_TRAIL, m_BulletTrailEffectInfos[i], m_Projectiles[i]);
 
-            CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PLAYER04_TRAIL, HIT_RESULT{}, m_Projectiles[i]);
+            EffectManager::GetInstance()->ActiveEffect(EffectManager::PLAYER04_TRAIL, HIT_RESULT{}, projectiles[i]);
         }
     }
 }
 
-void CPlayerWeapon::CreateBullet(_uint iModelIdx)
+void PlayerWeapon::CreateBullet(_uint iModelIdx)
 {
     _vector     vWorldFar = CalWorldEndPos();
-    _vector     vSrcPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+    _vector     vSrcPos = transformCom->GetTransformState(Transform::STATE_POS);
     _vector     vBulletDir = XMVector3Normalize(vWorldFar - vSrcPos);
     _float      fCX = (_float)(g_iWinSizeX / 2.f), g_iWinSizeX;
     _float      fCY = (_float)(g_iWinSizeY / 2.f), g_iWinSizeY;
 
-    CProjectile::PROJECTILE_DESC Desc = {};
+    Projectile::PROJECTILE_DESC Desc = {};
     Desc.bUseSpawnPos = true;
 
 
-     _vector vecPos = XMVectorSet(m_WorldMatrix.m[3][0], m_WorldMatrix.m[3][1], m_WorldMatrix.m[3][2], m_WorldMatrix.m[3][3]);
+     _vector vecPos = XMVectorSet(worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2], worldMatrix.m[3][3]);
      // XMStoreFloat3(&Desc.vSpawnPos, vecPos);
 
-    _vector vPlayerLook = XMVector3Normalize(static_cast<CTransform*>(m_pOwner->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_LOOK));
+    _vector vPlayerLook = XMVector3Normalize(static_cast<Transform*>(owner->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_LOOK));
     vecPos -= vPlayerLook * 0.8f;
     XMStoreFloat3(&Desc.vSpawnPos, vecPos);
 
     Desc.strObjectTag = "PlayerBullet";
     XMStoreFloat3(&Desc.vDir, vBulletDir);
     Desc.fRotSpeedPerSec = 0.f;
-    Desc.iLevelIndex = m_iLevelIndex;
+    Desc.iLevelIndex = levelIndex;
 
     _vector vUp = {};
-    if (m_pOwner)
+    if (owner)
     {
-        CTransform* pCom = static_cast<CTransform*>(m_pOwner->GetComponent(TEXT("Com_Transform")));
-        vUp = XMVector3Normalize(pCom->GetTransformState(CTransform::STATE_UP));
+        Transform* pCom = static_cast<Transform*>(owner->GetComponent(TEXT("Com_Transform")));
+        vUp = XMVector3Normalize(pCom->GetTransformState(Transform::STATE_UP));
     }
 
 
@@ -326,8 +326,8 @@ void CPlayerWeapon::CreateBullet(_uint iModelIdx)
 
         for (_int i = 0; i < 4; ++i)
         {
-            _float fRX = m_pGameInst->ComputeRandom(-fOffSet, fOffSet);
-            _float fRY = m_pGameInst->ComputeRandom(-fOffSet, fOffSet);
+            _float fRX = gameInstance->ComputeRandom(-fOffSet, fOffSet);
+            _float fRY = gameInstance->ComputeRandom(-fOffSet, fOffSet);
 
             _float fSX = fCX + fRX;
             _float fSY = fCY + fRY;
@@ -340,15 +340,15 @@ void CPlayerWeapon::CreateBullet(_uint iModelIdx)
 
             // BulletInfo
             HIT_RESULT Hit = {};
-            _vector vecPos = XMVectorSet(m_WorldMatrix.m[3][0], m_WorldMatrix.m[3][1], m_WorldMatrix.m[3][2], 1.f);
+            _vector vecPos = XMVectorSet(worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2], 1.f);
             XMStoreFloat3(&Hit.vHitPos, vecPos);
             XMStoreFloat3(&Hit.vNormal, vTempDir);
-            m_BulletEffectInfos.push_back(Hit);
+            bulletEffectInfos.push_back(Hit);
 
             // BulletTrailInfo
             vecPos = vecPos + vTempDir * 2.f;
             XMStoreFloat3(&Hit.vHitPos, vecPos);
-            m_BulletTrailEffectInfos.push_back(Hit);
+            bulletTrailEffectInfos.push_back(Hit);
         }
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1503 == iModelIdx)
@@ -363,15 +363,15 @@ void CPlayerWeapon::CreateBullet(_uint iModelIdx)
 
         // BulletInfo
         HIT_RESULT Hit = {};
-        _vector vecPos = XMVectorSet(m_WorldMatrix.m[3][0], m_WorldMatrix.m[3][1], m_WorldMatrix.m[3][2], 1.f);
+        _vector vecPos = XMVectorSet(worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2], 1.f);
         XMStoreFloat3(&Hit.vHitPos, vecPos);
         XMStoreFloat3(&Hit.vNormal, vBulletDir);
-        m_BulletEffectInfos.push_back(Hit);
+        bulletEffectInfos.push_back(Hit);
 
         // BulletTrailInfo
         vecPos = vecPos + vBulletDir * 2.f;
         XMStoreFloat3(&Hit.vHitPos, vecPos);
-        m_BulletTrailEffectInfos.push_back(Hit);
+        bulletTrailEffectInfos.push_back(Hit);
     }
     else if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1508 == iModelIdx)
     {
@@ -391,8 +391,8 @@ void CPlayerWeapon::CreateBullet(_uint iModelIdx)
             }
             else
             {
-                fRX = m_pGameInst->ComputeRandom(-15.f, 15.f);
-                fRY = m_pGameInst->ComputeRandom(-15.f, 15.f);
+                fRX = gameInstance->ComputeRandom(-15.f, 15.f);
+                fRY = gameInstance->ComputeRandom(-15.f, 15.f);
             }
 
             vDstPos = CalWorldEndPos(fCX + fRX, fCY + fRY);
@@ -405,60 +405,60 @@ void CPlayerWeapon::CreateBullet(_uint iModelIdx)
 
             // BulletInfo
             HIT_RESULT Hit = {};
-            _vector vecPos = XMVectorSet(m_WorldMatrix.m[3][0], m_WorldMatrix.m[3][1], m_WorldMatrix.m[3][2], 1.f);
+            _vector vecPos = XMVectorSet(worldMatrix.m[3][0], worldMatrix.m[3][1], worldMatrix.m[3][2], 1.f);
             XMStoreFloat3(&Hit.vHitPos, vecPos);
             XMStoreFloat3(&Hit.vNormal, vTempDir);
-            m_BulletEffectInfos.push_back(Hit);
+            bulletEffectInfos.push_back(Hit);
 
             // BulletTrailInfo
             vecPos = vecPos + vTempDir * 2.f;
             XMStoreFloat3(&Hit.vHitPos, vecPos);
-            m_BulletTrailEffectInfos.push_back(Hit);
+            bulletTrailEffectInfos.push_back(Hit);
         }
     }
 }
 
-void CPlayerWeapon::SpawnBullet(CProjectile::PROJECTILE_DESC Desc)
+void PlayerWeapon::SpawnBullet(Projectile::PROJECTILE_DESC Desc)
 {
-    if (E_FAIL == m_pGameInst->SpawnObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBullet"), m_iLevelIndex, TEXT("Layer_PlayerBullet"), &Desc)) 
+    if (E_FAIL == gameInstance->SpawnObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBullet"), levelIndex, TEXT("Layer_PlayerBullet"), &Desc)) 
         return;
 
-    CPlayerBullet* pBullet = static_cast<CPlayerBullet*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("Layer_PlayerBullet")));
+    PlayerBullet* pBullet = static_cast<PlayerBullet*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("Layer_PlayerBullet")));
 
     if (pBullet)
     {
         pBullet->Fire();
-        CCollider* pCol = static_cast<CCollider*>(pBullet->GetComponent(TEXT("Com_Collider")));
+        Collider* pCol = static_cast<Collider*>(pBullet->GetComponent(TEXT("Com_Collider")));
         pCol->SetComOwner(pBullet);
-        m_Projectiles.push_back(pBullet);
+        projectiles.push_back(pBullet);
     }
     else
         MSG_BOX("CPlayerWeapon::SpawnBullet Error!!!");
 }
 
-HRESULT CPlayerWeapon::ReadyComponents()
+HRESULT PlayerWeapon::ReadyComponents()
 {
     /* Com_Collider */
-    CBoundingOBB::BOUND_OBB_DESC		ColliderDesc{};
+    BoundingOBB::BOUND_OBB_DESC		ColliderDesc{};
 
     ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
     ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
     ColliderDesc.vRotation = _float3(XMConvertToRadians(0.f), XMConvertToRadians(0.f), XMConvertToRadians(0.f));
 
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_OBB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_OBB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CPlayerWeapon::BindShaderResources()
+HRESULT PlayerWeapon::BindShaderResources()
 {
     return S_OK;
 }
 
-CPlayerWeapon* CPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+PlayerWeapon* PlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CPlayerWeapon* pInstance = new CPlayerWeapon(pDevice, pContext);
+    PlayerWeapon* pInstance = new PlayerWeapon(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -469,9 +469,9 @@ CPlayerWeapon* CPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-CGameObject* CPlayerWeapon::Clone(void* pArg)
+GameObject* PlayerWeapon::Clone(void* pArg)
 {
-    CPlayerWeapon* pInstance = new CPlayerWeapon(*this);
+    PlayerWeapon* pInstance = new PlayerWeapon(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -482,7 +482,7 @@ CGameObject* CPlayerWeapon::Clone(void* pArg)
     return pInstance;
 }
 
-void CPlayerWeapon::Free()
+void PlayerWeapon::Free()
 {
     __super::Free();
 

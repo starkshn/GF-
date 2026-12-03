@@ -1,10 +1,10 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CBulletHit final : public CEffect
+class BulletHit final : public Effect
 {
 public:
 	typedef struct bullet_hit : public EFFECT_DESC {
@@ -14,9 +14,9 @@ public:
 
 
 private:
-	CBulletHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBulletHit(const CBulletHit& Prototype);
-	virtual ~CBulletHit() = default;
+	BulletHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BulletHit(const BulletHit& Prototype);
+	virtual ~BulletHit() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +27,7 @@ public:
 	virtual HRESULT				Render() override;
 
 private:
-	BULLET_HIT_TYPE				m_eHitType;
+	BULLET_HIT_TYPE				hitType;
 
 private:
 	virtual HRESULT				ReadyComponents() override;
@@ -35,8 +35,8 @@ private:
 
 
 public:
-	static CBulletHit* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static BulletHit* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

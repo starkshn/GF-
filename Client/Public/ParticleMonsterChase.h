@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Particle.h"
 
 BEGIN(Engine)
 
-class CVIBufferParticleRect;
-class CTexture;
-class CShader;
+class VIBufferParticleRect;
+class Texture;
+class Shader;
 
 END
 
 BEGIN(Client)
 
-class CParticleMonsterChase final : public CParticle
+class ParticleMonsterChase final : public Particle
 {
 private:
-	CParticleMonsterChase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CParticleMonsterChase(const CParticleMonsterChase& Prototype);
-	virtual ~CParticleMonsterChase() = default;
+	ParticleMonsterChase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ParticleMonsterChase(const ParticleMonsterChase& Prototype);
+	virtual ~ParticleMonsterChase() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static CParticleMonsterChase* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static ParticleMonsterChase* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void					Free() override;
 };
 

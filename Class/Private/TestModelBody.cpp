@@ -3,28 +3,28 @@
 #include "TestModel.h"
 #include "Model.h"
 
-CTestModelBody::CTestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestModelBody::TestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CPartObject(pDevice, pContext)
+    PartObject(pDevice, pContext)
 {
 }
 
-CTestModelBody::CTestModelBody(const CTestModelBody& Prototype)
+TestModelBody::TestModelBody(const TestModelBody& Prototype)
     :
-    CPartObject(Prototype)
+    PartObject(Prototype)
 {
 }
 
-HRESULT CTestModelBody::InitializePrototype()
+HRESULT TestModelBody::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CTestModelBody::Initialize(void* pArg)
+HRESULT TestModelBody::Initialize(void* pArg)
 {
     TESTMODELBODY_DESC* pDesc = static_cast<TESTMODELBODY_DESC*>(pArg);
 
-    m_pState = pDesc->pState;
+    state = pDesc->pState;
 
     if (FAILED(__super::Initialize(pDesc)))
         return E_FAIL;
@@ -32,113 +32,113 @@ HRESULT CTestModelBody::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_pModelCom->SetupAnimation(rand() % 20, CAnimation::LOOP);
+    modelCom->SetupAnimation(rand() % 20, Animation::LOOP);
 
     return S_OK;
 }
 
-void CTestModelBody::PriorityUpdate(_float fTimeDelta)
+void TestModelBody::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CTestModelBody::Update(_float fTimeDelta)
+void TestModelBody::Update(_float fTimeDelta)
 {
-    m_pModelCom->PlayAnimation(fTimeDelta);
+    modelCom->PlayAnimation(fTimeDelta);
 
     // 현재 CTestPlayerBody의 월드 행렬은 나의 월드 변환행렬(다른 말로 로컬 변환행렬) 곱하기 부모의 월드 변환행렬이 된다.
-    XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * XMLoadFloat4x4(m_pParentMatrix));
+    XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * XMLoadFloat4x4(parentMatrix));
 
-    m_pColliderCom->Update(XMLoadFloat4x4(&m_WorldMatrix));
+    colliderCom->Update(XMLoadFloat4x4(&worldMatrix));
 }
 
-void CTestModelBody::LateUpdate(_float fTimeDelta)
+void TestModelBody::LateUpdate(_float fTimeDelta)
 {
-    if (*m_pState & CTestModel::STATE_IDLE)
-        m_pModelCom->SetupAnimation(3, CAnimation::LOOP);
-    else if (*m_pState & CTestModel::STATE_WALK)
-        m_pModelCom->SetupAnimation(4, CAnimation::LOOP);
+    if (*state & TestModel::STATE_IDLE)
+        modelCom->SetupAnimation(3, Animation::LOOP);
+    else if (*state & TestModel::STATE_WALK)
+        modelCom->SetupAnimation(4, Animation::LOOP);
 
-    CCollider* pOtherCollider = static_cast<CCollider*>(m_pGameInst->GetComponent(LEVEL_TOOL, TEXT("Layer_Tool_Player"), TEXT("Com_Collider")));
-    m_pColliderCom->Intersect(pOtherCollider);
+    Collider* pOtherCollider = static_cast<Collider*>(gameInstance->GetComponent(LEVEL_TOOL, TEXT("Layer_Tool_Player"), TEXT("Com_Collider")));
+    colliderCom->Intersect(pOtherCollider);
 
-    _vector vPos = XMLoadFloat4x4(&m_WorldMatrix).r[3];
+    _vector vPos = XMLoadFloat4x4(&worldMatrix).r[3];
 
     // m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
 
-    if (true == m_pGameInst->IsInFrustumWorldSpace(vPos))
+    if (true == gameInstance->IsInFrustumWorldSpace(vPos))
     {
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
 #ifdef _DEBUG
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 #endif
 
     }
 }
 
-HRESULT CTestModelBody::Render()
+HRESULT TestModelBody::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
-    _uint   iNumMeshes = m_pModelCom->GetNumMeshes();
+    _uint   iNumMeshes = modelCom->GetNumMeshes();
 
     for (_uint i = 0; i < iNumMeshes; ++i)
     {
-        if (FAILED(m_pModelCom->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE))) return E_FAIL;
-        if (FAILED(m_pModelCom->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i))) return E_FAIL;
+        if (FAILED(modelCom->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE))) return E_FAIL;
+        if (FAILED(modelCom->BindBoneMatrices(shaderCom, "g_BoneMatrices", i))) return E_FAIL;
 
-        m_pShaderCom->Begin(0);
-        m_pModelCom->Render(i);
+        shaderCom->Begin(0);
+        modelCom->Render(i);
     }
 
 
-    m_pColliderCom->Render();
+    colliderCom->Render();
 
     return S_OK;
 }
 
-HRESULT CTestModelBody::ReadyComponents()
+HRESULT TestModelBody::ReadyComponents()
 {
     /* Com_Shader */
     if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxAnimMesh"),
-        TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_Model */
     if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Model_Fiona"),
-        TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+        TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
         return E_FAIL;
 
     /* Com_Collider */
-    CBoundingSphere::BOUND_SPHERE_DESC		ColliderDesc = {};
+    SphereBounds::BOUND_SPHERE_DESC		ColliderDesc = {};
     ColliderDesc.fRadius = 0.7f;
     ColliderDesc.vCenter = _float3(0.f, ColliderDesc.fRadius, 0.f);
 
     if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_Sphere"),
-        TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CTestModelBody::BindShaderResources()
+HRESULT TestModelBody::BindShaderResources()
 {
-    if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix))) return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
 
     return S_OK;
 }
 
-CTestModelBody* CTestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestModelBody* TestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CTestModelBody* pInstance = new CTestModelBody(pDevice, pContext);
+    TestModelBody* pInstance = new TestModelBody(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -149,9 +149,9 @@ CTestModelBody* CTestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContex
     return pInstance;
 }
 
-CGameObject* CTestModelBody::Clone(void* pArg)
+GameObject* TestModelBody::Clone(void* pArg)
 {
-    CTestModelBody* pInstance = new CTestModelBody(*this);
+    TestModelBody* pInstance = new TestModelBody(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -162,10 +162,10 @@ CGameObject* CTestModelBody::Clone(void* pArg)
     return pInstance;
 }
 
-void CTestModelBody::Free()
+void TestModelBody::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pModelCom);
+    SafeRelease(shaderCom);
+    SafeRelease(modelCom);
 }

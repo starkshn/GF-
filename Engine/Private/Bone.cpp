@@ -1,66 +1,66 @@
 #include "Bone.h"
 
-CBone::CBone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext)
+Bone::Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext)
 {
 	SafeAddRef(pDevivce);
 	SafeAddRef(pContext);
 }
 
-CBone::CBone()
+Bone::Bone()
 {
 	
 }
 
-HRESULT CBone::Initialize(const aiNode* pAINode, _int iParentBoneIndex)
+HRESULT Bone::Initialize(const aiNode* pAINode, _int iParentBoneIndex)
 {
 	// 현재 본의 이름을 저장해둔다.
-	strcpy_s(m_szBoneName, pAINode->mName.data);
+	strcpy_s(boneName, pAINode->mName.data);
 
 	// 각 본들의 초기 행렬들을 구성해준다.
-	memcpy(&m_TransformaionMatrix, &pAINode->mTransformation, sizeof(_float4x4));
+	memcpy(&transformaionMatrix, &pAINode->mTransformation, sizeof(_float4x4));
 
 	// Assimp에서 초기 행렬은 col-major롤 들어가있으니 이를 전치시켜서 다시 m_TransformaionMatrix(로컬 변환 행렬)을 구성한다.
-	XMStoreFloat4x4(&m_TransformaionMatrix, XMMatrixTranspose(XMLoadFloat4x4(&m_TransformaionMatrix)));
-	XMStoreFloat4x4(&m_CombineTransfomationMatrix, XMMatrixIdentity());
+	XMStoreFloat4x4(&transformaionMatrix, XMMatrixTranspose(XMLoadFloat4x4(&transformaionMatrix)));
+	XMStoreFloat4x4(&combineTransfomationMatrix, XMMatrixIdentity());
 
-	m_iParentBoneIndex = iParentBoneIndex;
+	parentBoneIndex = iParentBoneIndex;
 
 	return S_OK;
 }
 
 // .dat로 부터 데이터 읽는경우 초기화 함수
-HRESULT CBone::Initialize(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
+HRESULT Bone::Initialize(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
 {
-	strcpy_s(m_szBoneName, szBoneName);
+	strcpy_s(boneName, szBoneName);
 
-	XMStoreFloat4x4(&m_TransformaionMatrix, TransformMatrix);			// 저장된 행렬을 바로 저장
-	XMStoreFloat4x4(&m_CombineTransfomationMatrix, CombinedMatrix);		// 아마 항등임
-	m_iParentBoneIndex = iParentIndex;
+	XMStoreFloat4x4(&transformaionMatrix, TransformMatrix);			// 저장된 행렬을 바로 저장
+	XMStoreFloat4x4(&combineTransfomationMatrix, CombinedMatrix);		// 아마 항등임
+	parentBoneIndex = iParentIndex;
 	return S_OK;	
 }
 
-void CBone::UpdateCombinedTransformationMatrix(const vector<CBone*>& Bones, _fmatrix PreTransformMatrix)
+void Bone::UpdateCombinedTransformationMatrix(const vector<Bone*>& Bones, _fmatrix PreTransformMatrix)
 {
-	if (-1 == m_iParentBoneIndex)
+	if (-1 == parentBoneIndex)
 	{
-		XMStoreFloat4x4(&m_CombineTransfomationMatrix, XMLoadFloat4x4(&m_TransformaionMatrix) * PreTransformMatrix);
+		XMStoreFloat4x4(&combineTransfomationMatrix, XMLoadFloat4x4(&transformaionMatrix) * PreTransformMatrix);
 		return;
 	}
 
-	XMStoreFloat4x4(&m_CombineTransfomationMatrix, XMLoadFloat4x4(&m_TransformaionMatrix) * XMLoadFloat4x4(&Bones[m_iParentBoneIndex]->m_CombineTransfomationMatrix));
+	XMStoreFloat4x4(&combineTransfomationMatrix, XMLoadFloat4x4(&transformaionMatrix) * XMLoadFloat4x4(&Bones[parentBoneIndex]->combineTransfomationMatrix));
 }
 
-void CBone::SetTransformMatrixRightVector(_fvector vRight)
+void Bone::SetTransformMatrixRightVector(_fvector vRight)
 {
 	_float4 vRightVector;
 	XMStoreFloat4(&vRightVector, vRight);
-	memcpy(&m_TransformaionMatrix._11, &vRightVector, sizeof(_float4));
+	memcpy(&transformaionMatrix._11, &vRightVector, sizeof(_float4));
 }
 
 
-CBone* CBone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex)
+Bone* Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex)
 {
-	CBone* pInstance = new CBone(pDevivce, pContext);
+	Bone* pInstance = new Bone(pDevivce, pContext);
 
 	if (FAILED(pInstance->Initialize(pAINode, iParentBoneIndex)))
 	{
@@ -71,9 +71,9 @@ CBone* CBone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, cons
 }
 
 
-CBone* CBone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
+Bone* Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
 {
-	CBone* pInstance = new CBone();
+	Bone* pInstance = new Bone();
 
 	if (FAILED(pInstance->Initialize(szBoneName, iParentIndex, TransformMatrix, CombinedMatrix)))
 	{
@@ -84,12 +84,12 @@ CBone* CBone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix Transf
 }
 
 
-CBone* CBone::Clone()
+Bone* Bone::Clone()
 {
-	return new CBone(*this);
+	return new Bone(*this);
 }
 
-void CBone::Free()
+void Bone::Free()
 {
 	__super::Free();
 }

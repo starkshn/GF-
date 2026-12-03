@@ -2,24 +2,24 @@
 #include "EffectProjectileMonsterHit.h"
 #include "GameInstance.h"
 
-CEffectProjectileMonsterHit::CEffectProjectileMonsterHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectProjectileMonsterHit::EffectProjectileMonsterHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectProjectileMonsterHit::CEffectProjectileMonsterHit(const CEffectProjectileMonsterHit& Prototype)
+EffectProjectileMonsterHit::EffectProjectileMonsterHit(const EffectProjectileMonsterHit& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectProjectileMonsterHit::InitializePrototype()
+HRESULT EffectProjectileMonsterHit::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectProjectileMonsterHit::Initialize(void* pArg)
+HRESULT EffectProjectileMonsterHit::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -27,97 +27,97 @@ HRESULT CEffectProjectileMonsterHit::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_pTransformCom->Scaling(2.f, 2.f, 1.f);
+    transformCom->Scaling(2.f, 2.f, 1.f);
 
     return S_OK;
 }
 
-void CEffectProjectileMonsterHit::PriorityUpdate(_float fTimeDelta)
+void EffectProjectileMonsterHit::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectProjectileMonsterHit::Update(_float fTimeDelta)
+void EffectProjectileMonsterHit::Update(_float fTimeDelta)
 {
     if (IsActive())
         __super::Update(fTimeDelta);
 }
 
-void CEffectProjectileMonsterHit::LateUpdate(_float fTimeDelta)
+void EffectProjectileMonsterHit::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectProjectileMonsterHit::Render()
+HRESULT EffectProjectileMonsterHit::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(4);
+        shaderCom->ApplyPass(SpriteEffectsPass::ImpactFlipbook);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectProjectileMonsterHit::ReadyComponents()
+HRESULT EffectProjectileMonsterHit::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectProjectileMonsterHit::BindShaderResources()
+HRESULT EffectProjectileMonsterHit::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectProjectileMonsterHit* CEffectProjectileMonsterHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectProjectileMonsterHit* EffectProjectileMonsterHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectProjectileMonsterHit* pInstance = new CEffectProjectileMonsterHit(pDevice, pContext);
+    EffectProjectileMonsterHit* pInstance = new EffectProjectileMonsterHit(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -128,9 +128,9 @@ CEffectProjectileMonsterHit* CEffectProjectileMonsterHit::Create(ID3D11Device* p
     return pInstance;
 }
 
-CGameObject* CEffectProjectileMonsterHit::Clone(void* pArg)
+GameObject* EffectProjectileMonsterHit::Clone(void* pArg)
 {
-    CEffectProjectileMonsterHit* pInstance = new CEffectProjectileMonsterHit(*this);
+    EffectProjectileMonsterHit* pInstance = new EffectProjectileMonsterHit(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -141,7 +141,7 @@ CGameObject* CEffectProjectileMonsterHit::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectProjectileMonsterHit::Free()
+void EffectProjectileMonsterHit::Free()
 {
     __super::Free();
 }

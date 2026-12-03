@@ -129,7 +129,7 @@
     <ClInclude Include="framework.h">
       <Filter>98.Default</Filter>
     </ClInclude>
-    <ClInclude Include="Map_Tool.h">
+    <ClInclude Include="MapTool.h">
       <Filter>98.Default</Filter>
     </ClInclude>
     <ClInclude Include="Resource.h">
@@ -165,25 +165,25 @@
     <ClInclude Include="..\Public\MainApp.h">
       <Filter>00.MainApp</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Loading.h">
+    <ClInclude Include="..\Public\LevelLoading.h">
       <Filter>01.Levels\Loading</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Loader.h">
       <Filter>01.Levels\Loading\Loader</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Tool.h">
+    <ClInclude Include="..\Public\LevelTool.h">
       <Filter>01.Levels\Map_Tool</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\TempWater.h">
       <Filter>02.Objects\Temp_Water</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Defines.h">
+    <ClInclude Include="..\Public\ToolDefines.h">
       <Filter>99.Map_Tool_Defines</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Terrain.h">
+    <ClInclude Include="..\Public\ToolTerrain.h">
       <Filter>02.Objects\Terrain</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Main_Camera.h">
+    <ClInclude Include="..\Public\ToolMainCamera.h">
       <Filter>02.Objects\Camera</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\TempCube.h">
@@ -192,13 +192,13 @@
     <ClInclude Include="..\Public\TestModel.h">
       <Filter>02.Objects\TestModel</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Default_Monster_01.h">
+    <ClInclude Include="..\Public\ToolDefaultMonster01.h">
       <Filter>02.Objects\Tool_Default_Monster_01</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Stage_01.h">
+    <ClInclude Include="..\Public\ToolStage01.h">
       <Filter>02.Objects\Stages\Stage_01</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Boss_Stage.h">
+    <ClInclude Include="..\Public\ToolBossStage.h">
       <Filter>02.Objects\Stages\Boss_Stage</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\ColCube.h">
@@ -213,7 +213,7 @@
     <ClInclude Include="..\Public\AsTypes.h">
       <Filter>101.Converter</Filter>
     </ClInclude>
-    <ClInclude Include="..\Private\Tool_Player.h">
+    <ClInclude Include="..\Private\ToolPlayer.h">
       <Filter>02.Objects\Player</Filter>
     </ClInclude>
     <ClInclude Include="..\Private\Monster02.h">
@@ -274,33 +274,33 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Map_Tool.rc">
+    <ResourceCompile Include="MapTool.rc">
       <Filter>98.Default</Filter>
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Map_Tool.cpp">
+    <ClCompile Include="MapTool.cpp">
       <Filter>98.Default</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\MainApp.cpp">
       <Filter>00.MainApp</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Loading.cpp">
+    <ClCompile Include="..\Private\LevelLoading.cpp">
       <Filter>01.Levels\Loading</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Loader.cpp">
       <Filter>01.Levels\Loading\Loader</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Tool.cpp">
+    <ClCompile Include="..\Private\LevelTool.cpp">
       <Filter>01.Levels\Map_Tool</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\TempWater.cpp">
       <Filter>02.Objects\Temp_Water</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Terrain.cpp">
+    <ClCompile Include="..\Private\ToolTerrain.cpp">
       <Filter>02.Objects\Terrain</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Main_Camera.cpp">
+    <ClCompile Include="..\Private\ToolMainCamera.cpp">
       <Filter>02.Objects\Camera</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\TempCube.cpp">
@@ -309,13 +309,13 @@
     <ClCompile Include="..\Private\TestModel.cpp">
       <Filter>02.Objects\TestModel</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Default_Monster_01.cpp">
+    <ClCompile Include="..\Private\ToolDefaultMonster01.cpp">
       <Filter>02.Objects\Tool_Default_Monster_01</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Stage_01.cpp">
+    <ClCompile Include="..\Private\ToolStage01.cpp">
       <Filter>02.Objects\Stages\Stage_01</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Boss_Stage.cpp">
+    <ClCompile Include="..\Private\ToolBossStage.cpp">
       <Filter>02.Objects\Stages\Boss_Stage</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\ColCube.cpp">
@@ -330,7 +330,7 @@
     <ClCompile Include="..\Private\AsTypes.cpp">
       <Filter>101.Converter</Filter>
     </ClCompile>
-    <ClCompile Include="..\Public\Tool_Player.cpp">
+    <ClCompile Include="..\Public\ToolPlayer.cpp">
       <Filter>02.Objects\Player</Filter>
     </ClCompile>
     <ClCompile Include="..\Public\Monster02.cpp">
@@ -383,52 +383,52 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxNorTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\00TexturedSurface.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_TempWater.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\ShaderVtxNorTexTempWater.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\01_Shader_VtxNorTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\01TexturedSurface.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\02_Shader_VtxNorTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\02TexturedSurface.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_Test_VtxMesh.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\00ShaderTestVtxMesh.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxMesh.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\00StaticMesh.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxNorTex_Cube.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\00TexturedCube.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosColor.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\VertexColor.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxAnimMesh.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\00SkinnedMesh.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\Terrain.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain_Brush.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\TerrainBrush.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\02_Shader_VtxNorTex_Terrain_Brush.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\02TerrainBrush.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedQuads.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxCube_SkyBox.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\Skybox.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

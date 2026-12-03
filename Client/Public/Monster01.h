@@ -1,17 +1,17 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBase.h"
 #include "MonsterBody01.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Client)
 
-class CMonster01 final : public CMonsterBase
+class Monster01 final : public MonsterBase
 {
 public:
 
@@ -22,9 +22,9 @@ public:
 	};
 
 private:
-	CMonster01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonster01(const CMonster01& Prototype);
-	virtual ~CMonster01() = default;
+	Monster01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Monster01(const Monster01& Prototype);
+	virtual ~Monster01() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -48,8 +48,8 @@ private:
 
 
 public:
-	static CMonster01*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg) override;
+	static Monster01*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

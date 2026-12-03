@@ -6,24 +6,24 @@
 #include "Texture.h"
 #include "Transform.h"
 
-CUICrossHair::CUICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UICrossHair::UICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIElement(pDevice, pContext)
+    UIElement(pDevice, pContext)
 {
 }
 
-CUICrossHair::CUICrossHair(const CUICrossHair& Prototype)
+UICrossHair::UICrossHair(const UICrossHair& Prototype)
     :
-    CUIElement(Prototype)
+    UIElement(Prototype)
 {
 }
 
-HRESULT CUICrossHair::InitializePrototype()
+HRESULT UICrossHair::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CUICrossHair::Initialize(void* pArg)
+HRESULT UICrossHair::Initialize(void* pArg)
 {
     if (!pArg)
         return E_FAIL;
@@ -37,18 +37,18 @@ HRESULT CUICrossHair::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUICrossHair::PriorityUpdate(_float fTimeDelta)
+void UICrossHair::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUICrossHair::Update(_float fTimeDelta)
+void UICrossHair::Update(_float fTimeDelta)
 {
     static _float fAcc = 0.f;
     static _float fAccTime = 0.f;
     static _bool bOnce = true;
     const static _float fInitScale = 50.f;
 
-    if (m_bStart)
+    if (start)
     {
         fAccTime += fTimeDelta;
 
@@ -70,70 +70,69 @@ void CUICrossHair::Update(_float fTimeDelta)
                 bOnce = true;
                 fAcc = 0.f;
                 fAccTime = 0.f;
-                m_bStart = false;
-                m_pTransformCom->Scaling(fInitScale, fInitScale, fInitScale);
+                start = false;
+                transformCom->Scaling(fInitScale, fInitScale, fInitScale);
             }
         }
 
-        m_pTransformCom->Scaling(fInitScale + fAcc, fInitScale + fAcc, fInitScale + fAcc);
-        cout << fInitScale + fAcc << endl;
+        transformCom->Scaling(fInitScale + fAcc, fInitScale + fAcc, fInitScale + fAcc);
     }
 }
 
-void CUICrossHair::LateUpdate(_float fTimeDelta)
+void UICrossHair::LateUpdate(_float fTimeDelta)
 {
     if (!IsActiveRender())
         return;
 
-    m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+    gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUICrossHair::Render()
+HRESULT UICrossHair::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
-    m_pShaderCom->Begin(0);
-    m_pVIBufferCom->BindBufferDesc();
-    m_pVIBufferCom->Render();
+    shaderCom->ApplyPass(UIPass::Textured);
+    viBufferCom->BindBufferDesc();
+    viBufferCom->Render();
 
     return S_OK;
 }
 
-HRESULT CUICrossHair::BindShaderResources()
+HRESULT UICrossHair::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
-        return E_FAIL;
-
-    return S_OK;
-}
-
-HRESULT CUICrossHair::ReadyComponents(void* pArg)
-{
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
-        return E_FAIL;
-
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
-        return E_FAIL;
-
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_CrossHair"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CUICrossHair* CUICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+HRESULT UICrossHair::ReadyComponents(void* pArg)
 {
-    CUICrossHair* pInst = new CUICrossHair(pDevice, pContext);
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
+        return E_FAIL;
+
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
+        return E_FAIL;
+
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_CrossHair"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
+        return E_FAIL;
+
+    return S_OK;
+}
+
+UICrossHair* UICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+{
+    UICrossHair* pInst = new UICrossHair(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
@@ -144,9 +143,9 @@ CUICrossHair* CUICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
     return pInst;
 }
 
-CUICrossHair* CUICrossHair::Clone(void* pArg)
+UICrossHair* UICrossHair::Clone(void* pArg)
 {
-    CUICrossHair* pInst = new CUICrossHair(*this);
+    UICrossHair* pInst = new UICrossHair(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -157,11 +156,11 @@ CUICrossHair* CUICrossHair::Clone(void* pArg)
     return pInst;
 }
 
-void CUICrossHair::Free()
+void UICrossHair::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pVIBufferCom);
-    SafeRelease(m_pTextureCom);
+    SafeRelease(shaderCom);
+    SafeRelease(viBufferCom);
+    SafeRelease(textureCom);
 }

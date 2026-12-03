@@ -5,47 +5,47 @@
 #include "GameObject.h"
 
 
-CCollider::CCollider(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Collider::Collider(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
 }
 
-CCollider::CCollider(const CCollider& Prototype)
+Collider::Collider(const Collider& Prototype)
     :
-    CComponent(Prototype),
-    m_eType(Prototype.m_eType)
+    Component(Prototype),
+    type(Prototype.type)
 #ifdef _DEBUG
     ,
-    m_pBatch(Prototype.m_pBatch),
-    m_pEffect(Prototype.m_pEffect),
-    m_pInputLayout(Prototype.m_pInputLayout)
+    batch(Prototype.batch),
+    effect(Prototype.effect),
+    inputLayout(Prototype.inputLayout)
 #endif
 {
 #ifdef _DEBUG
-    SafeAddRef(m_pInputLayout);
+    SafeAddRef(inputLayout);
 #endif
 }
 
-HRESULT CCollider::InitializePrototype(COLLIDER_TYPE eType)
+HRESULT Collider::InitializePrototype(COLLIDER_TYPE eType)
 {
-    m_eType = eType;
+    type = eType;
 
 #ifdef _DEBUG
 
     // 박스, 구를 그려내기 위한 객체들을 선언해 놓는다.
-    m_pBatch = new PrimitiveBatch<VertexPositionColor>(m_pContext);     // VB, IB를 대체하는 객체
-    m_pEffect = new BasicEffect(m_pDevice);                             // Shader를 대체하는 객체
+    batch = new PrimitiveBatch<VertexPositionColor>(deviceContext);     // VB, IB를 대체하는 객체
+    effect = new BasicEffect(device);                             // Shader를 대체하는 객체
 
     const void* pShaderByteCode = nullptr;
     size_t      iShaderBytecodeLength = 0;
 
     // !텍스쳐가 우선시 되기 때문에 Color를 우선 하겠다고 GetVertexShaderBytecode를 호출하기 이전에 호출 해야한다.
-    m_pEffect->SetVertexColorEnabled(true);
-    m_pEffect->GetVertexShaderBytecode(&pShaderByteCode, &iShaderBytecodeLength);
+    effect->SetVertexColorEnabled(true);
+    effect->GetVertexShaderBytecode(&pShaderByteCode, &iShaderBytecodeLength);
 
     // 렌더링 파이프 라인을 거쳐서 충돌체도 렌더가 되어야 하기때문에 IA를 만들어준다.
-    if (FAILED(m_pDevice->CreateInputLayout(VertexPositionColor::InputElements, VertexPositionColor::InputElementCount, pShaderByteCode, iShaderBytecodeLength, &m_pInputLayout)))
+    if (FAILED(device->CreateInputLayout(VertexPositionColor::InputElements, VertexPositionColor::InputElementCount, pShaderByteCode, iShaderBytecodeLength, &inputLayout)))
         return E_FAIL;
 
 #endif
@@ -53,24 +53,24 @@ HRESULT CCollider::InitializePrototype(COLLIDER_TYPE eType)
     return S_OK;
 }
 
-HRESULT CCollider::Initialize(void* pArg)
+HRESULT Collider::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
-        CBounding::BOUND_DESC* pDesc = static_cast<CBounding::BOUND_DESC*>(pArg);
+        Bounding::BOUND_DESC* pDesc = static_cast<Bounding::BOUND_DESC*>(pArg);
         
-        switch (m_eType)
+        switch (type)
         {
-        case Engine::CCollider::TYPE_SPHERE:
-            m_pBounding = CBoundingSphere::Create(m_pDevice, m_pContext, pDesc);
+        case Engine::Collider::TYPE_SPHERE:
+            bounding = SphereBounds::Create(device, deviceContext, pDesc);
             break;
-        case Engine::CCollider::TYPE_AABB:
-            m_pBounding = CBoundingAABB::Create(m_pDevice, m_pContext, pDesc);
+        case Engine::Collider::TYPE_AABB:
+            bounding = BoundingAABB::Create(device, deviceContext, pDesc);
             break;
-        case Engine::CCollider::TYPE_OBB:
-            m_pBounding = CBoundingOBB::Create(m_pDevice, m_pContext, pDesc);
+        case Engine::Collider::TYPE_OBB:
+            bounding = BoundingOBB::Create(device, deviceContext, pDesc);
             break;
-        case Engine::CCollider::TYPE_END:
+        case Engine::Collider::TYPE_END:
             break;
         default:
             break;
@@ -80,59 +80,59 @@ HRESULT CCollider::Initialize(void* pArg)
     return S_OK;
 }
 
-void CCollider::Update(_fmatrix WorldMatrix)
+void Collider::Update(_fmatrix WorldMatrix)
 {
-    if (m_pBounding == nullptr)
+    if (bounding == nullptr)
         return;
 
 #ifdef _DEBUG
-    if (nullptr == m_pBounding)
+    if (nullptr == bounding)
         return;
 #endif
 
-    m_pBounding->Update(WorldMatrix);
+    bounding->Update(WorldMatrix);
 }
 
 #ifdef _DEBUG
 
-HRESULT CCollider::Render()
+HRESULT Collider::Render()
 {
     // 241115 기준으로 POINT INSTANCE에서 GS를 사용중이기 때문에 내가 직접만든 쉐이더를 통해서 Font는 렌더하지 않아 GS를 쓰지 않겠다고 명시함
-    m_pContext->GSSetShader(nullptr, nullptr, 0);
+    deviceContext->GSSetShader(nullptr, nullptr, 0);
 
-    m_pEffect->SetWorld(XMMatrixIdentity());
-    m_pEffect->SetView(m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW));
-    m_pEffect->SetProjection(m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_PROJ));
+    effect->SetWorld(XMMatrixIdentity());
+    effect->SetView(gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
+    effect->SetProjection(gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ));
 
-    m_pEffect->Apply(m_pContext);
-    m_pContext->IASetInputLayout(m_pInputLayout);
+    effect->Apply(deviceContext);
+    deviceContext->IASetInputLayout(inputLayout);
 
-    m_pBatch->Begin();
+    batch->Begin();
 
-    m_pBounding->Render(m_pBatch);
+    bounding->Render(batch);
 
-    m_pBatch->End();
+    batch->End();
 
     return S_OK;
 }
 
-HRESULT CCollider::Render(_fvector vColor)
+HRESULT Collider::Render(_fvector vColor)
 {
-    m_pContext->GSSetShader(nullptr, nullptr, 0);
+    deviceContext->GSSetShader(nullptr, nullptr, 0);
 
-    m_pEffect->SetWorld(XMMatrixIdentity());
-    m_pEffect->SetView(m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW));
-    m_pEffect->SetProjection(m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_PROJ));
-    m_pEffect->SetEmissiveColor(vColor);
+    effect->SetWorld(XMMatrixIdentity());
+    effect->SetView(gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
+    effect->SetProjection(gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ));
+    effect->SetEmissiveColor(vColor);
 
-    m_pEffect->Apply(m_pContext);
-    m_pContext->IASetInputLayout(m_pInputLayout);
+    effect->Apply(deviceContext);
+    deviceContext->IASetInputLayout(inputLayout);
 
-    m_pBatch->Begin();
+    batch->Begin();
 
-    m_pBounding->Render(m_pBatch);
+    bounding->Render(batch);
 
-    m_pBatch->End();
+    batch->End();
 
     // m_pEffect->SetEmissiveColor(vColor);
 
@@ -141,44 +141,44 @@ HRESULT CCollider::Render(_fvector vColor)
 
 #endif
 
-_bool CCollider::Intersect(const CCollider* pOtherColiider)
+_bool Collider::Intersect(const Collider* pOtherColiider)
 {
-    return m_pBounding->Intersect(pOtherColiider->m_eType, pOtherColiider->m_pBounding);
+    return bounding->Intersect(pOtherColiider->type, pOtherColiider->bounding);
 }
 
 // Bullet이 해당함수 호출시 pSrc는 상대방(Wall)이 된다. this = CBullet
-_bool CCollider::Intersect(const CCollider* pSrc, HIT_RESULT& HitResult)
+_bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
 {
-    if (m_pBounding->Intersect(pSrc->m_eType, pSrc->m_pBounding, HitResult))
+    if (bounding->Intersect(pSrc->type, pSrc->bounding, HitResult))
     {
-        if (this->m_pOwner && pSrc->m_pOwner)
+        if (this->owner && pSrc->owner)
         {
-            string strSrcObjTag = this->m_pOwner->GetObjectTag();
-            string strOtherObjTag = pSrc->m_pOwner->GetObjectTag();
+            string strSrcObjTag = this->owner->GetObjectTag();
+            string strOtherObjTag = pSrc->owner->GetObjectTag();
 
             if (strSrcObjTag == "WallAABB")
             {
                 // TODO..??
-                HitResult.pOther = (void*)(this->m_pOwner);
+                HitResult.pOther = (void*)(this->owner);
 
                 if (strOtherObjTag == "PlayerBullet")
-                    const_cast<CCollider*>(pSrc)->SetEndCollision();
+                    const_cast<Collider*>(pSrc)->SetEndCollision();
                 return true;
             }
             else if (strSrcObjTag == "Monster")
             {
-                HitResult.pOther = (void*)(this->m_pOwner);
+                HitResult.pOther = (void*)(this->owner);
 
                 if (strOtherObjTag == "PlayerBullet")
-                    const_cast<CCollider*>(pSrc)->SetEndCollision();
+                    const_cast<Collider*>(pSrc)->SetEndCollision();
                 return true;
             }
             else if (strSrcObjTag == "Player")
             {
-                HitResult.pOther = (void*)(this->m_pOwner);
+                HitResult.pOther = (void*)(this->owner);
 
                 if (strOtherObjTag == "MonsterBullet")
-                    const_cast<CCollider*>(pSrc)->SetEndCollision();
+                    const_cast<Collider*>(pSrc)->SetEndCollision();
                 return true;
             }
             else
@@ -188,7 +188,7 @@ _bool CCollider::Intersect(const CCollider* pSrc, HIT_RESULT& HitResult)
         {
             if (!IsEndCollision())
             {
-                HitResult.pOther = (void*)(pSrc->m_pOwner);
+                HitResult.pOther = (void*)(pSrc->owner);
                 SetEndCollision();
             }
             return true;
@@ -197,28 +197,28 @@ _bool CCollider::Intersect(const CCollider* pSrc, HIT_RESULT& HitResult)
     return false;
 }
 
-_bool CCollider::IntersectOnlyProjectile(CCollider* pProjectileColiider, HIT_RESULT& HitResult)
+_bool Collider::IntersectOnlyProjectile(Collider* pProjectileColiider, HIT_RESULT& HitResult)
 {
-    if (m_pBounding->Intersect(pProjectileColiider->m_eType, pProjectileColiider->m_pBounding, HitResult))
+    if (bounding->Intersect(pProjectileColiider->type, pProjectileColiider->bounding, HitResult))
     {
         if (pProjectileColiider->IsEndCollision())
             return false;
 
-        HitResult.pOther = this->m_pOwner;
+        HitResult.pOther = this->owner;
         pProjectileColiider->SetEndCollision();
         return true;
     }
     return false;
 }
 
-_bool CCollider::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+_bool Collider::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
-    return m_pBounding->Intersect(vRayOrigin, vRayDir, fDist, vPickingPos);
+    return bounding->Intersect(vRayOrigin, vRayDir, fDist, vPickingPos);
 }
 
-CCollider* CCollider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType)
+Collider* Collider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType)
 {
-    CCollider* pInstance = new CCollider(pDevice, pContext);
+    Collider* pInstance = new Collider(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(eType)))
     {
@@ -228,9 +228,9 @@ CCollider* CCollider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
     return pInstance;
 }
 
-CComponent* CCollider::Clone(void* pArg)
+Component* Collider::Clone(void* pArg)
 {
-    CCollider* pInstance = new CCollider(*this);
+    Collider* pInstance = new Collider(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -241,21 +241,21 @@ CComponent* CCollider::Clone(void* pArg)
     return pInstance;
 }
 
-void CCollider::Free()
+void Collider::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pBounding);
+    SafeRelease(bounding);
 
-    if (false == m_bIsCloned)
+    if (false == isCloned)
     {
 #ifdef _DEBUG
-        SafeDelete(m_pBatch);
-        SafeDelete(m_pEffect);
+        SafeDelete(batch);
+        SafeDelete(effect);
 #endif
     }
 
 #ifdef _DEBUG
-    SafeRelease(m_pInputLayout);
+    SafeRelease(inputLayout);
 #endif
 }

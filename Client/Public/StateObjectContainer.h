@@ -1,18 +1,18 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "ContainerObject.h"
 #include "StateObjectBody.h"
 
 BEGIN(Engine)
 
-class CCollider;
-class CNavigation;
+class Collider;
+class Navigation;
 
 END
 
 BEGIN(Client)
 
-class CStateObjectContainer : public CContainerObject
+class StateObjectContainer : public ContainerObject
 {
 public:
 	enum PARTOBJECT { PART_BODY, PART_WEAPON, PART_EFFECT, PART_EFFECT2, PART_END };
@@ -32,9 +32,9 @@ public:
 	enum NAVMESH_IDX  { S1, S2, S3, S_BOSS, S_END};
 
 protected:
-	CStateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CStateObjectContainer(const CStateObjectContainer& Prototype);
-	virtual ~CStateObjectContainer() = default;
+	StateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	StateObjectContainer(const StateObjectContainer& Prototype);
+	virtual ~StateObjectContainer() = default;
 
 
 public:
@@ -46,42 +46,42 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	void					RememberPrevState() { m_iPrevState = m_iState; }
-	void					SetForceState(_uint iState) { m_iState &= OBJECT_STATE::STATE_RESET; m_iState = iState; }
-	void					SetForcePrevState(_uint iState) { m_iPrevState &= OBJECT_STATE::STATE_RESET; m_iPrevState = iState; }
-	void					AddState(_uint iState) { if (!(m_iState & iState)) m_iState |= iState; }
-	void					SubState(_uint iState) { if (m_iState & iState) m_iState &= ~iState; }
+	void					RememberPrevState() { prevState = state; }
+	void					SetForceState(_uint iState) { state &= OBJECT_STATE::STATE_RESET; state = iState; }
+	void					SetForcePrevState(_uint iState) { prevState &= OBJECT_STATE::STATE_RESET; prevState = iState; }
+	void					AddState(_uint iState) { if (!(state & iState)) state |= iState; }
+	void					SubState(_uint iState) { if (state & iState) state &= ~iState; }
 
 public:
-	CModel*					GetModelByModelName(string strName);
-	const _uint				GetState() { return m_iState; }
+	Model*					GetModelByModelName(string strName);
+	const _uint				GetState() { return state; }
 	const OBJECT_STATE		GetState(_uint iState);
 
 public:
 	void					SetNavMeshIdx(_int iIdx);
-	_int					GetNavMeshIdx() { return m_iNavMeshIdx; }
+	_int					GetNavMeshIdx() { return navMeshIdx; }
 
 public:
 	virtual void			CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBulletDir, PROJECTILE_TYPE eType) {};
 	virtual	void			CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal) override;
 
 public:
-	void					SetHP(_int iHP) { m_iHP = iHP; }
+	void					SetHP(_int iHP) { hp = iHP; }
 	virtual void			SetDamage(_int iDamage);
 
 protected:
-	CCollider*				m_pColliderCom = nullptr;
-	CNavigation*			m_pNavigationComs[NAVMESH_IDX::S_END] = { nullptr, nullptr, nullptr, nullptr };
+	Collider*				colliderCom = nullptr;
+	Navigation*			navigationComs[NAVMESH_IDX::S_END] = { nullptr, nullptr, nullptr, nullptr };
 
 protected:
-	_uint					m_iState = STATE_IDLE;
-	_uint					m_iPrevState = STATE_IDLE;
+	_uint					state = STATE_IDLE;
+	_uint					prevState = STATE_IDLE;
 
 protected:
-	_int					m_iNavMeshIdx = 0;
+	_int					navMeshIdx = 0;
 
-	_int					m_iHP = 1000;
-	_bool					m_bDead = false;
+	_int					hp = 1000;
+	_bool					dead = false;
 
 #ifdef _DEBUG
 public:
@@ -101,7 +101,7 @@ protected:
 	HRESULT					ReadyNavMesh();
 
 public:
-	virtual CGameObject*	Clone(void* pArg) override;
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

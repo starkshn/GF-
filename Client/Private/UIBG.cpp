@@ -7,30 +7,30 @@
 #include "Transform.h"
 #include "Player.h"
 
-CUIBG::CUIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIBG::UIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIPanel(pDevice, pContext)
+	UIPanel(pDevice, pContext)
 {
 }
 
-CUIBG::CUIBG(const CUIBG& Prototype)
+UIBG::UIBG(const UIBG& Prototype)
 	:
-	CUIPanel(Prototype)
+	UIPanel(Prototype)
 {
 }
 
-HRESULT CUIBG::InitializePrototype()
+HRESULT UIBG::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIBG::Initialize(void* pArg)
+HRESULT UIBG::Initialize(void* pArg)
 {
 	if (!pArg)
 		return E_FAIL;
 
 	UI_BG_DESC* pDesc = static_cast<UI_BG_DESC*>(pArg);
-	m_eBGType = pDesc->eBGType;
+	bgType = pDesc->eBGType;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -41,33 +41,33 @@ HRESULT CUIBG::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUIBG::PriorityUpdate(_float fTimeDelta)
+void UIBG::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CUIBG::Update(_float fTimeDelta)
+void UIBG::Update(_float fTimeDelta)
 {
 	// 원근 투영타입인경우, 내적하여 값이 양수라면 렌더링 하고 그렇지 않으면 렌더링 하지 않는다.
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 	{
 		UpdatePerspectiveMatrix();
 
-		_vector OwnerPos = static_cast<CTransform*>(m_pUIOwner->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+		_vector OwnerPos = static_cast<Transform*>(uiOwner->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
 
-		_int iLevel = m_pGameInst->GetCurrentLevelIndex();
-		auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, iLevel, TEXT("A"));
-		CPlayer* pPlayer = static_cast<CPlayer*>(pObj);
-		CTransform* pCom = static_cast<CTransform*>(pPlayer->GetComponent(TEXT("Com_Transform")));
-		_vector vPlayerPos = pCom->GetTransformState(CTransform::STATE_POS);
-		_vector vPlayerLook = XMVector3Normalize(pCom->GetTransformState(CTransform::STATE_LOOK));
+		_int iLevel = gameInstance->GetCurrentLevelIndex();
+		auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GAMEPLAY, iLevel, TEXT("A"));
+		Player* pPlayer = static_cast<Player*>(pObj);
+		Transform* pCom = static_cast<Transform*>(pPlayer->GetComponent(TEXT("Com_Transform")));
+		_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS);
+		_vector vPlayerLook = XMVector3Normalize(pCom->GetTransformState(Transform::STATE_LOOK));
 
 		_vector vMonsterToPlayerDir = -XMVector3Normalize(vPlayerPos - OwnerPos);
 		_float fDot = XMVectorGetX(XMVector3Dot(vPlayerLook, vMonsterToPlayerDir));
 
 		if (fDot >= 0.f)
 		{
-			m_bDotRender = true;
+			dotRender = true;
 
 			auto ChildContainer = GetChildUIContainer();
 			for (auto iter = ChildContainer.begin(); iter != ChildContainer.end(); ++iter)
@@ -77,7 +77,7 @@ void CUIBG::Update(_float fTimeDelta)
 		}
 		else
 		{
-			m_bDotRender = false;
+			dotRender = false;
 
 			auto ChildContainer = GetChildUIContainer();
 			for (auto iter = ChildContainer.begin(); iter != ChildContainer.end(); ++iter)
@@ -88,96 +88,96 @@ void CUIBG::Update(_float fTimeDelta)
 	}
 }
 
-void CUIBG::LateUpdate(_float fTimeDelta)
+void UIBG::LateUpdate(_float fTimeDelta)
 {
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 	{
-		if (m_bDotRender)
-			m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		if (dotRender)
+			gameInstance->AddRenderObject(Renderer::RG_UI, this);
 	}
 	else
 	{
 		if (IsActiveRender())
-			m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+			gameInstance->AddRenderObject(Renderer::RG_UI, this);
 	}
 }
 
-HRESULT CUIBG::Render()
+HRESULT UIBG::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(1);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::Background);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CUIBG::BindShaderResources()
+HRESULT UIBG::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUIBG::ReadyComponents(void* pArg)
+HRESULT UIBG::ReadyComponents(void* pArg)
 {
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
-	switch (m_eBGType)
+	switch (bgType)
 	{
-	case Client::CUIBG::PLAYER_GUN_INFO:
+	case Client::UIBG::PLAYER_GUN_INFO:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerGunInfo"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerGunInfo"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 		break;
-	case Client::CUIBG::PLAYER_SKILL:
+	case Client::UIBG::PLAYER_SKILL:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkill"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkill"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 		break;
-	case Client::CUIBG::PLAYER_SKILL_MID:
+	case Client::UIBG::PLAYER_SKILL_MID:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkillMid"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkillMid"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 	break;
-	case Client::CUIBG::MOSTER_HP:
+	case Client::UIBG::MOSTER_HP:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MonsterHP"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MonsterHP"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 		break;
-	case CUIBG::MINI_MAP:
+	case UIBG::MINI_MAP:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MiniMap"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MiniMap"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 	break;
-	case CUIBG::BOSS_HP:
+	case UIBG::BOSS_HP:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_BossHP"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_BossHP"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 	break;
-	case Client::CUIBG::BG_END:
+	case Client::UIBG::BG_END:
 		break;
 	default:
 		break;
@@ -187,9 +187,9 @@ HRESULT CUIBG::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-CUIBG* CUIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIBG* UIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CUIBG* pInst = new CUIBG(pDevice, pContext);
+	UIBG* pInst = new UIBG(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -200,9 +200,9 @@ CUIBG* CUIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInst;
 }
 
-CUIBG* CUIBG::Clone(void* pArg)
+UIBG* UIBG::Clone(void* pArg)
 {
-	CUIBG* pInst = new CUIBG(*this);
+	UIBG* pInst = new UIBG(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -213,11 +213,11 @@ CUIBG* CUIBG::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIBG::Free()
+void UIBG::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

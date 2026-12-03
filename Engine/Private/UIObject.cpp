@@ -1,23 +1,23 @@
 #include "UIObject.h"
 
-CUIObject::CUIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIObject::UIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CUIObject::CUIObject(const CUIObject& Prototype)
+UIObject::UIObject(const UIObject& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 }
 
-HRESULT CUIObject::InitializePrototype()
+HRESULT UIObject::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CUIObject::Initialize(void* pArg)
+HRESULT UIObject::Initialize(void* pArg)
 {
    /* if (!pArg) 
         return E_FAIL;*/
@@ -50,7 +50,7 @@ HRESULT CUIObject::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUIObject::Free()
+void UIObject::Free()
 {
     __super::Free();
 }

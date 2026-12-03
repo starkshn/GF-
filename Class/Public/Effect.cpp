@@ -3,24 +3,24 @@
 #include "GameInstance.h"
 
 
-CEffect::CEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Effect::Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	: 
-	CAlphaObject(pDevice, pContext)
+	AlphaObject(pDevice, pContext)
 {
 }
 
-CEffect::CEffect(const CEffect& Prototype)
+Effect::Effect(const Effect& Prototype)
 	:
-	CAlphaObject(Prototype)
+	AlphaObject(Prototype)
 {
 }
 
-HRESULT CEffect::InitializePrototype()
+HRESULT Effect::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CEffect::Initialize(void* pArg)
+HRESULT Effect::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -28,93 +28,93 @@ HRESULT CEffect::Initialize(void* pArg)
 	if (FAILED(ReadyComponents()))
 		return E_FAIL;
 
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_pGameInst->ComputeRandom(0.f, 20.f), 2.f, m_pGameInst->ComputeRandom(0.f, 20.f), 1.f));
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(gameInstance->ComputeRandom(0.f, 20.f), 2.f, gameInstance->ComputeRandom(0.f, 20.f), 1.f));
 	
 
 	return S_OK;
 }
 
-void CEffect::PriorityUpdate(_float fTimeDelta)
+void Effect::PriorityUpdate(_float fTimeDelta)
 {
 	
 }
 
-void CEffect::Update(_float fTimeDelta)
+void Effect::Update(_float fTimeDelta)
 {
-	m_fFrame += 90.f * fTimeDelta;
+	frame += 90.f * fTimeDelta;
 	
-	if (m_fFrame >= 90.f)
-		m_fFrame = 0.f;
+	if (frame >= 90.f)
+		frame = 0.f;
 
 	ComputeViewZ();
 }
 
-void CEffect::LateUpdate(_float fTimeDelta)
+void Effect::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffect::Render()
+HRESULT Effect::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(1);
+	shaderCom->Begin(1);
 
-	m_pVIBufferCom->BindBufferDesc();
+	viBufferCom->BindBufferDesc();
 
-	m_pVIBufferCom->Render();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CEffect::ReadyComponents()
+HRESULT Effect::ReadyComponents()
 {
 	/* Com_Shader */
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"),
-		TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
 	/* Com_VIBuffer */
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"),
-		TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+		TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
 	/* Com_Texture */
 	if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Effect"),
-		TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CEffect::BindShaderResources()
+HRESULT Effect::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
 		return E_FAIL;
 
-	if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+	if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CEffect* CEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Effect* Effect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CEffect* pInstance = new CEffect(pDevice, pContext);
+	Effect* pInstance = new Effect(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -125,9 +125,9 @@ CEffect* CEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-CGameObject* CEffect::Clone(void* pArg)
+GameObject* Effect::Clone(void* pArg)
 {
-	CEffect* pInstance = new CEffect(*this);
+	Effect* pInstance = new Effect(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -138,12 +138,12 @@ CGameObject* CEffect::Clone(void* pArg)
 	return pInstance;
 }
 
-void CEffect::Free()
+void Effect::Free()
 {
 	__super::Free();
 
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pTextureCom);
-	SafeRelease(m_pVIBufferCom);
+	SafeRelease(shaderCom);
+	SafeRelease(textureCom);
+	SafeRelease(viBufferCom);
 }

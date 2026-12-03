@@ -1,28 +1,28 @@
 #include "TempWater.h"
 #include "GameInstance.h"
-#include "VIBuffer_TempWater.h"
+#include "VIBufferTempWater.h"
 #include "Shader.h"
 #include "Transform.h"
 
 
-CTempWater::CTempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TempWater::TempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CGameObject(pDevice, pContext)
+	GameObject(pDevice, pContext)
 {
 }
 
-CTempWater::CTempWater(const CTempWater& Prototype)
+TempWater::TempWater(const TempWater& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CTempWater::InitializePrototype()
+HRESULT TempWater::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CTempWater::Initialize(void* pArg)
+HRESULT TempWater::Initialize(void* pArg)
 {
 	if (__super::Initialize(pArg))
 		return E_FAIL;
@@ -33,54 +33,54 @@ HRESULT CTempWater::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CTempWater::PriorityUpdate(_float fTimeDelta)
+void TempWater::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CTempWater::Update(_float fTimeDelta)
+void TempWater::Update(_float fTimeDelta)
 {
-	m_pVIBufferCom->Update_Y_Pos(fTimeDelta, 0.2f);
+	viBufferCom->Update_Y_Pos(fTimeDelta, 0.2f);
 
-	m_pTransformCom->SetState(CTransform::STATE_POS, _vector{- 100.f, 0.f, 0.f, 1.f });
+	transformCom->SetState(Transform::STATE_POS, _vector{- 100.f, 0.f, 0.f, 1.f });
 }
 
-void CTempWater::LateUpdate(_float fTimeDelta)
+void TempWater::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CTempWater::Render()
+HRESULT TempWater::Render()
 {
 	if(FAILED(Bind_ShaderResources()))
 		return E_FAIL;
 
 	// 0 default, 1 wireframe
-	m_pShaderCom->Begin(1);
+	shaderCom->Begin(1);
 
-	m_pVIBufferCom->Bind_Buffer_Desc();
+	viBufferCom->Bind_Buffer_Desc();
 
-	m_pVIBufferCom->Render();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CTempWater::Ready_Components()
+HRESULT TempWater::Ready_Components()
 {
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_VIBuffer
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 			return E_FAIL;
 	}
 
 	// Com_Texture
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 
@@ -90,50 +90,50 @@ HRESULT CTempWater::Ready_Components()
 static _float fTest = 0.1f;
 
 
-HRESULT CTempWater::Bind_ShaderResources()
+HRESULT TempWater::Bind_ShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-		return E_FAIL;
-
-	if (FAILED(m_pShaderCom->Bind_Val("g_DT", 0.002f)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->Bind_Val("g_SP", fTest)))
+	if (FAILED(shaderCom->Bind_Val("g_DT", 0.002f)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->Bind_Val_Test("g_LightDir", m_vLightDir)))
+	if (FAILED(shaderCom->Bind_Val("g_SP", fTest)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->Bind_Val_Test("g_AmbientLightColor", m_vAmbientLightColor)))
+	if (FAILED(shaderCom->Bind_Val_Test("g_LightDir", lightDir)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->Bind_Val_Test("g_AmbientMaterial", m_vAmbientMaterial)))
+	if (FAILED(shaderCom->Bind_Val_Test("g_AmbientLightColor", ambientLightColor)))
+		return E_FAIL;
+
+	if (FAILED(shaderCom->Bind_Val_Test("g_AmbientMaterial", ambientMaterial)))
 		return E_FAIL;
 
 	fTest += 7.f;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-void CTempWater::Reset_Vtx_Cnt(_int iCntX, _int iCntZ)
+void TempWater::Reset_Vtx_Cnt(_int iCntX, _int iCntZ)
 {
-	m_pVIBufferCom->Reset_Vtx_Cnt(iCntX, iCntZ);
+	viBufferCom->Reset_Vtx_Cnt(iCntX, iCntZ);
 }
 
-CTempWater* CTempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TempWater* TempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CTempWater* pInst = new CTempWater(pDevice, pContext);
+	TempWater* pInst = new TempWater(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -144,9 +144,9 @@ CTempWater* CTempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-CGameObject* CTempWater::Clone(void* pArg)
+GameObject* TempWater::Clone(void* pArg)
 {
-	CTempWater* pInst = new CTempWater(*this);
+	TempWater* pInst = new TempWater(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -157,11 +157,11 @@ CGameObject* CTempWater::Clone(void* pArg)
 	return pInst;
 }
 
-void CTempWater::Free()
+void TempWater::Free()
 {
 	__super::Free();
 
-	Safe_Release(m_pShaderCom);
-	Safe_Release(m_pVIBufferCom);
-	Safe_Release(m_pTextureCom);
+	Safe_Release(shaderCom);
+	Safe_Release(viBufferCom);
+	Safe_Release(textureCom);
 }

@@ -8,17 +8,17 @@
 
 BEGIN(Engine)
 
-class CBounding;
+class Bounding;
 
-class ENGINE_DLL CCollider final : public CComponent
+class ENGINE_DLL Collider final : public Component
 {
 public:
 	enum COLLIDER_TYPE {TYPE_SPHERE, TYPE_AABB, TYPE_OBB, TYPE_END};
 
 private:
-	CCollider(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CCollider(const CCollider& Prototype);
-	virtual ~CCollider() = default;
+	Collider(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Collider(const Collider& Prototype);
+	virtual ~Collider() = default;
 
 public:
 	virtual HRESULT							InitializePrototype(COLLIDER_TYPE eType);
@@ -33,51 +33,51 @@ public:
 #endif
 
 public:
-	_bool									Intersect(const CCollider* pOtherColiider);
-	_bool									Intersect(const CCollider* pOtherColiider, HIT_RESULT& HitResult);
-	_bool									IntersectOnlyProjectile(CCollider* pProjectileColiider, HIT_RESULT& HitResult);
+	_bool									Intersect(const Collider* pOtherColiider);
+	_bool									Intersect(const Collider* pOtherColiider, HIT_RESULT& HitResult);
+	_bool									IntersectOnlyProjectile(Collider* pProjectileColiider, HIT_RESULT& HitResult);
 
 	// AABB <-> RAY
 	_bool									Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
 
 public:
-	const CBounding*						GetBounding() { return m_pBounding; };
-	CBounding*								GetBoundingRaw() { return m_pBounding; };
+	const Bounding*						GetBounding() { return bounding; };
+	Bounding*								GetBoundingRaw() { return bounding; };
 	
 public:
-	_bool									IsEndCollision() { return m_bEndCollision; }
-	void									SetEndCollision() { m_bEndCollision = true; }
+	_bool									IsEndCollision() { return endCollision; }
+	void									SetEndCollision() { endCollision = true; }
 
-	_bool									IsActiveCol() { return m_bActiveCol; }
-	void									ActiveCol() { m_bActiveCol = true; }
-	void									DeActiveCol() { m_bActiveCol = false; }
-	void									ResetCol() { m_bEndCollision = false; m_bActiveCol = false; }
+	_bool									IsActiveCol() { return activeCol; }
+	void									ActiveCol() { activeCol = true; }
+	void									DeActiveCol() { activeCol = false; }
+	void									ResetCol() { endCollision = false; activeCol = false; }
 
 public:
-	void									SetIsCanCol(_bool bIsCanCol) { m_bIsCanCol = bIsCanCol; }
-	_bool									IsCanCol() { return m_bIsCanCol; }
+	void									SetIsCanCol(_bool bIsCanCol) { isCanCol = bIsCanCol; }
+	_bool									IsCanCol() { return isCanCol; }
 
 private:
-	COLLIDER_TYPE							m_eType = TYPE_END;
-	CBounding*								m_pBounding = nullptr;
+	COLLIDER_TYPE							type = TYPE_END;
+	Bounding*								bounding = nullptr;
 
 	// 디버그용 멤버 변수
 #ifdef _DEBUG
-	PrimitiveBatch<VertexPositionColor>*	m_pBatch = nullptr;
-	BasicEffect*							m_pEffect = nullptr;
-	ID3D11InputLayout*						m_pInputLayout = nullptr;
+	PrimitiveBatch<VertexPositionColor>*	batch = nullptr;
+	BasicEffect*							effect = nullptr;
+	ID3D11InputLayout*						inputLayout = nullptr;
 #endif
 
 private:
-	_bool									m_bActiveCol = true;;
-	_bool									m_bEndCollision = false;
+	_bool									activeCol = true;;
+	_bool									endCollision = false;
 
 private:
-	_bool									m_bIsCanCol = false;
+	_bool									isCanCol = false;
 
 public:
-	static CCollider*						Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType);
-	virtual CComponent*						Clone(void* pArg) override;
+	static Collider*						Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType);
+	virtual Component*						Clone(void* pArg) override;
 	virtual void							Free() override;
 };
 

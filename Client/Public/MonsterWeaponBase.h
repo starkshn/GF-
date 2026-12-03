@@ -1,5 +1,5 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "StateObjectWeapon.h"
 #include "MonsterBase.h"
 #include "MonsterBullet.h"
@@ -7,23 +7,23 @@
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CCollider;
+class Shader;
+class Model;
+class Collider;
 
 END
 
 BEGIN(Client)
 
-class CMonsterWeaponBase : public CStateObjectWeapon
+class MonsterWeaponBase : public StateObjectWeapon
 {
 public:
 	enum MONSTER_PROJECTILE_TYPE { MPT_01, MPT_02, MPT_END};
 
 protected:
-	CMonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterWeaponBase(const CMonsterWeaponBase& Prototype);
-	virtual ~CMonsterWeaponBase() = default;
+	MonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterWeaponBase(const MonsterWeaponBase& Prototype);
+	virtual ~MonsterWeaponBase() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -34,10 +34,10 @@ public:
 
 	HRESULT							FireProjectile(MONSTER_PROJECTILE_TYPE eType);
 	HRESULT							CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvector vBulletDir);
-	HRESULT							ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType, CMonsterBullet* pBullet);
+	HRESULT							ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType, MonsterBullet* pBullet);
 
 protected:
-	CCollider*						m_pOtherCol = nullptr;
+	Collider*						otherCol = nullptr;
 
 public:
 	virtual void					Free() override;

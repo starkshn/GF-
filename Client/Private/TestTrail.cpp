@@ -4,24 +4,24 @@
 #include "GameObject.h"
 #include "PartObject.h"
 
-CTestTrail::CTestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestTrail::TestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffectTrail(pDevice, pContext)
+    EffectTrail(pDevice, pContext)
 {
 }
 
-CTestTrail::CTestTrail(const CTestTrail& Prototype)
+TestTrail::TestTrail(const TestTrail& Prototype)
     :
-    CEffectTrail(Prototype)
+    EffectTrail(Prototype)
 {
 }
 
-HRESULT CTestTrail::InitializePrototype()
+HRESULT TestTrail::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CTestTrail::Initialize(void* pArg)
+HRESULT TestTrail::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -32,26 +32,26 @@ HRESULT CTestTrail::Initialize(void* pArg)
     return S_OK;
 }
 
-void CTestTrail::PriorityUpdate(_float fTimeDelta)
+void TestTrail::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CTestTrail::Update(_float fTimeDelta)
+void TestTrail::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (m_pOwner)
+        if (owner)
         {
-            if (CPartObject* pPartObj = dynamic_cast<CPartObject*>(m_pOwner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
             {
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
-                m_pVIBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
+                viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
                 // m_pVIBufferTrailCom->UpdateTrailTime(fTimeDelta);
             }
-            else if (CGameObject* pObj = dynamic_cast<CGameObject*>(m_pOwner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
             {
                 
             }
@@ -59,89 +59,89 @@ void CTestTrail::Update(_float fTimeDelta)
 
         if (!IsActive())
         {
-            m_pVIBufferTrailCom->ResetTrailBuffers();
+            viBufferTrailCom->ResetTrailBuffers();
         }
     }
 }
 
-void CTestTrail::LateUpdate(_float fTimeDelta)
+void TestTrail::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CTestTrail::Render()
+HRESULT TestTrail::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
+        shaderCom->ApplyPass(TimedTrailPass::Default);
 
-        m_pVIBufferTrailCom->BindBufferDesc();
+        viBufferTrailCom->BindBufferDesc();
 
-        m_pVIBufferTrailCom->Render();
+        viBufferTrailCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CTestTrail::ReadyComponents()
+HRESULT TestTrail::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
-    CVIBufferTrail::TRAIL_DESC Desc = {};
+    VIBufferTrail::TRAIL_DESC Desc = {};
     Desc.fTrailLength = 1.f;
     Desc.iNumMaxVertices = 100;
     Desc.fOffset = 5.f;
     Desc.fLifeTime = 0.25f;
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferTrailCom), &Desc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferTrailCom), &Desc)))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_TestTrail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_TestTrail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CTestTrail::BindShaderResources()
+HRESULT TestTrail::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CTestTrail* CTestTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestTrail* TestTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CTestTrail* pInstance = new CTestTrail(pDevice, pContext);
+    TestTrail* pInstance = new TestTrail(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -152,9 +152,9 @@ CTestTrail* CTestTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-CGameObject* CTestTrail::Clone(void* pArg)
+GameObject* TestTrail::Clone(void* pArg)
 {
-    CTestTrail* pInstance = new CTestTrail(*this);
+    TestTrail* pInstance = new TestTrail(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -165,7 +165,7 @@ CGameObject* CTestTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void CTestTrail::Free()
+void TestTrail::Free()
 {
     __super::Free();
 }

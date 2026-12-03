@@ -2,19 +2,33 @@
 #include "Shader.h"
 #include "VIBufferRect.h"
 
-CRenderTarget::CRenderTarget(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+RenderTarget::RenderTarget(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	m_pDevice(pDevice),
-	m_pContext(pContext)
+	device(pDevice),
+	deviceContext(pContext)
 {
-	SafeAddRef(m_pDevice);
-	SafeAddRef(m_pContext);
+	SafeAddRef(device);
+	SafeAddRef(deviceContext);
 }
 
-HRESULT CRenderTarget::Initialize(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
+HRESULT RenderTarget::Initialize(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
 {
-	m_vClearColor = vClearColor;
+	clearColor = vClearColor;
 
+	if (FAILED(CreateTexture(iWidth, iHeight, ePixelFormat)))
+		return E_FAIL;
+
+	if (FAILED(CreateRenderTargetView()))
+		return E_FAIL;
+
+	if (FAILED(CreateShaderResourceView()))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+HRESULT RenderTarget::CreateTexture(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat)
+{
 	D3D11_TEXTURE2D_DESC TexDesc = {};
 	
 	TexDesc.Width = iWidth;
@@ -32,54 +46,58 @@ HRESULT CRenderTarget::Initialize(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixe
 	TexDesc.CPUAccessFlags = 0;
 	TexDesc.MiscFlags = 0;
 
-	if (FAILED(m_pDevice->CreateTexture2D(&TexDesc, nullptr, &m_pTexture2D)))
-		return E_FAIL;
-
-	if (FAILED(m_pDevice->CreateRenderTargetView(m_pTexture2D, nullptr, &m_pRTV)))
-		return E_FAIL;
-
-	if (FAILED(m_pDevice->CreateShaderResourceView(m_pTexture2D, nullptr, &m_pSRV)))
+	if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &texture)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CRenderTarget::Clear()
+HRESULT RenderTarget::CreateRenderTargetView()
 {
-	m_pContext->ClearRenderTargetView(m_pRTV, (_float*)&m_vClearColor);
+	return device->CreateRenderTargetView(texture, nullptr, &renderTargetView);
+}
+
+HRESULT RenderTarget::CreateShaderResourceView()
+{
+	return device->CreateShaderResourceView(texture, nullptr, &shaderResourceView);
+}
+
+HRESULT RenderTarget::Clear()
+{
+	deviceContext->ClearRenderTargetView(renderTargetView, (_float*)&clearColor);
 
 	return S_OK;
 }
 
 #ifdef _DEBUG
 
-HRESULT CRenderTarget::ReadyRTVDebug(_float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
+HRESULT RenderTarget::ReadyRTVDebug(_float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
 {
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewPortDesc = {};
 
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
-	XMStoreFloat4x4(&m_WorldMatrix, XMMatrixIdentity());
+	XMStoreFloat4x4(&worldMatrix, XMMatrixIdentity());
 
-	m_WorldMatrix._11 = fSizeX;
-	m_WorldMatrix._22 = fSizeY;
+	worldMatrix._11 = fSizeX;
+	worldMatrix._22 = fSizeY;
 
-	m_WorldMatrix._41 = fScreenX - ViewPortDesc.Width * 0.5f;
-	m_WorldMatrix._42 = -fScreenY + ViewPortDesc.Height * 0.5f;
+	worldMatrix._41 = fScreenX - ViewPortDesc.Width * 0.5f;
+	worldMatrix._42 = -fScreenY + ViewPortDesc.Height * 0.5f;
 
 	return S_OK;
 }
 
-HRESULT CRenderTarget::RenderRTVDebug(CShader* pShader, CVIBufferRect* pVIBuffer)
+HRESULT RenderTarget::RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer)
 {
-	if (FAILED(pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix)))
+	if (FAILED(pShader->BindMatrix("g_WorldMatrix", &worldMatrix)))
 		return E_FAIL;
 
-	if (FAILED(pShader->BindSRV("g_Texture", m_pSRV)))
+	if (FAILED(pShader->BindSRV("g_Texture", shaderResourceView)))
 		return E_FAIL;
 
-	pShader->Begin(0);
+	pShader->ApplyPass(DeferredRenderingPass::DebugTexture);
 
 	pVIBuffer->Render();
 
@@ -89,22 +107,22 @@ HRESULT CRenderTarget::RenderRTVDebug(CShader* pShader, CVIBufferRect* pVIBuffer
 #endif 
 
 
-HRESULT CRenderTarget::BindShaderResource(CShader* pShader, const _char* pConstantName)
+HRESULT RenderTarget::BindTextureToShader(Shader* pShader, const _char* pConstantName)
 {
-	return pShader->BindSRV(pConstantName, m_pSRV);
+	return pShader->BindSRV(pConstantName, shaderResourceView);
 }
 
-HRESULT CRenderTarget::CopyResource(ID3D11Texture2D* pDst)
+HRESULT RenderTarget::CopyResource(ID3D11Texture2D* pDst)
 {
-	if (nullptr == m_pTexture2D)
+	if (nullptr == texture)
 		return E_FAIL;
 	
-	m_pContext->CopyResource(pDst, m_pTexture2D);
+	deviceContext->CopyResource(pDst, texture);
 }
 
-CRenderTarget* CRenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
+RenderTarget* RenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
 {
-	CRenderTarget* pInstance = new CRenderTarget(pDevice, pContext);
+	RenderTarget* pInstance = new RenderTarget(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(iWidth, iHeight, ePixelFormat, vClearColor)))
 	{
@@ -115,14 +133,14 @@ CRenderTarget* CRenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInstance;
 }
 
-void CRenderTarget::Free()
+void RenderTarget::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pTexture2D);
-	SafeRelease(m_pRTV);
-	SafeRelease(m_pSRV);
+	SafeRelease(texture);
+	SafeRelease(renderTargetView);
+	SafeRelease(shaderResourceView);
 
-	SafeRelease(m_pDevice);
-	SafeRelease(m_pContext);
+	SafeRelease(device);
+	SafeRelease(deviceContext);
 }

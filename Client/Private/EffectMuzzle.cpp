@@ -3,27 +3,27 @@
 #include "GameInstance.h"
 #include "Player.h"
 
-CEffectMuzzle::CEffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectMuzzle::EffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectMuzzle::CEffectMuzzle(const CEffectMuzzle& Prototype)
+EffectMuzzle::EffectMuzzle(const EffectMuzzle& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectMuzzle::InitializePrototype()
+HRESULT EffectMuzzle::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectMuzzle::Initialize(void* pArg)
+HRESULT EffectMuzzle::Initialize(void* pArg)
 {
     if (pArg)
-        m_eMuzzleType = static_cast<MUZZLE_EFFECT_DESC*>(pArg)->eMuzzleType;
+        muzzleType = static_cast<MUZZLE_EFFECT_DESC*>(pArg)->eMuzzleType;
     else
         return E_FAIL;
 
@@ -36,12 +36,12 @@ HRESULT CEffectMuzzle::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectMuzzle::PriorityUpdate(_float fTimeDelta)
+void EffectMuzzle::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectMuzzle::Update(_float fTimeDelta)
+void EffectMuzzle::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 
@@ -62,15 +62,15 @@ void CEffectMuzzle::Update(_float fTimeDelta)
 
 }
 
-void CEffectMuzzle::LateUpdate(_float fTimeDelta)
+void EffectMuzzle::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
     {
-        m_pGameInst->AddRenderObject(CRenderer::RG_GLOW, this);
+        gameInstance->AddRenderObject(Renderer::RG_GLOW, this);
     }
 }
 
-HRESULT CEffectMuzzle::Render()
+HRESULT EffectMuzzle::Render()
 {
     if (IsActive())
     {
@@ -78,95 +78,95 @@ HRESULT CEffectMuzzle::Render()
             return E_FAIL;
 
 
-        auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
+        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GAMEPLAY, TEXT("A"));
         if (pObj)
         {
-            CPlayer* pPlayer = static_cast<CPlayer*>(pObj);
+            Player* pPlayer = static_cast<Player*>(pObj);
             if (pPlayer)
             {
                 _uint iModel = pPlayer->GetCurrentModelIndex();
                 if (iModel == 1)
                 {
                     int a = 10;
-                    m_pShaderCom->Begin(18);
+                    shaderCom->ApplyPass(SpriteEffectsPass::Muzzle);
 
                 }
                 else
                 {
-                    m_pShaderCom->Begin(15);
+                    shaderCom->ApplyPass(SpriteEffectsPass::MuzzleFlipbook);
                 }
             }
         }
         else
         {
-            auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
+            auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
             if (pObj)
             {
-                CPlayer* pPlayer = static_cast<CPlayer*>(pObj);
+                Player* pPlayer = static_cast<Player*>(pObj);
                 if (pPlayer)
                 {
                     _uint iModel = pPlayer->GetCurrentModelIndex();
                     if (iModel == 1)
                     {
-                        m_pShaderCom->Begin(18);
+                        shaderCom->ApplyPass(SpriteEffectsPass::Muzzle);
 
                     }
                     else
                     {
 
-                        m_pShaderCom->Begin(15);
+                        shaderCom->ApplyPass(SpriteEffectsPass::MuzzleFlipbook);
 
                     }
                 }
             }
         }
 
-        // m_pShaderCom->Begin(15);
+        // m_pShaderCom->ApplyPass(SpriteEffectsPass::MuzzleFlipbook);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectMuzzle::ReadyComponents()
+HRESULT EffectMuzzle::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     // MuzzleEffect Tex
     {
-        switch (m_eMuzzleType)
+        switch (muzzleType)
         {
         case Client::MUZZLE_EFFECT_TYPE::PLAYER01:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player01Muzzle"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player01Muzzle"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::MUZZLE_EFFECT_TYPE::PLAYER02:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player02Muzzle"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player02Muzzle"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::MUZZLE_EFFECT_TYPE::PLAYER03:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player03Muzzle"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player03Muzzle"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::MUZZLE_EFFECT_TYPE::PLAYER04:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player04Muzzle"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player04Muzzle"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
@@ -180,40 +180,40 @@ HRESULT CEffectMuzzle::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CEffectMuzzle::BindShaderResources()
+HRESULT EffectMuzzle::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectMuzzle* CEffectMuzzle::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectMuzzle* EffectMuzzle::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectMuzzle* pInstance = new CEffectMuzzle(pDevice, pContext);
+    EffectMuzzle* pInstance = new EffectMuzzle(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -224,9 +224,9 @@ CEffectMuzzle* CEffectMuzzle::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-CGameObject* CEffectMuzzle::Clone(void* pArg)
+GameObject* EffectMuzzle::Clone(void* pArg)
 {
-    CEffectMuzzle* pInstance = new CEffectMuzzle(*this);
+    EffectMuzzle* pInstance = new EffectMuzzle(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -237,7 +237,7 @@ CGameObject* CEffectMuzzle::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectMuzzle::Free()
+void EffectMuzzle::Free()
 {
     __super::Free();
 }

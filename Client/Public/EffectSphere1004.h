@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CTexture;
+class Shader;
+class Model;
+class Texture;
 
 END
 
 BEGIN(Client)
 
-class CEffectSphere1004 final : public CEffect
+class EffectSphere1004 final : public Effect
 {
 private:
-	CEffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectSphere1004(const CEffectSphere1004& Prototype);
-	virtual ~CEffectSphere1004() = default;
+	EffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectSphere1004(const EffectSphere1004& Prototype);
+	virtual ~EffectSphere1004() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -29,16 +29,16 @@ public:
 
 
 private:
-	CTexture* m_pNoiseTex = nullptr;
-	CTexture* m_pDiffuseTex = nullptr;
+	Texture* noiseTex = nullptr;
+	Texture* diffuseTex = nullptr;
 
 private:
 	virtual HRESULT				ReadyComponents() override;
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectSphere1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectSphere1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

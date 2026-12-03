@@ -6,24 +6,24 @@
 #include "EffectManager.h"
 #include "ParticleManager.h"
 
-CMeteor::CMeteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Meteor::Meteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CProjectile(pDevice, pContext)
+	Projectile(pDevice, pContext)
 {
 }
 
-CMeteor::CMeteor(const CMeteor& Prototype)
+Meteor::Meteor(const Meteor& Prototype)
 	:
-	CProjectile(Prototype)
+	Projectile(Prototype)
 {
 }
 
-HRESULT CMeteor::InitializePrototype()
+HRESULT Meteor::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CMeteor::Initialize(void* pArg)
+HRESULT Meteor::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -31,75 +31,75 @@ HRESULT CMeteor::Initialize(void* pArg)
 	if (FAILED(ReadyComponents()))
 		return E_FAIL;
 
-	m_pTransformCom->SetTransformState(CTransform::STATE_RIGHT, _vector{ 1.f, 0.f, 0.f, 1.f });
-	m_pTransformCom->SetTransformState(CTransform::STATE_UP, _vector{ 0.f, 1.f, 0.f, 1.f });
-	m_pTransformCom->SetTransformState(CTransform::STATE_LOOK, _vector{ 0.f, 1.f, 0.f, 1.f });
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, _vector{ 0.f, 0.f, 0.f, 1.f });
+	transformCom->SetTransformState(Transform::STATE_RIGHT, _vector{ 1.f, 0.f, 0.f, 1.f });
+	transformCom->SetTransformState(Transform::STATE_UP, _vector{ 0.f, 1.f, 0.f, 1.f });
+	transformCom->SetTransformState(Transform::STATE_LOOK, _vector{ 0.f, 1.f, 0.f, 1.f });
+	transformCom->SetTransformState(Transform::STATE_POS, _vector{ 0.f, 0.f, 0.f, 1.f });
 
-	m_pColliderCom->DeActiveCol();
+	colliderCom->DeActiveCol();
 	return S_OK;
 }
 
-void CMeteor::PriorityUpdate(_float fTimeDelta)
+void Meteor::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CMeteor::Update(_float fTimeDelta)
+void Meteor::Update(_float fTimeDelta)
 {
-	_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+	_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 
-	if (m_bFire)
+	if (fire)
 	{
-		m_pColliderCom->ActiveCol();
-		m_fAccTime += fTimeDelta;
-		if (m_fMaxMoveTime > m_fAccTime)
+		colliderCom->ActiveCol();
+		accTime += fTimeDelta;
+		if (maxMoveTime > accTime)
 		{
-			vPos = vPos + XMLoadFloat3(&m_vDir) * fTimeDelta * m_pTransformCom->GetSpeed();
-			m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+			vPos = vPos + XMLoadFloat3(&dir) * fTimeDelta * transformCom->GetSpeed();
+			transformCom->SetTransformState(Transform::STATE_POS, vPos);
 		}
 		else
 		{
-			m_bFire = false;
-			m_fAccTime = 0.f;
+			fire = false;
+			accTime = 0.f;
 			DeActvie();
-			m_pGameInst->DeActivePointLight(m_strLightName);
+			gameInstance->DeActivePointLight(lightName);
 		}
 
 		ActiveFollowLighting(fTimeDelta);
 	}
 
-	m_pGameInst->UpdatePointLightPos(m_strLightName, vPos);
-	m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+	gameInstance->UpdatePointLightPos(lightName, vPos);
+	colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CMeteor::LateUpdate(_float fTimeDelta)
+void Meteor::LateUpdate(_float fTimeDelta)
 {
-	if (m_bActive)
+	if (active)
 	{
-		if (false == m_pColliderCom->IsEndCollision())
-			m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+		if (false == colliderCom->IsEndCollision())
+			gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 	}
 }
 
-HRESULT CMeteor::Render()
+HRESULT Meteor::Render()
 {
-	if (m_bActive)
+	if (active)
 	{
 		if (FAILED(BindShaderResources()))
 			return E_FAIL;
 
-		_uint		iNumMeshes = m_pModelCom->GetNumMeshes();
+		_uint		iNumMeshes = modelCom->GetNumMeshes();
 		for (_uint i = 0; i < iNumMeshes; i++)
 		{
-			if (FAILED(m_pModelCom->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0))) return E_FAIL;
-			m_pShaderCom->Begin(0);
-			m_pModelCom->Render(i);
+			if (FAILED(modelCom->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0))) return E_FAIL;
+			shaderCom->ApplyPass(StaticMeshPass::GBuffer);
+			modelCom->Render(i);
 		}
 
 #ifdef _DEBUG
 
-		m_pColliderCom->Render();
+		colliderCom->Render();
 
 #endif
 
@@ -108,95 +108,95 @@ HRESULT CMeteor::Render()
 	return S_OK;
 }
 
-void CMeteor::Active()
+void Meteor::Active()
 {
-	m_bActive = true;
+	active = true;
 
-	if (m_pColliderCom->IsEndCollision())
-		m_pColliderCom->ResetCol();
+	if (colliderCom->IsEndCollision())
+		colliderCom->ResetCol();
 
 
 }
 
-void CMeteor::DeActvie()
+void Meteor::DeActvie()
 {
-	m_bActive = false;
-	m_pColliderCom->DeActiveCol(); // 충돌 안하겠다.
+	active = false;
+	colliderCom->DeActiveCol(); // 충돌 안하겠다.
 }
 
-void CMeteor::ActiveFollowLighting(_float fTimeDelta)
+void Meteor::ActiveFollowLighting(_float fTimeDelta)
 {
 	static _float fAcc = 0.f;
-	if (m_bFire && !m_pColliderCom->IsEndCollision())
+	if (fire && !colliderCom->IsEndCollision())
 	{
 		fAcc += fTimeDelta;
-		if (fAcc >= m_fActiveCycle)
+		if (fAcc >= activeCycle)
 		{
 			fAcc = 0.f;
-			_vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+			_vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
 
 			HIT_RESULT Hit = {};
 			XMStoreFloat3(&Hit.vHitPos, vPos);
 
 			Hit.vHitPos.y += 5.f;
-			CEffectManager::GetInstance()->ActiveEffect(CEffectManager::FOLLOW_LIGHTING, Hit);
+			EffectManager::GetInstance()->ActiveEffect(EffectManager::FOLLOW_LIGHTING, Hit);
 
 			Hit.vHitPos.y = 0.2f;
-			CParticleManager::GetInstance()->ActiveParticle(CParticleManager::FOLLOW_LIGHTING_DUST, Hit);
+			ParticleManager::GetInstance()->ActiveParticle(ParticleManager::FOLLOW_LIGHTING_DUST, Hit);
 		}
 	}
 }
 
-void CMeteor::Fire()
+void Meteor::Fire()
 {
 	__super::Fire();
-	m_pColliderCom->ActiveCol();
+	colliderCom->ActiveCol();
 }
 
-HRESULT CMeteor::ReadyComponents()
+HRESULT Meteor::ReadyComponents()
 {
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_Model
 	{
-		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossRock"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossRock"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
 			return E_FAIL;
 	}
 
 	// Collider
 	{
-		CBoundingSphere::BOUND_SPHERE_DESC		ColliderDesc{};
+		SphereBounds::BOUND_SPHERE_DESC		ColliderDesc{};
 		ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 		ColliderDesc.fRadius = 1.5f;
 
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT CMeteor::BindShaderResources()
+HRESULT Meteor::BindShaderResources()
 {
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", m_pTransformCom->GetWorldMatrixPtr()))) return E_FAIL;
+	if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", transformCom->GetWorldMatrixPtr()))) return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
 
 	return S_OK;
 }
 
-CMeteor* CMeteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Meteor* Meteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CMeteor* pInstance = new CMeteor(pDevice, pContext);
+	Meteor* pInstance = new Meteor(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -207,9 +207,9 @@ CMeteor* CMeteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-CGameObject* CMeteor::Clone(void* pArg)
+GameObject* Meteor::Clone(void* pArg)
 {
-	CMeteor* pInstance = new CMeteor(*this);
+	Meteor* pInstance = new Meteor(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -220,7 +220,7 @@ CGameObject* CMeteor::Clone(void* pArg)
 	return pInstance;
 }
 
-void CMeteor::Free()
+void Meteor::Free()
 {
 	__super::Free();
 }

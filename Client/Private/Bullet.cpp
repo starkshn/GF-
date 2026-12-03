@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "Bullet.h"
 
-CBullet::CBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Bullet::Bullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CProjectile(pDevice, pContext)
+	Projectile(pDevice, pContext)
 {
 }
 
-CBullet::CBullet(const CBullet& Prototype)
+Bullet::Bullet(const Bullet& Prototype)
 	:
-	CProjectile(Prototype)
+	Projectile(Prototype)
 {
 }
 
-HRESULT CBullet::InitializePrototype()
+HRESULT Bullet::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CBullet::Initialize(void* pArg)
+HRESULT Bullet::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -26,39 +26,39 @@ HRESULT CBullet::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CBullet::PriorityUpdate(_float fTimeDelta)
+void Bullet::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CBullet::Update(_float fTimeDelta)
+void Bullet::Update(_float fTimeDelta)
 {
 
 }
 
-void CBullet::LateUpdate(_float fTimeDelta)
+void Bullet::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CBullet::Render()
+HRESULT Bullet::Render()
 {
 	return S_OK;
 }
 
-HRESULT CBullet::ReadyComponents()
+HRESULT Bullet::ReadyComponents()
 {
 	return S_OK;
 }
 
-HRESULT CBullet::BindShaderResources()
+HRESULT Bullet::BindShaderResources()
 {
 	return S_OK;
 }
 
-CBullet* CBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Bullet* Bullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CBullet* pInstance = new CBullet(pDevice, pContext);
+	Bullet* pInstance = new Bullet(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -69,9 +69,9 @@ CBullet* CBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-CGameObject* CBullet::Clone(void* pArg)
+GameObject* Bullet::Clone(void* pArg)
 {
-	CBullet* pInstance = new CBullet(*this);
+	Bullet* pInstance = new Bullet(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -82,7 +82,7 @@ CGameObject* CBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-void CBullet::Free()
+void Bullet::Free()
 {
 	__super::Free();
 }

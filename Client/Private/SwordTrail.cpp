@@ -4,26 +4,26 @@
 #include "GameObject.h"
 #include "PartObject.h"
 
-CSwordTrail::CSwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SwordTrail::SwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffectTrail(pDevice, pContext)
+    EffectTrail(pDevice, pContext)
 {
 
 }
 
-CSwordTrail::CSwordTrail(const CSwordTrail& Prototype)
+SwordTrail::SwordTrail(const SwordTrail& Prototype)
     :
-    CEffectTrail(Prototype)
+    EffectTrail(Prototype)
 {
 
 }
 
-HRESULT CSwordTrail::InitializePrototype()
+HRESULT SwordTrail::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CSwordTrail::Initialize(void* pArg)
+HRESULT SwordTrail::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -34,26 +34,26 @@ HRESULT CSwordTrail::Initialize(void* pArg)
     return S_OK;
 }
 
-void CSwordTrail::PriorityUpdate(_float fTimeDelta)
+void SwordTrail::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CSwordTrail::Update(_float fTimeDelta)
+void SwordTrail::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (m_pOwner)
+        if (owner)
         {
-            if (CPartObject* pPartObj = dynamic_cast<CPartObject*>(m_pOwner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
             {
-                _matrix MyWorld = m_pTransformCom->GetWorldMatrix();
+                _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
-                m_pVIBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
+                viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (CGameObject* pObj = dynamic_cast<CGameObject*>(m_pOwner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
             {
 
             }
@@ -61,89 +61,89 @@ void CSwordTrail::Update(_float fTimeDelta)
 
         if (!IsActive())
         {
-            m_pVIBufferTrailCom->ResetTrailBuffers();
+            viBufferTrailCom->ResetTrailBuffers();
         }
     }
 }
 
-void CSwordTrail::LateUpdate(_float fTimeDelta)
+void SwordTrail::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_GLOW, this);
+        gameInstance->AddRenderObject(Renderer::RG_GLOW, this);
 }
 
-HRESULT CSwordTrail::Render()
+HRESULT SwordTrail::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
+        shaderCom->ApplyPass(TimedTrailPass::Default);
 
-        m_pVIBufferTrailCom->BindBufferDesc();
+        viBufferTrailCom->BindBufferDesc();
 
-        m_pVIBufferTrailCom->Render();
+        viBufferTrailCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CSwordTrail::ReadyComponents()
+HRESULT SwordTrail::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
-    CVIBufferTrail::TRAIL_DESC Desc = {};
+    VIBufferTrail::TRAIL_DESC Desc = {};
     Desc.fTrailLength = 1.f;
     Desc.iNumMaxVertices = 100;
     Desc.fOffset = 5.f;
     Desc.fLifeTime = 0.15f;
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferTrailCom), &Desc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferTrailCom), &Desc)))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SwordTrail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SwordTrail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CSwordTrail::BindShaderResources()
+HRESULT SwordTrail::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CSwordTrail* CSwordTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SwordTrail* SwordTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CSwordTrail* pInstance = new CSwordTrail(pDevice, pContext);
+    SwordTrail* pInstance = new SwordTrail(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -154,9 +154,9 @@ CSwordTrail* CSwordTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInstance;
 }
 
-CGameObject* CSwordTrail::Clone(void* pArg)
+GameObject* SwordTrail::Clone(void* pArg)
 {
-    CSwordTrail* pInstance = new CSwordTrail(*this);
+    SwordTrail* pInstance = new SwordTrail(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -167,7 +167,7 @@ CGameObject* CSwordTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void CSwordTrail::Free()
+void SwordTrail::Free()
 {
     __super::Free();
 }

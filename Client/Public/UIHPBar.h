@@ -1,11 +1,11 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIElement.h"
 #include "UIBG.h"
 
 BEGIN(Client)
 
-class CUIHPBar : public CUIElement
+class UIHPBar : public UIElement
 {
 public:
 	enum HP_TYPE { HP_PLAYER, HP_MONSTER, HP_TPYE_END};
@@ -22,9 +22,9 @@ public:
 
 
 private:
-	CUIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIHPBar(const CUIHPBar& Prototype);
-	virtual ~CUIHPBar() override = default;
+	UIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIHPBar(const UIHPBar& Prototype);
+	virtual ~UIHPBar() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,36 +35,36 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_float					GetHPVal() { return m_fHPVal;  }
+	_float					GetHPVal() { return hpVal;  }
 	void					SetHPVal(_int iVal);
 
 
 	void					SetHPValPlayer(_int iVal);
 
 private:
-	HP_TYPE					m_eHPType = HP_TYPE::HP_PLAYER;
-	HP_COLOR				m_eHPBarColor = HP_COLOR::HP_BLUE;
+	HP_TYPE					hpType = HP_TYPE::HP_PLAYER;
+	HP_COLOR				hpBarColorType = HP_COLOR::HP_BLUE;
 
 private:
-	_float					m_fMaxHPBarVal = -1;
-	_float					m_fHPVal = 0;
-	_float					m_fCurHP = -1;
-	_float					m_fPrevHP = -1;
-	_float					m_fDummy = 0.f;
-	_float					m_fCurUpdateRatio = 0;
-	_bool					m_bUpdateHP = false;
+	_float					maxHPBarVal = -1;
+	_float					hpVal = 0;
+	_float					curHP = -1;
+	_float					prevHP = -1;
+	_float					dummy = 0.f;
+	_float					curUpdateRatio = 0;
+	_bool					updateHP = false;
 
 private:
-	_float					m_fExpansionTime = 0.f;
-	_bool					m_bOnce = 1;
+	_float					expansionTime = 0.f;
+	_bool					once = 1;
 
 protected:
-	CTexture*				m_pHPBarColor = nullptr;
+	Texture*				hpBarColor = nullptr;
 
-	CUIElement* m_pVertical = nullptr;
+	UIElement* vertical = nullptr;
 
-	_float m_fHPAcc = 0.f;
-	_bool m_bHPOnce = 1;
+	_float hpAcc = 0.f;
+	_bool hpOnce = 1;
 	// _bool m_bHPOnce2 = 1;
 
 protected:
@@ -72,8 +72,8 @@ protected:
 	virtual HRESULT			ReadyComponents(void* pArg);
 
 public:
-	static CUIHPBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUIHPBar*		Clone(void* pArg);
+	static UIHPBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UIHPBar*		Clone(void* pArg);
 	virtual void			Free() override;
 };
 

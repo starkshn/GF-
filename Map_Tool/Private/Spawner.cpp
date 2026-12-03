@@ -2,25 +2,25 @@
 #include "BoundingAABB.h"
 #include "GameInstance.h"
 
-CSpawner::CSpawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Spawner::Spawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CSpawner::CSpawner(const CSpawner& Prototype)
+Spawner::Spawner(const Spawner& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CSpawner::InitializePrototype()
+HRESULT Spawner::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CSpawner::Initialize(void* pArg)
+HRESULT Spawner::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -31,46 +31,46 @@ HRESULT CSpawner::Initialize(void* pArg)
     return S_OK;
 }
 
-void CSpawner::PriorityUpdate(_float fTimeDelta)
+void Spawner::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CSpawner::Update(_float fTimeDelta)
+void Spawner::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CSpawner::LateUpdate(_float fTimeDelta)
+void Spawner::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CSpawner::Render()
+HRESULT Spawner::Render()
 {
-    m_pColliderCom->Render(_fvector{1.f, 0.f, 0.f, 1.f});
+    colliderCom->Render(_fvector{1.f, 0.f, 0.f, 1.f});
 
     return S_OK;
 }
 
-HRESULT CSpawner::ReadyComponents()
+HRESULT Spawner::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
         ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CSpawner* CSpawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Spawner* Spawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CSpawner* pInstance = new CSpawner(pDevice, pContext);
+    Spawner* pInstance = new Spawner(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -81,9 +81,9 @@ CSpawner* CSpawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     return pInstance;
 }
 
-CGameObject* CSpawner::Clone(void* pArg)
+GameObject* Spawner::Clone(void* pArg)
 {
-    CSpawner* pInstance = new CSpawner(*this);
+    Spawner* pInstance = new Spawner(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -94,9 +94,9 @@ CGameObject* CSpawner::Clone(void* pArg)
     return pInstance;
 }
 
-void CSpawner::Free()
+void Spawner::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }

@@ -1,43 +1,43 @@
 #include "Timer.h"
 
-CTimer::CTimer(void)
-	: m_fTimeDelta(0.f)
+Timer::Timer(void)
+	: timeDelta(0.f)
 {
-	ZeroMemory(&m_FixTime, sizeof(LARGE_INTEGER));
-	ZeroMemory(&m_LastTime, sizeof(LARGE_INTEGER));
-	ZeroMemory(&m_FrameTime, sizeof(LARGE_INTEGER));
-	ZeroMemory(&m_CpuTick, sizeof(LARGE_INTEGER));
+	ZeroMemory(&fixTime, sizeof(LARGE_INTEGER));
+	ZeroMemory(&lastTime, sizeof(LARGE_INTEGER));
+	ZeroMemory(&frameTime, sizeof(LARGE_INTEGER));
+	ZeroMemory(&cpuTick, sizeof(LARGE_INTEGER));
 }
 
 
-HRESULT CTimer::Ready_Timer(void)
+HRESULT Timer::Ready_Timer(void)
 {
-	QueryPerformanceCounter(&m_FrameTime);			// 1077
-	QueryPerformanceCounter(&m_LastTime);			// 1085
-	QueryPerformanceCounter(&m_FixTime);			// 1090
+	QueryPerformanceCounter(&frameTime);			// 1077
+	QueryPerformanceCounter(&lastTime);			// 1085
+	QueryPerformanceCounter(&fixTime);			// 1090
 
-	QueryPerformanceFrequency(&m_CpuTick);
+	QueryPerformanceFrequency(&cpuTick);
 
 	return S_OK;
 }
 
-void Engine::CTimer::Update_Timer(void)
+void Engine::Timer::Update_Timer(void)
 {
-	QueryPerformanceCounter(&m_FrameTime);			// 1500
+	QueryPerformanceCounter(&frameTime);			// 1500
 
-	if (m_FrameTime.QuadPart - m_FixTime.QuadPart >= m_CpuTick.QuadPart)
+	if (frameTime.QuadPart - fixTime.QuadPart >= cpuTick.QuadPart)
 	{
-		QueryPerformanceFrequency(&m_CpuTick);
-		m_FixTime = m_FrameTime;
+		QueryPerformanceFrequency(&cpuTick);
+		fixTime = frameTime;
 	}
 
-	m_fTimeDelta = (m_FrameTime.QuadPart - m_LastTime.QuadPart) / (_float)m_CpuTick.QuadPart;
-	m_LastTime = m_FrameTime;
+	timeDelta = (frameTime.QuadPart - lastTime.QuadPart) / (_float)cpuTick.QuadPart;
+	lastTime = frameTime;
 }
 
-Engine::CTimer* Engine::CTimer::Create(void)
+Engine::Timer* Engine::Timer::Create(void)
 {
-	CTimer*		pInstance = new CTimer;
+	Timer*		pInstance = new Timer;
 
 	if (FAILED(pInstance->Ready_Timer()))
 	{
@@ -47,7 +47,7 @@ Engine::CTimer* Engine::CTimer::Create(void)
 	return pInstance;
 }
 
-void Engine::CTimer::Free(void)
+void Engine::Timer::Free(void)
 {
 	__super::Free();
 }

@@ -1,22 +1,22 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 #include "Collider.h"
 #include "MonsterBase.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CTexture;
-class CModel;
+class Shader;
+class Texture;
+class Model;
 
 END
 
 BEGIN(Client)
 
-class CWallAABB;
+class WallAABB;
 
-class CProjectile abstract : public CGameObject
+class Projectile abstract : public GameObject
 {
 public:
 
@@ -30,9 +30,9 @@ public:
 
 
 protected:
-	CProjectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CProjectile(const CProjectile& Prototype);
-	virtual ~CProjectile() override = default;
+	Projectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Projectile(const Projectile& Prototype);
+	virtual ~Projectile() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -51,25 +51,25 @@ protected:
 	void					CheckColPlayer();
 
 public:
-	void					SetDir(_fvector vDir) { XMStoreFloat3(&m_vDir, vDir); }
+	void					SetDir(_fvector vDir) { XMStoreFloat3(&dir, vDir); }
 
 public:
-	virtual void			Fire() { m_bFire = true; }
-	_bool					IsFire() { return m_bFire; }
+	virtual void			Fire() { fire = true; }
+	_bool					IsFire() { return fire; }
 
 protected:
-	CShader*				m_pShaderCom = nullptr;
-	CModel*					m_pModelCom = nullptr;
-	CTexture*				m_pTextureCom = nullptr;
-	CCollider*				m_pColliderCom = nullptr;
+	Shader*				shaderCom = nullptr;
+	Model*					modelCom = nullptr;
+	Texture*				textureCom = nullptr;
+	Collider*				colliderCom = nullptr;
 
-	_wstring				m_strMonsterLayers[7] = { TEXT("Layer_Monster01"), TEXT("Layer_Monster02") , TEXT("Layer_Monster03") ,TEXT("Layer_Monster04") , TEXT("Layer_Monster05") , TEXT("Layer_Monster06") ,TEXT("Layer_Boss") };
+	_wstring				monsterLayers[7] = { TEXT("Layer_Monster01"), TEXT("Layer_Monster02") , TEXT("Layer_Monster03") ,TEXT("Layer_Monster04") , TEXT("Layer_Monster05") , TEXT("Layer_Monster06") ,TEXT("Layer_Boss") };
 
 protected:
-	_float3					m_vDir = { 0.f, 0.f, 0.f };
-	_bool					m_bFire = false;
+	_float3					dir = { 0.f, 0.f, 0.f };
+	_bool					fire = false;
 
-	PROJECTILE_TYPE					m_eType;
+	PROJECTILE_TYPE					type;
 
 private:
 	virtual HRESULT			ReadyComponents() { return S_OK; }

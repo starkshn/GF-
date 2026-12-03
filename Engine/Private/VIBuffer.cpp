@@ -1,57 +1,57 @@
 #include "VIBuffer.h"
 
-CVIBuffer::CVIBuffer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBuffer::VIBuffer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
 }
 
-CVIBuffer::CVIBuffer(const CVIBuffer& Prototype)
+VIBuffer::VIBuffer(const VIBuffer& Prototype)
     :
-    CComponent(Prototype),
-    m_pVB(Prototype.m_pVB),
-    m_pIB(Prototype.m_pIB),
-    m_iVertexStride{ Prototype.m_iVertexStride },
-    m_iNumVertices{ Prototype.m_iNumVertices },
-    m_iNumVertexBuffers{ Prototype.m_iNumVertexBuffers },
-    m_iIndexStride{ Prototype.m_iIndexStride },
-    m_iNumIndices{ Prototype.m_iNumIndices },
-    m_eIndexFormat{ Prototype.m_eIndexFormat },
-    m_ePrimitiveTopology{ Prototype.m_ePrimitiveTopology },
-    m_pVertexPos(Prototype.m_pVertexPos)
+    Component(Prototype),
+    vb(Prototype.vb),
+    ib(Prototype.ib),
+    vertexStride{ Prototype.vertexStride },
+    numVertices{ Prototype.numVertices },
+    numVertexBuffers{ Prototype.numVertexBuffers },
+    indexStride{ Prototype.indexStride },
+    numIndices{ Prototype.numIndices },
+    indexFormat{ Prototype.indexFormat },
+    primitiveTopology{ Prototype.primitiveTopology },
+    vertexPos(Prototype.vertexPos)
 {
-    SafeAddRef(m_pVB);
-    SafeAddRef(m_pIB);
+    SafeAddRef(vb);
+    SafeAddRef(ib);
 }
 
 
-HRESULT CVIBuffer::InitializePrototype()
+HRESULT VIBuffer::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CVIBuffer::Initialize(void* pArg)
+HRESULT VIBuffer::Initialize(void* pArg)
 {
     return S_OK;
 }
 
 // 24.09.25
-HRESULT CVIBuffer::Render()
+HRESULT VIBuffer::Render()
 {
     // 레이아웃을 먼저 만들어서 쉐이더에 적용되는지 먼저 검증한다음에 DrawIndexed를 하면 쉐이더 코드가 동작하면서 그려지기 시작한다.
-    m_pContext->DrawIndexed(m_iNumIndices, 0, 0);
+    deviceContext->DrawIndexed(numIndices, 0, 0);
 
     return S_OK;
 }
 
-HRESULT CVIBuffer::BindBufferDesc()
+HRESULT VIBuffer::BindBufferDesc()
 {
     // 버텍스 버퍼는 여러개 가질 수 있기 때문에 배열의 형태로 저장해준다.
     // (나중에 파티클 같은거 구현할때 버텍스 버퍼 여러개 쓴다)
-    ID3D11Buffer*   pVertexBuffers[] = { m_pVB, };
+    ID3D11Buffer*   pVertexBuffers[] = { vb, };
 
     // 각 버퍼 마다 정점의 크기가 다를 수 있으니 배열로 Stride를 저장해준다.
-    _uint           iVertexStrides[] = { m_iVertexStride, };
+    _uint           iVertexStrides[] = { vertexStride, };
 
     // 데이터를 읽을 오프셋이다(보통 0번부터 읽으니 건드릴 일이 없다)
     _uint           iOffsets[] = { 0, };
@@ -62,13 +62,13 @@ HRESULT CVIBuffer::BindBufferDesc()
     // 2. NumBffers : 슬롯들에 연결할 버퍼들의 전체 개수
     // 3. ppVertexBuffers : 연결할 버퍼 자원들을 가리키는 포인터들을 담은 연속적인 배열을 지정
     // 4. Stride(보폭) : 각 정점 버퍼마다(한 정점에서 그 다음 정점까지의 거리)와 버퍼에서 첨으로 쓰일 정점의 위치를 지정(Offset)
-    m_pContext->IASetVertexBuffers(0, m_iNumVertexBuffers, pVertexBuffers, iVertexStrides, iOffsets);
+    deviceContext->IASetVertexBuffers(0, numVertexBuffers, pVertexBuffers, iVertexStrides, iOffsets);
 
     // 1. 인덱스 버퍼, 2. 인덱스 포맷, 3. 오프셋 (0)
-    m_pContext->IASetIndexBuffer(m_pIB, m_eIndexFormat, 0);
+    deviceContext->IASetIndexBuffer(ib, indexFormat, 0);
 
     // 삼각형 단위로 그리겠다는 의미이다.
-    m_pContext->IASetPrimitiveTopology(m_ePrimitiveTopology);
+    deviceContext->IASetPrimitiveTopology(primitiveTopology);
 
     // 이렇게 까지만 설정하고 DrawIndexed호출시 그릴 수 없다.
     // 빛 연산, TEXCOORD같은 부분들 사용자가 직접 해야하기 때문이다. -> 추가적인 부분이 필요하다(Shader)
@@ -103,22 +103,22 @@ HRESULT CVIBuffer::BindBufferDesc()
     return S_OK;
 }
 
-HRESULT CVIBuffer::CreateBuffer(ID3D11Buffer** ppOut)
+HRESULT VIBuffer::CreateBuffer(ID3D11Buffer** ppOut)
 {
     // CreateBuffer에 들어갈 m_BuuferDesc, m_SubResourceDesc 들은 자식에서 각 용도에 맞게 DESC들을 채운다음에 인자로 전달받아서 채울 것이다.
-    if (FAILED(m_pDevice->CreateBuffer(&m_BufferDesc, &m_SubResourceDesc, ppOut)))
+    if (FAILED(device->CreateBuffer(&bufferDesc, &subResourceDesc, ppOut)))
         return E_FAIL;
     
     return S_OK;
 }
 
-void CVIBuffer::Free()
+void VIBuffer::Free()
 {
     __super::Free();
 
-    if (false == m_bIsCloned)
-        SafeDeleteArray(m_pVertexPos);
+    if (false == isCloned)
+        SafeDeleteArray(vertexPos);
 
-    SafeRelease(m_pVB);
-    SafeRelease(m_pIB);
+    SafeRelease(vb);
+    SafeRelease(ib);
 }

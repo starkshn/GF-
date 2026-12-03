@@ -1,20 +1,24 @@
 #pragma once
 
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Base.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
-class CGameInstance;
+class GameInstance;
 END
+
+#ifdef _DEBUG
+class RenderTargetPreview;
+#endif
 
 BEGIN(Client)
 
-class CMainApp final : public CBase
+class MainApp final : public Base
 {
 private:
-	CMainApp();
-	virtual ~CMainApp() = default;
+	MainApp();
+	virtual ~MainApp() = default;
 
 public:
 	HRESULT					Initialize();
@@ -31,22 +35,26 @@ private:
 	HRESULT					ReadyGara();
 
 private:
-	CGameInstance*			m_pGameInstance = { nullptr };
-	ID3D11Device*			m_pDevice = { nullptr };
-	ID3D11DeviceContext*	m_pContext = { nullptr };
+	GameInstance*			gameInstance = { nullptr };
+	ID3D11Device*			device = { nullptr };
+	ID3D11DeviceContext*	deviceContext = { nullptr };
 
 #ifdef _DEBUG
 private:
-	_float						m_fTimeAcc = {};
-	_tchar						m_szFPS[MAX_PATH] = {};
-	_uint						m_iNumDraw = {};
+	RenderTargetPreview* renderTargetPreview = nullptr;
+	bool showRenderTargets = true;
+	_float						timeAcc = {};
+	_tchar						fps[MAX_PATH] = {};
+	_uint						numDraw = {};
 
 #endif
 
-	CGameObject*				m_pBack = nullptr;
+	_bool distortionKeyDown = false;
+	_bool glowKeyDown = false;
+	GameObject*				back = nullptr;
 
 public:
-	static CMainApp*		Create();
+	static MainApp*		Create();
 	virtual void			Free() override;
 };
 

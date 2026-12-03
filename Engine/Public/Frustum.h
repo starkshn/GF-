@@ -3,13 +3,13 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
-class CFrustum final : public CBase
+class Frustum final : public Base
 {
 private:
-	CFrustum();
-	virtual ~CFrustum() = default;
+	Frustum();
+	virtual ~Frustum() = default;
 
 public:
 	HRESULT			Initialize();
@@ -24,17 +24,17 @@ public:
 	_bool			IsInLocalSpace(_fvector vLocalPos, _float fRange = 0.f);
 	
 private:
-	CGameInstance*	m_pGameInst = nullptr;
-	_float3			m_vPoints[8] = {};
-	_float3			m_vPointsInWorld[8] = {};
-	_float4			m_vPlanesInWorld[6] = {};
-	_float4			m_vPlanesInLocal[6] = {};
+	GameInstance*	gameInstance = nullptr;
+	_float3			points[8] = {};
+	_float3			pointsInWorld[8] = {};
+	_float4			planesInWorld[6] = {};
+	_float4			planesInLocal[6] = {};
 
 private:
 	void			MakePlanes(const _float3* pPoints, _Out_ _float4* pPlanes);
 
 public:
-	static CFrustum* Create();
+	static Frustum* Create();
 	virtual void Free() override;
 };
 

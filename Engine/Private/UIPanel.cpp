@@ -1,23 +1,23 @@
 #include "UIPanel.h"
 
-CUIPanel::CUIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIPanel::UIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIParent(pDevice, pContext)
+	UIParent(pDevice, pContext)
 {
 }
 
-CUIPanel::CUIPanel(const CUIPanel& Prototype)
+UIPanel::UIPanel(const UIPanel& Prototype)
 	:
-	CUIParent(Prototype)
+	UIParent(Prototype)
 {
 }
 
-HRESULT CUIPanel::InitializePrototype()
+HRESULT UIPanel::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIPanel::Initialize(void* pArg)
+HRESULT UIPanel::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -25,9 +25,9 @@ HRESULT CUIPanel::Initialize(void* pArg)
 	return S_OK;
 }
 
-HRESULT CUIPanel::AddChild(CUIElement* pUI, string strName, _float fSX, _float fSY)
+HRESULT UIPanel::AddChild(UIElement* pUI, string strName, _float fSX, _float fSY)
 {
-	if (m_eShowType != pUI->GetShowType())
+	if (showType != pUI->GetShowType())
 	{
 		MSG_BOX("CUIPanel::AddChild Error! Mismatch ShowType!");
 		return E_FAIL;
@@ -47,12 +47,12 @@ HRESULT CUIPanel::AddChild(CUIElement* pUI, string strName, _float fSX, _float f
 
 
 
-	CTransform* pCom = static_cast<CTransform*>(pUI->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(pUI->GetComponent(TEXT("Com_Transform")));
 	if (!pCom)
 		return E_FAIL;
 
 	// 부모 월드 행렬
-	_matrix PanelWorldMatrix = m_pTransformCom->GetWorldMatrix();
+	_matrix PanelWorldMatrix = transformCom->GetWorldMatrix();
 
 	_float fPSX = GetSX();
 	_float fPSY = GetSY();
@@ -62,33 +62,33 @@ HRESULT CUIPanel::AddChild(CUIElement* pUI, string strName, _float fSX, _float f
 
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
-	pCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(fCSX - ViewportDesc.Width * 0.5f, -fCSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
+	pCom->SetTransformState(Transform::STATE_POS, XMVectorSet(fCSX - ViewportDesc.Width * 0.5f, -fCSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
-	m_ChildUI.insert({ strName, pUI });
+	childUI.insert({ strName, pUI });
 	SafeAddRef(pUI);
 
 	return S_OK;
 }
 
-CUIElement* CUIPanel::GetChildUI(string strName)
+UIElement* UIPanel::GetChildUI(string strName)
 {
-	auto iter = m_ChildUI.find(strName);
-	if (iter != m_ChildUI.end())
+	auto iter = childUI.find(strName);
+	if (iter != childUI.end())
 		return iter->second;
 	return nullptr;
 }
 
-void CUIPanel::SetEleWorldPoses(vector<_vector> vWorldPoses)
+void UIPanel::SetEleWorldPoses(vector<_vector> vWorldPoses)
 {
-	_int iCSize = m_ChildUI.size();
+	_int iCSize = childUI.size();
 
 	if (vWorldPoses.size() == 0)
 	{
 		for (_int i = 0; i < iCSize; ++i)
 		{
-			auto iter = m_ChildUI.begin();
+			auto iter = childUI.begin();
 			advance(iter, i);
 
 			if (iter->second->GetObjectTag() == "UIMiniMapPlayerPos" || iter->second->GetObjectTag() == "UIMiniMapBossPos" || iter->second->GetObjectTag() == "UIMiniMapDoor")
@@ -101,13 +101,13 @@ void CUIPanel::SetEleWorldPoses(vector<_vector> vWorldPoses)
 
 	static _int iMaxSize = 0;
 
-	m_WorldPoses = vWorldPoses;
-	iMaxSize = m_WorldPoses.size();
+	worldPoses = vWorldPoses;
+	iMaxSize = worldPoses.size();
 	_int iIdx = 0;
 	
 	for (_int i = 0; i < iCSize; ++i)
 	{
-		auto iter = m_ChildUI.begin();
+		auto iter = childUI.begin();
 		advance(iter, i);
 
 		if (iter->second->GetObjectTag() == "UIMiniMapPlayerPos" || iter->second->GetObjectTag() == "UIMiniMapBossPos" || iter->second->GetObjectTag() == "UIMiniMapDoor")
@@ -115,7 +115,7 @@ void CUIPanel::SetEleWorldPoses(vector<_vector> vWorldPoses)
 
 		if (iIdx < iMaxSize)
 		{
-			static_cast<CTransform*>((iter->second)->GetComponent(TEXT("Com_Transform")))->SetTransformState(CTransform::STATE_POS, m_WorldPoses[iIdx++]);
+			static_cast<Transform*>((iter->second)->GetComponent(TEXT("Com_Transform")))->SetTransformState(Transform::STATE_POS, worldPoses[iIdx++]);
 			iter->second->ActiveRender();
 		}
 		else
@@ -124,14 +124,14 @@ void CUIPanel::SetEleWorldPoses(vector<_vector> vWorldPoses)
 		}
 	}
 
-	m_WorldPoses.clear();
+	worldPoses.clear();
 }
 
-void CUIPanel::SetBossPos(_fvector vBossPos, _bool bInRange)
+void UIPanel::SetBossPos(_fvector vBossPos, _bool bInRange)
 {
-	CUIParent* pBossMini = nullptr;
+	UIParent* pBossMini = nullptr;
 
-	for (auto iter = m_ChildUI.begin(); iter != m_ChildUI.end(); ++iter)
+	for (auto iter = childUI.begin(); iter != childUI.end(); ++iter)
 	{
 		if (iter->second->GetObjectTag() == "UIMiniMapBossPos")
 		{
@@ -149,22 +149,22 @@ void CUIPanel::SetBossPos(_fvector vBossPos, _bool bInRange)
 		}
 		else
 		{
-			CTransform* pCom = static_cast<CTransform*>(pBossMini->GetComponent(TEXT("Com_Transform")));
+			Transform* pCom = static_cast<Transform*>(pBossMini->GetComponent(TEXT("Com_Transform")));
 			if (pCom)
 			{
 				pBossMini->ActiveRender();
-				pCom->SetTransformState(CTransform::STATE_POS, vBossPos);
+				pCom->SetTransformState(Transform::STATE_POS, vBossPos);
 			}
 		}
 	}
 
 }
 
-void CUIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
+void UIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
 {
-	CUIParent* pDoor = nullptr;
+	UIParent* pDoor = nullptr;
 
-	for (auto iter = m_ChildUI.begin(); iter != m_ChildUI.end(); ++iter)
+	for (auto iter = childUI.begin(); iter != childUI.end(); ++iter)
 	{
 		if (iter->second->GetObjectTag() == "UIMiniMapDoor")
 		{
@@ -181,25 +181,25 @@ void CUIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
 		}
 		else
 		{
-			CTransform* pCom = static_cast<CTransform*>(pDoor->GetComponent(TEXT("Com_Transform")));
+			Transform* pCom = static_cast<Transform*>(pDoor->GetComponent(TEXT("Com_Transform")));
 			if (pCom)
 			{
 				pDoor->ActiveRender();
-				pCom->SetTransformState(CTransform::STATE_POS, vBossPos);
+				pCom->SetTransformState(Transform::STATE_POS, vBossPos);
 			}
 		}
 	}
 }
 
-void CUIPanel::Free()
+void UIPanel::Free()
 {
 	__super::Free();
 
-	for_each(m_ChildUI.begin(), m_ChildUI.end(), [](auto& Pair) 
+	for_each(childUI.begin(), childUI.end(), [](auto& Pair) 
 		{
 			if (Pair.second) 
 				SafeRelease(Pair.second);
 		});
 
-	m_ChildUI.clear();
+	childUI.clear();
 }

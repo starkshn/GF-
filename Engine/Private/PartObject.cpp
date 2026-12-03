@@ -1,28 +1,28 @@
 #include "PartObject.h"
 
-CPartObject::CPartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+PartObject::PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CPartObject::CPartObject(const CPartObject& Prototype)
+PartObject::PartObject(const PartObject& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 }
 
-HRESULT CPartObject::InitializePrototype()
+HRESULT PartObject::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CPartObject::Initialize(void* pArg)
+HRESULT PartObject::Initialize(void* pArg)
 {
     PARTOBJECT_DESC* pDesc = static_cast<PARTOBJECT_DESC*>(pArg);
     if (nullptr != pDesc)
     {
-        m_pParentMatrix = pDesc->pParentMatrix;
+        parentMatrix = pDesc->pParentMatrix;
     }
 
     if (FAILED(__super::Initialize(pDesc)))
@@ -31,24 +31,24 @@ HRESULT CPartObject::Initialize(void* pArg)
     return S_OK;
 }
 
-void CPartObject::PriorityUpdate(_float fTimeDelta)
+void PartObject::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CPartObject::Update(_float fTimeDelta)
+void PartObject::Update(_float fTimeDelta)
 {
 }
 
-void CPartObject::LateUpdate(_float fTimeDelta)
+void PartObject::LateUpdate(_float fTimeDelta)
 {
 }
 
-HRESULT CPartObject::Render()
+HRESULT PartObject::Render()
 {
     return S_OK;
 }
 
-void CPartObject::Free()
+void PartObject::Free()
 {
     __super::Free();
 }

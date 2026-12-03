@@ -1,25 +1,25 @@
 #include "Shader.h"
 
-CShader::CShader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Shader::Shader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
 }
 
-CShader::CShader(const CShader& Prototype)
+Shader::Shader(const Shader& Prototype)
     :
-    CComponent(Prototype),
-    m_pEffect(Prototype.m_pEffect),
-    m_InputLayouts(Prototype.m_InputLayouts),
-    m_iNumLayouts(Prototype.m_iNumLayouts)
+    Component(Prototype),
+    effect(Prototype.effect),
+    inputLayouts(Prototype.inputLayouts),
+    numLayouts(Prototype.numLayouts)
 {
-    for (auto& pInputLayout : m_InputLayouts)
+    for (auto& pInputLayout : inputLayouts)
         SafeAddRef(pInputLayout);
 
-    SafeAddRef(m_pEffect);
+    SafeAddRef(effect);
 }
 
-HRESULT CShader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
+HRESULT Shader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
 {
     _uint iHLSLFlag = 0;
     
@@ -37,11 +37,11 @@ HRESULT CShader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_
     // - (부연설명하자면 Shader를 컴파일해서 얻은 바이트 코드 스트림을 의미하는듯 하다.)
     // HLSL 파일에 정의된 technique11과 pass를 포함한 쉐이더 코드가 컴파일 된다.
     // 이때, 파일에서 컴파일된 Effect객체(m_pEffect)가 생성된다.
-    if (FAILED(D3DX11CompileEffectFromFile(pShaderFilePath, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, iHLSLFlag, 0, m_pDevice, &m_pEffect, &pBlob)))
+    if (FAILED(D3DX11CompileEffectFromFile(pShaderFilePath, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, iHLSLFlag, 0, device, &effect, &pBlob)))
         return E_FAIL;
 
     // 컴파일 된 쉐이더 코드에서 특정 technique를 가져온다. (현재 1개 밖에 없으니까 아마 0을 넣어준듯 하다)
-    ID3DX11EffectTechnique* pTechnique = m_pEffect->GetTechniqueByIndex(0);
+    ID3DX11EffectTechnique* pTechnique = effect->GetTechniqueByIndex(0);
     if (!pTechnique)
         return E_FAIL;
 
@@ -52,10 +52,10 @@ HRESULT CShader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_
     // 그래서 technique안에 pass가 몇개 있는지 알기위해서 아래 technique 디스크립션을 가져와서 Passes로 pass 개수를 가져온다.
     D3DX11_TECHNIQUE_DESC TechniqueDesc{};
     pTechnique->GetDesc(&TechniqueDesc);
-    m_iNumLayouts = TechniqueDesc.Passes; // technique에 있는 pass의 개수를 가져옴
+    numLayouts = TechniqueDesc.Passes; // technique에 있는 pass의 개수를 가져옴
 
     // m_iNumLayouts는 technique안에 pass개수라 봐도 된다.
-    for (_uint i = 0; i < m_iNumLayouts; ++i)
+    for (_uint i = 0; i < numLayouts; ++i)
     {
         // i번째에 해당하는 pass로 부터 IAInputSignatureSize를 얻어와 바이트 코드 사이즈를 4번재 인자에 넣어주어 InputLayout을 만들어 낸다.
         ID3DX11EffectPass* pPass = pTechnique->GetPassByIndex(i);
@@ -67,40 +67,40 @@ HRESULT CShader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_
 
         ID3D11InputLayout* pInputLayout = nullptr;
         
-        if (FAILED(m_pDevice->CreateInputLayout(pElements, iNumElements, PassDesc.pIAInputSignature, PassDesc.IAInputSignatureSize, &pInputLayout)))
+        if (FAILED(device->CreateInputLayout(pElements, iNumElements, PassDesc.pIAInputSignature, PassDesc.IAInputSignatureSize, &pInputLayout)))
             return E_FAIL;
 
-        m_InputLayouts.push_back(pInputLayout);
+        inputLayouts.push_back(pInputLayout);
     }
     
     return S_OK;
 }
 
-HRESULT CShader::Initialize(void* pArg)
+HRESULT Shader::Initialize(void* pArg)
 {
     return S_OK;
 }
 
-HRESULT CShader::Begin(_uint iPassIdx)
+HRESULT Shader::Begin(_uint iPassIdx)
 {
     // if (iPassIdx >= m_iNumLayouts)
     //     return E_FAIL;
 
-    ID3DX11EffectPass* pPass = m_pEffect->GetTechniqueByIndex(0)->GetPassByIndex(iPassIdx);
+    ID3DX11EffectPass* pPass = effect->GetTechniqueByIndex(0)->GetPassByIndex(iPassIdx);
 
     // 어떤 Pass를 사용할 것인지 적어주어야 한다. (어떤 쉐이더 함수를 호출할 것인지)
     // GPU 메모리에 저장된 상수 버퍼를 새 변수 값들로 갱신하고, 패스에 설정된 쉐이더 프로그램들을 파이프 라인에 묶고, 패스에 설정된 렌더 상태들을 적용한다.
-    pPass->Apply(0, m_pContext);
+    pPass->Apply(0, deviceContext);
 
     // 버퍼를 Draw하기 전에 반드시 호출되어야 하는 함수이다.
-    m_pContext->IASetInputLayout(m_InputLayouts[iPassIdx]);
+    deviceContext->IASetInputLayout(inputLayouts[iPassIdx]);
 
     return S_OK;
 }
 
-HRESULT CShader::BindRawValue(const _char* pConstantName, const void* pData, _uint iLenth)
+HRESULT Shader::BindRawValue(const _char* pConstantName, const void* pData, _uint iLenth)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (nullptr == pVariable)
         return E_FAIL;
 
@@ -108,11 +108,11 @@ HRESULT CShader::BindRawValue(const _char* pConstantName, const void* pData, _ui
 }
 
 // Bind_Matrix의 pMatrix를 ref가 아니라 pointer로 받는 이유는 레퍼런스를 const pointer타입으로 형변환을 못하기 때문이다.
-HRESULT CShader::BindMatrix(const _char* pConstantName, const _float4x4* pMatrix)
+HRESULT Shader::BindMatrix(const _char* pConstantName, const _float4x4* pMatrix)
 {
     // Shader에 선언된 전역변수의 HANDLE을 가져온다.
     // - ID3DX11EffectVariable도 컴객체.
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (nullptr == pVariable)
         return E_FAIL;
 
@@ -125,9 +125,9 @@ HRESULT CShader::BindMatrix(const _char* pConstantName, const _float4x4* pMatrix
     return pMatrixVariable->SetMatrix(reinterpret_cast<const _float*>(pMatrix));
 }
 
-HRESULT CShader::BindSRV(const _char* pConstantName, ID3D11ShaderResourceView* pSRV)
+HRESULT Shader::BindSRV(const _char* pConstantName, ID3D11ShaderResourceView* pSRV)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (!pVariable)
         return E_FAIL;
 
@@ -138,9 +138,9 @@ HRESULT CShader::BindSRV(const _char* pConstantName, ID3D11ShaderResourceView* p
     return pSRVVariable->SetResource(pSRV);
 }
 
-HRESULT CShader::BindSRVs(const _char* pConstantName, ID3D11ShaderResourceView** ppSRV, _uint iNumSRVs)
+HRESULT Shader::BindSRVs(const _char* pConstantName, ID3D11ShaderResourceView** ppSRV, _uint iNumSRVs)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (nullptr == pVariable) 
         return E_FAIL;
 
@@ -151,9 +151,9 @@ HRESULT CShader::BindSRVs(const _char* pConstantName, ID3D11ShaderResourceView**
     return pSRVVariable->SetResourceArray(ppSRV, 0, iNumSRVs);
 }
 
-HRESULT CShader::BindMatrices(const _char* pConstantName, const _float4x4* pMatrix, _uint iNumMatrices)
+HRESULT Shader::BindMatrices(const _char* pConstantName, const _float4x4* pMatrix, _uint iNumMatrices)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (nullptr == pVariable)
         return E_FAIL;
 
@@ -164,9 +164,9 @@ HRESULT CShader::BindMatrices(const _char* pConstantName, const _float4x4* pMatr
     return pMatrixVariable->SetMatrixArray(reinterpret_cast<const _float*>(pMatrix), 0, iNumMatrices);
 }
 
-HRESULT CShader::Bind_Val(const _char* pConstantName, const _float fVal)
+HRESULT Shader::Bind_Val(const _char* pConstantName, const _float fVal)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (!pVariable)
         return E_FAIL;
 
@@ -177,9 +177,9 @@ HRESULT CShader::Bind_Val(const _char* pConstantName, const _float fVal)
     return pScalarVariable->SetFloat(fVal);
 }
 
-HRESULT CShader::Bind_Val_Test(const _char* pConstantName, _fvector vDir)
+HRESULT Shader::Bind_Val_Test(const _char* pConstantName, _fvector vDir)
 {
-    ID3DX11EffectVariable* pVariable = m_pEffect->GetVariableByName(pConstantName);
+    ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
     if (!pVariable)
         return E_FAIL;
 
@@ -194,9 +194,9 @@ HRESULT CShader::Bind_Val_Test(const _char* pConstantName, _fvector vDir)
 }
 
 
-CShader* CShader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
+Shader* Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
 {
-    CShader* pInstance = new CShader(pDevice, pContext);
+    Shader* pInstance = new Shader(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(pShaderFilePath, pElements, iNumElements)))
     {
@@ -206,9 +206,9 @@ CShader* CShader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, c
     return pInstance;
 }
 
-CComponent* CShader::Clone(void* pArg)
+Component* Shader::Clone(void* pArg)
 {
-    CShader* pInstance = new CShader(*this);
+    Shader* pInstance = new Shader(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -219,14 +219,14 @@ CComponent* CShader::Clone(void* pArg)
     return pInstance;
 }
 
-void CShader::Free()
+void Shader::Free()
 {
     __super::Free();
 
-    for (auto& pInputLayout : m_InputLayouts)
+    for (auto& pInputLayout : inputLayouts)
         SafeRelease(pInputLayout);
 
-    m_InputLayouts.clear();
+    inputLayouts.clear();
 
-    SafeRelease(m_pEffect);
+    SafeRelease(effect);
 }

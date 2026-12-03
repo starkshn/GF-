@@ -2,25 +2,25 @@
 #include "LoadingBar.h"
 #include "GameInstance.h"
 
-CLoadingBar::CLoadingBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LoadingBar::LoadingBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIObject{ pDevice, pContext }
+    UIObject{ pDevice, pContext }
 {
 }
 
-CLoadingBar::CLoadingBar(const CLoadingBar& Prototype)
+LoadingBar::LoadingBar(const LoadingBar& Prototype)
     :
-    CUIObject(Prototype)
+    UIObject(Prototype)
 {
 
 }
 
-HRESULT CLoadingBar::InitializePrototype()
+HRESULT LoadingBar::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CLoadingBar::Initialize(void* pArg)
+HRESULT LoadingBar::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,100 +29,100 @@ HRESULT CLoadingBar::Initialize(void* pArg)
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
-    m_fSSizeX = 800.f;
-    m_fSSizeY = 30.f;
+    sSizeX = 800.f;
+    sSizeY = 30.f;
 
     // 스크린 상의 위치(중점) 설정
-    m_fSX = (g_iWinSizeX * 0.5f);
-    m_fSY = (g_iWinSizeY * 0.5f) + 300.f;
+    sx = (g_iWinSizeX * 0.5f);
+    sy = (g_iWinSizeY * 0.5f) + 300.f;
 
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewportDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
     // 직교 투영을 위한 뷰 행렬을 만들어준다.
-    XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-    XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
+    XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
 
-    m_pTransformCom->Scaling(m_fSSizeX, m_fSSizeY, 1.f);
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_fSX - ViewportDesc.Width * 0.5f, -m_fSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
+    transformCom->Scaling(sSizeX, sSizeY, 1.f);
+    transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(sx - ViewportDesc.Width * 0.5f, -sy + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
     return S_OK;
 }
 
-void CLoadingBar::PriorityUpdate(_float fTimeDelta)
+void LoadingBar::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CLoadingBar::Update(_float fTimeDelta)
+void LoadingBar::Update(_float fTimeDelta)
 {
 
 }
 
-void CLoadingBar::LateUpdate(_float fTimeDelta)
+void LoadingBar::LateUpdate(_float fTimeDelta)
 {
     if (GetActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+        gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CLoadingBar::Render()
+HRESULT LoadingBar::Render()
 {
     if (GetActive())
     {
         if (FAILED(Bind_ShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
-        m_pVIBufferCom->BindBufferDesc();
-        m_pVIBufferCom->Render();
+        shaderCom->ApplyPass(SpriteEffectsPass::Textured);
+        viBufferCom->BindBufferDesc();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CLoadingBar::Ready_Components()
+HRESULT LoadingBar::Ready_Components()
 {
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
             return E_FAIL;
     }
 
     // Com_VIBuffer
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
             return E_FAIL;
     }
 
     // Com_Texture
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-HRESULT CLoadingBar::Bind_ShaderResources()
+HRESULT LoadingBar::Bind_ShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CLoadingBar* CLoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LoadingBar* LoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CLoadingBar* pInst = new CLoadingBar(pDevice, pContext);
+    LoadingBar* pInst = new LoadingBar(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
@@ -133,10 +133,10 @@ CLoadingBar* CLoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInst;
 }
 
-CGameObject* CLoadingBar::Clone(void* pArg)
+GameObject* LoadingBar::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    CLoadingBar* pInst = new CLoadingBar(*this);
+    LoadingBar* pInst = new LoadingBar(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -147,11 +147,11 @@ CGameObject* CLoadingBar::Clone(void* pArg)
     return pInst;
 }
 
-void CLoadingBar::Free()
+void LoadingBar::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pVIBufferCom);
-    SafeRelease(m_pTextureCom);
+    SafeRelease(shaderCom);
+    SafeRelease(viBufferCom);
+    SafeRelease(textureCom);
 }

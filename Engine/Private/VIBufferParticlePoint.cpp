@@ -1,51 +1,51 @@
 #include "VIBufferParticlePoint.h"
 #include "GameInstance.h"
 
-CVIBufferParticlePoint::CVIBufferParticlePoint(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferParticlePoint::VIBufferParticlePoint(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CVIBufferParticleInstance(pDevice, pContext)
+    VIBufferParticleInstance(pDevice, pContext)
 {
 }
 
-CVIBufferParticlePoint::CVIBufferParticlePoint(const CVIBufferParticlePoint& Prototype)
+VIBufferParticlePoint::VIBufferParticlePoint(const VIBufferParticlePoint& Prototype)
     :
-    CVIBufferParticleInstance(Prototype)
+    VIBufferParticleInstance(Prototype)
 {
 }
 
 
-HRESULT CVIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& ParticleDesc)
+HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& ParticleDesc)
 {
-    m_iNumVertexBuffers = 2;                                // 정점 버퍼의 개수는 2개로 설정한다.
-    m_iNumInstances = ParticleDesc.iNumInstances;
-    m_iVertexStride = sizeof(VTX_POINT);
-    m_iNumVertices = 1;
-    m_iIndexStride = sizeof(_ushort);
-    m_iNumIndices = m_iNumInstances;
-    m_eIndexFormat = DXGI_FORMAT_R16_UINT;
-    m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_POINTLIST;
+    numVertexBuffers = 2;                                // 정점 버퍼의 개수는 2개로 설정한다.
+    numInstances = ParticleDesc.iNumInstances;
+    vertexStride = sizeof(VTX_POINT);
+    numVertices = 1;
+    indexStride = sizeof(_ushort);
+    numIndices = numInstances;
+    indexFormat = DXGI_FORMAT_R16_UINT;
+    primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_POINTLIST;
 
 #pragma region VERTEX_BUFFER 생성
 
-    ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+    ZeroMemory(&bufferDesc, sizeof bufferDesc);
     
-    m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-    m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-    m_BufferDesc.StructureByteStride = m_iVertexStride;
-    m_BufferDesc.CPUAccessFlags = 0;
-    m_BufferDesc.MiscFlags = 0;
+    bufferDesc.ByteWidth = vertexStride * numVertices;
+    bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+    bufferDesc.StructureByteStride = vertexStride;
+    bufferDesc.CPUAccessFlags = 0;
+    bufferDesc.MiscFlags = 0;
 
-    VTX_POINT* pVertices = new VTX_POINT[m_iNumVertices];
-    ZeroMemory(pVertices, sizeof(VTX_POINT) * m_iNumVertices);
+    VTX_POINT* pVertices = new VTX_POINT[numVertices];
+    ZeroMemory(pVertices, sizeof(VTX_POINT) * numVertices);
 
     pVertices->vPosition = XMFLOAT3(0.f, 0.f, 0.f);
     pVertices->vSize = XMFLOAT2(1.f, 1.f);
 
-    ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-    m_SubResourceDesc.pSysMem = pVertices;
+    ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+    subResourceDesc.pSysMem = pVertices;
 
-    if (FAILED(__super::CreateBuffer(&m_pVB)))
+    if (FAILED(__super::CreateBuffer(&vb)))
         return E_FAIL;
 
     SafeDeleteArray(pVertices);
@@ -53,21 +53,21 @@ HRESULT CVIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particl
 #pragma endregion
 
 #pragma region INDEX_BUFFER 생성
-    ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
-    m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-    m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-    m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-    m_BufferDesc.StructureByteStride = /*m_iIndexStride*/0;
-    m_BufferDesc.CPUAccessFlags = 0;
-    m_BufferDesc.MiscFlags = 0;
+    ZeroMemory(&bufferDesc, sizeof bufferDesc);
+    bufferDesc.ByteWidth = indexStride * numIndices;
+    bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+    bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+    bufferDesc.StructureByteStride = /*m_iIndexStride*/0;
+    bufferDesc.CPUAccessFlags = 0;
+    bufferDesc.MiscFlags = 0;
 
-    _ushort* pIndices = new _ushort[m_iNumIndices];
-    ZeroMemory(pIndices, sizeof(_ushort) * m_iNumIndices);
+    _ushort* pIndices = new _ushort[numIndices];
+    ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
-    ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-    m_SubResourceDesc.pSysMem = pIndices;
+    ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+    subResourceDesc.pSysMem = pIndices;
 
-    if (FAILED(__super::CreateBuffer(&m_pIB)))
+    if (FAILED(__super::CreateBuffer(&ib)))
         return E_FAIL;
 
     SafeDeleteArray(pIndices);
@@ -75,62 +75,62 @@ HRESULT CVIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particl
 #pragma endregion
 
 #pragma region INSTANCE_BUFFER 생성
-    m_iInstanceStride = sizeof(VTX_INSTANCE);
-    m_iNumIndexPerInstance = 6;
-    ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+    instanceStride = sizeof(VTX_INSTANCE);
+    numIndexPerInstance = 6;
+    ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
-    m_InstanceBufferDesc.ByteWidth = m_iInstanceStride * m_iNumInstances;
-    m_InstanceBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    m_InstanceBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-    m_InstanceBufferDesc.StructureByteStride = m_iInstanceStride;
-    m_InstanceBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-    m_InstanceBufferDesc.MiscFlags = 0;
+    instanceBufferDesc.ByteWidth = instanceStride * numInstances;
+    instanceBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    instanceBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+    instanceBufferDesc.StructureByteStride = instanceStride;
+    instanceBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+    instanceBufferDesc.MiscFlags = 0;
 
-    m_pInstanceVertices = new VTX_INSTANCE[m_iNumInstances];
-    ZeroMemory(m_pInstanceVertices, m_iInstanceStride * m_iNumInstances);
+    instanceVertices = new VTX_INSTANCE[numInstances];
+    ZeroMemory(instanceVertices, instanceStride * numInstances);
 
-    m_bIsLoopParticle = ParticleDesc.bIsLoop;
-    m_pSpeeds = new _float[m_iNumInstances];
+    isLoopParticle = ParticleDesc.bIsLoop;
+    speeds = new _float[numInstances];
 
-    m_vPivot = ParticleDesc.vPivot;
+    pivot = ParticleDesc.vPivot;
 
-    for (_uint i = 0; i < m_iNumInstances; i++)
+    for (_uint i = 0; i < numInstances; i++)
     {
-        m_pSpeeds[i] = m_pGameInst->ComputeRandom(ParticleDesc.vSpeed.x, ParticleDesc.vSpeed.y);
+        speeds[i] = gameInstance->ComputeRandom(ParticleDesc.vSpeed.x, ParticleDesc.vSpeed.y);
 
-        _float		fSize = m_pGameInst->ComputeRandom(ParticleDesc.vSize.x, ParticleDesc.vSize.y);
+        _float		fSize = gameInstance->ComputeRandom(ParticleDesc.vSize.x, ParticleDesc.vSize.y);
 
-        m_pInstanceVertices[i].vRight = _float4(fSize, 0.f, 0.f, 0.f);
-        m_pInstanceVertices[i].vUp = _float4(0.f, fSize, 0.f, 0.f);
-        m_pInstanceVertices[i].vLook = _float4(0.f, 0.f, fSize, 0.f);
-        m_pInstanceVertices[i].vTranslation =
+        instanceVertices[i].vRight = _float4(fSize, 0.f, 0.f, 0.f);
+        instanceVertices[i].vUp = _float4(0.f, fSize, 0.f, 0.f);
+        instanceVertices[i].vLook = _float4(0.f, 0.f, fSize, 0.f);
+        instanceVertices[i].vTranslation =
             _float4(
-                m_pGameInst->ComputeRandom(ParticleDesc.vCenter.x - ParticleDesc.vRange.x * 0.5f, ParticleDesc.vCenter.x + ParticleDesc.vRange.x * 0.5f),
-                m_pGameInst->ComputeRandom(ParticleDesc.vCenter.y - ParticleDesc.vRange.y * 0.5f, ParticleDesc.vCenter.y + ParticleDesc.vRange.y * 0.5f),
-                m_pGameInst->ComputeRandom(ParticleDesc.vCenter.z - ParticleDesc.vRange.z * 0.5f, ParticleDesc.vCenter.z + ParticleDesc.vRange.z * 0.5f),
+                gameInstance->ComputeRandom(ParticleDesc.vCenter.x - ParticleDesc.vRange.x * 0.5f, ParticleDesc.vCenter.x + ParticleDesc.vRange.x * 0.5f),
+                gameInstance->ComputeRandom(ParticleDesc.vCenter.y - ParticleDesc.vRange.y * 0.5f, ParticleDesc.vCenter.y + ParticleDesc.vRange.y * 0.5f),
+                gameInstance->ComputeRandom(ParticleDesc.vCenter.z - ParticleDesc.vRange.z * 0.5f, ParticleDesc.vCenter.z + ParticleDesc.vRange.z * 0.5f),
                 1.f);
 
-        m_pInstanceVertices[i].vLifeTime = _float2(
-            m_pGameInst->ComputeRandom(ParticleDesc.vLifeTime.x, ParticleDesc.vLifeTime.y),
+        instanceVertices[i].vLifeTime = _float2(
+            gameInstance->ComputeRandom(ParticleDesc.vLifeTime.x, ParticleDesc.vLifeTime.y),
             0.f
         );
     }
 
-    for (_uint i = 0; i < m_iNumInstances; ++i)
+    for (_uint i = 0; i < numInstances; ++i)
     {
-        if (m_fMaxLifeTime < m_pInstanceVertices[i].vLifeTime.x)
-            m_fMaxLifeTime = m_pInstanceVertices[i].vLifeTime.x;
+        if (maxLifeTime < instanceVertices[i].vLifeTime.x)
+            maxLifeTime = instanceVertices[i].vLifeTime.x;
     }
 
-    ZeroMemory(&m_InstanceInitialDesc, sizeof m_InstanceInitialDesc);
-    m_InstanceInitialDesc.pSysMem = m_pInstanceVertices;
+    ZeroMemory(&instanceInitialDesc, sizeof instanceInitialDesc);
+    instanceInitialDesc.pSysMem = instanceVertices;
     
 #pragma endregion
 
     return S_OK;
 }
 
-HRESULT CVIBufferParticlePoint::Initialize(void* pArg)
+HRESULT VIBufferParticlePoint::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -138,9 +138,9 @@ HRESULT CVIBufferParticlePoint::Initialize(void* pArg)
     return S_OK;
 }
 
-CVIBufferParticlePoint* CVIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
+VIBufferParticlePoint* VIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
 {
-    CVIBufferParticlePoint* pInstance = new CVIBufferParticlePoint(pDevice, pContext);
+    VIBufferParticlePoint* pInstance = new VIBufferParticlePoint(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(ParticleDesc)))
     {
@@ -151,9 +151,9 @@ CVIBufferParticlePoint* CVIBufferParticlePoint::Create(ID3D11Device* pDevice, ID
     return pInstance;
 }
 
-CComponent* CVIBufferParticlePoint::Clone(void* pArg)
+Component* VIBufferParticlePoint::Clone(void* pArg)
 {
-    CVIBufferParticlePoint* pInstance = new CVIBufferParticlePoint(*this);
+    VIBufferParticlePoint* pInstance = new VIBufferParticlePoint(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -164,7 +164,7 @@ CComponent* CVIBufferParticlePoint::Clone(void* pArg)
     return pInstance;
 }
 
-void CVIBufferParticlePoint::Free()
+void VIBufferParticlePoint::Free()
 {
     __super::Free();
 }

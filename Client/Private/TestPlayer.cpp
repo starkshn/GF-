@@ -5,24 +5,24 @@
 #include "TestPlayerBody.h"
 #include "TestPlayerWeapon.h"
 
-CTestPlayer::CTestPlayer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayer::TestPlayer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CContainerObject(pDevice, pContext)
+    ContainerObject(pDevice, pContext)
 {
 }
 
-CTestPlayer::CTestPlayer(const CTestPlayer& Prototype)
+TestPlayer::TestPlayer(const TestPlayer& Prototype)
     :
-    CContainerObject(Prototype)
+    ContainerObject(Prototype)
 {
 }
 
-HRESULT CTestPlayer::InitializePrototype()
+HRESULT TestPlayer::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CTestPlayer::Initialize(void* pArg)
+HRESULT TestPlayer::Initialize(void* pArg)
 {
     CONTAINER_OBJECT_DESC Desc = {};
     Desc.iNumPartObjects = PART_END;
@@ -41,96 +41,96 @@ HRESULT CTestPlayer::Initialize(void* pArg)
     return S_OK;
 }
 
-void CTestPlayer::PriorityUpdate(_float fTimeDelta)
+void TestPlayer::PriorityUpdate(_float fTimeDelta)
 {
     __super::PriorityUpdate(fTimeDelta);
 }
 
-void CTestPlayer::Update(_float fTimeDelta)
+void TestPlayer::Update(_float fTimeDelta)
 {
-    if (m_pGameInst->KeyPressing(KEY::DOWN))
+    if (gameInstance->KeyPressing(KEY::DOWN))
     {
-        m_pTransformCom->GoBackward(fTimeDelta);
-        m_iState &= ~STATE_IDLE;
-        m_iState |= STATE_WALK;
+        transformCom->GoBackward(fTimeDelta);
+        state &= ~STATE_IDLE;
+        state |= STATE_WALK;
     }
     // 땐 경우
-    else if (m_pGameInst->KeyUp(KEY::DOWN))
+    else if (gameInstance->KeyUp(KEY::DOWN))
     {
-        if (m_iState & STATE_WALK)
-            m_iState ^= STATE_WALK;
+        if (state & STATE_WALK)
+            state ^= STATE_WALK;
 
-        m_iState |= STATE_IDLE;
+        state |= STATE_IDLE;
     }
 
-    if (m_pGameInst->KeyPressing(KEY::UP))
+    if (gameInstance->KeyPressing(KEY::UP))
     {
-        m_pTransformCom->GoFoward(fTimeDelta);
-        m_iState &= ~STATE_IDLE;
-        m_iState |= STATE_WALK;
+        transformCom->GoFoward(fTimeDelta);
+        state &= ~STATE_IDLE;
+        state |= STATE_WALK;
     }
     // 땐 경우
-    else if (m_pGameInst->KeyUp(KEY::UP))
+    else if (gameInstance->KeyUp(KEY::UP))
     {
-        if (m_iState & STATE_WALK)
-            m_iState ^= STATE_WALK;
+        if (state & STATE_WALK)
+            state ^= STATE_WALK;
 
-        m_iState |= STATE_IDLE;
+        state |= STATE_IDLE;
     }
 
-    if (m_pGameInst->KeyPressing(KEY::LEFT))
-        m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta * -1.f);
+    if (gameInstance->KeyPressing(KEY::LEFT))
+        transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta * -1.f);
 
-    if (m_pGameInst->KeyPressing(KEY::RIGHT))
-        m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta);
+    if (gameInstance->KeyPressing(KEY::RIGHT))
+        transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), fTimeDelta);
 
     __super::Update(fTimeDelta);
 }
 
-void CTestPlayer::LateUpdate(_float fTimeDelta)
+void TestPlayer::LateUpdate(_float fTimeDelta)
 {
     __super::LateUpdate(fTimeDelta);
 }
 
-HRESULT CTestPlayer::Render()
+HRESULT TestPlayer::Render()
 {
     return S_OK;
 }
 
-HRESULT CTestPlayer::Ready_Components()
+HRESULT TestPlayer::Ready_Components()
 {
     // TOOD : 241024 일단 아무것도 안한다.
     return S_OK;
 }
 
-HRESULT CTestPlayer::Ready_PartObjects()
+HRESULT TestPlayer::Ready_PartObjects()
 {
     {
-        CTestPlayerBody::TESTPLAYERBODY_DESC Desc = {};
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pState = &m_iState;
+        TestPlayerBody::TESTPLAYERBODY_DESC Desc = {};
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
 
-        m_PartObjects[PART_BODY] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), &Desc));
-        if (nullptr == m_PartObjects[PART_BODY]) return E_FAIL;
+        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), &Desc));
+        if (nullptr == partObjects[PART_BODY]) return E_FAIL;
     }
     
 
     {
-        CTestPlayerWeapon::TESTWEAPON_DESC Desc = {};
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pState = &m_iState;
-        Desc.pSocketMatrix = static_cast<CTestPlayerBody*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
+        TestPlayerWeapon::TESTWEAPON_DESC Desc = {};
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
+        Desc.pSocketMatrix = static_cast<TestPlayerBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
 
-        m_PartObjects[PART_WEAPON] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), &Desc));
-        if (nullptr == m_PartObjects[PART_WEAPON]) return E_FAIL;
+        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), &Desc));
+        if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
     }
 
     return S_OK;
 }
 
-CTestPlayer* CTestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayer* TestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CTestPlayer* pInstance = new CTestPlayer(pDevice, pContext);
+    TestPlayer* pInstance = new TestPlayer(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -141,9 +141,9 @@ CTestPlayer* CTestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInstance;
 }
 
-CGameObject* CTestPlayer::Clone(void* pArg)
+GameObject* TestPlayer::Clone(void* pArg)
 {
-    CTestPlayer* pInstance = new CTestPlayer(*this);
+    TestPlayer* pInstance = new TestPlayer(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -154,7 +154,7 @@ CGameObject* CTestPlayer::Clone(void* pArg)
     return pInstance;
 }
 
-void CTestPlayer::Free()
+void TestPlayer::Free()
 {
     __super::Free();
 }

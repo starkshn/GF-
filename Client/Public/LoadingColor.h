@@ -1,24 +1,24 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CVIBufferRect;
-class CTexture;
+class Shader;
+class VIBufferRect;
+class Texture;
 
 END
 
 
 BEGIN(Client)
 
-class CLoadingColor final : public CUIObject
+class LoadingColor final : public UIObject
 {
 private:
-	CLoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CLoadingColor(const CLoadingColor& Prototype);
-	virtual ~CLoadingColor() override = default;
+	LoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	LoadingColor(const LoadingColor& Prototype);
+	virtual ~LoadingColor() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -34,24 +34,24 @@ private:
 
 
 public:
-	void					SetTotLoadCnt(_int iCnt) { m_iTotalLoadCnt = iCnt; }
-	_int					GetTotLoadcnt() { return m_iTotalLoadCnt; }
-	void					SetcurLoadCnt(_int iCnt) { m_iCurLoadCnt = iCnt; }
-	_int					GetcurLoadCnt() { return m_iCurLoadCnt; }
+	void					SetTotLoadCnt(_int iCnt) { totalLoadCnt = iCnt; }
+	_int					GetTotLoadcnt() { return totalLoadCnt; }
+	void					SetcurLoadCnt(_int iCnt) { curLoadCnt = iCnt; }
+	_int					GetcurLoadCnt() { return curLoadCnt; }
 
 private:
-	_int					m_iTotalLoadCnt = 0;
-	_int					m_iCurLoadCnt = 0;
+	_int					totalLoadCnt = 0;
+	_int					curLoadCnt = 0;
 
 private:
-	CShader* m_pShaderCom = nullptr;
-	CVIBufferRect* m_pVIBufferCom = nullptr;
-	CTexture* m_pTextureCom = nullptr;
+	Shader* shaderCom = nullptr;
+	VIBufferRect* viBufferCom = nullptr;
+	Texture* textureCom = nullptr;
 
 
 public:
-	static CLoadingColor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static LoadingColor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void			Free() override;
 };
 

@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticleFollowLightingDust.h"
 
-CParticleFollowLightingDust::CParticleFollowLightingDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleFollowLightingDust::ParticleFollowLightingDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleFollowLightingDust::CParticleFollowLightingDust(const CParticleFollowLightingDust& Prototype)
+ParticleFollowLightingDust::ParticleFollowLightingDust(const ParticleFollowLightingDust& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticleFollowLightingDust::InitializePrototype()
+HRESULT ParticleFollowLightingDust::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleFollowLightingDust::Initialize(void* pArg)
+HRESULT ParticleFollowLightingDust::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,89 +29,89 @@ HRESULT CParticleFollowLightingDust::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleFollowLightingDust::PriorityUpdate(_float fTimeDelta)
+void ParticleFollowLightingDust::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CParticleFollowLightingDust::Update(_float fTimeDelta)
+void ParticleFollowLightingDust::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleFollowLightingDust::LateUpdate(_float fTimeDelta)
+void ParticleFollowLightingDust::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleFollowLightingDust::Render()
+HRESULT ParticleFollowLightingDust::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(8); // 패스 설정
+        shaderCom->ApplyPass(InstancedParticlesPass::LightningDust); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CParticleFollowLightingDust::ReadyComponents()
+HRESULT ParticleFollowLightingDust::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_FollowLightingDust"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_FollowLightingDust"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_FollowLightingDust"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_FollowLightingDust"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleFollowLightingDust::BindShaderResources()
+HRESULT ParticleFollowLightingDust::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-        return E_FAIL;
-
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleFollowLightingDust* CParticleFollowLightingDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleFollowLightingDust* ParticleFollowLightingDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleFollowLightingDust* pInstance = new CParticleFollowLightingDust(pDevice, pContext);
+    ParticleFollowLightingDust* pInstance = new ParticleFollowLightingDust(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -122,9 +122,9 @@ CParticleFollowLightingDust* CParticleFollowLightingDust::Create(ID3D11Device* p
     return pInstance;
 }
 
-CGameObject* CParticleFollowLightingDust::Clone(void* pArg)
+GameObject* ParticleFollowLightingDust::Clone(void* pArg)
 {
-    CParticleFollowLightingDust* pInstance = new CParticleFollowLightingDust(*this);
+    ParticleFollowLightingDust* pInstance = new ParticleFollowLightingDust(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -135,7 +135,7 @@ CGameObject* CParticleFollowLightingDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void CParticleFollowLightingDust::Free()
+void ParticleFollowLightingDust::Free()
 {
     __super::Free();
 }

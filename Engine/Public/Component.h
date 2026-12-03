@@ -3,15 +3,15 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
-class CGameObject;
+class GameInstance;
+class GameObject;
 
-class ENGINE_DLL CComponent abstract : public CBase
+class ENGINE_DLL Component abstract : public Base
 {
 protected:
-	CComponent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CComponent(const CComponent& Prototype);
-	virtual ~CComponent() override = default;
+	Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Component(const Component& Prototype);
+	virtual ~Component() override = default;
 
 public:
 	virtual	HRESULT				InitializePrototype();
@@ -25,21 +25,21 @@ public:
 #endif
 
 public:
-	void						SetComOwner(CGameObject* pOwner) { m_pOwner = pOwner; }
-	CGameObject*				GetComOwner() 
+	void						SetComOwner(GameObject* pOwner) { owner = pOwner; }
+	GameObject*				GetComOwner() 
 	{
-		return m_pOwner;
+		return owner;
 	}
 
 protected:
-	ID3D11Device*				m_pDevice = nullptr;
-	ID3D11DeviceContext*		m_pContext = nullptr;
-	CGameInstance*				m_pGameInst = nullptr;
-	_bool						m_bIsCloned = false;
-	CGameObject*				m_pOwner = nullptr;
+	ID3D11Device*				device = nullptr;
+	ID3D11DeviceContext*		deviceContext = nullptr;
+	GameInstance*				gameInstance = nullptr;
+	_bool						isCloned = false;
+	GameObject*				owner = nullptr;
 	
 public:
-	virtual CComponent*			Clone(void* pArg) abstract;
+	virtual Component*			Clone(void* pArg) abstract;
 	virtual void				Free() override;
 };
 

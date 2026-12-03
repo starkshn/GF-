@@ -3,20 +3,20 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CVIBufferSkyBox final : public CVIBuffer
+class ENGINE_DLL VIBufferSkyBox final : public VIBuffer
 {
 private:
-	CVIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CVIBufferSkyBox(const CVIBufferSkyBox& Prototype);
-	virtual ~CVIBufferSkyBox() = default;
+	VIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	VIBufferSkyBox(const VIBufferSkyBox& Prototype);
+	virtual ~VIBufferSkyBox() = default;
 
 public:
 	virtual HRESULT				InitializePrototype();
 	virtual HRESULT				Initialize(void* pArg);
 
 public:
-	static CVIBufferSkyBox*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CComponent*			Clone(void* pArg) override;
+	static VIBufferSkyBox*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual Component*			Clone(void* pArg) override;
 	virtual void				Free() override;
 	
 };

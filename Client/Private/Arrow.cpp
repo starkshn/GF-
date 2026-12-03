@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "Arrow.h"
 
-CArrow::CArrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Arrow::Arrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CProjectile(pDevice, pContext)
+	Projectile(pDevice, pContext)
 {
 }
 
-CArrow::CArrow(const CArrow& Prototype)
+Arrow::Arrow(const Arrow& Prototype)
 	:
-	CProjectile(Prototype)
+	Projectile(Prototype)
 {
 }
 
-HRESULT CArrow::InitializePrototype()
+HRESULT Arrow::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CArrow::Initialize(void* pArg)
+HRESULT Arrow::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -26,36 +26,36 @@ HRESULT CArrow::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CArrow::PriorityUpdate(_float fTimeDelta)
+void Arrow::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CArrow::Update(_float fTimeDelta)
+void Arrow::Update(_float fTimeDelta)
 {
 }
 
-void CArrow::LateUpdate(_float fTimeDelta)
+void Arrow::LateUpdate(_float fTimeDelta)
 {
 }
 
-HRESULT CArrow::Render()
+HRESULT Arrow::Render()
 {
 	return S_OK;
 }
 
-HRESULT CArrow::ReadyComponents()
+HRESULT Arrow::ReadyComponents()
 {
 	return S_OK;
 }
 
-HRESULT CArrow::BindShaderResources()
+HRESULT Arrow::BindShaderResources()
 {
 	return S_OK;
 }
 
-CArrow* CArrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Arrow* Arrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CArrow* pInstance = new CArrow(pDevice, pContext);
+	Arrow* pInstance = new Arrow(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -66,9 +66,9 @@ CArrow* CArrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-CGameObject* CArrow::Clone(void* pArg)
+GameObject* Arrow::Clone(void* pArg)
 {
-	CArrow* pInstance = new CArrow(*this);
+	Arrow* pInstance = new Arrow(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -79,7 +79,7 @@ CGameObject* CArrow::Clone(void* pArg)
 	return pInstance;
 }
 
-void CArrow::Free()
+void Arrow::Free()
 {
 	__super::Free();
 }

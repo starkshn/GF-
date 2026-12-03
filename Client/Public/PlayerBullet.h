@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Bullet.h"
 
 BEGIN(Client)
 
-class CPlayerBullet final : public CBullet
+class PlayerBullet final : public Bullet
 {
 private:
-	CPlayerBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CPlayerBullet(const CPlayerBullet& Prototype);
-	virtual ~CPlayerBullet() override = default;
+	PlayerBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	PlayerBullet(const PlayerBullet& Prototype);
+	virtual ~PlayerBullet() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -27,8 +27,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	CPlayerBullet*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	CGameObject*	Clone(void* pArg) override;
+	static	PlayerBullet*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	GameObject*	Clone(void* pArg) override;
 	virtual	void			Free() override;
 };
 

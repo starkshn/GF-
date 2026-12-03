@@ -1,21 +1,21 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CSpawner final : public CGameObject
+class Spawner final : public GameObject
 {
 private:
-	CSpawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSpawner(const CSpawner& Prototype);
-	virtual ~CSpawner() override = default;
+	Spawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Spawner(const Spawner& Prototype);
+	virtual ~Spawner() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -26,26 +26,26 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_bool					IsUsed() { return m_bUsed; }
-	void					SetUse() { m_bUsed = true; }
+	_bool					IsUsed() { return used; }
+	void					SetUse() { used = true; }
 
 
-	void					SetSpawnMonsterType(SPAWN_MONSTER_TYPE eType) { m_eSpawnMonsterType = eType; }
-	SPAWN_MONSTER_TYPE		GetSpawnMonsterType() { return m_eSpawnMonsterType; }
+	void					SetSpawnMonsterType(SPAWN_MONSTER_TYPE eType) { spawnMonsterType = eType; }
+	SPAWN_MONSTER_TYPE		GetSpawnMonsterType() { return spawnMonsterType; }
 
 private:
 	HRESULT					ReadyComponents();
 
 
 private:
-	CCollider*				m_pColliderCom = nullptr;
-	_bool					m_bUsed = false;
-	SPAWN_MONSTER_TYPE		m_eSpawnMonsterType = SPAWN_MONSTER_TYPE::MONSTER01;
+	Collider*				colliderCom = nullptr;
+	_bool					used = false;
+	SPAWN_MONSTER_TYPE		spawnMonsterType = SPAWN_MONSTER_TYPE::MONSTER01;
 	
 
 public:
-	static CSpawner* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static Spawner* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void			Free() override;
 	
 

@@ -1,17 +1,17 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "ContainerObject.h"
 
 BEGIN(Engine)
 
-class CColBoundingBox;	// Picking¿ë
-class CCollider;
+class ColBoundingBox;	// Picking¿ë
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CTestModel final : public CContainerObject
+class TestModel final : public ContainerObject
 {
 public:
 	enum COLLIDER { COLL_AABB, COLL_OBB, COLL_SPHERE, COLL_END };
@@ -25,9 +25,9 @@ public:
 	};
 	
 private:
-	CTestModel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestModel(const CTestModel& Prototype);
-	virtual ~CTestModel() override = default;
+	TestModel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestModel(const TestModel& Prototype);
+	virtual ~TestModel() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -38,20 +38,20 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	_uint					m_iState = { STATE_IDLE };
-	CCollider*				m_pColliderCom[COLL_END] = { nullptr, nullptr, nullptr };
+	_uint					state = { STATE_IDLE };
+	Collider*				colliderCom[COLL_END] = { nullptr, nullptr, nullptr };
 
 private:
-	CColBoundingBox*		m_pBoundingBox = nullptr;
-	_bool					m_bPicked = false;
+	ColBoundingBox*		boundingBox = nullptr;
+	_bool					picked = false;
 
 private:
 	HRESULT					ReadyComponents();
 	HRESULT					ReadyPartObjects();
 
 public:
-	static CTestModel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static TestModel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 	
 };

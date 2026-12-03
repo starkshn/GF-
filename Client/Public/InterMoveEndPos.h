@@ -1,16 +1,16 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Client)
 
-class CInterMoveEndPos final : public CGameObject
+class InterMoveEndPos final : public GameObject
 {
 public:
 	typedef struct spawner_desc : public GAMEOBJECT_DESC
@@ -22,9 +22,9 @@ public:
 
 
 private:
-	CInterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CInterMoveEndPos(const CInterMoveEndPos& Prototype);
-	virtual ~CInterMoveEndPos() override = default;
+	InterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	InterMoveEndPos(const InterMoveEndPos& Prototype);
+	virtual ~InterMoveEndPos() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,8 +35,8 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_bool					IsUsed() { return m_bUsed; }
-	void					SetUse() { m_bUsed = true; }
+	_bool					IsUsed() { return used; }
+	void					SetUse() { used = true; }
 
 #ifdef _DEBUG
 private:
@@ -44,13 +44,13 @@ private:
 #endif
 
 private:
-	CCollider*				m_pColliderCom = nullptr;
-	_bool					m_bUsed = false;
-	_int					m_iInitRotType = -1;
+	Collider*				colliderCom = nullptr;
+	_bool					used = false;
+	_int					initRotType = -1;
 
 public:
-	static CInterMoveEndPos*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static InterMoveEndPos*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 
 

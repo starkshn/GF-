@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticleBossRockCol.h"
 
-CParticleBossRockCol::CParticleBossRockCol(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossRockCol::ParticleBossRockCol(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleBossRockCol::CParticleBossRockCol(const CParticleBossRockCol& Prototype)
+ParticleBossRockCol::ParticleBossRockCol(const ParticleBossRockCol& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticleBossRockCol::InitializePrototype()
+HRESULT ParticleBossRockCol::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleBossRockCol::Initialize(void* pArg)
+HRESULT ParticleBossRockCol::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,98 +29,98 @@ HRESULT CParticleBossRockCol::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleBossRockCol::PriorityUpdate(_float fTimeDelta)
+void ParticleBossRockCol::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CParticleBossRockCol::Update(_float fTimeDelta)
+void ParticleBossRockCol::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleBossRockCol::LateUpdate(_float fTimeDelta)
+void ParticleBossRockCol::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_GLOW, this);
+        gameInstance->AddRenderObject(Renderer::RG_GLOW, this);
 }
 
-HRESULT CParticleBossRockCol::Render()
+HRESULT ParticleBossRockCol::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(5); // 패스 설정
+        shaderCom->ApplyPass(InstancedParticlesPass::Impact); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CParticleBossRockCol::ReadyComponents()
+HRESULT ParticleBossRockCol::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockCol"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockCol"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockCol"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockCol"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleBossRockCol::BindShaderResources()
+HRESULT ParticleBossRockCol::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
     _int iRandX = rand() % 2;
     _float fStartX = iRandX == 0 ? 0.f : 0.5f;
     _int iRandY = rand() % 2;
     _float fStartY = iRandY == 0 ? 0.f : 0.5f;
-    if (FAILED(m_pShaderCom->BindRawValue("g_StartX", &fStartX, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_StartX", &fStartX, sizeof _float)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindRawValue("g_StartY", &fStartY, sizeof _float)))
-        return E_FAIL;
-
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindRawValue("g_StartY", &fStartY, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleBossRockCol* CParticleBossRockCol::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossRockCol* ParticleBossRockCol::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleBossRockCol* pInstance = new CParticleBossRockCol(pDevice, pContext);
+    ParticleBossRockCol* pInstance = new ParticleBossRockCol(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -131,9 +131,9 @@ CParticleBossRockCol* CParticleBossRockCol::Create(ID3D11Device* pDevice, ID3D11
     return pInstance;
 }
 
-CGameObject* CParticleBossRockCol::Clone(void* pArg)
+GameObject* ParticleBossRockCol::Clone(void* pArg)
 {
-    CParticleBossRockCol* pInstance = new CParticleBossRockCol(*this);
+    ParticleBossRockCol* pInstance = new ParticleBossRockCol(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -144,7 +144,7 @@ CGameObject* CParticleBossRockCol::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void CParticleBossRockCol::Free()
+void ParticleBossRockCol::Free()
 {
     __super::Free();
 }

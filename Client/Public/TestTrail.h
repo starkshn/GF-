@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "EffectTrail.h"
 
 BEGIN(Client)
 
-class CTestTrail final : public CEffectTrail
+class TestTrail final : public EffectTrail
 {
 private:
-	CTestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestTrail(const CTestTrail& Prototype);
-	virtual ~CTestTrail() = default;
+	TestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestTrail(const TestTrail& Prototype);
+	virtual ~TestTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CTestTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static TestTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 
 };

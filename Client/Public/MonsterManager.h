@@ -1,12 +1,12 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Base.h"
 
 
 BEGIN(Engine)
 
-class CGameInstance;
-class CLayer;
+class GameInstance;
+class Layer;
 
 END
 
@@ -14,13 +14,13 @@ END
 
 BEGIN(Client)
 
-class CMonsterManager : public CBase
+class MonsterManager : public Base
 {
-	DECLARE_SINGLETON(CMonsterManager)
+	DECLARE_SINGLETON(MonsterManager)
 
 private:
-	CMonsterManager();
-	virtual ~CMonsterManager() = default;
+	MonsterManager();
+	virtual ~MonsterManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -51,7 +51,7 @@ private:
 public:
 	void				SetUpdateDoor(_bool bActive) 
 	{
-		m_bActiveUpdate = bActive;
+		activeUpdate = bActive;
 	}
 
 private:
@@ -66,42 +66,42 @@ public:
 	void				Clear();
 
 private:
-	CLayer*				m_pMonsterLayers[6] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
-	_wstring			m_strLayerNames[6] =
+	Layer*				monsterLayers[6] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+	_wstring			layerNames[6] =
 	{
 		TEXT("Layer_Monster01"), TEXT("Layer_Monster02"), TEXT("Layer_Monster03"), TEXT("Layer_Monster04"), TEXT("Layer_Monster05"), TEXT("Layer_Monster06")
 	};
 	const _int			iLoop = 6;
 
 
-	CLayer*				m_pBossLayer = nullptr;
-	_wstring			m_strBossLayer = TEXT("Layer_Boss");
+	Layer*				bossLayer = nullptr;
+	_wstring			bossLayerName = TEXT("Layer_Boss");
 
 	
-	CLayer*				m_pBulletLayers[4] = { nullptr,nullptr };
-	_wstring			m_strBulletLayerNames[2] =
+	Layer*				bulletLayers[4] = { nullptr,nullptr };
+	_wstring			bulletLayerNames[2] =
 	{
 		TEXT("Layer_PlayerBullet"), TEXT("Layer_MonsterBullet")
 	};
 
 
-	const _int			m_iLayerSize = 1;
-	_wstring			m_strUILayers[1] = { TEXT("Layer_UI_MonsterHPBG")};
-	CLayer*				m_pUILayers[1] = { nullptr };
+	const _int			layerSize = 1;
+	_wstring			uiLayerNames[1] = { TEXT("Layer_UI_MonsterHPBG")};
+	Layer*				uiLayers[1] = { nullptr };
 
 
-	_bool				m_bActiveUpdate = false;
-
-private:
-	const _float		m_fMiniMapSize = 250.f;
-
-
+	_bool				activeUpdate = false;
 
 private:
-	_bool				m_bDeadSoundOnce = true;
+	const _float		miniMapSize = 250.f;
+
+
 
 private:
-	CGameInstance*		m_pGameInst = nullptr;
+	_bool				deadSoundOnce = true;
+
+private:
+	GameInstance*		gameInstance = nullptr;
 
 public:
 	virtual void		Free() override;

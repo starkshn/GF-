@@ -3,17 +3,17 @@
 
 BEGIN(Engine)
 
-class CShader;
-class CVIBufferLine;
+class Shader;
+class VIBufferLine;
 
 // µð¹ö±×¿ë Draw ÄÄÆ÷³ÍÆ® °´Ã¼
 
-class ENGINE_DLL CCellLine final : public CGameObject
+class ENGINE_DLL CellLine final : public GameObject
 {
 private:
-	CCellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CCellLine(const CCellLine& Prototype);
-	virtual ~CCellLine() = default;
+	CellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	CellLine(const CellLine& Prototype);
+	virtual ~CellLine() = default;
 
 public:
 	virtual HRESULT		InitializePrototype();
@@ -34,18 +34,18 @@ public:
 #endif
 
 private:
-	CShader*			m_pShader = nullptr;
-	CVIBufferLine*		m_pVIBuffer = nullptr;
+	Shader*			shader = nullptr;
+	VIBufferLine*		viBuffer = nullptr;
 
-	_float3				m_vStart;
-	_float3				m_vEnd;
+	_float3				start;
+	_float3				end;
 
 private:
-	static _float4x4	m_WorldMatrix;
+	static _float4x4	worldMatrix;
 
 public:
-	static CCellLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg) override;
+	static CellLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg) override;
 	virtual void		Free() override;
 };
 

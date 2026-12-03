@@ -1,29 +1,29 @@
 #include "Texture.h"
 #include "Shader.h"
 
-CTexture::CTexture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Texture::Texture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
 }
 
-CTexture::CTexture(const CTexture& Prototype)
+Texture::Texture(const Texture& Prototype)
     :
-    CComponent(Prototype),
-    m_iNumSRVs(Prototype.m_iNumSRVs),
-    m_SRVs{ Prototype.m_SRVs }
+    Component(Prototype),
+    numSRVs(Prototype.numSRVs),
+    srVs{ Prototype.srVs }
 {
-    for (auto& pSRV : m_SRVs)
+    for (auto& pSRV : srVs)
         SafeAddRef(pSRV);
 }
 
-HRESULT CTexture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNumTexture)
+HRESULT Texture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNumTexture)
 {
-    m_iNumSRVs = iNumTexture;
+    numSRVs = iNumTexture;
 
     _tchar			szTextureFilePath[MAX_PATH] = TEXT("");
 
-    for (size_t i = 0; i < m_iNumSRVs; i++)
+    for (size_t i = 0; i < numSRVs; i++)
     {
         // https://www.notion.so/wsprintf-240930-1114bccaf9eb803a9782f255852318db?pvs=4
         // 형식화된 문자열을 생성하는 함수
@@ -42,7 +42,7 @@ HRESULT CTexture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNum
 
         if (false == lstrcmpW(szEXT, TEXT(".dds")))
         {
-            hr = DirectX::CreateDDSTextureFromFile(m_pDevice, szTextureFilePath, nullptr, &pSRV);
+            hr = DirectX::CreateDDSTextureFromFile(device, szTextureFilePath, nullptr, &pSRV);
         }
         else if (false == lstrcmpW(szEXT, TEXT(".tga")))
         {
@@ -50,42 +50,42 @@ HRESULT CTexture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNum
         }
         else
         {
-            hr = DirectX::CreateWICTextureFromFile(m_pDevice, szTextureFilePath, nullptr, &pSRV);
+            hr = DirectX::CreateWICTextureFromFile(device, szTextureFilePath, nullptr, &pSRV);
         }
 
 
         if (FAILED(hr))
             return E_FAIL;
 
-        m_SRVs.push_back(pSRV);
+        srVs.push_back(pSRV);
     }
 
 
     return S_OK;
 }
 
-HRESULT CTexture::Initialize(void* pArg)
+HRESULT Texture::Initialize(void* pArg)
 {
     return S_OK;
 }
 
 
-HRESULT CTexture::BindShaderResource(CShader* pShader, const _char* pConstantName, _uint iSRVIdx)
+HRESULT Texture::BindShaderResource(Shader* pShader, const _char* pConstantName, _uint iSRVIdx)
 {
-    if (iSRVIdx >= m_iNumSRVs) return E_FAIL;
+    if (iSRVIdx >= numSRVs) return E_FAIL;
     
-    return pShader->BindSRV(pConstantName, m_SRVs[iSRVIdx]);
+    return pShader->BindSRV(pConstantName, srVs[iSRVIdx]);
 }
 
-HRESULT CTexture::BindShaderResources(CShader* pShader, const _char* pConstantName)
+HRESULT Texture::BindShaderResources(Shader* pShader, const _char* pConstantName)
 {
     // m_SRVs는 벡터니까 가장 앞주소를 front로, 벡터의 사이즈를 넘긴다.(241025, Terrain Mask)
-    return pShader->BindSRVs(pConstantName, &m_SRVs.front(), static_cast<_uint>(m_SRVs.size()));
+    return pShader->BindSRVs(pConstantName, &srVs.front(), static_cast<_uint>(srVs.size()));
 }
 
-CTexture* CTexture::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures)
+Texture* Texture::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures)
 {
-    CTexture* pInstance = new CTexture(pDevice, pContext);
+    Texture* pInstance = new Texture(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(pTextureFilePath, iNumTextures)))
     {
@@ -95,9 +95,9 @@ CTexture* CTexture::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext,
     return pInstance;
 }
 
-CComponent* CTexture::Clone(void* pArg)
+Component* Texture::Clone(void* pArg)
 {
-    CTexture* pInstance = new CTexture(*this);
+    Texture* pInstance = new Texture(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -108,12 +108,12 @@ CComponent* CTexture::Clone(void* pArg)
     return pInstance;
 }
 
-void CTexture::Free()
+void Texture::Free()
 {
     __super::Free();
 
-    for (auto& pSRV : m_SRVs)
+    for (auto& pSRV : srVs)
         SafeRelease(pSRV);
 
-    m_SRVs.clear();
+    srVs.clear();
 }

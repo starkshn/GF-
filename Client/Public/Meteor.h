@@ -1,19 +1,19 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Projectile.h"
 
 BEGIN(Engine)
 
-class CModel;
+class Model;
 
 END
 
-class CMeteor final : public CProjectile
+class Meteor final : public Projectile
 {
 private:
-	CMeteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMeteor(const CMeteor& Prototype);
-	virtual ~CMeteor() override = default;
+	Meteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Meteor(const Meteor& Prototype);
+	virtual ~Meteor() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -33,24 +33,24 @@ private:
 
 public:
 	virtual void			Fire() override;
-	void					SetLightName(string strName) { m_strLightName = m_strLightName; }
+	void					SetLightName(string strName) { lightName = lightName; }
 
 private:
-	const _float			m_fMaxMoveTime = 5.f;
-	_float					m_fAccTime = 0.f;
-	_bool					m_bActive = false;
+	const _float			maxMoveTime = 5.f;
+	_float					accTime = 0.f;
+	_bool					active = false;
 
 private:
-	const _float			m_fActiveCycle = 0.15f;
-	string					m_strLightName;
+	const _float			activeCycle = 0.15f;
+	string					lightName;
 
 private:
 	virtual HRESULT			ReadyComponents() override;
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	CMeteor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	CGameObject* Clone(void* pArg) override;
+	static	Meteor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	GameObject* Clone(void* pArg) override;
 	virtual	void			Free() override;
 };
 

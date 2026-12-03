@@ -6,28 +6,28 @@
 #include "Model.h"
 
 
-CTestPlayerBody::CTestPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayerBody::TestPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CPartObject(pDevice, pContext)
+    PartObject(pDevice, pContext)
 {
 }
 
-CTestPlayerBody::CTestPlayerBody(const CTestPlayerBody& Prototype)
+TestPlayerBody::TestPlayerBody(const TestPlayerBody& Prototype)
     :
-    CPartObject(Prototype)
+    PartObject(Prototype)
 {
 }
 
-HRESULT CTestPlayerBody::InitializePrototype()
+HRESULT TestPlayerBody::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CTestPlayerBody::Initialize(void* pArg)
+HRESULT TestPlayerBody::Initialize(void* pArg)
 {
     TESTPLAYERBODY_DESC* pDesc = static_cast<TESTPLAYERBODY_DESC*>(pArg);
 
-    m_pState = pDesc->pState;
+    state = pDesc->pState;
 
     if (FAILED(__super::Initialize(pDesc)))
         return E_FAIL;
@@ -36,84 +36,84 @@ HRESULT CTestPlayerBody::Initialize(void* pArg)
         return E_FAIL;
 
 
-    m_pModelCom->SetupAnimation(3, CAnimation::LOOP);
+    modelCom->SetupAnimation(3, Animation::LOOP);
 
 
     return S_OK;
 }
 
-void CTestPlayerBody::PriorityUpdate(_float fTimeDelta)
+void TestPlayerBody::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CTestPlayerBody::Update(_float fTimeDelta)
+void TestPlayerBody::Update(_float fTimeDelta)
 {
-    m_pModelCom->PlayAnimation(fTimeDelta);
+    modelCom->PlayAnimation(fTimeDelta);
 
     // 현재 CTestPlayerBody의 월드 행렬은 나의 월드 변환행렬(다른 말로 로컬 변환행렬) 곱하기 부모의 월드 변환행렬이 된다.
-    XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * XMLoadFloat4x4(m_pParentMatrix));
+    XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * XMLoadFloat4x4(parentMatrix));
 }
 
-void CTestPlayerBody::LateUpdate(_float fTimeDelta)
+void TestPlayerBody::LateUpdate(_float fTimeDelta)
 {
-    if (*m_pState & CTestPlayer::STATE_IDLE)
-        m_pModelCom->SetupAnimation(3, CAnimation::LOOP);
-    else if (*m_pState & CTestPlayer::STATE_WALK)
-        m_pModelCom->SetupAnimation(4, CAnimation::LOOP);
+    if (*state & TestPlayer::STATE_IDLE)
+        modelCom->SetupAnimation(3, Animation::LOOP);
+    else if (*state & TestPlayer::STATE_WALK)
+        modelCom->SetupAnimation(4, Animation::LOOP);
     
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CTestPlayerBody::Render()
+HRESULT TestPlayerBody::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
-    _uint   iNumMeshes = m_pModelCom->GetNumMeshes();
+    _uint   iNumMeshes = modelCom->GetNumMeshes();
 
     for (_uint i = 0; i < iNumMeshes; ++i)
     {
-        if (FAILED(m_pModelCom->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE))) return E_FAIL;
-        if (FAILED(m_pModelCom->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i))) return E_FAIL;
+        if (FAILED(modelCom->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE))) return E_FAIL;
+        if (FAILED(modelCom->BindBoneMatrices(shaderCom, "g_BoneMatrices", i))) return E_FAIL;
 
-        m_pShaderCom->Begin(0);
-        m_pModelCom->Render(i);
+        shaderCom->ApplyPass(SkinnedMeshPass::GBuffer);
+        modelCom->Render(i);
     }
 
     return S_OK;
 }
 
-HRESULT CTestPlayerBody::ReadyComponents()
+HRESULT TestPlayerBody::ReadyComponents()
 {
     /* Com_Shader */
     if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Shader_VtxAnimMesh"),
-        TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_Model */
     if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_Fiona"),
-        TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+        TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CTestPlayerBody::BindShaderResources()
+HRESULT TestPlayerBody::BindShaderResources()
 {
-    if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix))) return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
 
     return S_OK;
 }
 
-CTestPlayerBody* CTestPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayerBody* TestPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CTestPlayerBody* pInstance = new CTestPlayerBody(pDevice, pContext);
+    TestPlayerBody* pInstance = new TestPlayerBody(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -124,9 +124,9 @@ CTestPlayerBody* CTestPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceCont
     return pInstance;
 }
 
-CGameObject* CTestPlayerBody::Clone(void* pArg)
+GameObject* TestPlayerBody::Clone(void* pArg)
 {
-    CTestPlayerBody* pInstance = new CTestPlayerBody(*this);
+    TestPlayerBody* pInstance = new TestPlayerBody(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -137,10 +137,10 @@ CGameObject* CTestPlayerBody::Clone(void* pArg)
     return pInstance;
 }
 
-void CTestPlayerBody::Free()
+void TestPlayerBody::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pModelCom);
+    SafeRelease(shaderCom);
+    SafeRelease(modelCom);
 }

@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "Particle.h"
 
-CParticle::CParticle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Particle::Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CGameObject(pDevice, pContext)
+	GameObject(pDevice, pContext)
 {
 }
 
-CParticle::CParticle(const CParticle& Prototype)
+Particle::Particle(const Particle& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CParticle::InitializePrototype()
+HRESULT Particle::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CParticle::Initialize(void* pArg)
+HRESULT Particle::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -26,74 +26,74 @@ HRESULT CParticle::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CParticle::PriorityUpdate(_float fTimeDelta)
+void Particle::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CParticle::Update(_float fTimeDelta)
+void Particle::Update(_float fTimeDelta)
 {
 
 }
 
-void CParticle::LateUpdate(_float fTimeDelta)
+void Particle::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CParticle::Render()
+HRESULT Particle::Render()
 {
 	return S_OK;
 }
 
-void CParticle::Activate()
+void Particle::Activate()
 {
-	if (nullptr != m_pVIBufferCom)
+	if (nullptr != viBufferCom)
 	{
-		if (false == IsActivate() && false == m_pVIBufferCom->IsActivate())
+		if (false == IsActivate() && false == viBufferCom->IsActivate())
 		{
-			m_bActivate = true;
-			m_pVIBufferCom->Activate();
+			activate = true;
+			viBufferCom->Activate();
 		}
 	}
 }
 
-void CParticle::ResetParticles()
+void Particle::ResetParticles()
 {
-	if (nullptr != m_pVIBufferCom)
-		m_pVIBufferCom->ResetParticles();
+	if (nullptr != viBufferCom)
+		viBufferCom->ResetParticles();
 }
 
-void CParticle::UpdateParticleWorldMatrix(_fmatrix WorldMatrix)
+void Particle::UpdateParticleWorldMatrix(_fmatrix WorldMatrix)
 {
-	m_pTransformCom->SetTransformState(CTransform::STATE_RIGHT, XMVector3Normalize((WorldMatrix).r[0]));
-	m_pTransformCom->SetTransformState(CTransform::STATE_UP, XMVector3Normalize((WorldMatrix).r[1]));
-	m_pTransformCom->SetTransformState(CTransform::STATE_LOOK, -XMVector3Normalize((WorldMatrix).r[2]));
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, (WorldMatrix).r[3]);
+	transformCom->SetTransformState(Transform::STATE_RIGHT, XMVector3Normalize((WorldMatrix).r[0]));
+	transformCom->SetTransformState(Transform::STATE_UP, XMVector3Normalize((WorldMatrix).r[1]));
+	transformCom->SetTransformState(Transform::STATE_LOOK, -XMVector3Normalize((WorldMatrix).r[2]));
+	transformCom->SetTransformState(Transform::STATE_POS, (WorldMatrix).r[3]);
 }
 
-void CParticle::UpdateParticleWorldPos(_fvector vWorldPos)
+void Particle::UpdateParticleWorldPos(_fvector vWorldPos)
 {
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, vWorldPos);
+	transformCom->SetTransformState(Transform::STATE_POS, vWorldPos);
 }
 
-void CParticle::SetPivot(_fvector vPivot)
+void Particle::SetPivot(_fvector vPivot)
 {
-	if (nullptr != m_pVIBufferCom)
-		m_pVIBufferCom->SetPivot(vPivot);
+	if (nullptr != viBufferCom)
+		viBufferCom->SetPivot(vPivot);
 }
 
-void CParticle::Free()
+void Particle::Free()
 {
 	__super::Free();
 
-	if (nullptr != m_pTextureCom)
-		SafeRelease(m_pTextureCom);
+	if (nullptr != textureCom)
+		SafeRelease(textureCom);
 
-	if (nullptr != m_pShaderCom)
-		SafeRelease(m_pShaderCom);
+	if (nullptr != shaderCom)
+		SafeRelease(shaderCom);
 
-	if (nullptr != m_pVIBufferCom)
-		SafeRelease(m_pVIBufferCom);
+	if (nullptr != viBufferCom)
+		SafeRelease(viBufferCom);
 
 }

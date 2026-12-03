@@ -163,7 +163,7 @@ dxgi.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="..\Private\Monster05.h" />
     <ClInclude Include="..\Private\Monster06.h" />
     <ClInclude Include="..\Private\Monster08.h" />
-    <ClInclude Include="..\Private\Tool_Player.h" />
+    <ClInclude Include="..\Private\ToolPlayer.h" />
     <ClInclude Include="..\Public\AsTypes.h" />
     <ClInclude Include="..\Public\ColCube.h" />
     <ClInclude Include="..\Public\ColFloor.h" />
@@ -177,8 +177,8 @@ dxgi.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="..\Public\imgui\imstb_rectpack.h" />
     <ClInclude Include="..\Public\imgui\imstb_textedit.h" />
     <ClInclude Include="..\Public\imgui\imstb_truetype.h" />
-    <ClInclude Include="..\Public\Level_Loading.h" />
-    <ClInclude Include="..\Public\Level_Tool.h" />
+    <ClInclude Include="..\Public\LevelLoading.h" />
+    <ClInclude Include="..\Public\LevelTool.h" />
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\MainApp.h" />
     <ClInclude Include="..\Public\Monster07.h" />
@@ -193,14 +193,14 @@ dxgi.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="..\Public\TestModelWeapon.h" />
     <ClInclude Include="..\Public\ToolPlayerBody.h" />
     <ClInclude Include="..\Public\ToolPlayerWeapon.h" />
-    <ClInclude Include="..\Public\Tool_Boss_Stage.h" />
-    <ClInclude Include="..\Public\Tool_Default_Monster_01.h" />
-    <ClInclude Include="..\Public\Tool_Defines.h" />
-    <ClInclude Include="..\Public\Tool_Main_Camera.h" />
-    <ClInclude Include="..\Public\Tool_Stage_01.h" />
-    <ClInclude Include="..\Public\Tool_Terrain.h" />
+    <ClInclude Include="..\Public\ToolBossStage.h" />
+    <ClInclude Include="..\Public\ToolDefaultMonster01.h" />
+    <ClInclude Include="..\Public\ToolDefines.h" />
+    <ClInclude Include="..\Public\ToolMainCamera.h" />
+    <ClInclude Include="..\Public\ToolStage01.h" />
+    <ClInclude Include="..\Public\ToolTerrain.h" />
     <ClInclude Include="framework.h" />
-    <ClInclude Include="Map_Tool.h" />
+    <ClInclude Include="MapTool.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
@@ -210,8 +210,8 @@ dxgi.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="..\Private\ColFloor.cpp" />
     <ClCompile Include="..\Private\Converter.cpp" />
     <ClCompile Include="..\Private\Effect.cpp" />
-    <ClCompile Include="..\Private\Level_Loading.cpp" />
-    <ClCompile Include="..\Private\Level_Tool.cpp" />
+    <ClCompile Include="..\Private\LevelLoading.cpp" />
+    <ClCompile Include="..\Private\LevelTool.cpp" />
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
     <ClCompile Include="..\Private\Monster07.cpp" />
@@ -226,44 +226,44 @@ dxgi.lib;assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="..\Private\TestModelWeapon.cpp" />
     <ClCompile Include="..\Private\ToolPlayerBody.cpp" />
     <ClCompile Include="..\Private\ToolPlayerWeapon.cpp" />
-    <ClCompile Include="..\Private\Tool_Boss_Stage.cpp" />
-    <ClCompile Include="..\Private\Tool_Default_Monster_01.cpp" />
-    <ClCompile Include="..\Private\Tool_Main_Camera.cpp" />
-    <ClCompile Include="..\Private\Tool_Stage_01.cpp" />
-    <ClCompile Include="..\Private\Tool_Terrain.cpp" />
+    <ClCompile Include="..\Private\ToolBossStage.cpp" />
+    <ClCompile Include="..\Private\ToolDefaultMonster01.cpp" />
+    <ClCompile Include="..\Private\ToolMainCamera.cpp" />
+    <ClCompile Include="..\Private\ToolStage01.cpp" />
+    <ClCompile Include="..\Private\ToolTerrain.cpp" />
     <ClCompile Include="..\Public\Monster02.cpp" />
     <ClCompile Include="..\Public\Monster03.cpp" />
     <ClCompile Include="..\Public\Monster04.cpp" />
     <ClCompile Include="..\Public\Monster05.cpp" />
     <ClCompile Include="..\Public\Monster06.cpp" />
     <ClCompile Include="..\Public\Monster08.cpp" />
-    <ClCompile Include="..\Public\Tool_Player.cpp" />
-    <ClCompile Include="Map_Tool.cpp" />
+    <ClCompile Include="..\Public\ToolPlayer.cpp" />
+    <ClCompile Include="MapTool.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Map_Tool.rc" />
+    <ResourceCompile Include="MapTool.rc" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Map_Tool.ico" />
     <Image Include="small.ico" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_Test_VtxMesh.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxAnimMesh.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxMesh.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxNorTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\00_Shader_VtxNorTex_Cube.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\01_Shader_VtxNorTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\02_Shader_VtxNorTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\02_Shader_VtxNorTex_Terrain_Brush.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxCube_SkyBox.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_TempWater.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain_Brush.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosColor.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\00ShaderTestVtxMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\00SkinnedMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\00StaticMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\00TexturedSurface.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\00TexturedCube.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\01TexturedSurface.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\02TexturedSurface.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\02TerrainBrush.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\Skybox.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\ShaderVtxNorTexTempWater.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\Terrain.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\TerrainBrush.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\VertexColor.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedQuads.hlsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

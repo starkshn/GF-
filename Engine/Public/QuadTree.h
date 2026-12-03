@@ -4,17 +4,17 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
-class CQuadTree final : public CBase
+class QuadTree final : public Base
 {
 public:
 	enum CORNER { COR_LT, COR_RT, COR_RB, COR_LB, COR_END};
 	enum NEIGHBOR { NEIGHBOR_LEFT, NEIGHBOR_TOP, NEIGHBOR_RIGHT, NEIGHBOR_BOTTOM, NEIGHBOR_END };
 
 private:
-	CQuadTree();
-	virtual ~CQuadTree() = default;
+	QuadTree();
+	virtual ~QuadTree() = default;
 
 public:
 	HRESULT		Initialize(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
@@ -22,18 +22,18 @@ public:
 	void		MakeNeighbors();
 
 private:
-	_uint							m_iCorners[COR_END] = {};
-	_uint							m_iCenter = {};
-	CQuadTree*						m_pChildren[COR_END] = { nullptr };
-	CGameInstance*					m_pGameInst = nullptr;
+	_uint							corners[COR_END] = {};
+	_uint							center = {};
+	QuadTree*						children[COR_END] = { nullptr };
+	GameInstance*					gameInstance = nullptr;
 
-	CQuadTree*						m_pNeighbors[NEIGHBOR_END];
+	QuadTree*						neighbors[NEIGHBOR_END];
 
 private:
 	_bool							IsDraw(const _float3* pVertexPos, _fmatrix WorldMatrixInv);
 
 public:
-	static CQuadTree* Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
+	static QuadTree* Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
 	virtual void Free() override;
 };
 

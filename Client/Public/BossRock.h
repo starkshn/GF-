@@ -1,21 +1,21 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Projectile.h"
 
 BEGIN(Engine)
 
-class CModel;
+class Model;
 
 END
 
 BEGIN(Client)
 
-class CBossRock final : public CProjectile
+class BossRock final : public Projectile
 {
 private:
-	CBossRock(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossRock(const CBossRock& Prototype);
-	virtual ~CBossRock() override = default;
+	BossRock(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossRock(const BossRock& Prototype);
+	virtual ~BossRock() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -37,23 +37,23 @@ public:
 	virtual void			Fire() override;
 
 private:
-	const _float			m_fMaxMoveTime = 5.f;
-	_float					m_fAccTime = 0.f;
-	_bool					m_bActive = false;
+	const _float			maxMoveTime = 5.f;
+	_float					accTime = 0.f;
+	_bool					active = false;
 
 private:
-	const _float			m_fActiveCycle = 0.15f;
+	const _float			activeCycle = 0.15f;
 
 private:
-	CCollider*				m_pColliderRange = nullptr;
+	Collider*				colliderRange = nullptr;
 
 private:
 	virtual HRESULT			ReadyComponents() override;
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	CBossRock*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	CGameObject*	Clone(void* pArg) override;
+	static	BossRock*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	GameObject*	Clone(void* pArg) override;
 	virtual	void			Free() override;
 };
 

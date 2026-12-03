@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIPanel.h"
 
 BEGIN(Client)
 
-class CTestPanel final : public CUIPanel
+class TestPanel final : public UIPanel
 {
 private:
-	CTestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestPanel(const CTestPanel& Prototype);
-	virtual ~CTestPanel() override = default;
+	TestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestPanel(const TestPanel& Prototype);
+	virtual ~TestPanel() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static CTestPanel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CTestPanel*		Clone(void* pArg);
+	static TestPanel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual TestPanel*		Clone(void* pArg);
 	virtual void			Free() override;
 	
 };

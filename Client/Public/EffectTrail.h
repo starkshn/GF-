@@ -1,22 +1,22 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 #include "VIBufferTrail.h"
 
 BEGIN(Engine)
 
-class CVIBufferTrail;
+class VIBufferTrail;
 
 END
 
 BEGIN(Client)
 
-class CEffectTrail : public CEffect
+class EffectTrail : public Effect
 {
 protected:
-	CEffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectTrail(const CEffectTrail& Prototype);
-	virtual ~CEffectTrail() = default;
+	EffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectTrail(const EffectTrail& Prototype);
+	virtual ~EffectTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -31,11 +31,11 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 protected:
-	CVIBufferTrail*				m_pVIBufferTrailCom = nullptr;
+	VIBufferTrail*				viBufferTrailCom = nullptr;
 
 public:
-	static CEffectTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static EffectTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 	
 };

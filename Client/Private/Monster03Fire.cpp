@@ -2,24 +2,24 @@
 #include "Monster03Fire.h"
 #include "GameInstance.h"
 
-CMonster03Fire::CMonster03Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster03Fire::Monster03Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CMonster03Fire::CMonster03Fire(const CMonster03Fire& Prototype)
+Monster03Fire::Monster03Fire(const Monster03Fire& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CMonster03Fire::InitializePrototype()
+HRESULT Monster03Fire::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CMonster03Fire::Initialize(void* pArg)
+HRESULT Monster03Fire::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -31,12 +31,12 @@ HRESULT CMonster03Fire::Initialize(void* pArg)
     return S_OK;
 }
 
-void CMonster03Fire::PriorityUpdate(_float fTimeDelta)
+void Monster03Fire::PriorityUpdate(_float fTimeDelta)
 {
     
 }
 
-void CMonster03Fire::Update(_float fTimeDelta)
+void Monster03Fire::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
@@ -53,13 +53,13 @@ void CMonster03Fire::Update(_float fTimeDelta)
     }*/
 }
 
-void CMonster03Fire::LateUpdate(_float fTimeDelta)
+void Monster03Fire::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_GLOW, this);
+        gameInstance->AddRenderObject(Renderer::RG_GLOW, this);
 }
 
-HRESULT CMonster03Fire::Render()
+HRESULT Monster03Fire::Render()
 {
     if (IsActive())
     {
@@ -67,66 +67,66 @@ HRESULT CMonster03Fire::Render()
             return E_FAIL;
 
         // pass 12¹ø monster03_fire
-        m_pShaderCom->Begin(13);
+        shaderCom->ApplyPass(SpriteEffectsPass::FlameFlipbook);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CMonster03Fire::ReadyComponents()
+HRESULT Monster03Fire::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster03Fire"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster03Fire"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CMonster03Fire::BindShaderResources()
+HRESULT Monster03Fire::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CMonster03Fire* CMonster03Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster03Fire* Monster03Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CMonster03Fire* pInstance = new CMonster03Fire(pDevice, pContext);
+    Monster03Fire* pInstance = new Monster03Fire(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -137,9 +137,9 @@ CMonster03Fire* CMonster03Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContex
     return pInstance;
 }
 
-CGameObject* CMonster03Fire::Clone(void* pArg)
+GameObject* Monster03Fire::Clone(void* pArg)
 {
-    CMonster03Fire* pInstance = new CMonster03Fire(*this);
+    Monster03Fire* pInstance = new Monster03Fire(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -150,7 +150,7 @@ CGameObject* CMonster03Fire::Clone(void* pArg)
     return pInstance;
 }
 
-void CMonster03Fire::Free()
+void Monster03Fire::Free()
 {
     __super::Free();
 }

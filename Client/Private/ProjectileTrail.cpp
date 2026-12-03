@@ -4,29 +4,29 @@
 #include "GameObject.h"
 #include "PartObject.h"
 
-CProjectileTrail::CProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ProjectileTrail::ProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffectTrail(pDevice, pContext)
+    EffectTrail(pDevice, pContext)
 {
 
 }
 
-CProjectileTrail::CProjectileTrail(const CProjectileTrail& Prototype)
+ProjectileTrail::ProjectileTrail(const ProjectileTrail& Prototype)
     :
-    CEffectTrail(Prototype)
+    EffectTrail(Prototype)
 {
 
 }
 
-HRESULT CProjectileTrail::InitializePrototype()
+HRESULT ProjectileTrail::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CProjectileTrail::Initialize(void* pArg)
+HRESULT ProjectileTrail::Initialize(void* pArg)
 {
     if (pArg)
-        m_eTrailType = static_cast<PROJECTILE_TRAIL_DESC*>(pArg)->eTrailType;
+        trailType = static_cast<PROJECTILE_TRAIL_DESC*>(pArg)->eTrailType;
     else
         return E_FAIL;
 
@@ -39,56 +39,56 @@ HRESULT CProjectileTrail::Initialize(void* pArg)
     return S_OK;
 }
 
-void CProjectileTrail::PriorityUpdate(_float fTimeDelta)
+void ProjectileTrail::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CProjectileTrail::Update(_float fTimeDelta)
+void ProjectileTrail::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (!m_pOwner)
+        if (!owner)
         {
             DeActive();
-            m_pVIBufferTrailCom->ResetTrailBuffers();
+            viBufferTrailCom->ResetTrailBuffers();
             return;
         }
 
-        if (m_pOwner->GetRemoveFromLayerNextTick())
+        if (owner->GetRemoveFromLayerNextTick())
         {
             DeActive();
-            m_pVIBufferTrailCom->ResetTrailBuffers();
-            m_pOwner = nullptr;
+            viBufferTrailCom->ResetTrailBuffers();
+            owner = nullptr;
             return;
         }
 
-        if (m_pOwner)
+        if (owner)
         {
-            if (CPartObject* pPartObj = dynamic_cast<CPartObject*>(m_pOwner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
             {
-                _matrix MyWorld = m_pTransformCom->GetWorldMatrix();
+                _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
-                m_pVIBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
+                viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (CGameObject* pObj = dynamic_cast<CGameObject*>(m_pOwner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
             {
-                CCollider* pCol = static_cast<CCollider*>(pObj->GetComponent(TEXT("Com_Collider")));
+                Collider* pCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
                 if (pCol)
                 {
                     if (pCol->IsEndCollision())
                     {
                         DeActive();
-                        m_pVIBufferTrailCom->ResetTrailBuffers();
-                        m_pOwner = nullptr;
+                        viBufferTrailCom->ResetTrailBuffers();
+                        owner = nullptr;
                         return;
                     }
                     else
                     {
-                        _matrix WorldMatrix = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetWorldMatrix();
-                        m_pVIBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
+                        _matrix WorldMatrix = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetWorldMatrix();
+                        viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
                     }
                 }
             }
@@ -96,48 +96,48 @@ void CProjectileTrail::Update(_float fTimeDelta)
 
         if (!IsActive())
         {
-            m_pVIBufferTrailCom->ResetTrailBuffers();
-            m_pOwner = nullptr;
+            viBufferTrailCom->ResetTrailBuffers();
+            owner = nullptr;
         }
     }
 }
 
-void CProjectileTrail::LateUpdate(_float fTimeDelta)
+void ProjectileTrail::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CProjectileTrail::Render()
+HRESULT ProjectileTrail::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
+        shaderCom->ApplyPass(TimedTrailPass::Default);
 
-        m_pVIBufferTrailCom->BindBufferDesc();
+        viBufferTrailCom->BindBufferDesc();
 
-        m_pVIBufferTrailCom->Render();
+        viBufferTrailCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CProjectileTrail::ReadyComponents()
+HRESULT ProjectileTrail::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     // TrailBuffer
     {
-        CVIBufferTrail::TRAIL_DESC Desc = {};
+        VIBufferTrail::TRAIL_DESC Desc = {};
         Desc.fTrailLength = 1.f;
 
-        switch (m_eTrailType)
+        switch (trailType)
         {
         case Client::PROJECTILE_TRAIL_TYPE::PLAYER01:
         {
@@ -187,47 +187,47 @@ HRESULT CProjectileTrail::ReadyComponents()
             break;
         }
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferTrailCom), &Desc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferTrailCom), &Desc)))
             return E_FAIL;
     }
 
     // Trail Texture
     {
-        switch (m_eTrailType)
+        switch (trailType)
         {
         case Client::PROJECTILE_TRAIL_TYPE::PLAYER01:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player01Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player01Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::PROJECTILE_TRAIL_TYPE::PLAYER02:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player02Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player02Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::PROJECTILE_TRAIL_TYPE::PLAYER03:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player03Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player03Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::PROJECTILE_TRAIL_TYPE::PLAYER04:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player04Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player04Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::PROJECTILE_TRAIL_TYPE::MONSTER03:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster03Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster03Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
         case Client::PROJECTILE_TRAIL_TYPE::MONSTER04:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster04Trail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster04Trail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
             break;
@@ -241,39 +241,39 @@ HRESULT CProjectileTrail::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CProjectileTrail::BindShaderResources()
+HRESULT ProjectileTrail::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CProjectileTrail* CProjectileTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ProjectileTrail* ProjectileTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CProjectileTrail* pInstance = new CProjectileTrail(pDevice, pContext);
+    ProjectileTrail* pInstance = new ProjectileTrail(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -284,9 +284,9 @@ CProjectileTrail* CProjectileTrail::Create(ID3D11Device* pDevice, ID3D11DeviceCo
     return pInstance;
 }
 
-CGameObject* CProjectileTrail::Clone(void* pArg)
+GameObject* ProjectileTrail::Clone(void* pArg)
 {
-    CProjectileTrail* pInstance = new CProjectileTrail(*this);
+    ProjectileTrail* pInstance = new ProjectileTrail(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -297,7 +297,7 @@ CGameObject* CProjectileTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void CProjectileTrail::Free()
+void ProjectileTrail::Free()
 {
     __super::Free();
 }

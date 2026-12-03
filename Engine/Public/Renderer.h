@@ -4,32 +4,32 @@
 BEGIN(Engine)
 
 // forward declarations...
-class CGameObject;
-class CGameInstance;
-class CShader;
-class CVIBufferRect;
+class GameObject;
+class GameInstance;
+class Shader;
+class VIBufferRect;
 
-class CRenderer final : public CBase
+class Renderer final : public Base
 {
 public:
 	enum RENDER_GROUP { RG_PRIORITY, RG_HEIGHT, RG_SHADOW, RG_NONBLEND, RG_NONPICKING, RG_NONLIGHT, RG_BLEND, RG_UI, RG_GLOW, RG_OUTER, RG_DISTORTION, RG_END, };
 	
 private:
-	CRenderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CRenderer() override = default;
+	Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~Renderer() override = default;
 	
 public:
 	HRESULT					Initialize();
-	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, CGameObject* pRenderObject);
+	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject);
 	HRESULT					DrawRenderObject();
 
 
 #ifdef _DEBUG
 
 public:
-	HRESULT AddDebugComponent(class CComponent* pDebugCom) 
+	HRESULT AddDebugComponent(class Component* pDebugCom) 
 	{
-		m_DebugComponents.push_back(pDebugCom);
+		debugComponents.push_back(pDebugCom);
 		SafeAddRef(pDebugCom);
 		return S_OK;
 	}
@@ -37,30 +37,52 @@ public:
 #endif
 
 public:
-	void					AdjustBlur() { m_bAdjustBlur = true; }
+	void SetDistortionEnabled(_bool enabled) { distortionEnabled = enabled; }
+	_bool IsDistortionEnabled() const { return distortionEnabled; }
+	_bool IsSceneBlurEnabled() const { return adjustBlur; }
+	void SetGlowEnabled(_bool enabled) { glowEnabled = enabled; }
+	_bool IsGlowEnabled() const { return glowEnabled; }
+
+	void					AdjustBlur() { adjustBlur = true; }
 
 private:
+	HRESULT CreateTextures();
+	HRESULT CreateDepthStencilTextures();
+	HRESULT ConfigureRenderTargetGroups();
+	HRESULT CreateSurfaceDataTextures();
+	HRESULT CreateLightingTextures();
+	HRESULT CreateShadowTextures();
+	HRESULT CreateOutlineTextures();
+	HRESULT CreateGlowTextures();
+	HRESULT CreateDistortionTextures();
+	HRESULT CreateSceneBlurTextures();
+
 	HRESULT					RenderPriority();
 	HRESULT					RenderHeight();
 	HRESULT					RenderShadow();
-	HRESULT					RenderNonBlend();
+	HRESULT					RenderSurfaceData();
 
-	// 빛 연산을 수행한다. 결과를 TargetShade에다가 렌더링 해 둔다.
+	// 빛 연산을 수행한다. 결과를 DiffuseLightTexture에다가 렌더링 해 둔다.
 	HRESULT					RenderLights();
-	HRESULT					RenderShade();
+	HRESULT					RenderScene();
+	HRESULT					CombineScene();
 
-	HRESULT					RenderBlurX();
-	HRESULT					RenderBlurY();
+	HRESULT					BlurSceneHorizontal();
+	HRESULT					BlurSceneVertical();
 
-	HRESULT					RenderOuter();
+	HRESULT					RenderOutline();
+	HRESULT					RenderOutlineObjects();
+	HRESULT					RenderOutlineEdges();
 
 	HRESULT					RenderGlow();
-	HRESULT					RenderGlowCopy();
-	HRESULT					RenderGlowBlurX();
-	HRESULT					RenderGlowBlurY();
-	HRESULT					RenderGlowFinal();
+	HRESULT					RenderGlowObjects();
+	HRESULT					DownsampleGlow();
+	HRESULT					BlurGlowHorizontal();
+	HRESULT					BlurGlowVertical();
+	HRESULT					UpsampleGlow();
 
 	HRESULT					RenderDistortion();
+	HRESULT					RenderDistortionObjects();
 
 
 	HRESULT					RenderNonLight();
@@ -68,44 +90,46 @@ private:
 	HRESULT					RenderUI();
 	
 private:
-	ID3D11Device*			m_pDevice = nullptr;
-	ID3D11DeviceContext*	m_pContext = nullptr;
-	CGameInstance*			m_pGameInst = nullptr;
+	ID3D11Device*			device = nullptr;
+	ID3D11DeviceContext*	deviceContext = nullptr;
+	GameInstance*			gameInstance = nullptr;
 
 private:
-	CShader*				m_pShader = nullptr;
-	CVIBufferRect*			m_pVIBuffer = nullptr;
+	Shader*				shader = nullptr;
+	VIBufferRect*			viBuffer = nullptr;
 
 private:
-	list< CGameObject*>		m_RenderObjects[RG_END];
-	_float4x4				m_WorldMatrix = {};
-	_float4x4				m_ViewMatrix = {};
-	_float4x4				m_ProjMatrix = {};
-	_uint					m_iOriginalViewPortWidth;
-	_uint					m_iOriginalViewPortHeight;
-	ID3D11DepthStencilView* m_pMaxDepthStencilView = nullptr;
-	_bool					m_bAdjustBlur = false;
+	list< GameObject*>		renderObjects[RG_END];
+	_float4x4				worldMatrix = {};
+	_float4x4				viewMatrix = {};
+	_float4x4				projMatrix = {};
+	_uint					viewportWidth;
+	_uint					viewportHeight;
+	ID3D11DepthStencilView* shadowDepthStencilView = nullptr;
+	_bool					adjustBlur = false;
+	_bool distortionEnabled = true;
+	_bool glowEnabled = true;
 
-	ID3D11DepthStencilView* m_pGlowDepthStencilView = nullptr;
+	ID3D11DepthStencilView* glowDepthStencilView = nullptr;
 
 
 
 #ifdef _DEBUG
 
 private:
-	list<CComponent*>		m_DebugComponents;
+	list<Component*>		debugComponents;
 	HRESULT					RenderRTVDebug();
 
 #endif 
 
 private:
-	HRESULT					ReadyDepthStencilView(_uint iWidth, _uint iHeight);
-	HRESULT					ReadyDepthStencilView(_uint iWidth, _uint iHeight, ID3D11DepthStencilView* pDSV);
+	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight);
+	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11DepthStencilView*& pDSV);
 	HRESULT					SetUpViewPort(_uint iWidth, _uint iHeight);
 
 	
 public:
-	static	CRenderer*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static	Renderer*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual void			Free() override;
 };
 

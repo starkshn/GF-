@@ -6,26 +6,26 @@
 #include "Navigation.h"
 #include "ParticleManager.h"
 
-CMonster06::CMonster06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster06::Monster06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CMonsterBase(pDevice, pContext)
+    MonsterBase(pDevice, pContext)
 {
 
 }
 
-CMonster06::CMonster06(const CMonster06& Prototype)
+Monster06::Monster06(const Monster06& Prototype)
     :
-    CMonsterBase(Prototype)
+    MonsterBase(Prototype)
 {
 
 }
 
-HRESULT CMonster06::InitializePrototype()
+HRESULT Monster06::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CMonster06::Initialize(void* pArg)
+HRESULT Monster06::Initialize(void* pArg)
 {
     //MONSTER_DESC Desc = {};
     //Desc.iNumPartObjects = PART_END;
@@ -44,11 +44,11 @@ HRESULT CMonster06::Initialize(void* pArg)
     //_float vAttackCoolTimes[2] = { 0.f, 5.f };
     //Desc.pAttackCoolTimes = vAttackCoolTimes;
 
-    m_bCanRoll = true;
-    m_fRollRange = 3.f;
+    canRoll = true;
+    rollRange = 3.f;
 
     SetForceState(MONSTER_STATE::MS_DEACTIVE);
-    m_iPrevState = MONSTER_STATE::MS_DEACTIVE;
+    prevState = MONSTER_STATE::MS_DEACTIVE;
 
     // SetForceState(MONSTER_STATE::MS_IDLE);
     // m_iPrevState = MONSTER_STATE::MS_IDLE;
@@ -65,23 +65,23 @@ HRESULT CMonster06::Initialize(void* pArg)
     return S_OK;
 }
 
-void CMonster06::PriorityUpdate(_float fTimeDelta)
+void Monster06::PriorityUpdate(_float fTimeDelta)
 {
     __super::PriorityUpdate(fTimeDelta);
 }
 
-void CMonster06::Update(_float fTimeDelta)
+void Monster06::Update(_float fTimeDelta)
 {
-    m_bUpdateState = UpdateStateCloseRangeAttackMonster(fTimeDelta);
+    updateState = UpdateStateCloseRangeAttackMonster(fTimeDelta);
     
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 
     __super::Update(fTimeDelta);
 }
 
-void CMonster06::LateUpdate(_float fTimeDelta)
+void Monster06::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
     __super::LateUpdate(fTimeDelta);
 
@@ -92,25 +92,25 @@ void CMonster06::LateUpdate(_float fTimeDelta)
 #endif
 }
 
-HRESULT CMonster06::Render()
+HRESULT Monster06::Render()
 {
     //m_pColliderCom->Render();
 
     return S_OK;
 }
 
-_bool CMonster06::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
+_bool Monster06::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 {
     _bool bUpdate = __super::UpdateStateCloseRangeAttackMonster(fTimeDelta);
 
-    if (MONSTER_STATE::MS_ACTIVE & m_iState)
+    if (MONSTER_STATE::MS_ACTIVE & state)
     {
         // ACTIVE알람이 울려서 이제 종료를 할 차례이다.
-        if (false == strcmp(m_strCurrentAlertPointName.c_str(), "ACTIVE"))
+        if (false == strcmp(currentAlertPointName.c_str(), "ACTIVE"))
         {
-            m_strCurrentAlertPointName = "NONE";
+            currentAlertPointName = "NONE";
             EndActiveAnim();
-            SetForceState(CMonsterBase::MONSTER_STATE::MS_IDLE);
+            SetForceState(MonsterBase::MONSTER_STATE::MS_IDLE);
             return true;
         }
     }
@@ -118,92 +118,92 @@ _bool CMonster06::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 
     if (false == bUpdate)
     {
-        if (MONSTER_STATE::MS_ATTACK & m_iState)
+        if (MONSTER_STATE::MS_ATTACK & state)
         {
-            if (ATTACK_RUSH == GetAttackAnimIndex() && (false == strcmp("RUSH", m_strCurrentAlertPointName.c_str())))
+            if (ATTACK_RUSH == GetAttackAnimIndex() && (false == strcmp("RUSH", currentAlertPointName.c_str())))
             {
-                m_fRushAcctime += fTimeDelta;
+                rushAcctime += fTimeDelta;
 
-                if (AlmostEqual(m_fRushAcctime, m_fRushTime))
+                if (AlmostEqual(rushAcctime, rushTime))
                 {
-                    m_fRushAcctime = 0.f;
-                    m_strCurrentAlertPointName = "NONE";
+                    rushAcctime = 0.f;
+                    currentAlertPointName = "NONE";
                     SetCurrentAttackAnimIndexInCoolTime();
                 }
                 else
-                    m_pTransformCom->GoFoward(fTimeDelta * m_fRushSpeed, m_pNavigationComs[GetNavMeshIdx()]);
+                    transformCom->GoFoward(fTimeDelta * rushSpeed, navigationComs[GetNavMeshIdx()]);
             }
         }
-        else if (MONSTER_STATE::MS_CHASE & m_iState)
+        else if (MONSTER_STATE::MS_CHASE & state)
         {
-            m_pTransformCom->GoFoward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+            transformCom->GoFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
             RotateMonsterToPlayer(fTimeDelta);
         }
-        else if (MONSTER_STATE::MS_ROLL_LEFT & m_iState)
+        else if (MONSTER_STATE::MS_ROLL_LEFT & state)
         {
-            if ((false == strcmp("ROLLLEFT", m_strCurrentAlertPointName.c_str())))
+            if ((false == strcmp("ROLLLEFT", currentAlertPointName.c_str())))
             {
-                m_fRollAccTime += fTimeDelta;
+                rollAccTime += fTimeDelta;
 
-                if (AlmostEqual(m_fRollTime, m_fRollAccTime))
+                if (AlmostEqual(rollTime, rollAccTime))
                 {
-                    m_fRollAccTime = 0.f;
-                    m_strCurrentAlertPointName = "NONE";
+                    rollAccTime = 0.f;
+                    currentAlertPointName = "NONE";
                 }
                 else
                 {
-                    m_pTransformCom->GoLeft(fTimeDelta * m_fRollSpeed, m_pNavigationComs[GetNavMeshIdx()]);
+                    transformCom->GoLeft(fTimeDelta * rollSpeed, navigationComs[GetNavMeshIdx()]);
                 }
             }
             
         }
-        else if (MONSTER_STATE::MS_ROLL_RIGHT & m_iState)
+        else if (MONSTER_STATE::MS_ROLL_RIGHT & state)
         {
-            if ((false == strcmp("ROLLRIGHT", m_strCurrentAlertPointName.c_str())))
+            if ((false == strcmp("ROLLRIGHT", currentAlertPointName.c_str())))
             {
-                m_fRollAccTime += fTimeDelta;
+                rollAccTime += fTimeDelta;
 
-                if (AlmostEqual(m_fRollTime, m_fRollAccTime))
+                if (AlmostEqual(rollTime, rollAccTime))
                 {
-                    m_fRollAccTime = 0.f;
-                    m_strCurrentAlertPointName = "NONE";
+                    rollAccTime = 0.f;
+                    currentAlertPointName = "NONE";
                 }
                 else
                 {
-                    m_pTransformCom->GoRight(fTimeDelta * m_fRollSpeed, m_pNavigationComs[GetNavMeshIdx()]);
+                    transformCom->GoRight(fTimeDelta * rollSpeed, navigationComs[GetNavMeshIdx()]);
                 }
             }
         }
-        else if (MONSTER_STATE::MS_ACTIVE & m_iState)
+        else if (MONSTER_STATE::MS_ACTIVE & state)
         {
             // ACTIVE알람이 울려서 이제 종료를 할 차례이다.
-            if (false == strcmp(m_strCurrentAlertPointName.c_str(), "ACTIVE"))
+            if (false == strcmp(currentAlertPointName.c_str(), "ACTIVE"))
             {
-                m_strCurrentAlertPointName = "NONE";
+                currentAlertPointName = "NONE";
                 EndActiveAnim();
                 return true;
             }
         }
     }
 
-    _vector vPos = m_pNavigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(m_pTransformCom->GetTransformState(CTransform::STATE_POS));
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+    _vector vPos = navigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(transformCom->GetTransformState(Transform::STATE_POS));
+    transformCom->SetTransformState(Transform::STATE_POS, vPos);
 
     return bUpdate;
 }
 
-HRESULT CMonster06::ReadyComponents()
+HRESULT Monster06::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.7f, 1.0f, 0.7f);
         ColliderDesc.vCenter = _float3(0.f, ColliderDesc.vExtents.y, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        m_pColliderCom->SetComOwner(this);
+        colliderCom->SetComOwner(this);
 
     }
 
@@ -213,50 +213,50 @@ HRESULT CMonster06::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CMonster06::ReadyPartObjects()
+HRESULT Monster06::ReadyPartObjects()
 {
     // Body
     {
-        CStateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pState = &m_iState;
-        Desc.pPrevState = &m_iPrevState;
+        StateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
+        Desc.pPrevState = &prevState;
         Desc.pOwner = this;
         Desc.iNumModels = 1;
 
-        m_PartObjects[PART_BODY] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), &Desc));
-        if (nullptr == m_PartObjects[PART_BODY])
+        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), &Desc));
+        if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
 
     // Weapon
     {
-        CStateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
+        StateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
         Desc.pOwner = this;
-        Desc.pState = &m_iState;
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<CMonsterBody02*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 Prop1");
+        Desc.pState = &state;
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pSocketMatrix = static_cast<MonsterBody02*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 Prop1");
 
-        m_PartObjects[PART_WEAPON] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), &Desc));
-        if (nullptr == m_PartObjects[PART_BODY])
+        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), &Desc));
+        if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-void CMonster06::CheckTrailAlertPoint()
+void Monster06::CheckTrailAlertPoint()
 {
-    if (false == strcmp("ATTACK01START", m_strCurrentAlertPointName.c_str()))
+    if (false == strcmp("ATTACK01START", currentAlertPointName.c_str()))
     {
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PIERCING_TRAIL, HIT_RESULT{}, m_PartObjects[PART_WEAPON]);
-        m_strCurrentAlertPointName = "None";
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PIERCING_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON]);
+        currentAlertPointName = "None";
     }
 }
 
-CMonster06* CMonster06::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Monster06* Monster06::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CMonster06* pInstance = new CMonster06(pDevice, pContext);
+    Monster06* pInstance = new Monster06(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -267,9 +267,9 @@ CMonster06* CMonster06::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-CGameObject* CMonster06::Clone(void* pArg)
+GameObject* Monster06::Clone(void* pArg)
 {
-    CMonster06* pInstance = new CMonster06(*this);
+    Monster06* pInstance = new Monster06(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -280,7 +280,7 @@ CGameObject* CMonster06::Clone(void* pArg)
     return pInstance;
 }
 
-void CMonster06::Free()
+void Monster06::Free()
 {
     __super::Free();
 }

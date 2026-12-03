@@ -1,21 +1,21 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CInterMoveTool : public CGameObject
+class InterMoveTool : public GameObject
 {
 private:
-	CInterMoveTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CInterMoveTool(const CInterMoveTool& Prototype);
-	virtual ~CInterMoveTool() override = default;
+	InterMoveTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	InterMoveTool(const InterMoveTool& Prototype);
+	virtual ~InterMoveTool() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -26,20 +26,20 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_bool					IsUsed() { return m_bUsed; }
-	void					SetUse() { m_bUsed = true; }
+	_bool					IsUsed() { return used; }
+	void					SetUse() { used = true; }
 
 private:
 	HRESULT					ReadyComponents();
 
 
 private:
-	CCollider* m_pColliderCom = nullptr;
-	_bool					m_bUsed = false;
+	Collider* colliderCom = nullptr;
+	_bool					used = false;
 
 public:
-	static CInterMoveTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static InterMoveTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

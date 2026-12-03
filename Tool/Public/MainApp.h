@@ -1,21 +1,21 @@
 #pragma once
 
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "Base.h"
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
 END
 
 BEGIN(Tool)
 
-class CMainApp final : public CBase
+class MainApp final : public Base
 {
 private:
-	CMainApp();
-	virtual ~CMainApp() = default;
+	MainApp();
+	virtual ~MainApp() = default;
 
 public:
 	HRESULT					Initialize();
@@ -26,12 +26,12 @@ private:
 	HRESULT					SetUp_StartLevel(const LEVELID eLevelID);
 
 private:
-	CGameInstance*			m_pGameInstance = { nullptr };
-	ID3D11Device*			m_pDevice = { nullptr };
-	ID3D11DeviceContext*	m_pContext = { nullptr };
+	GameInstance*			gameInstance = { nullptr };
+	ID3D11Device*			device = { nullptr };
+	ID3D11DeviceContext*	deviceContext = { nullptr };
 
 public:
-	static CMainApp*		Create();
+	static MainApp*		Create();
 	virtual void			Free() override;
 };
 

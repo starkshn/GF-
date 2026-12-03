@@ -3,31 +3,31 @@
 #include "MonsterBase.h"
 
 
-CMonsterBodyBase::CMonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBodyBase::MonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CStateObjectBody(pDevice, pContext)
+    StateObjectBody(pDevice, pContext)
 {
 
 }
 
-CMonsterBodyBase::CMonsterBodyBase(const CMonsterBodyBase& Prototype)
+MonsterBodyBase::MonsterBodyBase(const MonsterBodyBase& Prototype)
     :
-    CStateObjectBody(Prototype)
+    StateObjectBody(Prototype)
 {
 
 }
 
-HRESULT CMonsterBodyBase::InitializePrototype()
+HRESULT MonsterBodyBase::InitializePrototype()
 {
     return S_OK;
 }
-HRESULT CMonsterBodyBase::Initialize(void* pArg)
+HRESULT MonsterBodyBase::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         STATE_OBJECT_BODY_DESC*  pDesc = static_cast<STATE_OBJECT_BODY_DESC*>(pArg);
-        m_pOwnerMonster = static_cast<CMonsterBase*>(pDesc->pOwner);
-        if (nullptr == m_pOwnerMonster)
+        ownerMonster = static_cast<MonsterBase*>(pDesc->pOwner);
+        if (nullptr == ownerMonster)
             return E_FAIL;
     }
 
@@ -37,55 +37,55 @@ HRESULT CMonsterBodyBase::Initialize(void* pArg)
     return S_OK;
 }
 
-void CMonsterBodyBase::PriorityUpdate(_float fTimeDelta)
+void MonsterBodyBase::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CMonsterBodyBase::Update(_float fTimeDelta)
+void MonsterBodyBase::Update(_float fTimeDelta)
 {
 
 }
 
-void CMonsterBodyBase::LateUpdate(_float fTimeDelta)
+void MonsterBodyBase::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CMonsterBodyBase::Render()
+HRESULT MonsterBodyBase::Render()
 {
     return S_OK;
 }
 
-void CMonsterBodyBase::SetPlayAnimation(_uint iState)
+void MonsterBodyBase::SetPlayAnimation(_uint iState)
 {
     _int iCurAnimIndex = 0;
 
-    if (*m_pState & CMonsterBase::MONSTER_STATE::MS_IDLE)
+    if (*state & MonsterBase::MONSTER_STATE::MS_IDLE)
     {
         iCurAnimIndex = GetAnimationIndexByAnimationName("IDLE", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::LOOP);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::LOOP);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_CHASE)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_CHASE)
     {
         iCurAnimIndex = GetAnimationIndexByAnimationName("CHASE", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::LOOP);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::LOOP);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_DEACTIVE)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_DEACTIVE)
     {
         iCurAnimIndex = GetAnimationIndexByAnimationName("SPAWN", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_ATTACK)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_ATTACK)
     {
         // TODO 
         // 특정 조건에 따라서 ATTACK01, ATTACK02중 선택해야한다.
@@ -93,124 +93,123 @@ void CMonsterBodyBase::SetPlayAnimation(_uint iState)
 
         iCurAnimIndex = GetAnimationIndexByAnimationName("ATTACK01", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_GETHIT)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_GETHIT)
     {
         iCurAnimIndex = GetAnimationIndexByAnimationName("GETHIT", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT)
     {
         // TODO
         // 특정 조건에 따라서 ROLLRIGHT, ROOLLEFT중 선택해야한다.
 
         iCurAnimIndex = GetAnimationIndexByAnimationName("ROLLRIGHT", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT)
+    else if (*state & MonsterBase::MONSTER_STATE::MS_ROLL_LEFT)
     {
         // TODO
         // 특정 조건에 따라서 ROLLRIGHT, ROOLLEFT중 선택해야한다.
 
         iCurAnimIndex = GetAnimationIndexByAnimationName("ROLLLEFT", GetCurrentModelIndex());
         if (-1 != iCurAnimIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iCurAnimIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
 }
 
-void CMonsterBodyBase::ChangeAnimation(_uint iState, _uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimation(_uint iState, _uint iCurrentModelIndex)
 {
     // 현재 애니매이션 재생중이라면
-    if (m_pModelComs[iCurrentModelIndex]->IsAnimationPlaying())
+    if (modelComs[iCurrentModelIndex]->IsAnimationPlaying())
         ChangeAnimationWhenPlaying(iState, iCurrentModelIndex);
 }
 
-void CMonsterBodyBase::ChangeAnimation(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimation(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
 {
-    m_pModelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
-    m_bIsInterpolationing = true;
+    modelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
+    isInterpolationing = true;
 }
 
-void CMonsterBodyBase::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
 {
-    m_pModelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
-    m_bIsInterpolationing = true;
+    modelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
+    isInterpolationing = true;
 }
 
 
-void CMonsterBodyBase::ChangeAnimationWhenEnd(_uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimationWhenEnd(_uint iCurrentModelIndex)
 {
     // TODO
 }
 
-void CMonsterBodyBase::ChangeAnimationWhenPlaying(_uint iState, _uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimationWhenPlaying(_uint iState, _uint iCurrentModelIndex)
 {
     ChangeAnimationInterpolation();
 }
 
-void CMonsterBodyBase::ChangeAnimationImmediately(_uint iState, _uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimationImmediately(_uint iState, _uint iCurrentModelIndex)
 {
     // TODO
 }
 
-void CMonsterBodyBase::ChangeAnimationInterpolation(_uint iCurrentModelIndex)
+void MonsterBodyBase::ChangeAnimationInterpolation(_uint iCurrentModelIndex)
 {
-    _int iFrom = GetAnimationIndexByState(m_iPrevTickState, iCurrentModelIndex);
-    _int iTo = GetAnimationIndexByState(*m_pState, iCurrentModelIndex);
-    m_pModelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
-    m_bIsInterpolationing = true;
+    _int iFrom = GetAnimationIndexByState(prevTickState, iCurrentModelIndex);
+    _int iTo = GetAnimationIndexByState(*state, iCurrentModelIndex);
+    modelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
+    isInterpolationing = true;
 }
 
-string CMonsterBodyBase::GetAnimationNameByState(_uint iState)
+string MonsterBodyBase::GetAnimationNameByState(_uint iState)
 {
-    if (CMonsterBase::MONSTER_STATE::MS_IDLE & iState)
+    if (MonsterBase::MONSTER_STATE::MS_IDLE & iState)
         return "IDLE";
-    else if (CMonsterBase::MONSTER_STATE::MS_CHASE & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_CHASE & iState)
         return "CHASE";
-    else if (CMonsterBase::MONSTER_STATE::MS_ATTACK & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_ATTACK & iState)
         return "ATTACK01";
-    else if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
         return "SPAWN";
-    else if (CMonsterBase::MONSTER_STATE::MS_GETHIT & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_GETHIT & iState)
         return "GETHIT";
-    else if (CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_ROLL_LEFT & iState)
         return "ROLLLEFT";
-    else if (CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & iState)
         return "ROLLRIGHT";
-    else if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
         return "DEACTIVE";
-    else if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
+    else if (MonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
         return "ACTIVE";
 
     return "NONE";
 }
 
-void CMonsterBodyBase::FindAlertPoint(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
+void MonsterBodyBase::FindAlertPoint(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
 {
     if (iMonsterState & iState)
     {
         _int iCurAttackAnimIndex = GetAnimationIndexByState(iState);
         if (false == strcmp(strCompAnimName.c_str(), GetAnimationNameByAnimationIndex(iCurAttackAnimIndex).c_str()))
         {
-            string strCurrentAlertName = m_pModelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
+            string strCurrentAlertName = modelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
             if (false == strcmp(AlertPointName.c_str(), strCurrentAlertName.c_str()))
             {
-                if (0 == m_iAlertCnt[iCurAttackAnimIndex])
+                if (0 == alertCnt[iCurAttackAnimIndex])
                 {
-                    m_iAlertCnt[iCurAttackAnimIndex]++;
-                    m_pOwnerMonster->SetAlertPointName(AlertPointName);
-                    cout << "Monster Alert : " << " " << AlertPointName << endl;
+                    alertCnt[iCurAttackAnimIndex]++;
+                    ownerMonster->SetAlertPointName(AlertPointName);
                 }
             }
         }
@@ -218,17 +217,17 @@ void CMonsterBodyBase::FindAlertPoint(_uint iMonsterState, _uint iState, string 
 }
 
 
-HRESULT CMonsterBodyBase::ReadyComponents()
+HRESULT MonsterBodyBase::ReadyComponents()
 {
     return S_OK;
 }
 
-HRESULT CMonsterBodyBase::BindShaderResources()
+HRESULT MonsterBodyBase::BindShaderResources()
 {
     return S_OK;
 }
 
-void CMonsterBodyBase::Free()
+void MonsterBodyBase::Free()
 {
     __super::Free();
 }

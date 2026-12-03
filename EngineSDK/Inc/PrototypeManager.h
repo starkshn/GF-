@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Base.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferRect.h"
+#include "VIBufferTerrain.h"
+#include "VIBufferSkyBox.h"
+#include "VIBufferParticleInstance.h"
+#include "VIBufferParticleRect.h"
+#include "VIBufferParticlePoint.h"
+#include "VIBufferTrail.h"
+
+#include "BoundingAABB.h"
+#include "BoundingOBB.h"
+#include "BoundingSphere.h"
+
+/* 원형객체들을 레벨별로 관리하겠다.*/
+/* 특정 레벨에서 복제할 필요가 없는 원형들은 삭제하겠다. */
+/* 지정한 객체를 복제하여 리턴한다. */
+
+BEGIN(Engine)
+
+class Base;
+
+class PrototypeManager final : public Base
+{
+private:
+	PrototypeManager();
+	virtual ~PrototypeManager() = default;
+
+public:
+	HRESULT								Initialize(_uint iNumLevels);
+	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, Base* pPrototype);
+	Base*								ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg);
+	void								Clear(_uint iLevelIdx);
+
+private:
+	_uint								numLevels = { 0 };
+
+	// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.
+	map<const _wstring, class Base*>*	prototypes = { nullptr };
+	typedef map<const _wstring, class Base*>	PROTOTYPE;
+
+private:
+	Base*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
+
+public:
+	static PrototypeManager*			Create(_uint iNumLevels);
+	virtual void						Free();
+};
+
+END

@@ -1,22 +1,22 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 #include "UIParent.h"
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIOrtho abstract : public CUIParent
+class ENGINE_DLL UIOrtho abstract : public UIParent
 {
 protected:
-	CUIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIOrtho(const CUIOrtho& Prototype);
-	virtual ~CUIOrtho() override = default;
+	UIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIOrtho(const UIOrtho& Prototype);
+	virtual ~UIOrtho() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
 	virtual HRESULT			Initialize(void* pArg) override;
 
 public:
-	virtual	CUIOrtho*		Clone(void* pArg) abstract;
+	virtual	UIOrtho*		Clone(void* pArg) abstract;
 	virtual	void			Free() override;
 };
 

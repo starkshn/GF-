@@ -8,25 +8,25 @@
 #include "EffectManager.h"
 #include "BossRock.h"
 
-CWallAABB::CWallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+WallAABB::WallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CWallAABB::CWallAABB(const CWallAABB& Prototype)
+WallAABB::WallAABB(const WallAABB& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CWallAABB::InitializePrototype()
+HRESULT WallAABB::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CWallAABB::Initialize(void* pArg)
+HRESULT WallAABB::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -37,7 +37,7 @@ HRESULT CWallAABB::Initialize(void* pArg)
     return S_OK;
 }
 
-void CWallAABB::PriorityUpdate(_float fTimeDelta)
+void WallAABB::PriorityUpdate(_float fTimeDelta)
 {
 
 }
@@ -45,9 +45,9 @@ void CWallAABB::PriorityUpdate(_float fTimeDelta)
 static _float fAcc = 0.f;
 static _bool bOnce = 1;
 
-void CWallAABB::Update(_float fTimeDelta)
+void WallAABB::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 
     if (!bOnce)
     {
@@ -60,40 +60,40 @@ void CWallAABB::Update(_float fTimeDelta)
     }
 }
 
-void CWallAABB::LateUpdate(_float fTimeDelta)
+void WallAABB::LateUpdate(_float fTimeDelta)
 {
-    if (m_pGameInst->CheckIntersectInLayer(m_iLevelIndex, TEXT("Layer_BossRock"), m_pColliderCom, m_HitRet))
+    if (gameInstance->CheckIntersectInLayer(levelIndex, TEXT("Layer_BossRock"), colliderCom, hitRet))
     {
-        auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"));
+        auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"));
         if (nullptr != pObj)
         {
-            CBossRock* pBossRock = static_cast<CBossRock*>(pObj);
+            BossRock* pBossRock = static_cast<BossRock*>(pObj);
             if (pBossRock->IsFire())
             {
-                CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_ROCK_COL, m_HitRet);
-                CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_ROCK_COL_DUST, m_HitRet);
-                CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_ROCK_COL_DUST_LIGHTING, m_HitRet);
-                CEffectManager::GetInstance()->DeActiveEffect(CEffectManager::BOSS_ROCK_ALERT);
+                ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK_COL, hitRet);
+                ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK_COL_DUST, hitRet);
+                ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK_COL_DUST_LIGHTING, hitRet);
+                EffectManager::GetInstance()->DeActiveEffect(EffectManager::BOSS_ROCK_ALERT);
 
-                m_pGameInst->PlayEffect(TEXT("BossRockCrash.mp3"), 1.f);
+                gameInstance->PlayEffect(TEXT("BossRockCrash.mp3"), 1.f);
             }
         }
     }
 }
 
-HRESULT CWallAABB::Render()
+HRESULT WallAABB::Render()
 {
     // m_pColliderCom->Render();
 
     return S_OK;
 }
 
-void CWallAABB::CalNotAccuarteHitPosAndNormal(_fvector vPlayerPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal)
+void WallAABB::CalNotAccuarteHitPosAndNormal(_fvector vPlayerPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal)
 {
     _vector vDir = vNotAccuarteFromPos - vPlayerPos;
     vDir = XMVector3Normalize(vDir);
 
-    CBoundingAABB* pAABB = static_cast<CBoundingAABB*>(m_pColliderCom->GetBoundingRaw());
+    BoundingAABB* pAABB = static_cast<BoundingAABB*>(colliderCom->GetBoundingRaw());
     if (nullptr == pAABB)
         return;
 
@@ -105,10 +105,10 @@ void CWallAABB::CalNotAccuarteHitPosAndNormal(_fvector vPlayerPos, _fvector vNot
         XMStoreFloat3(&vOutPos, vHitPos);
     }
 
-    _float3 vCenter = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Center;
-    _float3 vExtents = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Extents;
-    _float3 vMin = const_cast<CBoundingAABB*>(pAABB)->GetMin();
-    _float3 vMax = const_cast<CBoundingAABB*>(pAABB)->GetMax();
+    _float3 vCenter = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Center;
+    _float3 vExtents = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Extents;
+    _float3 vMin = const_cast<BoundingAABB*>(pAABB)->GetMin();
+    _float3 vMax = const_cast<BoundingAABB*>(pAABB)->GetMax();
 
     // 충돌 지점과 AABB 중심의 상대 위치 계산
     _float3 vTempHitPos;
@@ -138,9 +138,9 @@ void CWallAABB::CalNotAccuarteHitPosAndNormal(_fvector vPlayerPos, _fvector vNot
     vOutNormal = vNormal;
 }
 
-void CWallAABB::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayertoBulletDir)
+void WallAABB::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayertoBulletDir)
 {
-    CBoundingAABB* pAABB = static_cast<CBoundingAABB*>(m_pColliderCom->GetBoundingRaw());
+    BoundingAABB* pAABB = static_cast<BoundingAABB*>(colliderCom->GetBoundingRaw());
     if (nullptr == pAABB)
         return;
 
@@ -149,10 +149,10 @@ void CWallAABB::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayertoBullet
     if (pAABB->GetBounding()->Intersects(vPlayerPos, vPlayertoBulletDir, fDist))
         vHitPos = vPlayerPos + vPlayertoBulletDir * fDist;
 
-    _float3 vCenter = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Center;
-    _float3 vExtents = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Extents;
-    _float3 vMin = const_cast<CBoundingAABB*>(pAABB)->GetMin();
-    _float3 vMax = const_cast<CBoundingAABB*>(pAABB)->GetMax();
+    _float3 vCenter = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Center;
+    _float3 vExtents = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Extents;
+    _float3 vMin = const_cast<BoundingAABB*>(pAABB)->GetMin();
+    _float3 vMax = const_cast<BoundingAABB*>(pAABB)->GetMax();
 
     // 충돌 지점과 AABB 중심의 상대 위치 계산
     _float3 vTempHitPos;
@@ -179,15 +179,15 @@ void CWallAABB::CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayertoBullet
         vNormal = (vRelativePos.z > 0) ? _float3(0, 0, 1) : _float3(0, 0, -1);
     }
 
-    XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-    m_HitRet.vNormal = vNormal;
+    XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+    hitRet.vNormal = vNormal;
 
     // ActiveWallHitEP(m_HitRet);
 }
 
-void CWallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayertoBulletDir, PROJECTILE_TYPE eType)
+void WallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayertoBulletDir, PROJECTILE_TYPE eType)
 {
-    CBoundingAABB* pAABB = static_cast<CBoundingAABB*>(m_pColliderCom->GetBoundingRaw());
+    BoundingAABB* pAABB = static_cast<BoundingAABB*>(colliderCom->GetBoundingRaw());
     if (nullptr == pAABB)
         return;
 
@@ -218,10 +218,10 @@ void CWallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayer
        
     }
 
-    _float3 vCenter = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Center;
-    _float3 vExtents = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Extents;
-    _float3 vMin = const_cast<CBoundingAABB*>(pAABB)->GetMin();
-    _float3 vMax = const_cast<CBoundingAABB*>(pAABB)->GetMax();
+    _float3 vCenter = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Center;
+    _float3 vExtents = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Extents;
+    _float3 vMin = const_cast<BoundingAABB*>(pAABB)->GetMin();
+    _float3 vMax = const_cast<BoundingAABB*>(pAABB)->GetMax();
 
     // 충돌 지점과 AABB 중심의 상대 위치 계산
     _float3 vTempHitPos;
@@ -248,46 +248,46 @@ void CWallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayer
         vNormal = (vRelativePos.z > 0) ? _float3(0, 0, 1) : _float3(0, 0, -1);
     }
 
-    XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-    m_HitRet.vNormal = vNormal;
+    XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+    hitRet.vNormal = vNormal;
 
     switch (eType)
     {
     case Client::PROJECTILE_TYPE::PJ_DEFAULT:
     {
-        ActiveWallHitEP(eType, m_HitRet);
+        ActiveWallHitEP(eType, hitRet);
         if (bOnce)
         {
             bOnce = 0;
-            m_pGameInst->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
     break;
     case Client::PROJECTILE_TYPE::PJ_1004:
     {
-        XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-        ActiveWallHitEP(eType, m_HitRet);
+        XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+        ActiveWallHitEP(eType, hitRet);
     }
     break;
     case Client::PROJECTILE_TYPE::PJ_1503_DEFAULT:
     {
-        XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-        ActiveWallHitEP(eType, m_HitRet);
+        XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+        ActiveWallHitEP(eType, hitRet);
         if (bOnce)
         {
             bOnce = 0;
-            m_pGameInst->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
         break;
     case Client::PROJECTILE_TYPE::PJ_1508_DEFAULT:
     {
-        XMStoreFloat3(&m_HitRet.vHitPos, vHitPos);
-        ActiveWallHitEP(eType, m_HitRet);
+        XMStoreFloat3(&hitRet.vHitPos, vHitPos);
+        ActiveWallHitEP(eType, hitRet);
         if (bOnce)
         {
             bOnce = 0;
-            m_pGameInst->PlayEffect(TEXT("WallHit.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("WallHit.ogg"), 1.f);
         }
     }
         break;
@@ -298,38 +298,38 @@ void CWallAABB::CalHitPosAndNormalWithType(_fvector vPlayerPos, _fvector vPlayer
     }
 }
 
-void CWallAABB::ActiveWallHitEP(PROJECTILE_TYPE eType, HIT_RESULT HitRet)
+void WallAABB::ActiveWallHitEP(PROJECTILE_TYPE eType, HIT_RESULT HitRet)
 {
     switch (eType)
     {
     case Client::PROJECTILE_TYPE::PJ_DEFAULT:
     {
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT_FRONT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT_FRONT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
     }
         break;
     case Client::PROJECTILE_TYPE::PJ_1004:
     {
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::SPHERE_1004, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::HIT_1004, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::SPHERE_1004, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::HIT_1004, HitRet);
     }
         break;
     case Client::PROJECTILE_TYPE::PJ_1503_DEFAULT:
     {
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_HIT03, HitRet);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::BULLET_HIT03, HitRet);
         // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
     }
         break;
     case Client::PROJECTILE_TYPE::PJ_1508_DEFAULT:
     {
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BULLET_HIT04, HitRet);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::PARTICLE_TYPE::WALL_HIT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::BULLET_HIT04, HitRet);
         // CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT, HitRet);
-        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PROJECTILE_WALL_HIT_SPOT, HitRet);
     }
         break;
     case Client::PROJECTILE_TYPE::PJ_END:
@@ -339,28 +339,28 @@ void CWallAABB::ActiveWallHitEP(PROJECTILE_TYPE eType, HIT_RESULT HitRet)
     }
 }
 
-HRESULT CWallAABB::ReadyComponents(void* pArg)
+HRESULT WallAABB::ReadyComponents(void* pArg)
 {
     // Com_Collider
     {
         if (nullptr != pArg)
         {
             WALL_AABB_DESC* pDesc = static_cast<WALL_AABB_DESC*>(pArg);
-            CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+            BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
             ColliderDesc.vCenter = pDesc->vCenter;
             ColliderDesc.vExtents = pDesc->vExtents;
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
                 return E_FAIL;
-            m_pColliderCom->SetComOwner(this);
+            colliderCom->SetComOwner(this);
         }
     }
 
     return S_OK;
 }
 
-CWallAABB* CWallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+WallAABB* WallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CWallAABB* pInstance = new CWallAABB(pDevice, pContext);
+    WallAABB* pInstance = new WallAABB(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -371,9 +371,9 @@ CWallAABB* CWallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
     return pInstance;
 }
 
-CGameObject* CWallAABB::Clone(void* pArg)
+GameObject* WallAABB::Clone(void* pArg)
 {
-    CWallAABB* pInstance = new CWallAABB(*this);
+    WallAABB* pInstance = new WallAABB(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -384,9 +384,9 @@ CGameObject* CWallAABB::Clone(void* pArg)
     return pInstance;
 }
 
-void CWallAABB::Free()
+void WallAABB::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }

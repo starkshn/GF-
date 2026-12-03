@@ -3,24 +3,24 @@
 #include "GameInstance.h"
 
 
-CEffectRoarNoise::CEffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectRoarNoise::EffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectRoarNoise::CEffectRoarNoise(const CEffectRoarNoise& Prototype)
+EffectRoarNoise::EffectRoarNoise(const EffectRoarNoise& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectRoarNoise::InitializePrototype()
+HRESULT EffectRoarNoise::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectRoarNoise::Initialize(void* pArg)
+HRESULT EffectRoarNoise::Initialize(void* pArg)
 {
     if (!pArg)
         return E_FAIL;
@@ -34,90 +34,90 @@ HRESULT CEffectRoarNoise::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectRoarNoise::PriorityUpdate(_float fTimeDelta)
+void EffectRoarNoise::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CEffectRoarNoise::Update(_float fTimeDelta)
+void EffectRoarNoise::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        m_pTransformCom->Scaling(5.f, 5.f, 5.f);
+        transformCom->Scaling(5.f, 5.f, 5.f);
     }
 }
 
-void CEffectRoarNoise::LateUpdate(_float fTimeDelta)
+void EffectRoarNoise::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
     {
-        m_pGameInst->AddRenderObject(CRenderer::RG_DISTORTION, this);
+        gameInstance->AddRenderObject(Renderer::RG_DISTORTION, this);
     }
 }
 
-HRESULT CEffectRoarNoise::Render()
+HRESULT EffectRoarNoise::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
-        m_pVIBufferCom->BindBufferDesc();
-        m_pVIBufferCom->Render();
+        shaderCom->ApplyPass(SpriteEffectsPass::Textured);
+        viBufferCom->BindBufferDesc();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
 
-HRESULT CEffectRoarNoise::ReadyComponents()
+HRESULT EffectRoarNoise::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_RoarNoise"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_RoarNoise"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectRoarNoise::BindShaderResources()
+HRESULT EffectRoarNoise::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
     // 애니매이션 시간
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CEffectRoarNoise* CEffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectRoarNoise* EffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectRoarNoise* pInstance = new CEffectRoarNoise(pDevice, pContext);
+    EffectRoarNoise* pInstance = new EffectRoarNoise(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -128,9 +128,9 @@ CEffectRoarNoise* CEffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceCo
     return pInstance;
 }
 
-CGameObject* CEffectRoarNoise::Clone(void* pArg)
+GameObject* EffectRoarNoise::Clone(void* pArg)
 {
-    CEffectRoarNoise* pInstance = new CEffectRoarNoise(*this);
+    EffectRoarNoise* pInstance = new EffectRoarNoise(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -141,7 +141,7 @@ CGameObject* CEffectRoarNoise::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectRoarNoise::Free()
+void EffectRoarNoise::Free()
 {
     __super::Free();
 

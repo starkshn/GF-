@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterWeaponBase.h"
 
 BEGIN(Client)
 
-class CBossWeapon final : public CMonsterWeaponBase
+class BossWeapon final : public MonsterWeaponBase
 {
 private:
-	CBossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossWeapon(const CBossWeapon& Prototype);
-	virtual ~CBossWeapon() = default;
+	BossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossWeapon(const BossWeapon& Prototype);
+	virtual ~BossWeapon() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -20,20 +20,20 @@ public:
 	virtual HRESULT					Render() override;
 
 public:
-	_matrix							GetBossHandWorldMatrix() { return XMLoadFloat4x4(&m_BossHandMatrix); }
-	_matrix							GetBossSmashWorldMatrix() { return XMLoadFloat4x4(&m_BossSmashMatrix); }
+	_matrix							GetBossHandWorldMatrix() { return XMLoadFloat4x4(&bossHandMatrix); }
+	_matrix							GetBossSmashWorldMatrix() { return XMLoadFloat4x4(&bossSmashMatrix); }
 
 private:
-	_float4x4						m_BossHandMatrix;
-	_float4x4						m_BossSmashMatrix;
+	_float4x4						bossHandMatrix;
+	_float4x4						bossSmashMatrix;
 
 private:
 	virtual		HRESULT				ReadyComponents() override;
 	virtual		HRESULT				BindShaderResources() override;
 
 public:
-	static CBossWeapon*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*			Clone(void* pArg);
+	static BossWeapon*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*			Clone(void* pArg);
 	virtual void					Free() override;
 };
 

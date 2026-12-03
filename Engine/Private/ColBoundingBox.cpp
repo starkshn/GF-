@@ -1,12 +1,12 @@
 #include "ColBoundingBox.h"
 #include "Shader.h"
-#include "VIBuffer_ColCube.h"
+#include "VIBufferColCube.h"
 #include "Transform.h"
 
 
-CColBoundingBox::CColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ColBoundingBox::ColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
     // 기본 래스터라이저 상태 설정
     D3D11_RASTERIZER_DESC rasterDesc;
@@ -20,51 +20,51 @@ CColBoundingBox::CColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     rasterDesc.MultisampleEnable = FALSE;
     rasterDesc.AntialiasedLineEnable = FALSE;
 
-    m_pDevice->CreateRasterizerState(&rasterDesc, &m_pDefaultRasterizerState);
+    device->CreateRasterizerState(&rasterDesc, &defaultRasterizerState);
 }
 
-CColBoundingBox::CColBoundingBox(const CColBoundingBox& Prototype)
+ColBoundingBox::ColBoundingBox(const ColBoundingBox& Prototype)
     :
-    CComponent(Prototype),
-    m_pShaderCom(Prototype.m_pShaderCom),
-    m_pVIBufferCom(Prototype.m_pVIBufferCom),
-    m_pDefaultRasterizerState(Prototype.m_pDefaultRasterizerState)
+    Component(Prototype),
+    shaderCom(Prototype.shaderCom),
+    viBufferCom(Prototype.viBufferCom),
+    defaultRasterizerState(Prototype.defaultRasterizerState)
 
 {
-    SafeAddRef(m_pShaderCom);
-    SafeAddRef(m_pVIBufferCom);
-    SafeAddRef(m_pDefaultRasterizerState);
+    SafeAddRef(shaderCom);
+    SafeAddRef(viBufferCom);
+    SafeAddRef(defaultRasterizerState);
 }
 
-HRESULT CColBoundingBox::InitializePrototype(CBase* pShader, CBase* pVIBuffer)
+HRESULT ColBoundingBox::InitializePrototype(Base* pShader, Base* pVIBuffer)
 {
-    m_pShaderCom = dynamic_cast<CShader*>(pShader);
-    m_pVIBufferCom = dynamic_cast<CVIBuffer_ColCube*>(pVIBuffer);
+    shaderCom = dynamic_cast<Shader*>(pShader);
+    viBufferCom = dynamic_cast<VIBufferColCube*>(pVIBuffer);
 
-    if (nullptr == m_pShaderCom || nullptr == m_pVIBufferCom)
+    if (nullptr == shaderCom || nullptr == viBufferCom)
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CColBoundingBox::Initialize(void* pArg)
+HRESULT ColBoundingBox::Initialize(void* pArg)
 {
     return S_OK;
 }
 
-void CColBoundingBox::Update_Bouding_Box(CTransform* pTransform)
+void ColBoundingBox::Update_Bouding_Box(Transform* pTransform)
 {
     _float3 vScale = pTransform->ComputeScaled();
-    _vector vPos = pTransform->GetTransformState(CTransform::STATE_POS);
+    _vector vPos = pTransform->GetTransformState(Transform::STATE_POS);
     _float4 vPosTemp;
     XMStoreFloat4(&vPosTemp, vPos);
-    m_BoundingBox.Center = { vPosTemp.x, vPosTemp.y, vPosTemp.z };
-    m_BoundingBox.Extents = { 0.5f * vScale.x, 0.5f * vScale.y, 0.5f * vScale.z };
+    boundingBox.Center = { vPosTemp.x, vPosTemp.y, vPosTemp.z };
+    boundingBox.Extents = { 0.5f * vScale.x, 0.5f * vScale.y, 0.5f * vScale.z };
 }
 
-HRESULT CColBoundingBox::Render_Bounding_Box(CTransform* pTransform, _matrix viewMat, _matrix projMat)
+HRESULT ColBoundingBox::Render_Bounding_Box(Transform* pTransform, _matrix viewMat, _matrix projMat)
 {
-    if (FAILED(pTransform->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(pTransform->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
     _float4x4 viewMatrix;
@@ -73,49 +73,49 @@ HRESULT CColBoundingBox::Render_Bounding_Box(CTransform* pTransform, _matrix vie
     XMStoreFloat4x4(&viewMatrix, viewMat);
     XMStoreFloat4x4(&projMatrix, projMat);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
     _float3 vR = _float3(1.f, 0.f, 0.f);
     _float3 vG = _float3(0.f, 1.f, 0.f);
 
-    if (m_bCurPicked == true)
-        m_pShaderCom->BindRawValue("g_Color", &vR, sizeof(_float3));
+    if (curPicked == true)
+        shaderCom->BindRawValue("g_Color", &vR, sizeof(_float3));
     else
-        m_pShaderCom->BindRawValue("g_Color", &vG, sizeof(_float3));
+        shaderCom->BindRawValue("g_Color", &vG, sizeof(_float3));
 
     // 0 default, 1 wireframe
-    m_pShaderCom->Begin(0);
+    shaderCom->Begin(0);
 
-    m_pVIBufferCom->BindBufferDesc();
+    viBufferCom->BindBufferDesc();
 
-    m_pVIBufferCom->Render();
+    viBufferCom->Render();
 
-    m_pContext->RSSetState(m_pDefaultRasterizerState);
+    deviceContext->RSSetState(defaultRasterizerState);
 
     return S_OK;
 }
 
-_bool CColBoundingBox::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+_bool ColBoundingBox::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
-    if (!m_bUsePicking) return false;
-    if (m_BoundingBox.Intersects(vRayOrigin, vRayDir, fDist))
+    if (!usePicking) return false;
+    if (boundingBox.Intersects(vRayOrigin, vRayDir, fDist))
     {
         _vector vPickedPos = vRayOrigin + vRayDir * fDist;
         XMStoreFloat4(&vPickingPos, vPickedPos);
 
-        m_bCurPicked = true;
+        curPicked = true;
 
         return true;
     }
     return false;
 }
 
-CColBoundingBox* CColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, CBase* pShader, CBase* pVIBuffer)
+ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Base* pShader, Base* pVIBuffer)
 {
-    CColBoundingBox* pInst = new CColBoundingBox(pDevice, pContext);
+    ColBoundingBox* pInst = new ColBoundingBox(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype(pShader, pVIBuffer)))
     {
@@ -126,9 +126,9 @@ CColBoundingBox* CColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceCont
     return pInst;
 }
 
-CComponent* CColBoundingBox::Clone(void* pArg)
+Component* ColBoundingBox::Clone(void* pArg)
 {
-    CColBoundingBox* pInst = new CColBoundingBox(*this);
+    ColBoundingBox* pInst = new ColBoundingBox(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -139,11 +139,11 @@ CComponent* CColBoundingBox::Clone(void* pArg)
     return pInst;
 }
 
-void CColBoundingBox::Free()
+void ColBoundingBox::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pVIBufferCom);
-    SafeRelease(m_pDefaultRasterizerState);
+    SafeRelease(shaderCom);
+    SafeRelease(viBufferCom);
+    SafeRelease(defaultRasterizerState);
 }

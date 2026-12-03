@@ -5,24 +5,24 @@
 #include "Monster01.h"
 
 
-CMonsterBody03::CMonsterBody03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBody03::MonsterBody03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CMonsterBodyBase(pDevice, pContext)
+	MonsterBodyBase(pDevice, pContext)
 {
 }
 
-CMonsterBody03::CMonsterBody03(const CMonsterBody03& Prototype)
+MonsterBody03::MonsterBody03(const MonsterBody03& Prototype)
 	:
-	CMonsterBodyBase(Prototype)
+	MonsterBodyBase(Prototype)
 {
 }
 
-HRESULT CMonsterBody03::InitializePrototype()
+HRESULT MonsterBody03::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CMonsterBody03::Initialize(void* pArg)
+HRESULT MonsterBody03::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -32,339 +32,339 @@ HRESULT CMonsterBody03::Initialize(void* pArg)
 
 	InitializeAnimNameAndIndex();
 
-	m_pModelComs[0]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("IDLE"));
+	modelComs[0]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("IDLE"));
 
 	_int iIndex = GetAnimationIndexByAnimationName("CHASE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("IDLE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
-	m_pModelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
+	modelComs[0]->SetCurrentAnimationIndex(iIndex);
 
 	iIndex = GetAnimationIndexByAnimationName("ACTIVE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::ONCE);
+	modelComs[0]->SetupAnimation(iIndex, Animation::ONCE);
 
 	iIndex = GetAnimationIndexByAnimationName("MOVEFRONT");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("MOVELEFT");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("MOVERIGHT");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("MOVEBACK");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("DEACTIVE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
-	m_pModelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
+	modelComs[0]->SetCurrentAnimationIndex(iIndex);
 
-	m_iPrevTickState = CMonsterBase::MONSTER_STATE::MS_DEACTIVE;
+	prevTickState = MonsterBase::MONSTER_STATE::MS_DEACTIVE;
 	
 	return S_OK;
 }
 
-void CMonsterBody03::PriorityUpdate(_float fTimeDelta)
+void MonsterBody03::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CMonsterBody03::Update(_float fTimeDelta)
+void MonsterBody03::Update(_float fTimeDelta)
 {
 	// 0.3초마다 갱신한다.
-	if (m_pOwnerMonster->GetUpdateState())
+	if (ownerMonster->GetUpdateState())
 	{
 		// CMonster01의 이전 틱 상태와 현재 상태가 다르다면 상태가 변경된 것이라 간주한다.
-		if (m_iPrevTickState != *m_pState)
+		if (prevTickState != *state)
 		{
-			if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & m_iPrevTickState)
+			if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & prevTickState)
 			{
-				m_iPrevPlayAnimIndex = GetAnimationIndexByState(*m_pState);
-				ChangeAnimationByAnimIndex(m_iPrevPlayAnimIndex, GetAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_ACTIVE));
-				m_iPrevTickState = *m_pState;
+				prevPlayAnimIndex = GetAnimationIndexByState(*state);
+				ChangeAnimationByAnimIndex(prevPlayAnimIndex, GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_ACTIVE));
+				prevTickState = *state;
 			}
 			else
 			{
-				m_iPrevPlayAnimIndex = GetAnimationIndexByState(*m_pState);
-				ChangeAnimation(*m_pState);
-				m_iPrevTickState = *m_pState;
+				prevPlayAnimIndex = GetAnimationIndexByState(*state);
+				ChangeAnimation(*state);
+				prevTickState = *state;
 			}
 		}
 		// 상태는 같은데 애니매이션 인덱스가 변경된 경우가 있는지 살펴본다.
 		// 같은 상태에서 애니매이션이 변경되어야 한다. ATTACK01 <-> ATTACK02
 		else
 		{
-			if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
+			if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 			{
 				// 상태는 같은데 공격 애니매이션 인덱스가 다른 경우
-				_int iCurrentAttackIndex = GetAnimationIndexByAnimationName(GetAnimationNameByState(*m_pState));
-				if (m_iPrevPlayAnimIndex != iCurrentAttackIndex)
+				_int iCurrentAttackIndex = GetAnimationIndexByAnimationName(GetAnimationNameByState(*state));
+				if (prevPlayAnimIndex != iCurrentAttackIndex)
 				{
-					m_iPrevPlayAnimIndex = iCurrentAttackIndex;
-					ChangeAnimation(m_iPrevPlayAnimIndex, iCurrentAttackIndex, 0);
+					prevPlayAnimIndex = iCurrentAttackIndex;
+					ChangeAnimation(prevPlayAnimIndex, iCurrentAttackIndex, 0);
 				}
 			}
 		}
 	}
 
-	m_bIsAnimationPlaying = m_pModelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta);
-	XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * XMLoadFloat4x4(m_pParentMatrix));
+	isAnimationPlaying = modelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta);
+	XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * XMLoadFloat4x4(parentMatrix));
 
-	if (CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT & *m_pState)
-		FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT, *m_pState, "ROLLLEFT", "ROLLLEFT");
-	else if (CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & *m_pState)
-		FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT, *m_pState, "ROLLRIGHT", "ROLLRIGHT");
-	else if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & *m_pState)
-		FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE");
-	else if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
-		FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK01", "ATTACK01_START");
+	if (MonsterBase::MONSTER_STATE::MS_ROLL_LEFT & *state)
+		FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ROLL_LEFT, *state, "ROLLLEFT", "ROLLLEFT");
+	else if (MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & *state)
+		FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT, *state, "ROLLRIGHT", "ROLLRIGHT");
+	else if (MonsterBase::MONSTER_STATE::MS_ACTIVE & *state)
+		FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE");
+	else if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
+		FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK01", "ATTACK01_START");
 
-	if (false == m_bIsAnimationPlaying)
+	if (false == isAnimationPlaying)
 		AnimationEnd();
 
 	CheckAlertPointSoundName();
 }
 
-void CMonsterBody03::LateUpdate(_float fTimeDelta)
+void MonsterBody03::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CMonsterBody03::Render()
+HRESULT MonsterBody03::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
 	// 현재 사용하고 있는 모델의 메쉬 개수를 가져온다.
-	_uint   iNumMeshes = m_pModelComs[GetCurrentModelIndex()]->GetNumMeshes();
+	_uint   iNumMeshes = modelComs[GetCurrentModelIndex()]->GetNumMeshes();
 
 	for (_uint i = 0; i < iNumMeshes; ++i)
 	{
-		if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
+		if (FAILED(modelComs[GetCurrentModelIndex()]->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
 			return E_FAIL;
 
-		if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+		if (FAILED(modelComs[GetCurrentModelIndex()]->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
 			return E_FAIL;
 
-		m_pShaderCom->Begin(5);
-		m_pModelComs[GetCurrentModelIndex()]->Render(i);
+		shaderCom->ApplyPass(SkinnedMeshPass::GBufferWithOutlineMask);
+		modelComs[GetCurrentModelIndex()]->Render(i);
 	}
 
 	return S_OK;
 }
 
-void CMonsterBody03::InitializeAnimNameAndIndex()
+void MonsterBody03::InitializeAnimNameAndIndex()
 {
-	m_pModelComs[0]->SetAnimationName(3, "IDLE");
-	m_pModelComs[0]->SetAnimationName(2, "CHASE");
+	modelComs[0]->SetAnimationName(3, "IDLE");
+	modelComs[0]->SetAnimationName(2, "CHASE");
 
-	m_pModelComs[0]->SetAnimationName(20, "ATTACK01");	// 서서 쏘는 기본 공격
+	modelComs[0]->SetAnimationName(20, "ATTACK01");	// 서서 쏘는 기본 공격
 	{
-		CAnimation* pAnim = m_pModelComs[0]->GetAnimation(20);
+		Animation* pAnim = modelComs[0]->GetAnimation(20);
 		pAnim->InsertAlertPoint("ATTACK01_START", 0.2f);
 		pAnim->InsertAlertPointSound("ATTACK01", 0.2f);
 	}
 	// m_pModelComs[0]->SetAnimationName(14, "ATTACK02");
 
-	m_pModelComs[0]->SetAnimationName(12, "ROLLRIGHT");
-	CAnimation* pRollRight = m_pModelComs[0]->GetAnimation(12);
+	modelComs[0]->SetAnimationName(12, "ROLLRIGHT");
+	Animation* pRollRight = modelComs[0]->GetAnimation(12);
 	pRollRight->InsertAlertPoint("ROLLRIGHT", 0.3f);
 	pRollRight->InsertAlertPointSound("ROLL_RIGHT", 0.25f);
 
-	m_pModelComs[0]->SetAnimationName(13, "ROLLLEFT");
-	CAnimation* pRollLeft = m_pModelComs[0]->GetAnimation(13);
+	modelComs[0]->SetAnimationName(13, "ROLLLEFT");
+	Animation* pRollLeft = modelComs[0]->GetAnimation(13);
 	pRollLeft->InsertAlertPoint("ROLLLEFT", 0.3f);
 	pRollLeft->InsertAlertPointSound("ROLL_LEFT", 0.25f);
 
-	m_pModelComs[0]->SetAnimationName(10, "ACTIVE");
+	modelComs[0]->SetAnimationName(10, "ACTIVE");
 	{
-		CAnimation* pActiveAnim = m_pModelComs[0]->GetAnimation(10);
+		Animation* pActiveAnim = modelComs[0]->GetAnimation(10);
 		pActiveAnim->InsertAlertPoint("ACTIVE", 0.5f);
 	}
 
-	m_pModelComs[0]->SetAnimationName(18, "DEACTIVE");
+	modelComs[0]->SetAnimationName(18, "DEACTIVE");
 	{
 
 	}
 
-	m_pModelComs[0]->SetAnimationName(10, "GETHIT");
+	modelComs[0]->SetAnimationName(10, "GETHIT");
 	
-	m_pModelComs[0]->SetAnimationName(14, "MOVEFRONT");
-	m_pModelComs[0]->SetAnimationName(15, "MOVERIGHT");
-	m_pModelComs[0]->SetAnimationName(16, "MOVEBACK");
-	m_pModelComs[0]->SetAnimationName(17, "MOVELEFT");
+	modelComs[0]->SetAnimationName(14, "MOVEFRONT");
+	modelComs[0]->SetAnimationName(15, "MOVERIGHT");
+	modelComs[0]->SetAnimationName(16, "MOVEBACK");
+	modelComs[0]->SetAnimationName(17, "MOVELEFT");
 
 
-	m_ModelsAnimationNames[0].insert({ "IDLE", 3 });
-	m_ModelsAnimationNames[0].insert({ "CHASE", 2 });
+	modelsAnimationNames[0].insert({ "IDLE", 3 });
+	modelsAnimationNames[0].insert({ "CHASE", 2 });
 
-	m_ModelsAnimationNames[0].insert({ "ATTACK01", 20 });
+	modelsAnimationNames[0].insert({ "ATTACK01", 20 });
 	{
-		CAnimation* pAnim = m_pModelComs[0]->GetAnimation(20);
+		Animation* pAnim = modelComs[0]->GetAnimation(20);
 		pAnim->InsertAlertPoint("ATTACK01START", 0.15f);
 	}
 
 
 
 	// m_ModelsAnimationNames[0].insert({ "ATTACK02", 14 });
-	m_ModelsAnimationNames[0].insert({ "ROLLRIGHT", 12 });
-	m_ModelsAnimationNames[0].insert({ "ROLLLEFT", 13 });
-	m_ModelsAnimationNames[0].insert({ "ACTIVE", 10 });
-	m_ModelsAnimationNames[0].insert({ "DEACTIVE", 18 });
+	modelsAnimationNames[0].insert({ "ROLLRIGHT", 12 });
+	modelsAnimationNames[0].insert({ "ROLLLEFT", 13 });
+	modelsAnimationNames[0].insert({ "ACTIVE", 10 });
+	modelsAnimationNames[0].insert({ "DEACTIVE", 18 });
 	// m_ModelsAnimationNames[0].insert({ "GETHIT", 6 });
 
-	m_ModelsAnimationNames[0].insert({ "MOVEFRONT", 14 });
-	m_ModelsAnimationNames[0].insert({ "MOVERIGHT", 15 });
-	m_ModelsAnimationNames[0].insert({ "MOVEBACK", 16 });
-	m_ModelsAnimationNames[0].insert({ "MOVELEFT", 17 });
+	modelsAnimationNames[0].insert({ "MOVEFRONT", 14 });
+	modelsAnimationNames[0].insert({ "MOVERIGHT", 15 });
+	modelsAnimationNames[0].insert({ "MOVEBACK", 16 });
+	modelsAnimationNames[0].insert({ "MOVELEFT", 17 });
 
 }
 
-void CMonsterBody03::AnimationEnd(_uint iCurrentModelIndex)
+void MonsterBody03::AnimationEnd(_uint iCurrentModelIndex)
 {
-	_int iCurrentEndAnimIndex = GetAnimationIndexByState(*m_pState);
+	_int iCurrentEndAnimIndex = GetAnimationIndexByState(*state);
 
-	if (false == m_bIsInterpolationing)
+	if (false == isInterpolationing)
 	{
-		if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
+		if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 		{
-			m_pModelComs[0]->ResetCurrentAnimation();
-			m_pOwnerMonster->SubState(CMonsterBase::MONSTER_STATE::MS_ATTACK);
-			m_pOwnerMonster->AddState(CMonsterBase::MONSTER_STATE::MS_IDLE);
-			m_iPrevPlayAnimIndex = GetAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_IDLE);
+			modelComs[0]->ResetCurrentAnimation();
+			ownerMonster->SubState(MonsterBase::MONSTER_STATE::MS_ATTACK);
+			ownerMonster->AddState(MonsterBase::MONSTER_STATE::MS_IDLE);
+			prevPlayAnimIndex = GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_IDLE);
 			
 			// ChangeAnimation(GetModelAnimationIndexByAnimationName(strAttackAnimName), GetModelAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_IDLE), 0);
 		}
-		else if (CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT & *m_pState || CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & *m_pState)
+		else if (MonsterBase::MONSTER_STATE::MS_ROLL_LEFT & *state || MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & *state)
 		{
-			m_pModelComs[0]->ResetCurrentAnimation();
-			m_pOwnerMonster->SubState(*m_pState);
-			m_pOwnerMonster->AddState(CMonsterBase::MONSTER_STATE::MS_IDLE);
-			m_iPrevPlayAnimIndex = GetAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_IDLE);
-			SetPlayAnimation(CMonsterBase::MONSTER_STATE::MS_IDLE);
+			modelComs[0]->ResetCurrentAnimation();
+			ownerMonster->SubState(*state);
+			ownerMonster->AddState(MonsterBase::MONSTER_STATE::MS_IDLE);
+			prevPlayAnimIndex = GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_IDLE);
+			SetPlayAnimation(MonsterBase::MONSTER_STATE::MS_IDLE);
 
 			// ChangeAnimation(GetModelAnimationIndexByState(*m_pState), GetModelAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_IDLE), 0);
 		}
 	}
 
-	if (m_bIsInterpolationing)
+	if (isInterpolationing)
 	{
 		// m_pModelComs[0]->ResetCurrentAnimation(); // 이거 주석해제 하면 모든 애니매이션이 두번 재생된다.
-		m_bIsInterpolationing = false;
+		isInterpolationing = false;
 	}
 
 	ResetAlertCnt(iCurrentEndAnimIndex);
 }
 
-string CMonsterBody03::GetAnimationNameByState(_uint iState)
+string MonsterBody03::GetAnimationNameByState(_uint iState)
 {
-	if (CMonsterBase::MONSTER_STATE::MS_IDLE & iState)
+	if (MonsterBase::MONSTER_STATE::MS_IDLE & iState)
 		return "IDLE";
-	else if (CMonsterBase::MONSTER_STATE::MS_CHASE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_CHASE & iState)
 		return "CHASE";
-	else if (CMonsterBase::MONSTER_STATE::MS_ATTACK & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ATTACK & iState)
 	{
-		_int iCurrentAttackAnimIndex = m_pOwnerMonster->GetAttackAnimIndex();
-		if (CMonster01::ATTACK_INDEX::ATTACK_DEFAULT == iCurrentAttackAnimIndex)
+		_int iCurrentAttackAnimIndex = ownerMonster->GetAttackAnimIndex();
+		if (Monster01::ATTACK_INDEX::ATTACK_DEFAULT == iCurrentAttackAnimIndex)
 			return "ATTACK01";
 	}
-	else if (CMonsterBase::MONSTER_STATE::MS_GETHIT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_GETHIT & iState)
 		return "GETHIT";
-	else if (CMonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ROLL_RIGHT & iState)
 		return "ROLLRIGHT";
-	else if (CMonsterBase::MONSTER_STATE::MS_ROLL_LEFT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ROLL_LEFT & iState)
 		return "ROLLLEFT";
-	else if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
 		return "ACTIVE";
-	else if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
 		return "DEACTIVE";
-	else if (CMonsterBase::MONSTER_STATE::MS_MOVE_FRONT& iState)
+	else if (MonsterBase::MONSTER_STATE::MS_MOVE_FRONT& iState)
 		return "MOVEFRONT";
-	else if (CMonsterBase::MONSTER_STATE::MS_MOVE_LEFT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_MOVE_LEFT & iState)
 		return "MOVELEFT";
-	else if (CMonsterBase::MONSTER_STATE::MS_MOVE_RIGHT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_MOVE_RIGHT & iState)
 		return "MOVERIGHT";
-	else if (CMonsterBase::MONSTER_STATE::MS_MOVE_BACK & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_MOVE_BACK & iState)
 		return "MOVEBACK";
 
 
 	return "NONE";
 }
 
-void CMonsterBody03::CheckAlertPointSoundName()
+void MonsterBody03::CheckAlertPointSoundName()
 {
-	string strCurName = m_pModelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
+	string strCurName = modelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
 
-	if (m_strPrevAlertName == strCurName)
+	if (prevAlertName == strCurName)
 		return;
 
-	_int iCurAttackAnimIndex = GetAnimationIndexByState(*m_pState);
+	_int iCurAttackAnimIndex = GetAnimationIndexByState(*state);
 	string str = GetAnimationNameByAnimationIndex(iCurAttackAnimIndex, GetCurrentModelIndex());
 
 	if (str == "ATTACK01")
 	{
 		if (strCurName == "ATTACK01")
-			m_pGameInst->PlayEffect(TEXT("Monster03Attack.mp3"), 1.f);
+			gameInstance->PlayEffect(TEXT("Monster03Attack.mp3"), 1.f);
 	}
 
 	if (str == "ROLLRIGHT")
 	{
 		if (strCurName == "ROLL_RIGHT")
-			m_pGameInst->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 	if (str == "ROLLLEFT")
 	{
 		if (strCurName == "ROLL_LEFT")
-			m_pGameInst->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
+			gameInstance->PlayEffect(TEXT("MonsterRoll1.mp3"), 0.7f);
 	}
 
 
-	m_strPrevAlertName = strCurName;
+	prevAlertName = strCurName;
 
 }
 
-HRESULT CMonsterBody03::ReadyComponents()
+HRESULT MonsterBody03::ReadyComponents()
 {
-	m_pModelComs.assign(m_iNumModels, nullptr);
-	m_ModelsAnimationNames.resize(m_iNumModels);
+	modelComs.assign(numModels, nullptr);
+	modelsAnimationNames.resize(numModels);
 
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_Model
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster03"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelComs[0]))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster03"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelComs[0]))))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT CMonsterBody03::BindShaderResources()
+HRESULT MonsterBody03::BindShaderResources()
 {
-	if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix)))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CMonsterBody03* CMonsterBody03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBody03* MonsterBody03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CMonsterBody03* pInstance = new CMonsterBody03(pDevice, pContext);
+	MonsterBody03* pInstance = new MonsterBody03(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -375,9 +375,9 @@ CMonsterBody03* CMonsterBody03::Create(ID3D11Device* pDevice, ID3D11DeviceContex
 	return pInstance;
 }
 
-CGameObject* CMonsterBody03::Clone(void* pArg)
+GameObject* MonsterBody03::Clone(void* pArg)
 {
-	CMonsterBody03* pInstance = new CMonsterBody03(*this);
+	MonsterBody03* pInstance = new MonsterBody03(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -388,15 +388,15 @@ CGameObject* CMonsterBody03::Clone(void* pArg)
 	return pInstance;
 }
 
-void CMonsterBody03::Free()
+void MonsterBody03::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
+	SafeRelease(shaderCom);
 
-	for (auto& pModel : m_pModelComs)
+	for (auto& pModel : modelComs)
 		if (nullptr != pModel)
 			SafeRelease(pModel);
 
-	m_pModelComs.clear();
+	modelComs.clear();
 }

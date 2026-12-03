@@ -4,14 +4,14 @@
 #include "Model.h"
 BEGIN(Engine)
 
-class CShader;
-class CCollider;
+class Shader;
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CTestModelBody final : public CPartObject
+class TestModelBody final : public PartObject
 {
 public:
 	typedef struct testmodelbody_desc : public PARTOBJECT_DESC
@@ -22,9 +22,9 @@ public:
 	} TESTMODELBODY_DESC;
 
 private:
-	CTestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestModelBody(const CTestModelBody& Prototype);
-	virtual ~CTestModelBody() = default;
+	TestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestModelBody(const TestModelBody& Prototype);
+	virtual ~TestModelBody() = default;
 
 
 
@@ -37,23 +37,23 @@ public:
 	virtual HRESULT				Render() override;
 
 public:
-	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return m_pModelCom->GetBoneCombinedMatrix(pBoneName); }
+	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return modelCom->GetBoneCombinedMatrix(pBoneName); }
 
 private:
-	CShader*					m_pShaderCom = nullptr;
-	CModel*						m_pModelCom = nullptr ;
-	CCollider*					m_pColliderCom = nullptr;
+	Shader*					shaderCom = nullptr;
+	Model*						modelCom = nullptr ;
+	Collider*					colliderCom = nullptr;
 
 private:
-	_uint*						m_pState = { nullptr };
+	_uint*						state = { nullptr };
 
 private:
 	HRESULT						ReadyComponents();
 	HRESULT						BindShaderResources();
 
 public:
-	static CTestModelBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static TestModelBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

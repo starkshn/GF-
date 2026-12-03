@@ -169,9 +169,9 @@
     <ClInclude Include="..\Public\BossWeapon.h" />
     <ClInclude Include="..\Public\Bullet.h" />
     <ClInclude Include="..\Public\BulletHit.h" />
-    <ClInclude Include="..\Public\Camera_Free.h" />
+    <ClInclude Include="..\Public\CameraFree.h" />
     <ClInclude Include="..\Public\ChaseTrail.h" />
-    <ClInclude Include="..\Public\Client_Defines.h" />
+    <ClInclude Include="..\Public\ClientDefines.h" />
     <ClInclude Include="..\Public\DebugCamera.h" />
     <ClInclude Include="..\Public\DoorEffect.h" />
     <ClInclude Include="..\Public\Effect.h" />
@@ -203,13 +203,14 @@
     <ClInclude Include="..\Public\InterMoveEndPos.h" />
     <ClInclude Include="..\Public\InterTrigger.h" />
     <ClInclude Include="..\Public\LevelBoss.h" />
-    <ClInclude Include="..\Public\Level_GamePlay.h" />
-    <ClInclude Include="..\Public\Level_Loading.h" />
-    <ClInclude Include="..\Public\Level_Logo.h" />
+    <ClInclude Include="..\Public\LevelGamePlay.h" />
+    <ClInclude Include="..\Public\LevelLoading.h" />
+    <ClInclude Include="..\Public\LevelLogo.h" />
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\LoadingBar.h" />
     <ClInclude Include="..\Public\LoadingColor.h" />
     <ClInclude Include="..\Public\MainApp.h" />
+    <ClInclude Include="..\Public\RenderTargetPreview.h" />
     <ClInclude Include="..\Public\Meteor.h" />
     <ClInclude Include="..\Public\Monster01.h" />
     <ClInclude Include="..\Public\Monster02.h" />
@@ -311,7 +312,7 @@
     <ClCompile Include="..\Private\BossWeapon.cpp" />
     <ClCompile Include="..\Private\Bullet.cpp" />
     <ClCompile Include="..\Private\BulletHit.cpp" />
-    <ClCompile Include="..\Private\Camera_Free.cpp" />
+    <ClCompile Include="..\Private\CameraFree.cpp" />
     <ClCompile Include="..\Private\ChaseTrail.cpp" />
     <ClCompile Include="..\Private\DebugCamera.cpp" />
     <ClCompile Include="..\Private\DoorEffect.cpp" />
@@ -336,13 +337,14 @@
     <ClCompile Include="..\Private\InterMoveEndPos.cpp" />
     <ClCompile Include="..\Private\InterTrigger.cpp" />
     <ClCompile Include="..\Private\LevelBoss.cpp" />
-    <ClCompile Include="..\Private\Level_GamePlay.cpp" />
-    <ClCompile Include="..\Private\Level_Loading.cpp" />
-    <ClCompile Include="..\Private\Level_Logo.cpp" />
+    <ClCompile Include="..\Private\LevelGamePlay.cpp" />
+    <ClCompile Include="..\Private\LevelLoading.cpp" />
+    <ClCompile Include="..\Private\LevelLogo.cpp" />
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\LoadingBar.cpp" />
     <ClCompile Include="..\Private\LoadingColor.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
+    <ClCompile Include="..\Private\RenderTargetPreview.cpp" />
     <ClCompile Include="..\Private\Meteor.cpp" />
     <ClCompile Include="..\Private\Monster01.cpp" />
     <ClCompile Include="..\Private\Monster02.cpp" />
@@ -439,22 +441,25 @@
     <Image Include="small.ico" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxAnimMesh.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxCube_SkyBox.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMesh.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain_Brush.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_MonsterSpawn.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_PlayerGunFire.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_ProjectileHit.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_WallHit.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosColor.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTexLoadingBar.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTexTime.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex_UI.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance_ProjectileHit.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SkinnedMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\Skybox.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\StaticMesh.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\TerrainBrush.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SpawnParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\MuzzleParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\ImpactParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SurfaceImpactParticles.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\VertexColor.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\LoadingBar.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\TimedTrail.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\UI.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedQuads.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\ImpactQuads.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Bin\ShaderFiles\DebugTexturePreview.hlsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

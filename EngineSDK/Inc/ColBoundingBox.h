@@ -4,49 +4,49 @@
 
 BEGIN(Engine)
 
-class CShader;
-class CVIBuffer_ColCube;
-class CTransform;
+class Shader;
+class VIBufferColCube;
+class Transform;
 
-class ENGINE_DLL CColBoundingBox : public CComponent
+class ENGINE_DLL ColBoundingBox : public Component
 {
 private:
-	CColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CColBoundingBox(const CColBoundingBox& Prototype);
-	virtual ~CColBoundingBox() override = default;
+	ColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ColBoundingBox(const ColBoundingBox& Prototype);
+	virtual ~ColBoundingBox() override = default;
 
 
 public:
-	virtual HRESULT						InitializePrototype(CBase* pShader, CBase* pVIBuffer);
+	virtual HRESULT						InitializePrototype(Base* pShader, Base* pVIBuffer);
 	virtual HRESULT						Initialize(void* pArg) override;
 
 public:
-	void								Update_Bouding_Box(CTransform* pTransform);
-	HRESULT								Render_Bounding_Box(CTransform* pTransform, _matrix viewMat, _matrix projMat);
+	void								Update_Bouding_Box(Transform* pTransform);
+	HRESULT								Render_Bounding_Box(Transform* pTransform, _matrix viewMat, _matrix projMat);
 
 public:
 	_bool								Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
-	_bool								IsUsePicking() { return m_bUsePicking; }
-	void								SetUsePicking(_bool bUse) { m_bUsePicking = bUse; }
+	_bool								IsUsePicking() { return usePicking; }
+	void								SetUsePicking(_bool bUse) { usePicking = bUse; }
 
-	void								SetCurrentPick(_bool bPicked) { m_bCurPicked = bPicked; }
-
-private:
-	CShader*							m_pShaderCom = nullptr;
-	CVIBuffer_ColCube*					m_pVIBufferCom = nullptr;
-	ID3D11RasterizerState*				m_pDefaultRasterizerState = nullptr;
+	void								SetCurrentPick(_bool bPicked) { curPicked = bPicked; }
 
 private:
-	DirectX::BoundingBox				m_BoundingBox;
+	Shader*							shaderCom = nullptr;
+	VIBufferColCube*					viBufferCom = nullptr;
+	ID3D11RasterizerState*				defaultRasterizerState = nullptr;
 
 private:
-	_bool								m_bUsePicking = true;
-	_bool								m_bCurPicked = false;
+	DirectX::BoundingBox				boundingBox;
+
+private:
+	_bool								usePicking = true;
+	_bool								curPicked = false;
 
 
 public:
-	static CColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, CBase* pShader, CBase* pVIBuffer);
-	virtual CComponent*					Clone(void* pArg) override;
+	static ColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Base* pShader, Base* pVIBuffer);
+	virtual Component*					Clone(void* pArg) override;
 	virtual void						Free() override;
 };
 

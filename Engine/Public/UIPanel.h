@@ -1,45 +1,45 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 #include "UIParent.h"
 #include "UIPanel.h"
 #include "UIElement.h"
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIPanel : public CUIParent
+class ENGINE_DLL UIPanel : public UIParent
 {
 protected:
-	CUIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIPanel(const CUIPanel& Prototype);
-	virtual ~CUIPanel() override = default;
+	UIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIPanel(const UIPanel& Prototype);
+	virtual ~UIPanel() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
 	virtual HRESULT				Initialize(void* pArg) override;
 
 public:
-	HRESULT						AddChild(CUIElement* pUI, string strName, _float fSX, _float fSY);
-	CUIElement*					GetChildUI(string strName);
+	HRESULT						AddChild(UIElement* pUI, string strName, _float fSX, _float fSY);
+	UIElement*					GetChildUI(string strName);
 
 public:
-	map<string, CUIElement*>&	GetChildUIContainer() { return m_ChildUI; }
+	map<string, UIElement*>&	GetChildUIContainer() { return childUI; }
 
 public:
 	void						SetEleWorldPoses(vector<_vector> vWorldPoses);
-	void						SetTypeMiniMap() { m_bMiniMap = true; }
+	void						SetTypeMiniMap() { miniMap = true; }
 	void						SetBossPos(_fvector vBossPos, _bool bInRange);
 	void						SetDoorPos(_fvector vBossPos, _bool bInRange);
 
 protected:
-	map<string, CUIElement*>	m_ChildUI;
+	map<string, UIElement*>	childUI;
 
 	
 private:
-	vector<_vector>				m_WorldPoses;
-	_bool						m_bMiniMap = false;
+	vector<_vector>				worldPoses;
+	_bool						miniMap = false;
 
 public:
-	virtual	CUIParent*			Clone(void* pArg) abstract;
+	virtual	UIParent*			Clone(void* pArg) abstract;
 	virtual	void				Free() override;
 };
 

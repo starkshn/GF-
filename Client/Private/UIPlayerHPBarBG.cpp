@@ -6,26 +6,26 @@
 #include "Texture.h"
 #include "Transform.h"
 
-CUIPlayerHPBarBG::CUIPlayerHPBarBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIPlayerHPBarBG::UIPlayerHPBarBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIElement(pDevice, pContext)
+	UIElement(pDevice, pContext)
 {
 
 }
 
-CUIPlayerHPBarBG::CUIPlayerHPBarBG(const CUIPlayerHPBarBG& Prototype)
+UIPlayerHPBarBG::UIPlayerHPBarBG(const UIPlayerHPBarBG& Prototype)
 	:
-	CUIElement(Prototype)
+	UIElement(Prototype)
 {
 
 }
 
-HRESULT CUIPlayerHPBarBG::InitializePrototype()
+HRESULT UIPlayerHPBarBG::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIPlayerHPBarBG::Initialize(void* pArg)
+HRESULT UIPlayerHPBarBG::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -36,66 +36,66 @@ HRESULT CUIPlayerHPBarBG::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUIPlayerHPBarBG::PriorityUpdate(_float fTimeDelta)
+void UIPlayerHPBarBG::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUIPlayerHPBarBG::Update(_float fTimeDelta)
+void UIPlayerHPBarBG::Update(_float fTimeDelta)
 {
 }
 
-void CUIPlayerHPBarBG::LateUpdate(_float fTimeDelta)
+void UIPlayerHPBarBG::LateUpdate(_float fTimeDelta)
 {
 	if (IsActiveRender())
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUIPlayerHPBarBG::Render()
+HRESULT UIPlayerHPBarBG::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(2);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::BarBackground);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CUIPlayerHPBarBG::BindShaderResources()
+HRESULT UIPlayerHPBarBG::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
-		return E_FAIL;
-
-	return S_OK;
-}
-
-HRESULT CUIPlayerHPBarBG::ReadyComponents(void* pArg)
-{
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CUIPlayerHPBarBG* CUIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+HRESULT UIPlayerHPBarBG::ReadyComponents(void* pArg)
 {
-	CUIPlayerHPBarBG* pInst = new CUIPlayerHPBarBG(pDevice, pContext);
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+UIPlayerHPBarBG* UIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+{
+	UIPlayerHPBarBG* pInst = new UIPlayerHPBarBG(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -106,9 +106,9 @@ CUIPlayerHPBarBG* CUIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 	return pInst;
 }
 
-CUIPlayerHPBarBG* CUIPlayerHPBarBG::Clone(void* pArg)
+UIPlayerHPBarBG* UIPlayerHPBarBG::Clone(void* pArg)
 {
-	CUIPlayerHPBarBG* pInst = new CUIPlayerHPBarBG(*this);
+	UIPlayerHPBarBG* pInst = new UIPlayerHPBarBG(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -119,11 +119,11 @@ CUIPlayerHPBarBG* CUIPlayerHPBarBG::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIPlayerHPBarBG::Free()
+void UIPlayerHPBarBG::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

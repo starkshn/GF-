@@ -3,24 +3,24 @@
 #include "GameInstance.h"
 #include "Model.h"
 
-CEffectSphere1004::CEffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectSphere1004::EffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectSphere1004::CEffectSphere1004(const CEffectSphere1004& Prototype)
+EffectSphere1004::EffectSphere1004(const EffectSphere1004& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectSphere1004::InitializePrototype()
+HRESULT EffectSphere1004::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectSphere1004::Initialize(void* pArg)
+HRESULT EffectSphere1004::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -28,28 +28,28 @@ HRESULT CEffectSphere1004::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_fMaxScale = 7.f;
-    m_fSP = 50.f;
-    m_fAccScale = 1.f;
+    maxScale = 7.f;
+    sp = 50.f;
+    accScale = 1.f;
 
     return S_OK;
 }
 
-void CEffectSphere1004::PriorityUpdate(_float fTimeDelta)
+void EffectSphere1004::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectSphere1004::Update(_float fTimeDelta)
+void EffectSphere1004::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
         BillBoard();
 
-        m_fAccScale += fTimeDelta * m_fSP;
-        m_fAccScale = min(m_fMaxScale, m_fAccScale);
-        m_pTransformCom->Scaling(m_fAccScale, m_fAccScale, m_fAccScale);
+        accScale += fTimeDelta * sp;
+        accScale = min(maxScale, accScale);
+        transformCom->Scaling(accScale, accScale, accScale);
         // m_pTransformCom->Scaling(4.f, 4.f, 4.f);
 
         // m_pTransformCom->SetRotationSpeed(30.f);
@@ -57,69 +57,69 @@ void CEffectSphere1004::Update(_float fTimeDelta)
     }
     else
     {
-        m_fAccScale = 1.f;
-        m_pTransformCom->Scaling(1.f, 1.f, 1.f);
+        accScale = 1.f;
+        transformCom->Scaling(1.f, 1.f, 1.f);
     }
 }
 
-void CEffectSphere1004::LateUpdate(_float fTimeDelta)
+void EffectSphere1004::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectSphere1004::Render()
+HRESULT EffectSphere1004::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        _uint		iNumMeshes = m_pModelCom->GetNumMeshes();
+        _uint		iNumMeshes = modelCom->GetNumMeshes();
 
         for (_uint i = 0; i < iNumMeshes; ++i)
         {
-            m_pShaderCom->Begin(2);
-            m_pModelCom->Render(i);
+            shaderCom->ApplyPass(StaticMeshPass::NoiseSphere);
+            modelCom->Render(i);
         }
     }
 
     return S_OK;
 }
 
-HRESULT CEffectSphere1004::ReadyComponents()
+HRESULT EffectSphere1004::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     // Model
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
         return E_FAIL;
 
     // Diffuse
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Diffuse_EffectSphere1004"), TEXT("Com_Texture_Diffuse"), reinterpret_cast<CComponent**>(&m_pDiffuseTex))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Diffuse_EffectSphere1004"), TEXT("Com_Texture_Diffuse"), reinterpret_cast<Component**>(&diffuseTex))))
         return E_FAIL;
 
     // Noise
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Noise_EffectSphere1004"), TEXT("Com_Texture_Noise"), reinterpret_cast<CComponent**>(&m_pNoiseTex))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Noise_EffectSphere1004"), TEXT("Com_Texture_Noise"), reinterpret_cast<Component**>(&noiseTex))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectSphere1004::BindShaderResources()
+HRESULT EffectSphere1004::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
     //if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_DiffuseTexture")))
@@ -127,30 +127,30 @@ HRESULT CEffectSphere1004::BindShaderResources()
 
     // Diffuse, Noise
     {
-        if (FAILED(m_pDiffuseTex->BindShaderResource(m_pShaderCom, "g_DiffuseCustomTexture")))
+        if (FAILED(diffuseTex->BindShaderResource(shaderCom, "g_DiffuseCustomTexture")))
             return E_FAIL;
 
-        if (FAILED(m_pNoiseTex->BindShaderResource(m_pShaderCom, "g_NoiseTexture")))
+        if (FAILED(noiseTex->BindShaderResource(shaderCom, "g_NoiseTexture")))
             return E_FAIL;
     }
 
 
-    //if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    //if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
     //    return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectSphere1004* CEffectSphere1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectSphere1004* EffectSphere1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectSphere1004* pInstance = new CEffectSphere1004(pDevice, pContext);
+    EffectSphere1004* pInstance = new EffectSphere1004(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -161,9 +161,9 @@ CEffectSphere1004* CEffectSphere1004::Create(ID3D11Device* pDevice, ID3D11Device
     return pInstance;
 }
 
-CGameObject* CEffectSphere1004::Clone(void* pArg)
+GameObject* EffectSphere1004::Clone(void* pArg)
 {
-    CEffectSphere1004* pInstance = new CEffectSphere1004(*this);
+    EffectSphere1004* pInstance = new EffectSphere1004(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -174,7 +174,7 @@ CGameObject* CEffectSphere1004::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectSphere1004::Free()
+void EffectSphere1004::Free()
 {
     __super::Free();
 }

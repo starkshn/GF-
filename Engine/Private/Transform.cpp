@@ -2,55 +2,55 @@
 #include "Shader.h"
 #include "Navigation.h"
 
-CTransform::CTransform(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Transform::Transform(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CComponent(pDevice, pContext)
+	Component(pDevice, pContext)
 {
 }
 
-CTransform::CTransform(const CTransform& Prototype)
+Transform::Transform(const Transform& Prototype)
 	:
-	CComponent(Prototype)
+	Component(Prototype)
 {
 }
 
 // 스케일을 계산하는 함수이다.
 // XMVector3Length호출시 전달 받은 XMVector를 통해서 길이를 구한다. 만약 길이(크기)가 2인경우 반환되는 벡터(XMVECTOR)가 모두 2, 2, 2, 2로 채워져 있기 때문에(무슨 의도를 가지고 있지만 불편하다) 이중 특정 원소 하나를 가져 온다.
-_float3 CTransform::ComputeScaled()
+_float3 Transform::ComputeScaled()
 {
 	return _float3(XMVectorGetX(XMVector3Length(GetTransformState(STATE_RIGHT))), XMVectorGetX(XMVector3Length(GetTransformState(STATE_UP))), XMVectorGetX(XMVector3Length(GetTransformState(STATE_LOOK))));
 }
 
 // 원형 초기화 함수
-HRESULT CTransform::InitializePrototype()
+HRESULT Transform::InitializePrototype()
 {
-	XMStoreFloat4x4(&m_WorldMatrix, XMMatrixIdentity());
+	XMStoreFloat4x4(&worldMatrix, XMMatrixIdentity());
 
 	return S_OK;
 }
 
 // 복사본 초기화 함수
-HRESULT CTransform::Initialize(void* pArg)
+HRESULT Transform::Initialize(void* pArg)
 {
 	if (nullptr == pArg)
 		return S_OK;
 
 	TRANSFORM_DESC* pDesc = static_cast<TRANSFORM_DESC*>(pArg);
 	
-	m_fSPPerSec = pDesc->fSpeedPerSec;
-	m_fRotSPPerSec = pDesc->fRotSpeedPerSec;
+	spPerSec = pDesc->fSpeedPerSec;
+	rotSPPerSec = pDesc->fRotSpeedPerSec;
 
 	return S_OK;
 }
 
-HRESULT CTransform::BindShaderResource(CShader* pShader, const _char* pConstantName)
+HRESULT Transform::BindShaderResource(Shader* pShader, const _char* pConstantName)
 {
-	return pShader->BindMatrix(pConstantName, &m_WorldMatrix);
+	return pShader->BindMatrix(pConstantName, &worldMatrix);
 }
 
 // _11, _22, _33이 물체의 크기를 나타내지 않는다. (회전이 없다면 나타내는 것이 맞지만 게임에서는 회전이 무조건 들어가기 때문에 배제한다)
 // 해당함수는 오브젝트의 크키를 조절하는 함수이다. 이를 위해서 right, up, look을 정규화 시킨다음에 fX, fY, fZ만큼 곱해서 크기를 늘려준다.
-void CTransform::Scaling(_float fX, _float fY, _float fZ)
+void Transform::Scaling(_float fX, _float fY, _float fZ)
 {
 	SetTransformState(STATE_RIGHT, XMVector3Normalize(GetTransformState(STATE_RIGHT)) * fX);
 	SetTransformState(STATE_UP, XMVector3Normalize(GetTransformState(STATE_UP)) * fY);
@@ -58,7 +58,7 @@ void CTransform::Scaling(_float fX, _float fY, _float fZ)
 }
 
 // 3D오브젝트가 앞으로 나아가는 코드
-void CTransform::GoFoward(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoFoward(_float fTimeDelta, Navigation* pNav)
 {
 	_vector		vPos = GetTransformState(STATE_POS);			// 현재 월드 상의 위치
 	_vector		vLook = GetTransformState(STATE_LOOK);			// 플레이어 Look Vector
@@ -67,7 +67,7 @@ void CTransform::GoFoward(_float fTimeDelta, CNavigation* pNav)
 	// NavMesh가 없는 경우
 	if (nullptr == pNav)
 	{
-		vPos += vLook * m_fSPPerSec * fTimeDelta;
+		vPos += vLook * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	// 네브 메쉬가 있는경우
@@ -76,7 +76,7 @@ void CTransform::GoFoward(_float fTimeDelta, CNavigation* pNav)
 		FindPositionOnNavigation(vLook, pNav, fTimeDelta);
 }
 
-void CTransform::GoBackward(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoBackward(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vLook = GetTransformState(STATE_LOOK);
@@ -84,14 +84,14 @@ void CTransform::GoBackward(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos -= vLook * m_fSPPerSec * fTimeDelta;
+		vPos -= vLook * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(-vLook, pNav, fTimeDelta);
 }
 
-void CTransform::GoLeft(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoLeft(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vRight = GetTransformState(STATE_RIGHT);
@@ -99,14 +99,14 @@ void CTransform::GoLeft(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos -= vRight * m_fSPPerSec * fTimeDelta;
+		vPos -= vRight * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(-vRight, pNav, fTimeDelta);
 }
 
-void CTransform::GoRight(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoRight(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vRight = GetTransformState(STATE_RIGHT);
@@ -114,14 +114,14 @@ void CTransform::GoRight(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos += vRight * m_fSPPerSec * fTimeDelta;
+		vPos += vRight * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(vRight, pNav, fTimeDelta);
 }
 
-void CTransform::GoRightFoward(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoRightFoward(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);		
 	_vector vRight = GetTransformState(STATE_RIGHT);	
@@ -130,14 +130,14 @@ void CTransform::GoRightFoward(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos += vDir * m_fSPPerSec * fTimeDelta;
+		vPos += vDir * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(vDir, pNav, fTimeDelta);
 }
 
-void CTransform::GoLeftFoward(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoLeftFoward(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vLeft = -GetTransformState(STATE_RIGHT);
@@ -146,14 +146,14 @@ void CTransform::GoLeftFoward(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos += vDir * m_fSPPerSec * fTimeDelta;
+		vPos += vDir * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(vDir, pNav, fTimeDelta);
 }
 
-void CTransform::GoRightBack(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoRightBack(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vRight = GetTransformState(STATE_RIGHT);
@@ -162,14 +162,14 @@ void CTransform::GoRightBack(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos += vDir * m_fSPPerSec * fTimeDelta;
+		vPos += vDir * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
 		FindPositionOnNavigation(vDir, pNav, fTimeDelta);
 }
 
-void CTransform::GoLeftBack(_float fTimeDelta, CNavigation* pNav)
+void Transform::GoLeftBack(_float fTimeDelta, Navigation* pNav)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vRight = -GetTransformState(STATE_RIGHT);
@@ -178,7 +178,7 @@ void CTransform::GoLeftBack(_float fTimeDelta, CNavigation* pNav)
 
 	if (nullptr == pNav)
 	{
-		vPos += vDir * m_fSPPerSec * fTimeDelta;
+		vPos += vDir * spPerSec * fTimeDelta;
 		SetTransformState(STATE_POS, vPos);
 	}
 	else
@@ -187,13 +187,13 @@ void CTransform::GoLeftBack(_float fTimeDelta, CNavigation* pNav)
 
 // NavMesh상에서 이동이 가능한지 아닌지 여부를 판별하고, 이동가능하다면 vDir방향으로 그대로 이동시키고
 // 이동이 불가능하다면 이웃한 Cell(삼각형)을 찾고 Cell이 없다면 삼각형 한 면에 평행한 방향 벡터(슬라이딩 벡터)로 이동시킨다.
-void CTransform::FindPositionOnNavigation(_fvector vDir, CNavigation* pNav, _float fTimeDelta)
+void Transform::FindPositionOnNavigation(_fvector vDir, Navigation* pNav, _float fTimeDelta)
 {
 	_vector		vPos = GetTransformState(STATE_POS);
 	_vector		vCurDstDir = XMVector3Normalize(vDir);
 
 	// 먼저 이동시키지 않고 vNextTickPos 라는 것을 통해 다음 틱 이동 위치를 미리 계산하여 이 값으로 Cell을 찾는다.
-	_vector		vNextTickPos = vPos + vCurDstDir * m_fSPPerSec * fTimeDelta;
+	_vector		vNextTickPos = vPos + vCurDstDir * spPerSec * fTimeDelta;
 	_float3		vSlidingDir = { 0.f, 0.f, 0.f };
 
 	// vNextTickPos 가 여진히 Cell안에 있는 경우 그대로 이동 시켜준다.
@@ -203,7 +203,7 @@ void CTransform::FindPositionOnNavigation(_fvector vDir, CNavigation* pNav, _flo
 	else
 	{
 		// 슬라이딩 벡터 방향으로 갈 다음 틱 위치를 계산한다.
-		vNextTickPos = vPos + XMVector3Normalize(XMLoadFloat3(&vSlidingDir)) * m_fSPPerSec * fTimeDelta;
+		vNextTickPos = vPos + XMVector3Normalize(XMLoadFloat3(&vSlidingDir)) * spPerSec * fTimeDelta;
 
 		// 슬라이딩 벡터 방향으로 이동했는데 셀안에 있는 경우
 		if (pNav->IsInCell(vNextTickPos))
@@ -214,7 +214,7 @@ void CTransform::FindPositionOnNavigation(_fvector vDir, CNavigation* pNav, _flo
 			_float3 vResultDir = { 0.f, 0.f, 0.f };
 			if (pNav->IsInOtherCell(vPos, XMLoadFloat3(&vSlidingDir), vResultDir))
 			{
-				vNextTickPos = vPos + XMVector3Normalize(XMLoadFloat3(&vResultDir)) * m_fSPPerSec * fTimeDelta;
+				vNextTickPos = vPos + XMVector3Normalize(XMLoadFloat3(&vResultDir)) * spPerSec * fTimeDelta;
 
 				if (pNav->IsInCell(vNextTickPos))
 					SetTransformState(STATE_POS, vNextTickPos);
@@ -225,7 +225,7 @@ void CTransform::FindPositionOnNavigation(_fvector vDir, CNavigation* pNav, _flo
 
 // 뷰 스페이스 행렬을 직접 만들 때와 똑같다.
 // https://cjbworld.tistory.com/71
-void CTransform::LookAt(_fvector vAt)
+void Transform::LookAt(_fvector vAt)
 {
 	_float3	vScale = ComputeScaled();
 
@@ -240,20 +240,20 @@ void CTransform::LookAt(_fvector vAt)
 }
 
 // 특정 축으로 ftimeDelta만큼 계속 도는 함수이다.
-void CTransform::Turn(_fvector vAxis, _float fTimeDelta)
+void Transform::Turn(_fvector vAxis, _float fTimeDelta)
 {
 	_vector vRight = GetTransformState(STATE_RIGHT);
 	_vector vUp = GetTransformState(STATE_UP);
 	_vector vLook = GetTransformState(STATE_LOOK);
 
-	_matrix RotMatrix = XMMatrixRotationAxis(vAxis, m_fRotSPPerSec * fTimeDelta);
+	_matrix RotMatrix = XMMatrixRotationAxis(vAxis, rotSPPerSec * fTimeDelta);
 
 	SetTransformState(STATE_RIGHT, XMVector3TransformNormal(vRight, RotMatrix));
 	SetTransformState(STATE_UP, XMVector3TransformNormal(vUp, RotMatrix));
 	SetTransformState(STATE_LOOK, XMVector3TransformNormal(vLook, RotMatrix));
 }
 
-void CTransform::Rotation(_fvector vAxis, _float fRadian)
+void Transform::Rotation(_fvector vAxis, _float fRadian)
 {
 	_float3 vScale = ComputeScaled();
 	
@@ -269,29 +269,29 @@ void CTransform::Rotation(_fvector vAxis, _float fRadian)
 
 }
 
-void CTransform::GoUp(_float fTimeDelta)
+void Transform::GoUp(_float fTimeDelta)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vUp = GetTransformState(STATE_UP);
 
-	vPos += XMVector3Normalize(vUp) * m_fSPPerSec * fTimeDelta;
+	vPos += XMVector3Normalize(vUp) * spPerSec * fTimeDelta;
 
 	SetTransformState(STATE_POS, vPos);
 }
 
-void CTransform::GoDown(_float fTimeDelta)
+void Transform::GoDown(_float fTimeDelta)
 {
 	_vector vPos = GetTransformState(STATE_POS);
 	_vector vUp = GetTransformState(STATE_UP);
 
-	vPos -= XMVector3Normalize(vUp) * m_fSPPerSec * fTimeDelta;
+	vPos -= XMVector3Normalize(vUp) * spPerSec * fTimeDelta;
 
 	SetTransformState(STATE_POS, vPos);
 }
 
-CTransform* CTransform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Transform* Transform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CTransform* pInst = new CTransform(pDevice, pContext);
+	Transform* pInst = new Transform(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -302,9 +302,9 @@ CTransform* CTransform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-CComponent* CTransform::Clone(void* pArg)
+Component* Transform::Clone(void* pArg)
 {
-	CTransform* pInst = new CTransform(*this);
+	Transform* pInst = new Transform(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -315,7 +315,7 @@ CComponent* CTransform::Clone(void* pArg)
 	return pInst;
 }
 
-void CTransform::Free()
+void Transform::Free()
 {
 	__super::Free();
 }

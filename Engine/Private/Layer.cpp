@@ -5,64 +5,64 @@
 #include "Component.h"
 #include "Collider.h"
 
-CLayer::CLayer()
+Layer::Layer()
 {
-    m_GameObjects.clear();
+    gameObjects.clear();
 }
 
-HRESULT CLayer::AddGameObject(CGameObject* pGameObject)
+HRESULT Layer::AddGameObject(GameObject* pGameObject)
 {
     if (nullptr == pGameObject)
         return E_FAIL;
 
-    m_GameObjects.push_back(pGameObject);
+    gameObjects.push_back(pGameObject);
 
     return S_OK;
 }
 
-void CLayer::PriorityUpdate(const _float& fTimeDelta)
+void Layer::PriorityUpdate(const _float& fTimeDelta)
 {
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
         pGameObj->PriorityUpdate(fTimeDelta);
 }
 
-void CLayer::Update(const _float& fTimeDelta)
+void Layer::Update(const _float& fTimeDelta)
 {
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
     {
         if (pGameObj)
             pGameObj->Update(fTimeDelta);
     }
 }
 
-void CLayer::Late_Update(const _float& fTimeDelta)
+void Layer::Late_Update(const _float& fTimeDelta)
 {
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
         pGameObj->LateUpdate(fTimeDelta);
 }
 
-CGameObject* CLayer::GetGameObject(const string& strObjectTag)
+GameObject* Layer::GetGameObject(const string& strObjectTag)
 {
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
         if (false == strcmp(strObjectTag.c_str(), pGameObj->GetObjectTag().c_str()))
             return pGameObj;
 
     return nullptr;
 }
 
-CGameObject* CLayer::GetGameObjectBack()
+GameObject* Layer::GetGameObjectBack()
 {
-    return m_GameObjects.back();
+    return gameObjects.back();
 }
 
-CGameObject* CLayer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+GameObject* Layer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
     {
-        CComponent* pComp = pGameObj->GetComponent(TEXT("Com_BoundingBox"));
+        Component* pComp = pGameObj->GetComponent(TEXT("Com_BoundingBox"));
         if (nullptr != pComp)
         {
-            CColBoundingBox* pBB = dynamic_cast<CColBoundingBox*>(pComp);
+            ColBoundingBox* pBB = dynamic_cast<ColBoundingBox*>(pComp);
             if (nullptr != pBB && pBB->Check_Picking(vRayOrigin, vRayDir, fDist, vPickingPos))
             {
                 return pGameObj;
@@ -70,10 +70,10 @@ CGameObject* CLayer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, 
         }
         else
         {
-            CComponent* pColCom = pGameObj->GetComponent(TEXT("Com_Collider"));
+            Component* pColCom = pGameObj->GetComponent(TEXT("Com_Collider"));
             if (nullptr != pColCom)
             {
-                CCollider* pCol = static_cast<CCollider*>(pColCom);
+                Collider* pCol = static_cast<Collider*>(pColCom);
                 // pCol->Intersect()
                 fDist = 10000.f;
                 if (pCol->Intersect(vRayOrigin, vRayDir, fDist, vPickingPos))
@@ -87,12 +87,12 @@ CGameObject* CLayer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, 
     return nullptr;
 }
 
-CComponent* CLayer::GetComponent(const _wstring& strComponentTag, _uint iObjectIndex)
+Component* Layer::GetComponent(const _wstring& strComponentTag, _uint iObjectIndex)
 {
-    if (iObjectIndex >= m_GameObjects.size())
+    if (iObjectIndex >= gameObjects.size())
         return nullptr;
 
-    auto iter = m_GameObjects.begin();
+    auto iter = gameObjects.begin();
 
     for (_uint i = 0; i < iObjectIndex; ++i) 
         ++iter;
@@ -100,36 +100,36 @@ CComponent* CLayer::GetComponent(const _wstring& strComponentTag, _uint iObjectI
     return (*iter)->GetComponent(strComponentTag);
 }
 
-CComponent* CLayer::GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex)
+Component* Layer::GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex)
 {
-    if (iObjectIndex >= m_GameObjects.size())
+    if (iObjectIndex >= gameObjects.size())
         return nullptr;
 
-    auto iter = m_GameObjects.begin();
+    auto iter = gameObjects.begin();
 
     for (_uint i = 0; i < iObjectIndex; ++i)
         ++iter;
 
-    return static_cast<CContainerObject*>(*iter)->GetComponent(iPartObjectIndex, strPartComponentTag);
+    return static_cast<ContainerObject*>(*iter)->GetComponent(iPartObjectIndex, strPartComponentTag);
 }
 
-_bool CLayer::CheckIntersect(const CCollider* pSrc)
+_bool Layer::CheckIntersect(const Collider* pSrc)
 {
-    for (auto pObj : m_GameObjects)
+    for (auto pObj : gameObjects)
         if (nullptr != pObj->GetComponent(TEXT("Com_Collider")))
-            if (static_cast<CCollider*>(pObj->GetComponent(TEXT("Com_Collider")))->Intersect(pSrc))
+            if (static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")))->Intersect(pSrc))
                 return true;
 
     return false;
 }
 
-_bool CLayer::CheckIntersect(const CCollider* pSrcAABB, HIT_RESULT& HitResult)
+_bool Layer::CheckIntersect(const Collider* pSrcAABB, HIT_RESULT& HitResult)
 {
-    for (auto pObj : m_GameObjects)
+    for (auto pObj : gameObjects)
     {
         if (nullptr != pObj->GetComponent(TEXT("Com_Collider")))
         {
-            CCollider* pOtherCol = static_cast<CCollider*>(pObj->GetComponent(TEXT("Com_Collider")));
+            Collider* pOtherCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
             if (pOtherCol->IsEndCollision())
                 continue;
             if (false == pOtherCol->IsActiveCol())
@@ -144,13 +144,13 @@ _bool CLayer::CheckIntersect(const CCollider* pSrcAABB, HIT_RESULT& HitResult)
 
 // Projectile 객체만 아래 함수를 호출한다. 
 // 상대방은 Wall, 또는 몬스터 이다.
-_bool CLayer::CheckIntersectOnlyProjectile(CCollider* pProjectileCol, HIT_RESULT& HitResult)
+_bool Layer::CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& HitResult)
 {
-    for (auto pObj : m_GameObjects)
+    for (auto pObj : gameObjects)
     {
         if (nullptr != pObj->GetComponent(TEXT("Com_Collider")))
         {
-            CCollider* pOtherCol = static_cast<CCollider*>(pObj->GetComponent(TEXT("Com_Collider")));
+            Collider* pOtherCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
             if (pOtherCol->IsEndCollision())
                 continue;
             if (false == pOtherCol->IsActiveCol())
@@ -163,42 +163,42 @@ _bool CLayer::CheckIntersectOnlyProjectile(CCollider* pProjectileCol, HIT_RESULT
     return false;
 }
 
-_bool CLayer::RemoveFromLayer(CGameObject* pRemoveObject)
+_bool Layer::RemoveFromLayer(GameObject* pRemoveObject)
 {
-    auto iter = find_if(m_GameObjects.begin(), m_GameObjects.end(), [pRemoveObject](const CGameObject* pObject) { return pRemoveObject == pObject; });
+    auto iter = find_if(gameObjects.begin(), gameObjects.end(), [pRemoveObject](const GameObject* pObject) { return pRemoveObject == pObject; });
 
     // 찾았다.
-    if (iter != m_GameObjects.end())
+    if (iter != gameObjects.end())
     {
         SafeRelease((*iter));
-        m_GameObjects.remove(*iter);
+        gameObjects.remove(*iter);
         return true;
     }
 
     return false;
 }
 
-void CLayer::ActiveMonsters()
+void Layer::ActiveMonsters()
 {
-    for_each(m_GameObjects.begin(), m_GameObjects.end(), [](CGameObject* pGameObject)
+    for_each(gameObjects.begin(), gameObjects.end(), [](GameObject* pGameObject)
     {
         if (false == pGameObject->GetActive()) 
             pGameObject->SetActive(true); 
     });
 }
 
-CLayer* CLayer::Create()
+Layer* Layer::Create()
 {
-    return new CLayer;
+    return new Layer;
 }
 
-void CLayer::Free()
+void Layer::Free()
 {
     __super::Free();
 
-    for (auto& pGameObj : m_GameObjects)
+    for (auto& pGameObj : gameObjects)
         if (nullptr != pGameObj)
             SafeRelease(pGameObj);
 
-    m_GameObjects.clear();
+    gameObjects.clear();
 }

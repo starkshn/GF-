@@ -1,28 +1,28 @@
 #include "ContainerObject.h"
 
-CContainerObject::CContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ContainerObject::ContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	: 
-	CGameObject(pDevice, pContext)
+	GameObject(pDevice, pContext)
 {
 }
 
-CContainerObject::CContainerObject(const CContainerObject& Prototype)
+ContainerObject::ContainerObject(const ContainerObject& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CContainerObject::InitializePrototype()
+HRESULT ContainerObject::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CContainerObject::Initialize(void* pArg)
+HRESULT ContainerObject::Initialize(void* pArg)
 {
 	if (nullptr != pArg)
 	{
 		CONTAINER_OBJECT_DESC* pDesc = static_cast<CONTAINER_OBJECT_DESC*>(pArg);
-		m_PartObjects.resize(pDesc->iNumPartObjects);
+		partObjects.resize(pDesc->iNumPartObjects);
 	}
 
 	if (FAILED(__super::Initialize(pArg)))
@@ -31,56 +31,56 @@ HRESULT CContainerObject::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CContainerObject::PriorityUpdate(_float fTimeDelta)
+void ContainerObject::PriorityUpdate(_float fTimeDelta)
 {
-	for (auto& pPartObject : m_PartObjects)
+	for (auto& pPartObject : partObjects)
 		if (nullptr != pPartObject)
 			pPartObject->PriorityUpdate(fTimeDelta);
 }
 
-void CContainerObject::Update(_float fTimeDelta)
+void ContainerObject::Update(_float fTimeDelta)
 {
-	for (auto& pPartObject : m_PartObjects)
+	for (auto& pPartObject : partObjects)
 		if (nullptr != pPartObject)
 			pPartObject->Update(fTimeDelta);
 }
 
-void CContainerObject::LateUpdate(_float fTimeDelta)
+void ContainerObject::LateUpdate(_float fTimeDelta)
 {
-	for (auto& pPartObject : m_PartObjects)
+	for (auto& pPartObject : partObjects)
 		if (nullptr != pPartObject)
 			pPartObject->LateUpdate(fTimeDelta);
 }
 
-HRESULT CContainerObject::Render()
+HRESULT ContainerObject::Render()
 {
 	return S_OK;
 }
 
-CComponent* CContainerObject::GetComponent(const _wstring& strCompTag)
+Component* ContainerObject::GetComponent(const _wstring& strCompTag)
 {
-	auto iter = m_Components.find(strCompTag);
+	auto iter = components.find(strCompTag);
 
-	if (iter != m_Components.end())
+	if (iter != components.end())
 		return iter->second;
 
 	return nullptr;
 }
 
-CComponent* CContainerObject::GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag)
+Component* ContainerObject::GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag)
 {
-	if (iPartObjectIndex >= m_PartObjects.size())
+	if (iPartObjectIndex >= partObjects.size())
 		return nullptr;
 
-	return m_PartObjects[iPartObjectIndex]->GetComponent(strPartComponentTag);
+	return partObjects[iPartObjectIndex]->GetComponent(strPartComponentTag);
 }
 
-void CContainerObject::Free()
+void ContainerObject::Free()
 {
 	__super::Free();
 
-	for (auto& pPartObj : m_PartObjects)
+	for (auto& pPartObj : partObjects)
 		SafeRelease(pPartObj);
 
-	m_PartObjects.clear();
+	partObjects.clear();
 }

@@ -7,46 +7,46 @@
 BEGIN(Engine)
 
 // forward declarations...
-class CGameObject;
-class CComponent;
-class CCollider;
+class GameObject;
+class Component;
+class Collider;
 
-class CLayer final : public CBase
+class Layer final : public Base
 {
 private:
-	CLayer();
-	virtual ~CLayer() override = default;
+	Layer();
+	virtual ~Layer() override = default;
 
 public :
-	HRESULT						AddGameObject(CGameObject* pGameObject);
+	HRESULT						AddGameObject(GameObject* pGameObject);
 	void						PriorityUpdate(const _float& fTimeDelta);
 	void						Update(const _float& fTimeDelta);
 	void						Late_Update(const _float& fTimeDelta);
 
 public:
-	CGameObject*				GetGameObject(const string& strObjectTag);
-	CGameObject*				GetGameObjectBack();
-	const list<CGameObject*>&	GetGameObjectList() { return m_GameObjects; }
-	CGameObject*				GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
-	CComponent*					GetComponent(const _wstring& strComponentTag, _uint iObjectIndex = 0);
-	CComponent*					GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
+	GameObject*				GetGameObject(const string& strObjectTag);
+	GameObject*				GetGameObjectBack();
+	const list<GameObject*>&	GetGameObjectList() { return gameObjects; }
+	GameObject*				GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
+	Component*					GetComponent(const _wstring& strComponentTag, _uint iObjectIndex = 0);
+	Component*					GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
 
 
-	_bool						CheckIntersect(const CCollider* pSrc);
-	_bool						CheckIntersect(const CCollider* pSrc, HIT_RESULT& HitResult);
-	_bool						CheckIntersectOnlyProjectile(CCollider* pProjectileCol, HIT_RESULT& HitResult);
+	_bool						CheckIntersect(const Collider* pSrc);
+	_bool						CheckIntersect(const Collider* pSrc, HIT_RESULT& HitResult);
+	_bool						CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& HitResult);
 
 public:
-	_bool						RemoveFromLayer(CGameObject* pRemoveObject);
+	_bool						RemoveFromLayer(GameObject* pRemoveObject);
 
 public:
 	void						ActiveMonsters();
 
 private:
-	list<CGameObject*>			m_GameObjects{};
+	list<GameObject*>			gameObjects{};
 
 public:
-	static CLayer*				Create();
+	static Layer*				Create();
 	virtual void				Free() override;
 };
 

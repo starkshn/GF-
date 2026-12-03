@@ -3,13 +3,13 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
-class CPicking final : public CBase
+class Picking final : public Base
 {
 private:
-	CPicking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CPicking() = default;
+	Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~Picking() = default;
 
 public:
 	HRESULT					Initialize(HWND hWnd);
@@ -20,16 +20,16 @@ public:
 
 	D3D11_VIEWPORT			GetViewPortDesc();
 private:
-	HWND					m_hWnd = {};
-	_uint					m_iWidth;
-	_uint					m_iHeight;
-	ID3D11Device*			m_pDevice = nullptr;
-	ID3D11DeviceContext*	m_pContext = nullptr;
-	ID3D11Texture2D*		m_pPickingTexture = nullptr;
-	CGameInstance*			m_pGameInst = nullptr;
+	HWND					windowHandle = {};
+	_uint					width;
+	_uint					height;
+	ID3D11Device*			device = nullptr;
+	ID3D11DeviceContext*	deviceContext = nullptr;
+	ID3D11Texture2D*		pickingTexture = nullptr;
+	GameInstance*			gameInstance = nullptr;
 
 public:
-	static CPicking*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd);
+	static Picking*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd);
 	virtual void			Free() override;
 };
 

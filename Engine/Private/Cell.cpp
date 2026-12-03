@@ -2,24 +2,24 @@
 #include "VIBufferCell.h"
 #include "GlobalFuncs.h"
 
-CCell::CCell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Cell::Cell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	m_pDevice(pDevice),
-	m_pContext(pContext)
+	device(pDevice),
+	deviceContext(pContext)
 {
-	SafeAddRef(m_pContext);
-	SafeAddRef(m_pDevice);
+	SafeAddRef(deviceContext);
+	SafeAddRef(device);
 }
 
-HRESULT CCell::Initialize(const _float3* pPoints, _int iIndex)
+HRESULT Cell::Initialize(const _float3* pPoints, _int iIndex)
 {
-	memcpy(m_vPoints, pPoints, sizeof(_float3) * POINT_END);
-	m_iIndex = iIndex;
+	memcpy(points, pPoints, sizeof(_float3) * POINT_END);
+	index = iIndex;
 
 #ifdef _DEBUG
 
-	m_pVIBuffer = CVIBufferCell::Create(m_pDevice, m_pContext, m_vPoints);
-	if (nullptr == m_pVIBuffer)
+	viBuffer = VIBufferCell::Create(device, deviceContext, points);
+	if (nullptr == viBuffer)
 		return E_FAIL;
 
 #endif
@@ -27,7 +27,7 @@ HRESULT CCell::Initialize(const _float3* pPoints, _int iIndex)
 	return S_OK;
 }
 
-_bool CCell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex, _float3& vOutNormal)
+_bool Cell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex, _float3& vOutNormal)
 {
 	for (_int i = 0; i < LINE_END; ++i)
 	{
@@ -35,15 +35,15 @@ _bool CCell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex, _float3& vOu
 		// 1번 정점 - 0번 정점
 		// 2번 정점 - 1번 정점
 		// 3번 정점 - 2번 정점
-		_vector vLine = XMLoadFloat3(&m_vPoints[(i + 1) % POINT_END]) - XMLoadFloat3(&m_vPoints[i]);
+		_vector vLine = XMLoadFloat3(&points[(i + 1) % POINT_END]) - XMLoadFloat3(&points[i]);
 		_vector vLineNormal = XMVectorSet(vLine.m128_f32[2] * -1.f, 0.f, vLine.m128_f32[0], 0.f);
-		_vector vDir = vLocalPos - XMLoadFloat3(&m_vPoints[i]);
+		_vector vDir = vLocalPos - XMLoadFloat3(&points[i]);
 
 		// 내적한다.
 		// - 내적의 결과값이 양수라면 현재 셀 밖으로 나간 것이라 간주한다.
 		if (0.f <= XMVectorGetX(XMVector3Dot(XMVector3Normalize(vLineNormal), XMVector3Normalize(vDir))))
 		{		
-			iNeighborCellIndex = m_iNeighborIndices[i];
+			iNeighborCellIndex = neighborIndices[i];
 			XMStoreFloat3(&vOutNormal, vLineNormal);
 			return false;
 		}
@@ -53,19 +53,19 @@ _bool CCell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex, _float3& vOu
 	return true;
 }
 
-_bool CCell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex)
+_bool Cell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex)
 {
 	for (_int i = 0; i < LINE_END; ++i)
 	{
-		_vector vLine = XMLoadFloat3(&m_vPoints[(i + 1) % POINT_END]) - XMLoadFloat3(&m_vPoints[i]);
+		_vector vLine = XMLoadFloat3(&points[(i + 1) % POINT_END]) - XMLoadFloat3(&points[i]);
 		_vector vNormal = XMVectorSet(vLine.m128_f32[2] * -1.f, 0.f, vLine.m128_f32[0], 0.f);
-		_vector vDir = vLocalPos - XMLoadFloat3(&m_vPoints[i]);
+		_vector vDir = vLocalPos - XMLoadFloat3(&points[i]);
 
 		// 내적한다.
 		// - 내적의 결과값이 양수라면 현재 셀 밖으로 나간 것이라 간주한다.
 		if (0.f < XMVectorGetX(XMVector3Dot(XMVector3Normalize(vNormal), XMVector3Normalize(vDir))))
 		{
-			iNeighborCellIndex = m_iNeighborIndices[i];
+			iNeighborCellIndex = neighborIndices[i];
 			return false;
 		}
 	}
@@ -73,15 +73,15 @@ _bool CCell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex)
 	return true;
 }
 
-_int CCell::IsInCell(_fvector vLocalPos)
+_int Cell::IsInCell(_fvector vLocalPos)
 {
 	_bool fOuts[3] = { false, false, false };
 
 	for (_int i = 0; i < LINE_END; ++i)
 	{
-		_vector vLine = XMLoadFloat3(&m_vPoints[(i + 1) % POINT_END]) - XMLoadFloat3(&m_vPoints[i]);
+		_vector vLine = XMLoadFloat3(&points[(i + 1) % POINT_END]) - XMLoadFloat3(&points[i]);
 		_vector vNormal = XMVectorSet(vLine.m128_f32[2] * -1.f, 0.f, vLine.m128_f32[0], 0.f);
-		_vector vDir = vLocalPos - XMLoadFloat3(&m_vPoints[i]);
+		_vector vDir = vLocalPos - XMLoadFloat3(&points[i]);
 
 		// 내적한다.
 		// - 내적의 결과값이 양수라면 현재 셀 밖으로 나간 것이라 간주한다.
@@ -103,52 +103,52 @@ _int CCell::IsInCell(_fvector vLocalPos)
 		return -1;
 }
 
-_bool CCell::ComparePoints(const _float3& SrcPoint, const _float3& DstPoint)
+_bool Cell::ComparePoints(const _float3& SrcPoint, const _float3& DstPoint)
 {
 	// XMVectorEqual() : x, y, z, w 성분을 비교하여 일치하면 1, 그렇지 않으면 0을 채우는 vector를 반환
 	// XMVector3Equal() : x, y, z 성분을 비교하여 전부다 일치한다면 true, 그렇지 않다면 false를 반환
 
 
 	// 현재 셀의 POINT_A와 Src의 점 하나가 일치하는지 확인한다.
-	if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_A]), XMLoadFloat3(&SrcPoint)))
+	if (XMVector3Equal(XMLoadFloat3(&points[POINT_A]), XMLoadFloat3(&SrcPoint)))
 	{
 		// POINT_A와 Src점하나가 일치하는데 현재 셀의 B점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_B]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_B]), XMLoadFloat3(&DstPoint)))
 			return true;
 
 		// POINT_A와 Src점하나가 일치하는데 현재 셀의 C점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_C]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_C]), XMLoadFloat3(&DstPoint)))
 			return true;
 	}
 
 	// 현재 셀의 POINT_B와 Src의 점 하나가 일치하는지 확인한다.
-	if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_B]), XMLoadFloat3(&SrcPoint)))
+	if (XMVector3Equal(XMLoadFloat3(&points[POINT_B]), XMLoadFloat3(&SrcPoint)))
 	{
 		// POINT_B와 Src점하나가 일치하는데 현재 셀의 C점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_C]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_C]), XMLoadFloat3(&DstPoint)))
 			return true;
 
 		// POINT_B와 Src점하나가 일치하는데 현재 셀의 A점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_A]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_A]), XMLoadFloat3(&DstPoint)))
 			return true;
 	}
 
 	// 현재 셀의 POINT_C와 Src의 점 하나가 일치하는지 확인한다.
-	if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_C]), XMLoadFloat3(&SrcPoint)))
+	if (XMVector3Equal(XMLoadFloat3(&points[POINT_C]), XMLoadFloat3(&SrcPoint)))
 	{
 		// POINT_C와 Src점하나가 일치하는데 현재 셀의 A점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_A]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_A]), XMLoadFloat3(&DstPoint)))
 			return true;
 
 		// POINT_C와 Src점하나가 일치하는데 현재 셀의 B점과 DstPoint가 일치한다면 true 반환.
-		if (XMVector3Equal(XMLoadFloat3(&m_vPoints[POINT_B]), XMLoadFloat3(&DstPoint)))
+		if (XMVector3Equal(XMLoadFloat3(&points[POINT_B]), XMLoadFloat3(&DstPoint)))
 			return true;
 	}
 
 	return false;
 }
 
-_float CCell::ComputeCellHeight(_fvector vPosition)
+_float Cell::ComputeCellHeight(_fvector vPosition)
 {
 	// 직선의 방정식의 연장선이 거의 평면의 방정식이다.
 	// 직선의 방정식 : ax + by = 0
@@ -167,25 +167,25 @@ _float CCell::ComputeCellHeight(_fvector vPosition)
 	// - 현재 셀은 시계방향으로 셋팅해두었기 때문에 해당함수의 인자 순서도 시계방향으로 넣어주어야한다.
 
 	// 평면에 해당하는 세점 POINT_A, POINT_B, POINT_C를 넘겨주어 a, b, c, d를 구해낸다.
-	_vector vPlane = XMPlaneFromPoints(XMLoadFloat3(&m_vPoints[POINT_A]), XMLoadFloat3(&m_vPoints[POINT_B]), XMLoadFloat3(&m_vPoints[POINT_C]));
+	_vector vPlane = XMPlaneFromPoints(XMLoadFloat3(&points[POINT_A]), XMLoadFloat3(&points[POINT_B]), XMLoadFloat3(&points[POINT_C]));
 
 	// 반환한 결과값을 플레이어의 Y에 넣을 것이다.
 	return (-XMVectorGetX(vPlane) * XMVectorGetX(vPosition) - XMVectorGetZ(vPlane) * XMVectorGetZ(vPosition) - XMVectorGetW(vPlane)) / XMVectorGetY(vPlane);
 }
 
 #ifdef _DEBUG
-HRESULT CCell::Render()
+HRESULT Cell::Render()
 {
-	m_pVIBuffer->BindBufferDesc();
-	m_pVIBuffer->Render();
+	viBuffer->BindBufferDesc();
+	viBuffer->Render();
 
 	return S_OK;
 }
 #endif
 
-CCell* CCell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex)
+Cell* Cell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex)
 {
-	CCell* pInstance = new CCell(pDevice, pContext);
+	Cell* pInstance = new Cell(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pPoints, iIndex)))
 	{
@@ -195,16 +195,16 @@ CCell* CCell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const
 	return pInstance;
 }
 
-void CCell::Free()
+void Cell::Free()
 {
 	__super::Free();
 
 #ifdef _DEBUG
 
-	SafeRelease(m_pVIBuffer);
+	SafeRelease(viBuffer);
 
 #endif
 
-	SafeRelease(m_pContext);
-	SafeRelease(m_pDevice);
+	SafeRelease(deviceContext);
+	SafeRelease(device);
 }

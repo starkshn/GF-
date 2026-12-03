@@ -1,16 +1,16 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterWeaponBase.h"
 
 
 BEGIN(Client)
 
-class CMonsterWeapon05 final : public CMonsterWeaponBase
+class MonsterWeapon05 final : public MonsterWeaponBase
 {
 private:
-	CMonsterWeapon05(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterWeapon05(const CMonsterWeapon05& Prototype);
-	virtual ~CMonsterWeapon05() = default;
+	MonsterWeapon05(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterWeapon05(const MonsterWeapon05& Prototype);
+	virtual ~MonsterWeapon05() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -25,8 +25,8 @@ private:
 	virtual		HRESULT				BindShaderResources() override;
 
 public:
-	static CMonsterWeapon05*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*			Clone(void* pArg);
+	static MonsterWeapon05*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*			Clone(void* pArg);
 	virtual void					Free() override;
 };
 

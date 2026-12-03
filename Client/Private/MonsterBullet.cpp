@@ -3,26 +3,26 @@
 #include "GameInstance.h"
 
 
-CMonsterBullet::CMonsterBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBullet::MonsterBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CBullet(pDevice, pContext)
+	Bullet(pDevice, pContext)
 {
 
 }
 
-CMonsterBullet::CMonsterBullet(const CMonsterBullet& Prototype)
+MonsterBullet::MonsterBullet(const MonsterBullet& Prototype)
 	:
-	CBullet(Prototype)
+	Bullet(Prototype)
 {
 
 }
 
-HRESULT CMonsterBullet::InitializePrototype()
+HRESULT MonsterBullet::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CMonsterBullet::Initialize(void* pArg)
+HRESULT MonsterBullet::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -33,14 +33,14 @@ HRESULT CMonsterBullet::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CMonsterBullet::PriorityUpdate(_float fTimeDelta)
+void MonsterBullet::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CMonsterBullet::Update(_float fTimeDelta)
+void MonsterBullet::Update(_float fTimeDelta)
 {
-	if (m_bFire)
+	if (fire)
 	{
 		if (MoveProjectile(fTimeDelta))
 		{
@@ -48,45 +48,45 @@ void CMonsterBullet::Update(_float fTimeDelta)
 		}
 	}
 
-	m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+	colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CMonsterBullet::LateUpdate(_float fTimeDelta)
+void MonsterBullet::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 	CheckColWall();
 	CheckColPlayer();
 }
 
-HRESULT CMonsterBullet::Render()
+HRESULT MonsterBullet::Render()
 {
 #ifdef _DEBUG
-	m_pColliderCom->Render();
+	colliderCom->Render();
 #endif
 	return S_OK;
 }
 
-HRESULT CMonsterBullet::ReadyComponents()
+HRESULT MonsterBullet::ReadyComponents()
 {
 	/* Com_Collider */
-	CBoundingSphere::BOUND_SPHERE_DESC		ColliderDesc{};
+	SphereBounds::BOUND_SPHERE_DESC		ColliderDesc{};
 	ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 	ColliderDesc.fRadius = 0.15f;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CMonsterBullet::BindShaderResources()
+HRESULT MonsterBullet::BindShaderResources()
 {
 	return S_OK;
 }
 
-CMonsterBullet* CMonsterBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterBullet* MonsterBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CMonsterBullet* pInstance = new CMonsterBullet(pDevice, pContext);
+	MonsterBullet* pInstance = new MonsterBullet(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -97,9 +97,9 @@ CMonsterBullet* CMonsterBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContex
 	return pInstance;
 }
 
-CGameObject* CMonsterBullet::Clone(void* pArg)
+GameObject* MonsterBullet::Clone(void* pArg)
 {
-	CMonsterBullet* pInstance = new CMonsterBullet(*this);
+	MonsterBullet* pInstance = new MonsterBullet(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -110,7 +110,7 @@ CGameObject* CMonsterBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-void CMonsterBullet::Free()
+void MonsterBullet::Free()
 {
 	__super::Free();
 }

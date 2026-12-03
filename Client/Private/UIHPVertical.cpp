@@ -7,26 +7,26 @@
 #include "Transform.h"
 #include "GlobalFuncs.h"
 
-CUIHPVertical::CUIHPVertical(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIHPVertical::UIHPVertical(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIElement(pDevice, pContext)
+	UIElement(pDevice, pContext)
 {
 
 }
 
-CUIHPVertical::CUIHPVertical(const CUIHPVertical& Prototype)
+UIHPVertical::UIHPVertical(const UIHPVertical& Prototype)
 	:
-	CUIElement(Prototype)
+	UIElement(Prototype)
 {
 
 }
 
-HRESULT CUIHPVertical::InitializePrototype()
+HRESULT UIHPVertical::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIHPVertical::Initialize(void* pArg)
+HRESULT UIHPVertical::Initialize(void* pArg)
 {
 	if (!pArg)
 		return E_FAIL;
@@ -40,101 +40,100 @@ HRESULT CUIHPVertical::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUIHPVertical::PriorityUpdate(_float fTimeDelta)
+void UIHPVertical::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUIHPVertical::Update(_float fTimeDelta)
+void UIHPVertical::Update(_float fTimeDelta)
 {
 	if (IsActiveRender())
 	{
-		if (m_bOnce)
+		if (once)
 		{
-			m_fAcc += fTimeDelta;
-			if (m_fAcc > m_fScalingTimeMax / 2.f)
+			acc += fTimeDelta;
+			if (acc > scalingTimeMax / 2.f)
 			{
-				m_bOnce = 0;
+				once = 0;
 			}
 
-			m_fAccReal = m_fAcc * 10.f;
+			accReal = acc * 10.f;
 		}
 		else
 		{
-			m_fAcc -= fTimeDelta;
-			if (m_fAcc < 0.f)
+			acc -= fTimeDelta;
+			if (acc < 0.f)
 			{
-				m_bOnce = 1;
-				m_fAcc = 0.f;
+				once = 1;
+				acc = 0.f;
 				DeActiveRender();
 			}
 
-			m_fAccReal = m_fAcc * 10.f;
+			accReal = acc * 10.f;
 		}
 
-		m_pTransformCom->Scaling(5.f + m_fAcc * 100.f, 20.f + m_fAcc * 200.f, 1.f);
-		cout << "ºñÀ² ¤Ó " << m_fAccReal << endl;
+		transformCom->Scaling(5.f + acc * 100.f, 20.f + acc * 200.f, 1.f);
 	}
 }
 
-void CUIHPVertical::LateUpdate(_float fTimeDelta)
+void UIHPVertical::LateUpdate(_float fTimeDelta)
 {
 	if (IsActiveRender())
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUIHPVertical::Render()
+HRESULT UIHPVertical::Render()
 {
 	if (IsActiveRender())
 	{
 		if (FAILED(BindShaderResources()))
 			return E_FAIL;
 
-		m_pShaderCom->Begin(10);
-		m_pVIBufferCom->BindBufferDesc();
-		m_pVIBufferCom->Render();
+		shaderCom->ApplyPass(UIPass::VerticalFill);
+		viBufferCom->BindBufferDesc();
+		viBufferCom->Render();
 	}
 
 	return S_OK;
 }
 
-HRESULT CUIHPVertical::BindShaderResources()
+HRESULT UIHPVertical::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUIHPVertical::ReadyComponents(void* pArg)
+HRESULT UIHPVertical::ReadyComponents(void* pArg)
 {
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_VerticalHP"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_VerticalHP"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fAlphaAccVertical", &m_fAccReal, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fAlphaAccVertical", &accReal, sizeof _float)))
 		return E_FAIL;
 	// g_AlphaAccVertical
 
 	return S_OK;
 }
 
-CUIHPVertical* CUIHPVertical::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIHPVertical* UIHPVertical::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CUIHPVertical* pInst = new CUIHPVertical(pDevice, pContext);
+	UIHPVertical* pInst = new UIHPVertical(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -145,9 +144,9 @@ CUIHPVertical* CUIHPVertical::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInst;
 }
 
-CUIHPVertical* CUIHPVertical::Clone(void* pArg)
+UIHPVertical* UIHPVertical::Clone(void* pArg)
 {
-	CUIHPVertical* pInst = new CUIHPVertical(*this);
+	UIHPVertical* pInst = new UIHPVertical(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -158,11 +157,11 @@ CUIHPVertical* CUIHPVertical::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIHPVertical::Free()
+void UIHPVertical::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

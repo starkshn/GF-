@@ -8,42 +8,42 @@
 #include "GlobalFuncs.h"
 #include "MonsterBase.h"
 
-CUIHPBar::CUIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIHPBar::UIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIElement(pDevice, pContext)
+	UIElement(pDevice, pContext)
 {
 
 }
 
-CUIHPBar::CUIHPBar(const CUIHPBar& Prototype)
+UIHPBar::UIHPBar(const UIHPBar& Prototype)
 	:
-	CUIElement(Prototype)
+	UIElement(Prototype)
 {
 
 }
 
-HRESULT CUIHPBar::InitializePrototype()
+HRESULT UIHPBar::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIHPBar::Initialize(void* pArg)
+HRESULT UIHPBar::Initialize(void* pArg)
 {
 	if (pArg)
 	{
 		UI_HP_BAR_DESC* pDesc = static_cast<UI_HP_BAR_DESC*>(pArg);
-		m_eHPType = pDesc->eHPType;
-		m_eHPBarColor = pDesc->eHPBarColor;
-		m_fMaxHPBarVal = pDesc->fMaxHPBarVal;
+		hpType = pDesc->eHPType;
+		hpBarColorType = pDesc->eHPBarColor;
+		maxHPBarVal = pDesc->fMaxHPBarVal;
 
-		m_fCurHP = m_fMaxHPBarVal;
-		m_fPrevHP = m_fMaxHPBarVal;
-		m_fHPVal = m_fMaxHPBarVal;
+		curHP = maxHPBarVal;
+		prevHP = maxHPBarVal;
+		hpVal = maxHPBarVal;
 	}
 	else
 		return E_FAIL;
 
-	if (m_fMaxHPBarVal == -1)
+	if (maxHPBarVal == -1)
 		return E_FAIL;
 
 	if (FAILED(__super::Initialize(pArg)))
@@ -55,61 +55,61 @@ HRESULT CUIHPBar::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUIHPBar::PriorityUpdate(_float fTimeDelta)
+void UIHPBar::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUIHPBar::Update(_float fTimeDelta)
+void UIHPBar::Update(_float fTimeDelta)
 {
-	if (m_bUpdateHP)
+	if (updateHP)
 	{
-		m_fCurUpdateRatio -= (fTimeDelta * 30.f);
-		if (m_fCurUpdateRatio <= m_fCurHP)
+		curUpdateRatio -= (fTimeDelta * 30.f);
+		if (curUpdateRatio <= curHP)
 		{
-			m_fCurUpdateRatio = m_fCurHP;
-			m_bUpdateHP = false;
+			curUpdateRatio = curHP;
+			updateHP = false;
 		}
 
-		if (m_bOnce)
+		if (once)
 		{
-			m_fExpansionTime += fTimeDelta;
-			if (m_fExpansionTime > 0.1f)
+			expansionTime += fTimeDelta;
+			if (expansionTime > 0.1f)
 			{
-				m_bOnce = 0;
+				once = 0;
 			}
 		}
 		else
 		{
-			m_fExpansionTime -= fTimeDelta;
-			if (m_fExpansionTime < 0.f)
+			expansionTime -= fTimeDelta;
+			if (expansionTime < 0.f)
 			{
-				m_bOnce = 1;
-				m_fExpansionTime = 0.f;
+				once = 1;
+				expansionTime = 0.f;
 			}
 		}
 
 	}
 
 
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 	{
 		if (auto pOwner = GetPerspectiveUIOwner())
 		{
 			_float2 vOwnerSP = pOwner->GetPerspectiveScreenPos();
 			_vector vWorldPos = CalWorldPosFromOwnerScreenPos(vOwnerSP);
-			m_pTransformCom->SetTransformState(CTransform::STATE_POS, vWorldPos);
-			m_pTransformCom->Scaling(GetSizeX(), GetSizeY(), 0.f);
+			transformCom->SetTransformState(Transform::STATE_POS, vWorldPos);
+			transformCom->Scaling(GetSizeX(), GetSizeY(), 0.f);
 
-			if (m_pVertical)
+			if (vertical)
 			{
 				// pUIVertical->ActiveRender();
-				auto pCom = static_cast<CTransform*>(m_pVertical->GetComponent(TEXT("Com_Transform")));
+				auto pCom = static_cast<Transform*>(vertical->GetComponent(TEXT("Com_Transform")));
 				
 				_float fSizeX = GetSizeX() / 2;
 				vWorldPos.m128_f32[0] -= fSizeX;
 				
-				_int iMax = static_cast<CMonsterBase*>(pOwner->GetUIOwner())->GetMaxHP();
-				_int iCurHP = static_cast<CMonsterBase*>(pOwner->GetUIOwner())->GetCurHP();
+				_int iMax = static_cast<MonsterBase*>(pOwner->GetUIOwner())->GetMaxHP();
+				_int iCurHP = static_cast<MonsterBase*>(pOwner->GetUIOwner())->GetCurHP();
 				_int iHMax = iMax / 2;
 				_int iHHMax = iHMax / 2;
 
@@ -122,12 +122,12 @@ void CUIHPBar::Update(_float fTimeDelta)
 				_float fRatio = (_float)iCurHP / (_float)iHMax;
 				vWorldPos.m128_f32[0] += (GetSizeX() * fRatio);
 
-				pCom->SetTransformState(CTransform::STATE_POS, vWorldPos);
+				pCom->SetTransformState(Transform::STATE_POS, vWorldPos);
 				pCom->Scaling(10.f, 50.f, 5.f);
 
 
-				if (!m_pVertical->IsActiveRender())
-					m_pVertical = nullptr;
+				if (!vertical->IsActiveRender())
+					vertical = nullptr;
 
 				// pCom->GetTransformState(CTransform::STATE_POS);
 			}
@@ -135,9 +135,9 @@ void CUIHPBar::Update(_float fTimeDelta)
 	}
 }
 
-void CUIHPBar::LateUpdate(_float fTimeDelta)
+void UIHPBar::LateUpdate(_float fTimeDelta)
 {
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 	{
 		if (!CanRender())
 			return;
@@ -145,49 +145,49 @@ void CUIHPBar::LateUpdate(_float fTimeDelta)
 
 	if (IsActiveRender())
 	{
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 
 	}
 
-	if (m_bHPOnce == 0)
+	if (hpOnce == 0)
 	{
-		m_fHPAcc += fTimeDelta;
-		if (m_fHPAcc > 0.3f)
+		hpAcc += fTimeDelta;
+		if (hpAcc > 0.3f)
 		{
-			m_fHPAcc = 0.f;
-			m_bHPOnce = 1;
+			hpAcc = 0.f;
+			hpOnce = 1;
 		}
 	}
 }
 
-HRESULT CUIHPBar::Render()
+HRESULT UIHPBar::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(4);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::HorizontalFill);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-void CUIHPBar::SetHPVal(_int iVal)
+void UIHPBar::SetHPVal(_int iVal)
 {
-	m_fPrevHP = m_fCurHP;				// 현재값을 이전에 저장
-	m_fCurUpdateRatio = m_fPrevHP;		// m_iPrevHP -> m_iHPVal까지 줄어들 예정
-	m_fHPVal = (_float)iVal;			// 현재 값을 저장
-	m_fCurHP = m_fHPVal;
-	m_bUpdateHP = true;
+	prevHP = curHP;				// 현재값을 이전에 저장
+	curUpdateRatio = prevHP;		// m_iPrevHP -> m_iHPVal까지 줄어들 예정
+	hpVal = (_float)iVal;			// 현재 값을 저장
+	curHP = hpVal;
+	updateHP = true;
 
 
-	if (m_bHPOnce)
+	if (hpOnce)
 	{
-		m_bHPOnce = 0;
-		m_pVertical = static_cast<CUIElement*>(m_pGameInst->GetVerticalUI());
-		if (m_pVertical)
+		hpOnce = 0;
+		vertical = static_cast<UIElement*>(gameInstance->GetVerticalUI());
+		if (vertical)
 		{
-			m_pVertical->ActiveRender();
+			vertical->ActiveRender();
 		}
 	}
 
@@ -208,95 +208,95 @@ void CUIHPBar::SetHPVal(_int iVal)
 	//}
 }
 
-void CUIHPBar::SetHPValPlayer(_int iVal)
+void UIHPBar::SetHPValPlayer(_int iVal)
 {
-	m_fPrevHP = m_fCurHP;				// 현재값을 이전에 저장
-	m_fCurUpdateRatio = m_fPrevHP;		// m_iPrevHP -> m_iHPVal까지 줄어들 예정
-	m_fHPVal = iVal;					// 현재 값을 저장
-	m_fCurHP = m_fHPVal;
-	m_bUpdateHP = true;
+	prevHP = curHP;				// 현재값을 이전에 저장
+	curUpdateRatio = prevHP;		// m_iPrevHP -> m_iHPVal까지 줄어들 예정
+	hpVal = iVal;					// 현재 값을 저장
+	curHP = hpVal;
+	updateHP = true;
 
 
 }
 
-HRESULT CUIHPBar::BindShaderResources()
+HRESULT UIHPBar::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
-	if (FAILED(m_pHPBarColor->BindShaderResource(m_pShaderCom, "g_TextureHPBarColor", 0)))
+	if (FAILED(hpBarColor->BindShaderResource(shaderCom, "g_TextureHPBarColor", 0)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fHPMax", &m_fMaxHPBarVal, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fHPMax", &maxHPBarVal, sizeof _float)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fPrevHP", &m_fPrevHP, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fPrevHP", &prevHP, sizeof _float)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fCurUpdateHP", &m_fCurUpdateRatio, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fCurUpdateHP", &curUpdateRatio, sizeof _float)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fCurHP", &m_fCurHP, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fCurHP", &curHP, sizeof _float)))
 		return E_FAIL;
 
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_fExpansionTime", &m_fExpansionTime, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_fExpansionTime", &expansionTime, sizeof _float)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUIHPBar::ReadyComponents(void* pArg)
+HRESULT UIHPBar::ReadyComponents(void* pArg)
 {
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
-	switch (m_eHPType)
+	switch (hpType)
 	{
-	case Client::CUIHPBar::HP_PLAYER:
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	case Client::UIHPBar::HP_PLAYER:
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 		break;
-	case Client::CUIHPBar::HP_MONSTER:
+	case Client::UIHPBar::HP_MONSTER:
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MonsterHPBG"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MonsterHPBG"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 			return E_FAIL;
 	}
 		
 		break;
-	case Client::CUIHPBar::HP_TPYE_END:
+	case Client::UIHPBar::HP_TPYE_END:
 		break;
 	default:
 		break;
 	}
 
-	switch (m_eHPBarColor)
+	switch (hpBarColorType)
 	{
-	case Client::CUIHPBar::HP_BLUE:
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Blue"), TEXT("Com_Texture_Blue"), reinterpret_cast<CComponent**>(&m_pHPBarColor))))
+	case Client::UIHPBar::HP_BLUE:
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Blue"), TEXT("Com_Texture_Blue"), reinterpret_cast<Component**>(&hpBarColor))))
 			return E_FAIL;
 		break;
-	case Client::CUIHPBar::HP_GREEN:
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Green"), TEXT("Com_Texture_Green"), reinterpret_cast<CComponent**>(&m_pHPBarColor))))
+	case Client::UIHPBar::HP_GREEN:
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Green"), TEXT("Com_Texture_Green"), reinterpret_cast<Component**>(&hpBarColor))))
 			return E_FAIL;
 		break;
-	case Client::CUIHPBar::HP_RED:
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Red"), TEXT("Com_Texture_Red"), reinterpret_cast<CComponent**>(&m_pHPBarColor))))
+	case Client::UIHPBar::HP_RED:
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Red"), TEXT("Com_Texture_Red"), reinterpret_cast<Component**>(&hpBarColor))))
 			return E_FAIL;
 		break;
-	case Client::CUIHPBar::HP_COLOR_END:
+	case Client::UIHPBar::HP_COLOR_END:
 		break;
 	default:
 		break;
@@ -305,9 +305,9 @@ HRESULT CUIHPBar::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-CUIHPBar* CUIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIHPBar* UIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CUIHPBar* pInst = new CUIHPBar(pDevice, pContext);
+	UIHPBar* pInst = new UIHPBar(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -318,9 +318,9 @@ CUIHPBar* CUIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInst;
 }
 
-CUIHPBar* CUIHPBar::Clone(void* pArg)
+UIHPBar* UIHPBar::Clone(void* pArg)
 {
-	CUIHPBar* pInst = new CUIHPBar(*this);
+	UIHPBar* pInst = new UIHPBar(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -331,13 +331,13 @@ CUIHPBar* CUIHPBar::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIHPBar::Free()
+void UIHPBar::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
-	SafeRelease(m_pHPBarColor);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
+	SafeRelease(hpBarColor);
 	
 }

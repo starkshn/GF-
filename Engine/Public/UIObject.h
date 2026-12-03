@@ -6,34 +6,34 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIObject abstract : public CGameObject
+class ENGINE_DLL UIObject abstract : public GameObject
 {
 public:
-	typedef struct ui_desc : CGameObject::GAMEOBJECT_DESC
+	typedef struct ui_desc : GameObject::GAMEOBJECT_DESC
 	{
 		_float fSX, fSY, fSSizeX, fSSizeY;
 	} UI_OBJECT_DESC;
 
 protected:
-	CUIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIObject(const CUIObject& Prototype);
-	virtual ~CUIObject() override = default;
+	UIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIObject(const UIObject& Prototype);
+	virtual ~UIObject() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
 	virtual HRESULT			Initialize(void* pArg) override;
 
 public:
-	_uint					GetDepth() { return m_iDepth; }
-	void					SetDepth(_uint iDepth) { m_iDepth = iDepth; }
+	_uint					GetDepth() { return depth; }
+	void					SetDepth(_uint iDepth) { depth = iDepth; }
 
 protected:
-	_float					m_fSX, m_fSY, m_fSSizeX, m_fSSizeY;
-	_float4x4				m_ViewMatrix{}, m_ProjMatrix{};
-	_uint					m_iDepth = 0;
+	_float					sx, sy, sSizeX, sSizeY;
+	_float4x4				viewMatrix{}, projMatrix{};
+	_uint					depth = 0;
 
 public:
-	virtual	CGameObject*	Clone(void* pArg) abstract;
+	virtual	GameObject*	Clone(void* pArg) abstract;
 	virtual	void			Free() override;
 };
 

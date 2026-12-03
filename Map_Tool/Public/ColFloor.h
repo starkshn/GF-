@@ -1,23 +1,23 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 
 BEGIN(Engine)
 
-class CColBoundingBox;
+class ColBoundingBox;
 
 END
 
 BEGIN(Tool)
 
 
-class CColFloor final : public CGameObject
+class ColFloor final : public GameObject
 {
 private:
-	CColFloor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CColFloor(const CColFloor& Prototype);
-	virtual ~CColFloor() override = default;
+	ColFloor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ColFloor(const ColFloor& Prototype);
+	virtual ~ColFloor() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,11 +32,11 @@ private:
 
 
 private:
-	CColBoundingBox* m_pBoundingBox = nullptr;
+	ColBoundingBox* boundingBox = nullptr;
 
 public:
-	static CColFloor*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static ColFloor*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 	
 };

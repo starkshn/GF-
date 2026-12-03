@@ -3,20 +3,20 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CVIBufferRect final : public CVIBuffer
+class ENGINE_DLL VIBufferRect final : public VIBuffer
 {
 private:
-	CVIBufferRect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CVIBufferRect(const CVIBufferRect& Prototype);
-	virtual ~CVIBufferRect() override = default;
+	VIBufferRect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	VIBufferRect(const VIBufferRect& Prototype);
+	virtual ~VIBufferRect() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
 	virtual HRESULT			Initialize(void* pArg) override;
 
 public:
-	static CVIBufferRect*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CComponent*		Clone(void* pArg) override;
+	static VIBufferRect*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual Component*		Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

@@ -1,19 +1,19 @@
 #include "Height.h"
 #include "GameInstance.h"
 
-CHeight::CHeight(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Height::Height(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	m_pDevice(pDevice),
-	m_pContext(pContext),
-	m_pGameInst(CGameInstance::GetInstance())
+	device(pDevice),
+	deviceContext(pContext),
+	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(m_pDevice);
-	SafeAddRef(m_pContext);
-	SafeAddRef(m_pGameInst);
+	SafeAddRef(device);
+	SafeAddRef(deviceContext);
+	SafeAddRef(gameInstance);
 
 }
 
-HRESULT CHeight::Initialize()
+HRESULT Height::Initialize()
 {
 	_uint					iNumViewports = { 1 };
 	D3D11_VIEWPORT			ViewportDesc{};
@@ -21,8 +21,8 @@ HRESULT CHeight::Initialize()
 	/*m_pContext->RSGetViewports(&iNumViewports, &ViewportDesc);*/
 	D3D11_TEXTURE2D_DESC	TextureDesc{};
 
-	TextureDesc.Width = m_iWidth = /*ViewportDesc.Width*/g_iMaxWidth;
-	TextureDesc.Height = m_iHeight = /*ViewportDesc.Height*/g_iMaxHeight;
+	TextureDesc.Width = width = /*ViewportDesc.Width*/g_iMaxWidth;
+	TextureDesc.Height = height = /*ViewportDesc.Height*/g_iMaxHeight;
 	TextureDesc.MipLevels = 1;
 	TextureDesc.ArraySize = 1;
 	TextureDesc.Format = DXGI_FORMAT_R32_FLOAT;
@@ -35,31 +35,31 @@ HRESULT CHeight::Initialize()
 	TextureDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ | D3D11_CPU_ACCESS_WRITE;
 	TextureDesc.MiscFlags = 0;
 
-	if (FAILED(m_pDevice->CreateTexture2D(&TextureDesc, nullptr, &m_pTexture2D)))
+	if (FAILED(device->CreateTexture2D(&TextureDesc, nullptr, &texture)))
 		return E_FAIL;
 
-	m_pHeights = new _float[g_iMaxWidth * g_iMaxHeight];
-	ZeroMemory(m_pHeights, sizeof(_float) * g_iMaxWidth * g_iMaxHeight);
+	heights = new _float[g_iMaxWidth * g_iMaxHeight];
+	ZeroMemory(heights, sizeof(_float) * g_iMaxWidth * g_iMaxHeight);
 
 	return S_OK;
 }
 
-void CHeight::Update()
+void Height::Update()
 {
-	if (FAILED(m_pGameInst->CopyRTResource(TEXT("TargetHeight"), m_pTexture2D)))
+	if (FAILED(gameInstance->CopyRTResource(TEXT("TargetHeight"), texture)))
 		return;
 
 	D3D11_MAPPED_SUBRESOURCE SubRes{};
 
-	m_pContext->Map(m_pTexture2D, 0, D3D11_MAP_READ_WRITE, 0, &SubRes);
-	memcpy(m_pHeights, SubRes.pData, sizeof _float * (g_iMaxWidth * g_iMaxHeight));
-	m_pContext->Unmap(m_pTexture2D, 0);
+	deviceContext->Map(texture, 0, D3D11_MAP_READ_WRITE, 0, &SubRes);
+	memcpy(heights, SubRes.pData, sizeof _float * (g_iMaxWidth * g_iMaxHeight));
+	deviceContext->Unmap(texture, 0);
 }
 
-_float CHeight::ComputeHeight(_fvector vWorldPos)
+_float Height::ComputeHeight(_fvector vWorldPos)
 {
-	_vector vPos = XMVector3TransformCoord(vWorldPos, XMLoadFloat4x4(&m_TransformMatrices[D3DTS_VIEW]));
-	vPos = XMVector3TransformCoord(vPos, XMLoadFloat4x4(&m_TransformMatrices[D3DTS_PROJ]));
+	_vector vPos = XMVector3TransformCoord(vWorldPos, XMLoadFloat4x4(&transformMatrices[D3DTS_VIEW]));
+	vPos = XMVector3TransformCoord(vPos, XMLoadFloat4x4(&transformMatrices[D3DTS_PROJ]));
 
 	_float2 vViewportPos{};
 
@@ -83,16 +83,16 @@ _float CHeight::ComputeHeight(_fvector vWorldPos)
 	_float		fHeight = {};
 
 	for (size_t i = 0; i < 9; i++)
-		fHeight += m_pHeights[iIndices[i]];
+		fHeight += heights[iIndices[i]];
 
 	return fHeight / 9.f;
 
 	return _float();
 }
 
-CHeight* CHeight::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Height* Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CHeight* pInstance = new CHeight(pDevice, pContext);
+	Height* pInstance = new Height(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize()))
 	{
@@ -103,13 +103,13 @@ CHeight* CHeight::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-void CHeight::Free()
+void Height::Free()
 {
 	__super::Free();
 
-	SafeDeleteArray(m_pHeights);
-	SafeRelease(m_pGameInst);
-	SafeRelease(m_pTexture2D);
-	SafeRelease(m_pDevice);
-	SafeRelease(m_pContext);
+	SafeDeleteArray(heights);
+	SafeRelease(gameInstance);
+	SafeRelease(texture);
+	SafeRelease(device);
+	SafeRelease(deviceContext);
 }

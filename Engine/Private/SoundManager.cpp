@@ -1,30 +1,30 @@
 #include "SoundManager.h"
 
 
-CSoundManager::CSoundManager() : m_iUpdate(0)
+SoundManager::SoundManager() : update(0)
 {
-	m_pSystem = nullptr;
+	system = nullptr;
 }
 
 
 
-HRESULT CSoundManager::Ready_SoundMgr()
+HRESULT SoundManager::Ready_SoundMgr()
 {
 #ifdef _CLIENT
 	// 사운드를 담당하는 대표객체를 생성하는 함수
-	FMOD_System_Create(&m_pSystem);
+	FMOD_System_Create(&system);
 
 	// 1. 시스템 포인터, 2. 사용할 가상채널 수 , 초기화 방식) 
-	FMOD_System_Init(m_pSystem, 64, FMOD_INIT_NORMAL, NULL);
+	FMOD_System_Init(system, 64, FMOD_INIT_NORMAL, NULL);
 
-	FMOD_System_CreateChannelGroup(m_pSystem, "Master", &m_pMasterGroup);
+	FMOD_System_CreateChannelGroup(system, "Master", &masterGroup);
 
 	if (FAILED(LoadSoundFile()))
 	{
 		MSG_BOX("Load Sound File Failed");
 		return E_FAIL;
 	}
-	m_eID = SOUND_EFFECT0;
+	id = SOUND_EFFECT0;
 #endif
 
 	return S_OK;
@@ -32,163 +32,163 @@ HRESULT CSoundManager::Ready_SoundMgr()
 
 
 
-void CSoundManager::PlayEffect(const TCHAR* pSoundKey, float fVolume)
+void SoundManager::PlayEffect(const TCHAR* pSoundKey, float fVolume)
 {
 	map<TCHAR*, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
-	iter = find_if(m_mapSound.begin(), m_mapSound.end(),
+	iter = find_if(mapSound.begin(), mapSound.end(),
 		[&](auto& iter)->bool
 		{
 			return !lstrcmp(pSoundKey, iter.first);
 		});
 
-	if (iter == m_mapSound.end())
+	if (iter == mapSound.end())
 		return;
 
 	FMOD_BOOL bPlay = FALSE;
 
-	if (FMOD_Channel_IsPlaying(m_pChannelArr[m_eID], &bPlay))
+	if (FMOD_Channel_IsPlaying(channelArr[id], &bPlay))
 	{
-		FMOD_System_PlaySound(m_pSystem, iter->second, m_pMasterGroup, FALSE, &m_pChannelArr[m_eID]);
+		FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[id]);
 	}
 
-	FMOD_Channel_SetVolume(m_pChannelArr[m_eID], fVolume);
+	FMOD_Channel_SetVolume(channelArr[id], fVolume);
 
-	FMOD_System_Update(m_pSystem);
+	FMOD_System_Update(system);
 
-	int iCID = (int)m_eID + 1;
+	int iCID = (int)id + 1;
 	if (iCID == SOUND0)
 		iCID = 0;
-	m_eID = (CHANNELID)iCID;
+	id = (CHANNELID)iCID;
 }
 
-void CSoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume)
+void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume)
 {
 	map<TCHAR*, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
-	iter = find_if(m_mapSound.begin(), m_mapSound.end(), [&](auto& iter)->bool
+	iter = find_if(mapSound.begin(), mapSound.end(), [&](auto& iter)->bool
 		{
 			return !lstrcmp(pSoundKey, iter.first);
 		});
 
-	if (iter == m_mapSound.end())
+	if (iter == mapSound.end())
 		return;
 
-	FMOD_System_PlaySound(m_pSystem, iter->second, m_pMasterGroup, FALSE, &m_pChannelArr[SOUND_BGM]);
-	FMOD_Channel_SetMode(m_pChannelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
-	FMOD_Channel_SetVolume(m_pChannelArr[SOUND_BGM], fVolume);
-	FMOD_System_Update(m_pSystem);
-	m_fBGMVolume = fVolume;
-	m_iUpdate = 0;
+	FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]);
+	FMOD_Channel_SetMode(channelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
+	FMOD_Channel_SetVolume(channelArr[SOUND_BGM], fVolume);
+	FMOD_System_Update(system);
+	bgmVolume = fVolume;
+	update = 0;
 }
 
-void CSoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
+void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
 {
 	map<TCHAR*, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
-	iter = find_if(m_mapSound.begin(), m_mapSound.end(), [&](auto& iter)->bool
+	iter = find_if(mapSound.begin(), mapSound.end(), [&](auto& iter)->bool
 		{
 			return !lstrcmp(pSoundKey, iter.first);
 		});
 
-	if (iter == m_mapSound.end())
+	if (iter == mapSound.end())
 		return;
 
-	FMOD_System_PlaySound(m_pSystem, iter->second, m_pMasterGroup, FALSE, &m_pChannelArr[SOUND_BGM]);
-	FMOD_Channel_SetMode(m_pChannelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
-	FMOD_Channel_SetVolume(m_pChannelArr[SOUND_BGM], fVolume);
-	FMOD_System_Update(m_pSystem);
-	m_fBGMVolume = fVolume;
-	m_iUpdate = iUpdate;
+	FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]);
+	FMOD_Channel_SetMode(channelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
+	FMOD_Channel_SetVolume(channelArr[SOUND_BGM], fVolume);
+	FMOD_System_Update(system);
+	bgmVolume = fVolume;
+	update = iUpdate;
 }
 
-_uint CSoundManager::Get_NowEffectID()
+_uint SoundManager::Get_NowEffectID()
 {
-	_int iNowID = (int)m_eID-1;
+	_int iNowID = (int)id-1;
 	if (iNowID < 0)
 		iNowID = (int)SOUND0 - 1;
 	return iNowID;
 }
 
-void CSoundManager::Resume()
+void SoundManager::Resume()
 {
-	m_iUpdate = 1;
+	update = 1;
 	FMOD_BOOL bPlay = FALSE;
 
-	FMOD_Channel_SetPaused(m_pChannelArr[SOUND_BGM], false);
+	FMOD_Channel_SetPaused(channelArr[SOUND_BGM], false);
 
 }
 
-void CSoundManager::Pause()
+void SoundManager::Pause()
 {
-	m_iUpdate = 2;
+	update = 2;
 }
 
-void CSoundManager::StopSound(_uint eID)
+void SoundManager::StopSound(_uint eID)
 {
-	FMOD_Channel_Stop(m_pChannelArr[eID]);
+	FMOD_Channel_Stop(channelArr[eID]);
 }
 
-void CSoundManager::StopBGM()
+void SoundManager::StopBGM()
 {
-	FMOD_Channel_Stop(m_pChannelArr[SOUND_BGM]);
+	FMOD_Channel_Stop(channelArr[SOUND_BGM]);
 
 }
 
-void CSoundManager::StopAll()
+void SoundManager::StopAll()
 {
 	for (int i = 0; i < MAXCHANNEL; ++i)
-		FMOD_Channel_Stop(m_pChannelArr[i]);
+		FMOD_Channel_Stop(channelArr[i]);
 }
 
 
-void CSoundManager::SetBGMVolume(float fVolume)
+void SoundManager::SetBGMVolume(float fVolume)
 {
-	FMOD_Channel_SetVolume(m_pChannelArr[SOUND_BGM], fVolume);
+	FMOD_Channel_SetVolume(channelArr[SOUND_BGM], fVolume);
 
-	FMOD_System_Update(m_pSystem);
+	FMOD_System_Update(system);
 }
 
-void CSoundManager::SetBGMPitch(float fPitch)
+void SoundManager::SetBGMPitch(float fPitch)
 {
-	FMOD_Channel_SetPitch(m_pChannelArr[SOUND_BGM], fPitch);
+	FMOD_Channel_SetPitch(channelArr[SOUND_BGM], fPitch);
 }
 
-void CSoundManager::UpdateBGM(const _float& fTimeDelta, const _float& fSpeed)
+void SoundManager::UpdateBGM(const _float& fTimeDelta, const _float& fSpeed)
 {
 	FMOD_BOOL bPlay(false);
 
-	if (m_iUpdate)
+	if (update)
 	{
-		if (1 == m_iUpdate)
+		if (1 == update)
 		{
-			m_fBGMVolume += fTimeDelta * fSpeed;
-			if (0.6f < m_fBGMVolume)
+			bgmVolume += fTimeDelta * fSpeed;
+			if (0.6f < bgmVolume)
 			{
-				m_fBGMVolume = 0.6f;
-				m_iUpdate = 0;
+				bgmVolume = 0.6f;
+				update = 0;
 			}
-			FMOD_Channel_SetVolume(m_pChannelArr[SOUND_BGM], m_fBGMVolume);
-			FMOD_System_Update(m_pSystem);
+			FMOD_Channel_SetVolume(channelArr[SOUND_BGM], bgmVolume);
+			FMOD_System_Update(system);
 
 		}
 		else
 		{
-			m_fBGMVolume -= fTimeDelta * fSpeed;
-			if (0.f > m_fBGMVolume)
+			bgmVolume -= fTimeDelta * fSpeed;
+			if (0.f > bgmVolume)
 			{
-				m_fBGMVolume = 0.f;
-				m_iUpdate = 0;
-				FMOD_Channel_SetPaused(m_pChannelArr[SOUND_BGM], false);
+				bgmVolume = 0.f;
+				update = 0;
+				FMOD_Channel_SetPaused(channelArr[SOUND_BGM], false);
 
 			}
 			else
 			{
-				FMOD_Channel_SetVolume(m_pChannelArr[SOUND_BGM], m_fBGMVolume);
-				FMOD_System_Update(m_pSystem);
+				FMOD_Channel_SetVolume(channelArr[SOUND_BGM], bgmVolume);
+				FMOD_System_Update(system);
 			}
 
 		}
@@ -196,12 +196,12 @@ void CSoundManager::UpdateBGM(const _float& fTimeDelta, const _float& fSpeed)
 
 }
 
-void CSoundManager::SetBGM(int iUpdate)
+void SoundManager::SetBGM(int iUpdate)
 {
-	m_iUpdate = iUpdate;
+	update = iUpdate;
 }
 
-HRESULT CSoundManager::LoadSoundFile()
+HRESULT SoundManager::LoadSoundFile()
 {
 	// _finddata_t : <io.h>에서 제공하며 파일 정보를 저장하는 구조체
 	__finddata64_t fd;
@@ -228,7 +228,7 @@ HRESULT CSoundManager::LoadSoundFile()
 
 		FMOD_SOUND* pSound = nullptr;
 
-		FMOD_RESULT eRes = FMOD_System_CreateSound(m_pSystem, szFullPath, FMOD_DEFAULT, 0, &pSound);
+		FMOD_RESULT eRes = FMOD_System_CreateSound(system, szFullPath, FMOD_DEFAULT, 0, &pSound);
 
 		if (eRes == FMOD_OK)
 		{
@@ -240,21 +240,21 @@ HRESULT CSoundManager::LoadSoundFile()
 			// 아스키 코드 문자열을 유니코드 문자열로 변환시켜주는 함수
 			MultiByteToWideChar(CP_ACP, 0, fd.name, iLength, pSoundKey, iLength);
 
-			m_mapSound.emplace(pSoundKey, pSound);
+			mapSound.emplace(pSoundKey, pSound);
 		}
 		//_findnext : <io.h>에서 제공하며 다음 위치의 파일을 찾는 함수, 더이상 없다면 -1을 리턴
 		iResult = _findnexti64(handle, &fd);
 	}
 
-	FMOD_System_Update(m_pSystem);
+	FMOD_System_Update(system);
 
 	_findclose(handle);
 	return S_OK;
 }
 
-CSoundManager* CSoundManager::Create()
+SoundManager* SoundManager::Create()
 {
-	CSoundManager* pInstance = new CSoundManager();
+	SoundManager* pInstance = new SoundManager();
 
 	if (FAILED(pInstance->Ready_SoundMgr()))
 	{
@@ -265,15 +265,15 @@ CSoundManager* CSoundManager::Create()
 	return pInstance;
 }
 
-void CSoundManager::Free()
+void SoundManager::Free()
 {
-	for (auto& Mypair : m_mapSound)
+	for (auto& Mypair : mapSound)
 	{
 		delete[] Mypair.first;
 		FMOD_Sound_Release(Mypair.second);
 	}
-	m_mapSound.clear();
+	mapSound.clear();
 
-	FMOD_System_Release(m_pSystem);
-	FMOD_System_Close(m_pSystem);
+	FMOD_System_Release(system);
+	FMOD_System_Close(system);
 }

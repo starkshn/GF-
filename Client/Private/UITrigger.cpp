@@ -6,24 +6,24 @@
 #include "MonsterManager.h"
 #include "EffectManager.h"
 
-CUITrigger::CUITrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UITrigger::UITrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CTrigger(pDevice, pContext)
+    Trigger(pDevice, pContext)
 {
 }
 
-CUITrigger::CUITrigger(const CUITrigger& Prototype)
+UITrigger::UITrigger(const UITrigger& Prototype)
     :
-    CTrigger(Prototype)
+    Trigger(Prototype)
 {
 }
 
-HRESULT CUITrigger::InitializePrototype()
+HRESULT UITrigger::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CUITrigger::Initialize(void* pArg)
+HRESULT UITrigger::Initialize(void* pArg)
 {
     if (!pArg)
         return E_FAIL;
@@ -37,26 +37,26 @@ HRESULT CUITrigger::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUITrigger::PriorityUpdate(_float fTimeDelta)
+void UITrigger::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUITrigger::Update(_float fTimeDelta)
+void UITrigger::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CUITrigger::LateUpdate(_float fTimeDelta)
+void UITrigger::LateUpdate(_float fTimeDelta)
 {
     static _uint iSoundID = 0;
     static _bool bOnce = 1;
 
 
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
-    if (m_pColliderCom->Intersect(GetTargetCollider()))
+    if (colliderCom->Intersect(GetTargetCollider()))
     {
-        if (m_bNotUse)
+        if (notUse)
             return;
 
         string strTargetInterMoveObjName = "";
@@ -67,7 +67,7 @@ void CUITrigger::LateUpdate(_float fTimeDelta)
         else if (GetObjectTag() == "UITrigger2")
             strTargetInterMoveObjName = "InterMove2";
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_InterMove"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_InterMove"));
         if (pLayer)
         {
             auto pObjs = pLayer->GetGameObjectList();
@@ -80,39 +80,39 @@ void CUITrigger::LateUpdate(_float fTimeDelta)
 
                 if (iter != pObjs.end())
                 {
-                    auto pUITexPers = static_cast<CUITexPerspective*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
+                    auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
                     if (pUITexPers)
                     {
                         pUITexPers->ActiveRender();
                         pUITexPers->SetTargetObj(*iter);
-                        m_bActiveUI = true;
+                        activeUI = true;
 
-                        CMonsterManager::GetInstance()->SetUpdateDoor(true);
+                        MonsterManager::GetInstance()->SetUpdateDoor(true);
 
 
-                        auto pComInterMove = static_cast<CTransform*>((*iter)->GetComponent(TEXT("Com_Transform")));
-                        _vector vPosInterMove = pComInterMove->GetTransformState(CTransform::STATE_POS);
+                        auto pComInterMove = static_cast<Transform*>((*iter)->GetComponent(TEXT("Com_Transform")));
+                        _vector vPosInterMove = pComInterMove->GetTransformState(Transform::STATE_POS);
                         HIT_RESULT Hit = {};
                         XMStoreFloat3(&Hit.vHitPos, vPosInterMove);
 
 
                         if (GetObjectTag() == "UITrigger0")
                         {
-                            _vector vRight = pComInterMove->GetTransformState(CTransform::STATE_LOOK);
+                            _vector vRight = pComInterMove->GetTransformState(Transform::STATE_LOOK);
                             XMStoreFloat3(&Hit.vNormal, vRight);
                         }
                         else if (GetObjectTag() == "UITrigger1")
                         {
-                            _vector vRight = pComInterMove->GetTransformState(CTransform::STATE_RIGHT);
+                            _vector vRight = pComInterMove->GetTransformState(Transform::STATE_RIGHT);
                             XMStoreFloat3(&Hit.vNormal, vRight);
                         }
                         else if (GetObjectTag() == "UITrigger2")
                         {
-                            _vector vRight = pComInterMove->GetTransformState(CTransform::STATE_RIGHT);
+                            _vector vRight = pComInterMove->GetTransformState(Transform::STATE_RIGHT);
                             XMStoreFloat3(&Hit.vNormal, vRight);
                         }
 
-                        CEffectManager::GetInstance()->ActiveEffect(CEffectManager::EFFECT_DOOR, Hit);
+                        EffectManager::GetInstance()->ActiveEffect(EffectManager::EFFECT_DOOR, Hit);
                     }
                 }
             }
@@ -120,28 +120,28 @@ void CUITrigger::LateUpdate(_float fTimeDelta)
             if (bOnce)
             {
                 bOnce = 0;
-                m_pGameInst->PlayEffect(TEXT("DoorActive.mp3"), 0.8f);
-                iSoundID = m_pGameInst->GetNowEffectID();
+                gameInstance->PlayEffect(TEXT("DoorActive.mp3"), 0.8f);
+                iSoundID = gameInstance->GetNowEffectID();
             }
         }
     }
     else
     {
-        if (m_bActiveUI)
+        if (activeUI)
         {
-            auto pUITexPers = static_cast<CUITexPerspective*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
+            auto pUITexPers = static_cast<UITexPerspective*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_UI_Perspetive")));
             if (pUITexPers)
             {
                 pUITexPers->DeActiveRender();
                 pUITexPers->SetTargetObj(nullptr);
-                m_bActiveUI = false;
+                activeUI = false;
 
-                CMonsterManager::GetInstance()->SetUpdateDoor(false);
-                CEffectManager::GetInstance()->DeActiveEffect(CEffectManager::EFFECT_DOOR);
+                MonsterManager::GetInstance()->SetUpdateDoor(false);
+                EffectManager::GetInstance()->DeActiveEffect(EffectManager::EFFECT_DOOR);
 
                 if (bOnce == 0)
                 {
-                    m_pGameInst->StopSound(iSoundID);
+                    gameInstance->StopSound(iSoundID);
                     bOnce = 1;
                 }
             }
@@ -149,51 +149,51 @@ void CUITrigger::LateUpdate(_float fTimeDelta)
     }
 }
 
-HRESULT CUITrigger::Render()
+HRESULT UITrigger::Render()
 {
     // m_pColliderCom->Render();
     return S_OK;
 }
 
-void CUITrigger::ActiveUIsAndEffects()
+void UITrigger::ActiveUIsAndEffects()
 {
 }
 
-void CUITrigger::DeActiveUIsAndEffects()
+void UITrigger::DeActiveUIsAndEffects()
 {
 }
 
-HRESULT CUITrigger::ReadyComponents()
+HRESULT UITrigger::ReadyComponents()
 {
-    CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+    BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
     ColliderDesc.vExtents = _float3(0.6f, 1.3f, 5.f);
 
-    _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+    _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
     ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CUITrigger::ReadyComponents(void* pArg)
+HRESULT UITrigger::ReadyComponents(void* pArg)
 {
     if (nullptr != pArg)
     {
-        TRIGGER_DESC* pDesc = static_cast<CTrigger::TRIGGER_DESC*>(pArg);
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        TRIGGER_DESC* pDesc = static_cast<Trigger::TRIGGER_DESC*>(pArg);
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = pDesc->vExtents;
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CUITrigger* CUITrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UITrigger* UITrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CUITrigger* pInstance = new CUITrigger(pDevice, pContext);
+    UITrigger* pInstance = new UITrigger(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -204,9 +204,9 @@ CUITrigger* CUITrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-CGameObject* CUITrigger::Clone(void* pArg)
+GameObject* UITrigger::Clone(void* pArg)
 {
-    CUITrigger* pInstance = new CUITrigger(*this);
+    UITrigger* pInstance = new UITrigger(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -217,7 +217,7 @@ CGameObject* CUITrigger::Clone(void* pArg)
     return pInstance;
 }
 
-void CUITrigger::Free()
+void UITrigger::Free()
 {
     __super::Free();
 }

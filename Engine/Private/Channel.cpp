@@ -2,29 +2,29 @@
 #include "Model.h"
 #include "Bone.h"
 
-CChannel::CChannel()
+Channel::Channel()
 	:
-	CBase()
+	Base()
 {
 }
 
-CChannel::~CChannel()
+Channel::~Channel()
 {
 
 }
 
-HRESULT CChannel::Initialize(const aiNodeAnim* pAIChannel, const CModel* pModel)
+HRESULT Channel::Initialize(const aiNodeAnim* pAIChannel, const Model* pModel)
 {
-	strcpy_s(m_szName, pAIChannel->mNodeName.data);
+	strcpy_s(name, pAIChannel->mNodeName.data);
 
-	m_iBoneIndex = pModel->GetBoneIndex(m_szName);
+	boneIndex = pModel->GetBoneIndex(name);
 
-	m_iNumKeyFrames = max(pAIChannel->mNumScalingKeys, pAIChannel->mNumRotationKeys);
-	m_iNumKeyFrames = max(m_iNumKeyFrames, pAIChannel->mNumPositionKeys);
+	numKeyFrames = max(pAIChannel->mNumScalingKeys, pAIChannel->mNumRotationKeys);
+	numKeyFrames = max(numKeyFrames, pAIChannel->mNumPositionKeys);
 
 	_float3		vScale = {}, vPosition = {}; _float4	vRotation = {};
 
-	for (_uint i = 0; i < m_iNumKeyFrames; ++i)
+	for (_uint i = 0; i < numKeyFrames; ++i)
 	{
 		KEYFRAME KeyFrame = {};
 
@@ -53,29 +53,29 @@ HRESULT CChannel::Initialize(const aiNodeAnim* pAIChannel, const CModel* pModel)
 		KeyFrame.vRotation = vRotation;
 		KeyFrame.vPosition = vPosition;
 
-		m_KeyFrames.push_back(KeyFrame);
+		keyFrames.push_back(KeyFrame);
 	}
 
 	return S_OK;
 }
 
-HRESULT CChannel::Initialize(AI_CHANNEL_INFO CHInfo)
+HRESULT Channel::Initialize(AI_CHANNEL_INFO CHInfo)
 {
-	strcpy_s(m_szName, CHInfo.szChannelName);
-	m_iBoneIndex = CHInfo.iBoneIndex;
-	m_iNumKeyFrames = CHInfo.iNumKeyFrame;
+	strcpy_s(name, CHInfo.szChannelName);
+	boneIndex = CHInfo.iBoneIndex;
+	numKeyFrames = CHInfo.iNumKeyFrame;
 
 	return S_OK;
 }
 
-void CChannel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pKeyFrameIndex, const vector<CBone*>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pKeyFrameIndex, const vector<Bone*>& Bones)
 {
 	// 처음재생하는 경우 fCurrentTrackPosition는 0이고 끝까지 다 재생후 처음으로 돌아오면 fCurrentTrackPosition는 0이다.
 	// 따라서 pKeyFrameIndex를 0으로 셋팅해준다. (처음부터 재생하기 위해서)
 	if (0.f == fCurrentTrackPosition)
 		*pKeyFrameIndex = 0;
 
-	KEYFRAME	LastKeyFrame = m_KeyFrames.back();		// 가장 뒤에 키프레임 가져온다.
+	KEYFRAME	LastKeyFrame = keyFrames.back();		// 가장 뒤에 키프레임 가져온다.
 
 	_float3		vScale, vPosition;
 	_float4		vRotation;
@@ -90,31 +90,31 @@ void CChannel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* p
 	{
 		// |-----|-----|-----|-----|
 		// |-----|-----|---o-k-----|	o 가 k보다 같거나 크다면 현재 키프레임을 증가 시켜주어야한다.	
-		while(fCurrentTrackPosition >= m_KeyFrames[*pKeyFrameIndex + 1].vKeyFramePosition)
+		while(fCurrentTrackPosition >= keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition)
 			++*pKeyFrameIndex;
 
-		_float fRatio = (fCurrentTrackPosition - m_KeyFrames[*pKeyFrameIndex].vKeyFramePosition) / (m_KeyFrames[*pKeyFrameIndex + 1].vKeyFramePosition - m_KeyFrames[*pKeyFrameIndex].vKeyFramePosition);
+		_float fRatio = (fCurrentTrackPosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition) / (keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition);
 
 		_float3	vS0, vS1, vP0, vP1; 
 		_float4	vR0, vR1;
 
-		vS0 = m_KeyFrames[*pKeyFrameIndex].vScale;		
-		vR0 = m_KeyFrames[*pKeyFrameIndex].vRotation;		
-		vP0 = m_KeyFrames[*pKeyFrameIndex].vPosition;
+		vS0 = keyFrames[*pKeyFrameIndex].vScale;		
+		vR0 = keyFrames[*pKeyFrameIndex].vRotation;		
+		vP0 = keyFrames[*pKeyFrameIndex].vPosition;
 
-		vS1 = m_KeyFrames[*pKeyFrameIndex + 1].vScale;  
-		vR1 = m_KeyFrames[*pKeyFrameIndex + 1].vRotation;	
-		vP1 = m_KeyFrames[*pKeyFrameIndex + 1].vPosition;
+		vS1 = keyFrames[*pKeyFrameIndex + 1].vScale;  
+		vR1 = keyFrames[*pKeyFrameIndex + 1].vRotation;	
+		vP1 = keyFrames[*pKeyFrameIndex + 1].vPosition;
 
 		XMStoreFloat3(&vScale, XMVectorLerp(XMLoadFloat3(&vS0), XMLoadFloat3(&vS1), fRatio));
 		XMStoreFloat4(&vRotation, XMQuaternionSlerp(XMLoadFloat4(&vR0), XMLoadFloat4(&vR1), fRatio));
 		XMStoreFloat3(&vPosition, XMVectorLerp(XMLoadFloat3(&vP0), XMLoadFloat3(&vP1), fRatio));
 	}
 
-	Bones[m_iBoneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
+	Bones[boneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
 }
 
-void CChannel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<CBone*>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<Bone*>& Bones)
 {
 	_float3		vScale, vPosition;
 	_float4		vRotation;
@@ -124,9 +124,9 @@ void CChannel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float f
 	_float3	vS0, vS1, vP0, vP1;
 	_float4	vR0, vR1;
 
-	vS0 = m_KeyFrames[*pKeyFrameIndex].vScale;
-	vR0 = m_KeyFrames[*pKeyFrameIndex].vRotation;
-	vP0 = m_KeyFrames[*pKeyFrameIndex].vPosition;
+	vS0 = keyFrames[*pKeyFrameIndex].vScale;
+	vR0 = keyFrames[*pKeyFrameIndex].vRotation;
+	vP0 = keyFrames[*pKeyFrameIndex].vPosition;
 
 	vS1 = TargetKeyFrame.vScale;
 	vR1 = TargetKeyFrame.vRotation;
@@ -136,20 +136,20 @@ void CChannel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float f
 	XMStoreFloat4(&vRotation, XMQuaternionSlerp(XMLoadFloat4(&vR0), XMLoadFloat4(&vR1), fRatio));
 	XMStoreFloat3(&vPosition, XMVectorLerp(XMLoadFloat3(&vP0), XMLoadFloat3(&vP1), fRatio));
 
-	Bones[m_iBoneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
+	Bones[boneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
 }
 
-KEYFRAME CChannel::GetSecondKeyFrame()
+KEYFRAME Channel::GetSecondKeyFrame()
 {
-	if (2 <= m_KeyFrames.size())
-		return m_KeyFrames[1];
-	else return *m_KeyFrames.begin();
+	if (2 <= keyFrames.size())
+		return keyFrames[1];
+	else return *keyFrames.begin();
 }
 
 
-CChannel* CChannel::Create(AI_CHANNEL_INFO CHInfo)
+Channel* Channel::Create(AI_CHANNEL_INFO CHInfo)
 {
-	CChannel* pInstance = new CChannel();
+	Channel* pInstance = new Channel();
 
 	if (FAILED(pInstance->Initialize(CHInfo)))
 	{
@@ -159,9 +159,9 @@ CChannel* CChannel::Create(AI_CHANNEL_INFO CHInfo)
 	return pInstance;
 }
 
-CChannel* CChannel::Create(const aiNodeAnim* pAIChannel, const CModel* pModel)
+Channel* Channel::Create(const aiNodeAnim* pAIChannel, const Model* pModel)
 {
-	CChannel* pInstance = new CChannel();
+	Channel* pInstance = new Channel();
 
 	if (FAILED(pInstance->Initialize(pAIChannel, pModel)))
 	{
@@ -171,7 +171,7 @@ CChannel* CChannel::Create(const aiNodeAnim* pAIChannel, const CModel* pModel)
 	return pInstance;
 }
 
-void CChannel::Free()
+void Channel::Free()
 {
 	__super::Free();
 

@@ -2,25 +2,25 @@
 #include "LoadingColor.h"
 #include "GameInstance.h"
 
-CLoadingColor::CLoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LoadingColor::LoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIObject{ pDevice, pContext }
+    UIObject{ pDevice, pContext }
 {
 }
 
-CLoadingColor::CLoadingColor(const CLoadingColor& Prototype)
+LoadingColor::LoadingColor(const LoadingColor& Prototype)
     :
-    CUIObject(Prototype)
+    UIObject(Prototype)
 {
 
 }
 
-HRESULT CLoadingColor::InitializePrototype()
+HRESULT LoadingColor::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CLoadingColor::Initialize(void* pArg)
+HRESULT LoadingColor::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,106 +29,106 @@ HRESULT CLoadingColor::Initialize(void* pArg)
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
-    m_fSSizeX = 730.f;
-    m_fSSizeY = 20.f;
+    sSizeX = 730.f;
+    sSizeY = 20.f;
 
     // 스크린 상의 위치(중점) 설정
-    m_fSX = (g_iWinSizeX * 0.5f) - 5;
-    m_fSY = (g_iWinSizeY * 0.5f) + 300.f;
+    sx = (g_iWinSizeX * 0.5f) - 5;
+    sy = (g_iWinSizeY * 0.5f) + 300.f;
 
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewportDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
     // 직교 투영을 위한 뷰 행렬을 만들어준다.
-    XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-    XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
+    XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
 
-    m_pTransformCom->Scaling(m_fSSizeX, m_fSSizeY, 1.f);
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_fSX - ViewportDesc.Width * 0.5f, -m_fSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
+    transformCom->Scaling(sSizeX, sSizeY, 1.f);
+    transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(sx - ViewportDesc.Width * 0.5f, -sy + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
     return S_OK;
 }
 
-void CLoadingColor::PriorityUpdate(_float fTimeDelta)
+void LoadingColor::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CLoadingColor::Update(_float fTimeDelta)
+void LoadingColor::Update(_float fTimeDelta)
 {
 
 }
 
-void CLoadingColor::LateUpdate(_float fTimeDelta)
+void LoadingColor::LateUpdate(_float fTimeDelta)
 {
     if (GetActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+        gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CLoadingColor::Render()
+HRESULT LoadingColor::Render()
 {
     if (GetActive())
     {
         if (FAILED(Bind_ShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
-        m_pVIBufferCom->BindBufferDesc();
-        m_pVIBufferCom->Render();
+        shaderCom->ApplyPass(LoadingBarPass::Default);
+        viBufferCom->BindBufferDesc();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CLoadingColor::Ready_Components()
+HRESULT LoadingColor::Ready_Components()
 {
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
             return E_FAIL;
     }
 
     // Com_VIBuffer
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
             return E_FAIL;
     }
 
     // Com_Texture
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-HRESULT CLoadingColor::Bind_ShaderResources()
+HRESULT LoadingColor::Bind_ShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_iTotLoadCnt", &m_iTotalLoadCnt, sizeof _int)))
+    if (FAILED(shaderCom->BindRawValue("g_iTotLoadCnt", &totalLoadCnt, sizeof _int)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_iCurLoadCnt", &m_iCurLoadCnt, sizeof _int)))
+    if (FAILED(shaderCom->BindRawValue("g_iCurLoadCnt", &curLoadCnt, sizeof _int)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CLoadingColor* CLoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+LoadingColor* LoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CLoadingColor* pInst = new CLoadingColor(pDevice, pContext);
+    LoadingColor* pInst = new LoadingColor(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
@@ -139,10 +139,10 @@ CLoadingColor* CLoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInst;
 }
 
-CGameObject* CLoadingColor::Clone(void* pArg)
+GameObject* LoadingColor::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    CLoadingColor* pInst = new CLoadingColor(*this);
+    LoadingColor* pInst = new LoadingColor(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -153,11 +153,11 @@ CGameObject* CLoadingColor::Clone(void* pArg)
     return pInst;
 }
 
-void CLoadingColor::Free()
+void LoadingColor::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pVIBufferCom);
-    SafeRelease(m_pTextureCom);
+    SafeRelease(shaderCom);
+    SafeRelease(viBufferCom);
+    SafeRelease(textureCom);
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 #include "GameInstance.h"
 #include "Shader.h"
@@ -8,20 +8,20 @@
 
 BEGIN(Engine)
 
-class CVIBufferParticleRect;
-class CTexture;
-class CShader;
+class VIBufferParticleRect;
+class Texture;
+class Shader;
 
 END
 
 BEGIN(Client)
 
-class CParticle abstract : public CGameObject
+class Particle abstract : public GameObject
 {
 protected:
-	CParticle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CParticle(const CParticle& Prototype);
-	virtual ~CParticle() = default;
+	Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Particle(const Particle& Prototype);
+	virtual ~Particle() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -32,9 +32,9 @@ public:
 	virtual HRESULT				Render() override;
 
 public:
-	_bool						IsActivate() { return m_bActivate; }
+	_bool						IsActivate() { return activate; }
 	void						Activate();
-	void						DeActivate() { m_bActivate = false; }
+	void						DeActivate() { activate = false; }
 
 public:
 	void						ResetParticles();
@@ -45,13 +45,13 @@ public:
 	void						SetPivot(_fvector vPivot);
 
 protected:
-	CShader*					m_pShaderCom = nullptr;
-	CTexture*					m_pTextureCom = nullptr;
-	CVIBufferParticlePoint*		m_pVIBufferCom = nullptr;
+	Shader*					shaderCom = nullptr;
+	Texture*					textureCom = nullptr;
+	VIBufferParticlePoint*		viBufferCom = nullptr;
 
 private:
-	_bool						m_bActivate = false;
-	_bool						m_bIsLoop = false;
+	_bool						activate = false;
+	_bool						isLoop = false;
 
 private:
 	virtual HRESULT				ReadyComponents()		abstract;

@@ -3,16 +3,16 @@
 
 BEGIN(Engine)
 
-class CLight;
-class CShader;
-class CVIBufferRect;
+class Light;
+class Shader;
+class VIBufferRect;
 
 
-class CLightManager final : public CBase
+class LightManager final : public Base
 {
 private:
-	CLightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CLightManager() override = default;
+	LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~LightManager() override = default;
 
 public:
 	const LIGHT_DESC* GetLightDesc(_uint iIdx) const;
@@ -20,7 +20,7 @@ public:
 public:
 	HRESULT					Initialize();
 	HRESULT					AddLight(const LIGHT_DESC& LightDesc);
-	HRESULT					Render(CShader* pShader, CVIBufferRect* pVIBuffer);
+	HRESULT					Render(Shader* pShader, VIBufferRect* pVIBuffer);
 
 public:
 	_bool					IsActiveLight(const string& strLightName);
@@ -31,18 +31,18 @@ public:
 	void					UpdatePointLightRange(const string& strLightName, _float fRange);
 
 private:
-	CLight*					FindLight(const string& strLightName);
+	Light*					FindLight(const string& strLightName);
 	
 public:
 	void					Clear(_uint iLevelID);
 
 private:
-	ID3D11Device*			m_pDevice = nullptr;
-	ID3D11DeviceContext*	m_pContext = nullptr;
-	list<CLight*>			m_Lights;
+	ID3D11Device*			device = nullptr;
+	ID3D11DeviceContext*	deviceContext = nullptr;
+	list<Light*>			lights;
 
 public:
-	static CLightManager*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static LightManager*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual void			Free() override;
 };
 

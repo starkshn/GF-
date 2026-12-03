@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticleBossRockDust.h"
 
-CParticleBossRockDust::CParticleBossRockDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossRockDust::ParticleBossRockDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleBossRockDust::CParticleBossRockDust(const CParticleBossRockDust& Prototype)
+ParticleBossRockDust::ParticleBossRockDust(const ParticleBossRockDust& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticleBossRockDust::InitializePrototype()
+HRESULT ParticleBossRockDust::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleBossRockDust::Initialize(void* pArg)
+HRESULT ParticleBossRockDust::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,86 +29,86 @@ HRESULT CParticleBossRockDust::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleBossRockDust::PriorityUpdate(_float fTimeDelta)
+void ParticleBossRockDust::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CParticleBossRockDust::Update(_float fTimeDelta)
+void ParticleBossRockDust::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->ReverseSpreadParticles(fTimeDelta);
+        viBufferCom->ReverseSpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleBossRockDust::LateUpdate(_float fTimeDelta)
+void ParticleBossRockDust::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleBossRockDust::Render()
+HRESULT ParticleBossRockDust::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0); // 패스 설정
+        shaderCom->ApplyPass(InstancedParticlesPass::Loop); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CParticleBossRockDust::ReadyComponents()
+HRESULT ParticleBossRockDust::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockDust"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockDust"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockDust"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockDust"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleBossRockDust::BindShaderResources()
+HRESULT ParticleBossRockDust::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-        return E_FAIL;
-
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleBossRockDust* CParticleBossRockDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossRockDust* ParticleBossRockDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleBossRockDust* pInstance = new CParticleBossRockDust(pDevice, pContext);
+    ParticleBossRockDust* pInstance = new ParticleBossRockDust(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -119,9 +119,9 @@ CParticleBossRockDust* CParticleBossRockDust::Create(ID3D11Device* pDevice, ID3D
     return pInstance;
 }
 
-CGameObject* CParticleBossRockDust::Clone(void* pArg)
+GameObject* ParticleBossRockDust::Clone(void* pArg)
 {
-    CParticleBossRockDust* pInstance = new CParticleBossRockDust(*this);
+    ParticleBossRockDust* pInstance = new ParticleBossRockDust(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -132,7 +132,7 @@ CGameObject* CParticleBossRockDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void CParticleBossRockDust::Free()
+void ParticleBossRockDust::Free()
 {
     __super::Free();
 }

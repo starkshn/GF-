@@ -4,7 +4,7 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CContainerObject abstract : public CGameObject
+class ENGINE_DLL ContainerObject abstract : public GameObject
 {
 public:
 	typedef struct container_descs : public GAMEOBJECT_DESC
@@ -14,9 +14,9 @@ public:
 	} CONTAINER_OBJECT_DESC;
 
 protected:
-	CContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CContainerObject(const CContainerObject& Prototype);
-	virtual ~CContainerObject() = default;
+	ContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ContainerObject(const ContainerObject& Prototype);
+	virtual ~ContainerObject() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,15 +27,15 @@ public:
 	virtual HRESULT				Render() override;
 
 public:
-	virtual CComponent*			GetComponent(const _wstring& strCompTag) override;
-	virtual CComponent*			GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag);
+	virtual Component*			GetComponent(const _wstring& strCompTag) override;
+	virtual Component*			GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag);
 
 	/* 이 객체를 구성하기위한 부품(몸, 헤드, 무기, 이펙트, 사운드) 객체들 */
 protected:
-	vector<CGameObject*>		m_PartObjects;
+	vector<GameObject*>		partObjects;
 
 public:
-	virtual CGameObject*		Clone(void* pArg) abstract;
+	virtual GameObject*		Clone(void* pArg) abstract;
 	virtual void				Free() override;
 	
 };

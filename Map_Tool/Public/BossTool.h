@@ -1,21 +1,21 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CColBoundingBox;
+class Shader;
+class Model;
+class ColBoundingBox;
 
 END
 
-class CBossTool : public CGameObject
+class BossTool : public GameObject
 {
 private:
-	CBossTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossTool(const CBossTool& Prototype);
-	virtual ~CBossTool() override = default;
+	BossTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossTool(const BossTool& Prototype);
+	virtual ~BossTool() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -30,13 +30,13 @@ private:
 	HRESULT					Bind_ShaderResources();
 
 private:
-	CShader* m_pShaderCom = nullptr;
-	CModel* m_pModelCom = nullptr;
-	CColBoundingBox* m_pBoundingBox = nullptr;
+	Shader* shaderCom = nullptr;
+	Model* modelCom = nullptr;
+	ColBoundingBox* boundingBox = nullptr;
 
 public:
-	static CBossTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static BossTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void			Free() override;
 	
 };

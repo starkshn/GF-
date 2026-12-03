@@ -6,24 +6,24 @@
 #include "Texture.h"
 #include "Transform.h"
 
-CUIPlayerTex::CUIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIPlayerTex::UIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIElement(pDevice, pContext)
+	UIElement(pDevice, pContext)
 {
 }
 
-CUIPlayerTex::CUIPlayerTex(const CUIPlayerTex& Prototype)
+UIPlayerTex::UIPlayerTex(const UIPlayerTex& Prototype)
 	:
-	CUIElement(Prototype)
+	UIElement(Prototype)
 {
 }
 
-HRESULT CUIPlayerTex::InitializePrototype()
+HRESULT UIPlayerTex::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIPlayerTex::Initialize(void* pArg)
+HRESULT UIPlayerTex::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -34,66 +34,66 @@ HRESULT CUIPlayerTex::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CUIPlayerTex::PriorityUpdate(_float fTimeDelta)
+void UIPlayerTex::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CUIPlayerTex::Update(_float fTimeDelta)
+void UIPlayerTex::Update(_float fTimeDelta)
 {
 }
 
-void CUIPlayerTex::LateUpdate(_float fTimeDelta)
+void UIPlayerTex::LateUpdate(_float fTimeDelta)
 {
 	if (IsActiveRender())
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUIPlayerTex::Render()
+HRESULT UIPlayerTex::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(0);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::Textured);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CUIPlayerTex::BindShaderResources()
+HRESULT UIPlayerTex::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
-		return E_FAIL;
-
-	return S_OK;
-}
-
-HRESULT CUIPlayerTex::ReadyComponents(void* pArg)
-{
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerTex"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CUIPlayerTex* CUIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+HRESULT UIPlayerTex::ReadyComponents(void* pArg)
 {
-	CUIPlayerTex* pInst = new CUIPlayerTex(pDevice, pContext);
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerTex"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+UIPlayerTex* UIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+{
+	UIPlayerTex* pInst = new UIPlayerTex(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -104,9 +104,9 @@ CUIPlayerTex* CUIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInst;
 }
 
-CUIPlayerTex* CUIPlayerTex::Clone(void* pArg)
+UIPlayerTex* UIPlayerTex::Clone(void* pArg)
 {
-	CUIPlayerTex* pInst = new CUIPlayerTex(*this);
+	UIPlayerTex* pInst = new UIPlayerTex(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -117,11 +117,11 @@ CUIPlayerTex* CUIPlayerTex::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIPlayerTex::Free()
+void UIPlayerTex::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticleMonsterSpawn.h"
 
-CParticleMonsterSpawn::CParticleMonsterSpawn(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleMonsterSpawn::ParticleMonsterSpawn(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleMonsterSpawn::CParticleMonsterSpawn(const CParticleMonsterSpawn& Prototype)
+ParticleMonsterSpawn::ParticleMonsterSpawn(const ParticleMonsterSpawn& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticleMonsterSpawn::InitializePrototype()
+HRESULT ParticleMonsterSpawn::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleMonsterSpawn::Initialize(void* pArg)
+HRESULT ParticleMonsterSpawn::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,40 +29,40 @@ HRESULT CParticleMonsterSpawn::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleMonsterSpawn::PriorityUpdate(_float fTimeDelta)
+void ParticleMonsterSpawn::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CParticleMonsterSpawn::Update(_float fTimeDelta)
+void ParticleMonsterSpawn::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleMonsterSpawn::LateUpdate(_float fTimeDelta)
+void ParticleMonsterSpawn::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleMonsterSpawn::Render()
+HRESULT ParticleMonsterSpawn::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0); // 패스 설정
+        shaderCom->ApplyPass(SpawnParticlesPass::Loop); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
@@ -70,18 +70,18 @@ HRESULT CParticleMonsterSpawn::Render()
 }
 
 
-HRESULT CParticleMonsterSpawn::ReadyComponents()
+HRESULT ParticleMonsterSpawn::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterSpawn"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterSpawn"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterSpawn"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterSpawn"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
 
@@ -89,31 +89,31 @@ HRESULT CParticleMonsterSpawn::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CParticleMonsterSpawn::BindShaderResources()
+HRESULT ParticleMonsterSpawn::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-        return E_FAIL;
-
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleMonsterSpawn* CParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleMonsterSpawn* ParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleMonsterSpawn* pInstance = new CParticleMonsterSpawn(pDevice, pContext);
+    ParticleMonsterSpawn* pInstance = new ParticleMonsterSpawn(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -124,9 +124,9 @@ CParticleMonsterSpawn* CParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D
     return pInstance;
 }
 
-CGameObject* CParticleMonsterSpawn::Clone(void* pArg)
+GameObject* ParticleMonsterSpawn::Clone(void* pArg)
 {
-    CParticleMonsterSpawn* pInstance = new CParticleMonsterSpawn(*this);
+    ParticleMonsterSpawn* pInstance = new ParticleMonsterSpawn(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -137,7 +137,7 @@ CGameObject* CParticleMonsterSpawn::Clone(void* pArg)
     return pInstance;
 }
 
-void CParticleMonsterSpawn::Free()
+void ParticleMonsterSpawn::Free()
 {
     __super::Free();
 }

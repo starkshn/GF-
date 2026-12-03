@@ -6,7 +6,7 @@
 #pragma comment(lib, "fmodL_vc.lib")
 
 BEGIN(Engine)
-class ENGINE_DLL CSoundManager : public CBase
+class ENGINE_DLL SoundManager : public Base
 {
 	
 public:
@@ -63,8 +63,8 @@ public:
 	};
 
 private:
-	explicit CSoundManager();
-	virtual ~CSoundManager()=default;
+	explicit SoundManager();
+	virtual ~SoundManager()=default;
 
 public:
 	HRESULT Ready_SoundMgr();
@@ -92,23 +92,23 @@ private:
 	HRESULT LoadSoundFile();
 
 private:
-	_int					 m_iUpdate = {};
-	float					 m_fBGMVolume = {};
+	_int					 update = {};
+	float					 bgmVolume = {};
 	// 사운드 리소스 정보를 갖는 객체 
-	map<TCHAR*, FMOD_SOUND*> m_mapSound;
+	map<TCHAR*, FMOD_SOUND*> mapSound;
 
 	// FMOD_CHANNEL : 재생하고 있는 사운드를 관리할 객체 
-	FMOD_CHANNEL* m_pChannelArr[MAXCHANNEL];
+	FMOD_CHANNEL* channelArr[MAXCHANNEL];
 
-	FMOD_CHANNELGROUP* m_pMasterGroup = {};
+	FMOD_CHANNELGROUP* masterGroup = {};
 
 	// 사운드 ,채널 객체 및 장치를 관리하는 객체 
-	FMOD_SYSTEM* m_pSystem = {};
+	FMOD_SYSTEM* system = {};
 
-	CHANNELID m_eID = {};
+	CHANNELID id = {};
 
 public:
-	static CSoundManager* Create();
+	static SoundManager* Create();
 	virtual void Free();
 };
 END

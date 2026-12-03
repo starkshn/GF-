@@ -3,10 +3,10 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CCamera abstract : public CGameObject
+class ENGINE_DLL Camera abstract : public GameObject
 {
 public:
-	typedef struct camera_desc : public CGameObject::GAMEOBJECT_DESC
+	typedef struct camera_desc : public GameObject::GAMEOBJECT_DESC
 	{
 		_float3		vEye{};
 		_float3		vAt{};
@@ -18,9 +18,9 @@ public:
 	} CAMERA_DESC;
 
 protected:
-	CCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CCamera(const CCamera& Prototype);
-	virtual ~CCamera() override = default;
+	Camera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Camera(const Camera& Prototype);
+	virtual ~Camera() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype();
@@ -36,17 +36,17 @@ protected:
 	/* 뷰 -> Transform이 대체하고 있다. */
 	/* 투영 -> x */
 
-	_float					m_fFovy = { 0.f };
-	_float					m_fAspect = { 0.f };
-	_float					m_fNear = { 0.f };
-	_float					m_fFar = { 0.f };
+	_float					fovy = { 0.f };
+	_float					aspect = { 0.f };
+	_float					nearPlane = { 0.f };
+	_float					farPlane = { 0.f };
 
 protected:
 	void					Compute_PipeLine_Matrices();
 
 
 public:
-	virtual CGameObject*	Clone(void* pArg) abstract;
+	virtual GameObject*	Clone(void* pArg) abstract;
 	virtual void			Free() override;
 };
 

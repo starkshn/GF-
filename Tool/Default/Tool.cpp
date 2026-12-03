@@ -2,7 +2,7 @@
 //
 #include "framework.h"
 #include "Tool.h"
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "MainApp.h"
 #include "GameInstance.h"
 
@@ -53,12 +53,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     // ===============================================================================
     // 초기화
     // ===============================================================================
-    CMainApp* pMainApp = nullptr;
-    pMainApp = CMainApp::Create();
+    MainApp* pMainApp = nullptr;
+    pMainApp = MainApp::Create();
     if (nullptr == pMainApp)
         return FALSE;
 
-    CGameInstance* pGameInst = CGameInstance::GetInstance();
+    GameInstance* pGameInst = GameInstance::GetInstance();
     if (nullptr == pGameInst)
         return FALSE;
 

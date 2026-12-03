@@ -6,24 +6,24 @@
 #include "Model.h"
 #include "Texture.h"
 
-CTestEffect::CTestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestEffect::TestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CGameObject(pDevice, pContext)
+	GameObject(pDevice, pContext)
 {
 }
 
-CTestEffect::CTestEffect(const CTestEffect& Prototype)
+TestEffect::TestEffect(const TestEffect& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CTestEffect::InitializePrototype()
+HRESULT TestEffect::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CTestEffect::Initialize(void* pArg)
+HRESULT TestEffect::Initialize(void* pArg)
 {
 	if (__super::Initialize(pArg))
 		return E_FAIL;
@@ -35,35 +35,35 @@ HRESULT CTestEffect::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CTestEffect::PriorityUpdate(_float fTimeDelta)
+void TestEffect::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CTestEffect::Update(_float fTimeDelta)
+void TestEffect::Update(_float fTimeDelta)
 {
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, _vector{ 0.f, 2.f, 2.f, 1.f });
-	m_pTransformCom->Scaling(3.f, 3.f, 3.f);
+	transformCom->SetTransformState(Transform::STATE_POS, _vector{ 0.f, 2.f, 2.f, 1.f });
+	transformCom->Scaling(3.f, 3.f, 3.f);
 
 
-	m_fAccLifeTime += fTimeDelta;
-	if (m_fAccLifeTime >= m_fMaxLifeTime)
+	accLifeTime += fTimeDelta;
+	if (accLifeTime >= maxLifeTime)
 	{
-		m_fAccLifeTime = 0.f;
+		accLifeTime = 0.f;
 	}
 }
 
-void CTestEffect::LateUpdate(_float fTimeDelta)
+void TestEffect::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CTestEffect::Render()
+HRESULT TestEffect::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	_uint		iNumMeshes = m_pModelCom->GetNumMeshes();
+	_uint		iNumMeshes = modelCom->GetNumMeshes();
 
 	for (_uint i = 0; i < iNumMeshes; ++i)
 	{
@@ -72,33 +72,33 @@ HRESULT CTestEffect::Render()
 		// 	return E_FAIL;
 
 		// 0 default, 1 wireframe
-		m_pShaderCom->Begin(1);
+		shaderCom->ApplyPass(StaticMeshPass::AlphaThreshold);
 
-		m_pModelCom->Render(i);
+		modelCom->Render(i);
 	}
 
 	return S_OK;
 }
 
-HRESULT CTestEffect::ReadyComponents()
+HRESULT TestEffect::ReadyComponents()
 {
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_Model
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom))))
 			return E_FAIL;
 	}
 
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Test"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Test"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TestEffectColor"), TEXT("Com_Texture_Color"), reinterpret_cast<CComponent**>(&m_pTextureColorCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TestEffectColor"), TEXT("Com_Texture_Color"), reinterpret_cast<Component**>(&textureColorCom))))
 		return E_FAIL;
 	
 
@@ -106,38 +106,38 @@ HRESULT CTestEffect::ReadyComponents()
 	return S_OK;
 }
 
-HRESULT CTestEffect::BindShaderResources()
+HRESULT TestEffect::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_ColorTexture")))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_ColorTexture")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureColorCom->BindShaderResource(m_pShaderCom, "g_ColorTestTexture")))
+	if (FAILED(textureColorCom->BindShaderResource(shaderCom, "g_ColorTestTexture")))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CTestEffect* CTestEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestEffect* TestEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CTestEffect* pInst = new CTestEffect(pDevice, pContext);
+	TestEffect* pInst = new TestEffect(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -148,9 +148,9 @@ CTestEffect* CTestEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 	return pInst;
 }
 
-CGameObject* CTestEffect::Clone(void* pArg)
+GameObject* TestEffect::Clone(void* pArg)
 {
-	CTestEffect* pInst = new CTestEffect(*this);
+	TestEffect* pInst = new TestEffect(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -161,10 +161,10 @@ CGameObject* CTestEffect::Clone(void* pArg)
 	return pInst;
 }
 
-void CTestEffect::Free()
+void TestEffect::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pModelCom);
+	SafeRelease(shaderCom);
+	SafeRelease(modelCom);
 }

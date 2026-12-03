@@ -6,11 +6,11 @@
 BEGIN(Engine)
 
 
-class ENGINE_DLL CLevel : public CBase
+class ENGINE_DLL Level : public Base
 {
 protected:
-	CLevel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CLevel() = default;
+	Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~Level() = default;
 
 public:
 	virtual HRESULT			Initialize();
@@ -22,9 +22,9 @@ public:
 	HRESULT					ReadyGaraMaskTexture();
 
 protected:
-	ID3D11Device*			m_pDevice = { nullptr };
-	ID3D11DeviceContext*	m_pContext = { nullptr };
-	CGameInstance*			m_pGameInstance = { nullptr };
+	ID3D11Device*			device = { nullptr };
+	ID3D11DeviceContext*	deviceContext = { nullptr };
+	GameInstance*			gameInstance = { nullptr };
 
 public:
 	virtual void			Free() override;

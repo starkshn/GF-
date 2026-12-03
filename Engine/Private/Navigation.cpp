@@ -4,34 +4,34 @@
 #include "Shader.h"
 #include "GlobalFuncs.h"
 
-_float4x4 CNavigation::m_WorldMatrix = {};
+_float4x4 Navigation::worldMatrix = {};
 
-CNavigation::CNavigation(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Navigation::Navigation(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : 
-    CComponent(pDevice, pContext)
+    Component(pDevice, pContext)
 {
 
 }
 
-CNavigation::CNavigation(const CNavigation& Prototype)
+Navigation::Navigation(const Navigation& Prototype)
     :
-    CComponent(Prototype),
-    m_Cells(Prototype.m_Cells)
+    Component(Prototype),
+    cells(Prototype.cells)
 #ifdef _DEBUG
     ,
-    m_pShader(Prototype.m_pShader)
+    shader(Prototype.shader)
 #endif
 {
 
 #ifdef _DEBUG
-    SafeAddRef(m_pShader);
+    SafeAddRef(shader);
 #endif
 
-    for (auto& pCell : m_Cells)
+    for (auto& pCell : cells)
         SafeAddRef(pCell);
 }
 
-HRESULT CNavigation::InitializePrototype(const _tchar* pNavigationDataFile)
+HRESULT Navigation::InitializePrototype(const _tchar* pNavigationDataFile)
 {
     _ulong dwByte = {};
     HANDLE hFile = CreateFile(pNavigationDataFile, GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -54,12 +54,12 @@ HRESULT CNavigation::InitializePrototype(const _tchar* pNavigationDataFile)
         if (0 == dwByte)
             break;
 
-        CCell* pCell = CCell::Create(m_pDevice, m_pContext, vPoints, static_cast<_int>(m_Cells.size()));
+        Cell* pCell = Cell::Create(device, deviceContext, vPoints, static_cast<_int>(cells.size()));
 
         if (nullptr == pCell)
             return E_FAIL;
 
-        m_Cells.push_back(pCell);
+        cells.push_back(pCell);
     }
 
     CloseHandle(hFile);
@@ -70,32 +70,32 @@ HRESULT CNavigation::InitializePrototype(const _tchar* pNavigationDataFile)
 
 #ifdef _DEBUG
 
-    m_pShader = CShader::Create(m_pDevice, m_pContext, TEXT("../../EngineSDK/hlsl/ShaderCell.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements);
-    if (nullptr == m_pShader)
+    shader = Shader::Create(device, deviceContext, TEXT("../../EngineSDK/hlsl/NavigationCells.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements);
+    if (nullptr == shader)
         return E_FAIL;
 
 #endif
 
-    XMStoreFloat4x4(&m_WorldMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&worldMatrix, XMMatrixIdentity());
 
     return S_OK;
 }
 
-HRESULT CNavigation::Initialize(void* pArg)
+HRESULT Navigation::Initialize(void* pArg)
 {
     if (nullptr == pArg)
         return S_OK;
 
     NAVIGATION_DESC* pDesc = static_cast<NAVIGATION_DESC*>(pArg);
-    m_iCurrentCellIndex = pDesc->iStartIndex;
+    currentCellIndex = pDesc->iStartIndex;
 
-    if (-1 == m_iCurrentCellIndex)
+    if (-1 == currentCellIndex)
     {
         _vector vWorldPos = XMLoadFloat3(&pDesc->vWorldPos);
-        _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+        _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
 
-        m_iCurrentCellIndex = FindCellIndex(vCheckLocalPos);
-        if (-1 == m_iCurrentCellIndex)
+        currentCellIndex = FindCellIndex(vCheckLocalPos);
+        if (-1 == currentCellIndex)
             return E_FAIL;
     }
 
@@ -103,26 +103,26 @@ HRESULT CNavigation::Initialize(void* pArg)
     return S_OK;
 }
 
-void CNavigation::Update(_fmatrix WorldMatrix)
+void Navigation::Update(_fmatrix WorldMatrix)
 {
-    XMStoreFloat4x4(&m_WorldMatrix, WorldMatrix);
+    XMStoreFloat4x4(&worldMatrix, WorldMatrix);
 }
 
-_bool CNavigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& vSlidingDir)
+_bool Navigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& vSlidingDir)
 {
     // 모든 셀들을 월드로 보내는 작업보다 특정 월드 좌표를 지형의 로컬로 보내서 셀안인지 아닌지를 판단하는게 연산이 더 적기 때문에 매개변수 vWorldPos를 로컬로 변환 시켜 계산해준다.
     // - 현재 m_WorldMatrix는 항등 행렬이다.
-    _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
 
     // vLocalDstDir는 현재 플레이어의 이동방향 벡터이다.
-    _vector vLocalDstDir = XMVector3TransformNormal(vDstworldDir, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vLocalDstDir = XMVector3TransformNormal(vDstworldDir, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
     vLocalDstDir = XMVector3Normalize(vLocalDstDir);
 
     _int iNeighborCellIndex = -1;
     _float3 vCellNormal;
 
     // 셀안에 있다면 true를 그냥 바로 반환한다. 
-    if (m_Cells[m_iCurrentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
+    if (cells[currentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
         return true;
     // 안에 있던 셀에서 밖으로 나간 경우 처리 & 예외 처리를 진행해준다.
     else
@@ -137,7 +137,7 @@ _bool CNavigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& 
         _vector vSlide = XMVector3Normalize(vLocalDstDir - vCellNormalVector);              // 슬라이딩 벡터
 
         // 로컬 상의 슬라이딩 벡터를 월드로 변경한다.
-        XMVector3TransformNormal(vSlide, XMLoadFloat4x4(&m_WorldMatrix));
+        XMVector3TransformNormal(vSlide, XMLoadFloat4x4(&worldMatrix));
         vSlide = XMVector3Normalize(vSlide);
         XMStoreFloat3(&vSlidingDir, vSlide);
 
@@ -157,9 +157,9 @@ _bool CNavigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& 
                 if (-1 == iNeighborCellIndex)
                     return false;
 
-                if (m_Cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
+                if (cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
                 {
-                    m_iCurrentCellIndex = iNeighborCellIndex;
+                    currentCellIndex = iNeighborCellIndex;
                     return true;
                 }
             }
@@ -170,12 +170,12 @@ _bool CNavigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& 
     return false;
 }
 
-_bool CNavigation::IsInCell(_fvector vWorldPos)
+_bool Navigation::IsInCell(_fvector vWorldPos)
 {
-    _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
     _int iNeighborCellIndex = -1;
 
-    if (m_Cells[m_iCurrentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
+    if (cells[currentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
         return true;
     else
     {
@@ -193,9 +193,9 @@ _bool CNavigation::IsInCell(_fvector vWorldPos)
                 if (-1 == iNeighborCellIndex)
                     return false;
 
-                if (m_Cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
+                if (cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
                 {
-                    m_iCurrentCellIndex = iNeighborCellIndex;
+                    currentCellIndex = iNeighborCellIndex;
                     return true;
                 }
             }
@@ -206,22 +206,22 @@ _bool CNavigation::IsInCell(_fvector vWorldPos)
     // return false;
 }
 
-_bool CNavigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, _float3& vResultDir)
+_bool Navigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, _float3& vResultDir)
 {
     _float3 vCheckLocalPos;
-    XMStoreFloat3(&vCheckLocalPos, XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix))));
+    XMStoreFloat3(&vCheckLocalPos, XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix))));
     _int iNeighborCellIndex = -1;
-    vector<CCell*> ClosetPointCells;
+    vector<Cell*> ClosetPointCells;
     _int iCurCellIndex = GetCurrentCellIndex();
 
-    for (auto& pCell : m_Cells)
+    for (auto& pCell : cells)
     {
         if (pCell->GetCellIndex() == iCurCellIndex)
             continue;
 
-        _float3 vPointA = pCell->GetPoint(CCell::POINT_A);
-        _float3 vPointB = pCell->GetPoint(CCell::POINT_B);
-        _float3 vPointC = pCell->GetPoint(CCell::POINT_C);
+        _float3 vPointA = pCell->GetPoint(Cell::POINT_A);
+        _float3 vPointB = pCell->GetPoint(Cell::POINT_B);
+        _float3 vPointC = pCell->GetPoint(Cell::POINT_C);
 
         if (AlmostEqual(vCheckLocalPos.x, vPointA.x, 0.1f) && AlmostEqual(vCheckLocalPos.y, vPointA.y, 0.1f), AlmostEqual(vCheckLocalPos.z, vPointA.z, 0.1f))
             ClosetPointCells.push_back(pCell);
@@ -232,15 +232,15 @@ _bool CNavigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, 
     }
 
     vector<pair<_float3, _int>> FarPoints;
-    _vector vSrc = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vSrc = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
 
     for (auto& pSelecetedCell : ClosetPointCells)
     {
         _float  fMaxDis = -1.f;
 
-        _float3 vPointA = pSelecetedCell->GetPoint(CCell::POINT_A);
-        _float3 vPointB = pSelecetedCell->GetPoint(CCell::POINT_B);
-        _float3 vPointC = pSelecetedCell->GetPoint(CCell::POINT_C);
+        _float3 vPointA = pSelecetedCell->GetPoint(Cell::POINT_A);
+        _float3 vPointB = pSelecetedCell->GetPoint(Cell::POINT_B);
+        _float3 vPointC = pSelecetedCell->GetPoint(Cell::POINT_C);
 
         _vector vpointA = XMLoadFloat3(&vPointA);
         _vector vpointB = XMLoadFloat3(&vPointB);
@@ -264,7 +264,7 @@ _bool CNavigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, 
         }
     }
     
-    _vector vLocalSlidingDir = XMVector3TransformCoord(vWorldSlidingDir, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vLocalSlidingDir = XMVector3TransformCoord(vWorldSlidingDir, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
     vLocalSlidingDir = XMVector3Normalize(vLocalSlidingDir);
     _float fMinDot = 1.f;
     _vector vRetDir = {0.f, 0.f, 0.f};
@@ -292,87 +292,87 @@ _bool CNavigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, 
         return false;
 
     XMStoreFloat3(&vResultDir, vRetDir);
-    m_iCurrentCellIndex = iRetIndex;
+    currentCellIndex = iRetIndex;
 
     return true;
 }
 
-_vector CNavigation::SetUpHeightOnNavigation(_fvector vPosition)
+_vector Navigation::SetUpHeightOnNavigation(_fvector vPosition)
 {
-    _vector vCheckLocalPos = XMVector3TransformCoord(vPosition, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
-    vCheckLocalPos = XMVectorSetY(vPosition, ComputeCellHeight(m_iCurrentCellIndex, vCheckLocalPos));
-    return XMVector3TransformCoord(vCheckLocalPos, XMLoadFloat4x4(&m_WorldMatrix));
+    _vector vCheckLocalPos = XMVector3TransformCoord(vPosition, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
+    vCheckLocalPos = XMVectorSetY(vPosition, ComputeCellHeight(currentCellIndex, vCheckLocalPos));
+    return XMVector3TransformCoord(vCheckLocalPos, XMLoadFloat4x4(&worldMatrix));
 }
 
-_int CNavigation::FindCellIndex(_fvector vPos)
+_int Navigation::FindCellIndex(_fvector vPos)
 {
-    _vector vCheckLocalPos = XMVector3TransformCoord(vPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&m_WorldMatrix)));
+    _vector vCheckLocalPos = XMVector3TransformCoord(vPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
     _int iCurCellIndex = -1;
 
-    for (auto& pCell : m_Cells)
+    for (auto& pCell : cells)
     {
-        m_iCurrentCellIndex = pCell->IsInCell(vCheckLocalPos);
-        if (-1 == m_iCurrentCellIndex)
+        currentCellIndex = pCell->IsInCell(vCheckLocalPos);
+        if (-1 == currentCellIndex)
             continue;
         
         break;
     }
 
-    return m_iCurrentCellIndex;
+    return currentCellIndex;
 }
 
-HRESULT CNavigation::SetUpNeighbors()
+HRESULT Navigation::SetUpNeighbors()
 {
     // 이중 루프를 돌면서 이웃이 되는 셀을 찾아준다.
     // 로딩간에 사용할 것이라 부담이 되는 작업은 아니다.
-    for (auto& pSrc : m_Cells)
+    for (auto& pSrc : cells)
     {
-        for (auto& pDst : m_Cells)
+        for (auto& pDst : cells)
         {
             // 자기 자신과 일치한다면 건너뛴다.
             if (pSrc == pDst)
                 continue;
 
-            if (pDst->ComparePoints(pSrc->GetPoint(CCell::POINT_A), pSrc->GetPoint(CCell::POINT_B)))
-                pSrc->SetNeighbor(CCell::LINE_AB, pDst);
-            else if (pDst->ComparePoints(pSrc->GetPoint(CCell::POINT_B), pSrc->GetPoint(CCell::POINT_C)))
-                pSrc->SetNeighbor(CCell::LINE_BC, pDst);
-            else if (pDst->ComparePoints(pSrc->GetPoint(CCell::POINT_C), pSrc->GetPoint(CCell::POINT_A)))
-                pSrc->SetNeighbor(CCell::LINE_CA, pDst);
+            if (pDst->ComparePoints(pSrc->GetPoint(Cell::POINT_A), pSrc->GetPoint(Cell::POINT_B)))
+                pSrc->SetNeighbor(Cell::LINE_AB, pDst);
+            else if (pDst->ComparePoints(pSrc->GetPoint(Cell::POINT_B), pSrc->GetPoint(Cell::POINT_C)))
+                pSrc->SetNeighbor(Cell::LINE_BC, pDst);
+            else if (pDst->ComparePoints(pSrc->GetPoint(Cell::POINT_C), pSrc->GetPoint(Cell::POINT_A)))
+                pSrc->SetNeighbor(Cell::LINE_CA, pDst);
         }
     }
 
     return S_OK;
 }
 
-_float CNavigation::ComputeCellHeight(_int iCellIndex, _fvector vPosition)
+_float Navigation::ComputeCellHeight(_int iCellIndex, _fvector vPosition)
 {
     if (-1 == iCellIndex)
         return 0.f;
     
-    return m_Cells[iCellIndex]->ComputeCellHeight(vPosition);
+    return cells[iCellIndex]->ComputeCellHeight(vPosition);
 }
 
 
 #ifdef _DEBUG
 
-HRESULT CNavigation::Render()
+HRESULT Navigation::Render()
 {
-    if (FAILED(m_pShader->BindMatrix("g_WorldMatrix", &m_WorldMatrix)))
+    if (FAILED(shader->BindMatrix("g_WorldMatrix", &worldMatrix)))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShader->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shader->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShader->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shader->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    m_pShader->Begin(0);
+    shader->ApplyPass(NavigationCellsPass::Default);
 
-    for (auto& pCell : m_Cells)
+    for (auto& pCell : cells)
         if (nullptr != pCell)
             pCell->Render();
 
@@ -382,9 +382,9 @@ HRESULT CNavigation::Render()
 #endif
 
 
-CNavigation* CNavigation::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile)
+Navigation* Navigation::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile)
 {
-    CNavigation* pInstance = new CNavigation(pDevice, pContext);
+    Navigation* pInstance = new Navigation(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(pNavigationDataFile)))
     {
@@ -394,9 +394,9 @@ CNavigation* CNavigation::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInstance;
 }
 
-CComponent* CNavigation::Clone(void* pArg)
+Component* Navigation::Clone(void* pArg)
 {
-    CNavigation* pInstance = new CNavigation(*this);
+    Navigation* pInstance = new Navigation(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -407,18 +407,18 @@ CComponent* CNavigation::Clone(void* pArg)
     return pInstance;
 }
 
-void CNavigation::Free()
+void Navigation::Free()
 {
     __super::Free();
 
 #ifdef _DEBUG
 
-    SafeRelease(m_pShader);
+    SafeRelease(shader);
 
 #endif
 
-    for (auto& pCell : m_Cells)
+    for (auto& pCell : cells)
         SafeRelease(pCell);
 
-    m_Cells.clear();
+    cells.clear();
 }

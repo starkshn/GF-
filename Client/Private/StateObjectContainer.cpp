@@ -4,24 +4,24 @@
 #include "Collider.h"
 #include "Navigation.h"
 
-CStateObjectContainer::CStateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+StateObjectContainer::StateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CContainerObject(pDevice, pContext)
+    ContainerObject(pDevice, pContext)
 {
 }
 
-CStateObjectContainer::CStateObjectContainer(const CStateObjectContainer& Prototype)
+StateObjectContainer::StateObjectContainer(const StateObjectContainer& Prototype)
     :
-    CContainerObject(Prototype)
+    ContainerObject(Prototype)
 {
 }
 
-HRESULT CStateObjectContainer::InitializePrototype()
+HRESULT StateObjectContainer::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectContainer::Initialize(void* pArg)
+HRESULT StateObjectContainer::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -32,32 +32,32 @@ HRESULT CStateObjectContainer::Initialize(void* pArg)
     return S_OK;
 }
 
-void CStateObjectContainer::PriorityUpdate(_float fTimeDelta)
+void StateObjectContainer::PriorityUpdate(_float fTimeDelta)
 {
     __super::PriorityUpdate(fTimeDelta);
 }
 
-void CStateObjectContainer::Update(_float fTimeDelta)
+void StateObjectContainer::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 }
 
-void CStateObjectContainer::LateUpdate(_float fTimeDelta)
+void StateObjectContainer::LateUpdate(_float fTimeDelta)
 {
     __super::LateUpdate(fTimeDelta);
 }
 
-HRESULT CStateObjectContainer::Render()
+HRESULT StateObjectContainer::Render()
 {
     return S_OK;
 }
 
-CModel* CStateObjectContainer::GetModelByModelName(string strName)
+Model* StateObjectContainer::GetModelByModelName(string strName)
 {
-    return static_cast<CStateObjectBody*>(m_PartObjects[PART_BODY])->GetModelByName(strName);
+    return static_cast<StateObjectBody*>(partObjects[PART_BODY])->GetModelByName(strName);
 }
 
-const CStateObjectContainer::OBJECT_STATE CStateObjectContainer::GetState(_uint iState)
+const StateObjectContainer::OBJECT_STATE StateObjectContainer::GetState(_uint iState)
 {
     if (OBJECT_STATE::STATE_IDLE & iState) return OBJECT_STATE::STATE_IDLE;
     else if (OBJECT_STATE::STATE_WALK & iState) return OBJECT_STATE::STATE_WALK;
@@ -71,46 +71,46 @@ const CStateObjectContainer::OBJECT_STATE CStateObjectContainer::GetState(_uint 
     return OBJECT_STATE::STATE_IDLE;
 }
 
-void CStateObjectContainer::SetNavMeshIdx(_int iIdx)
+void StateObjectContainer::SetNavMeshIdx(_int iIdx)
 {
-    m_iNavMeshIdx = iIdx;
+    navMeshIdx = iIdx;
     
 
-    CNavigation::NAVIGATION_DESC		NaviDesc{};
+    Navigation::NAVIGATION_DESC		NaviDesc{};
     NaviDesc.iStartIndex = -1;
-    XMStoreFloat3(&NaviDesc.vWorldPos, m_pTransformCom->GetTransformState(CTransform::STATE_POS));
+    XMStoreFloat3(&NaviDesc.vWorldPos, transformCom->GetTransformState(Transform::STATE_POS));
 
 
-    if (0 == m_iNavMeshIdx)
+    if (0 == navMeshIdx)
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), TEXT("Com_Navigation"), reinterpret_cast<CComponent**>(&m_pNavigationComs[NAVMESH_IDX::S1]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), TEXT("Com_Navigation"), reinterpret_cast<Component**>(&navigationComs[NAVMESH_IDX::S1]), &NaviDesc)))
             return;
     }
-    else if (1 == m_iNavMeshIdx)
+    else if (1 == navMeshIdx)
     {
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), TEXT("Com_Navigation_S2"), reinterpret_cast<CComponent**>(&m_pNavigationComs[NAVMESH_IDX::S2]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), TEXT("Com_Navigation_S2"), reinterpret_cast<Component**>(&navigationComs[NAVMESH_IDX::S2]), &NaviDesc)))
             return;
     }
-    else if (2 == m_iNavMeshIdx)
+    else if (2 == navMeshIdx)
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), TEXT("Com_Navigation_S3"), reinterpret_cast<CComponent**>(&m_pNavigationComs[NAVMESH_IDX::S3]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), TEXT("Com_Navigation_S3"), reinterpret_cast<Component**>(&navigationComs[NAVMESH_IDX::S3]), &NaviDesc)))
             return;
     }
-    else if (3 == m_iNavMeshIdx)
+    else if (3 == navMeshIdx)
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), TEXT("Com_Navigation_BOSS"), reinterpret_cast<CComponent**>(&m_pNavigationComs[NAVMESH_IDX::S_BOSS]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), TEXT("Com_Navigation_BOSS"), reinterpret_cast<Component**>(&navigationComs[NAVMESH_IDX::S_BOSS]), &NaviDesc)))
             return;
     }
 
 }
 
-void CStateObjectContainer::CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal)
+void StateObjectContainer::CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal)
 {
     _vector vDir = vNotAccuarteFromPos - vDstPos;
     vDir = XMVector3Normalize(vDir);
 
-    CBoundingAABB* pAABB = static_cast<CBoundingAABB*>(m_pColliderCom->GetBoundingRaw());
+    BoundingAABB* pAABB = static_cast<BoundingAABB*>(colliderCom->GetBoundingRaw());
     if (nullptr == pAABB)
         return;
 
@@ -122,10 +122,10 @@ void CStateObjectContainer::CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fve
         XMStoreFloat3(&vOutPos, vHitPos);
     }
 
-    _float3 vCenter = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Center;
-    _float3 vExtents = const_cast<CBoundingAABB*>(pAABB)->GetBounding()->Extents;
-    _float3 vMin = const_cast<CBoundingAABB*>(pAABB)->GetMin();
-    _float3 vMax = const_cast<CBoundingAABB*>(pAABB)->GetMax();
+    _float3 vCenter = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Center;
+    _float3 vExtents = const_cast<BoundingAABB*>(pAABB)->GetBounding()->Extents;
+    _float3 vMin = const_cast<BoundingAABB*>(pAABB)->GetMin();
+    _float3 vMax = const_cast<BoundingAABB*>(pAABB)->GetMax();
 
     // 충돌 지점과 AABB 중심의 상대 위치 계산
     _float3 vTempHitPos;
@@ -155,61 +155,61 @@ void CStateObjectContainer::CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fve
     vOutNormal = vNormal;
 }
 
-void CStateObjectContainer::SetDamage(_int iDamage)
+void StateObjectContainer::SetDamage(_int iDamage)
 {
-    m_iHP -= iDamage;
-    if (m_iHP <= 0)
+    hp -= iDamage;
+    if (hp <= 0)
     {
-        m_bDead = true;
+        dead = true;
     }
 }
 
-HRESULT CStateObjectContainer::ReadyComponents()
+HRESULT StateObjectContainer::ReadyComponents()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectContainer::ReadyPartObjects()
+HRESULT StateObjectContainer::ReadyPartObjects()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectContainer::ReadyNavMesh()
+HRESULT StateObjectContainer::ReadyNavMesh()
 {
     _int eType = (_int)GetNavMeshIdx();
 
-    CNavigation::NAVIGATION_DESC		NaviDesc{};
+    Navigation::NAVIGATION_DESC		NaviDesc{};
     NaviDesc.iStartIndex = -1;
-    XMStoreFloat3(&NaviDesc.vWorldPos, m_pTransformCom->GetTransformState(CTransform::STATE_POS));
+    XMStoreFloat3(&NaviDesc.vWorldPos, transformCom->GetTransformState(Transform::STATE_POS));
 
     switch (eType)
     {
-    case Client::CStateObjectContainer::S1:
+    case Client::StateObjectContainer::S1:
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), TEXT("Com_Navigation"), reinterpret_cast<CComponent**>(&m_pNavigationComs[CStateObjectContainer::NAVMESH_IDX::S1]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), TEXT("Com_Navigation"), reinterpret_cast<Component**>(&navigationComs[StateObjectContainer::NAVMESH_IDX::S1]), &NaviDesc)))
             return E_FAIL;
     }
         break;
-    case Client::CStateObjectContainer::S2:
+    case Client::StateObjectContainer::S2:
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), TEXT("Com_Navigation_S2"), reinterpret_cast<CComponent**>(&m_pNavigationComs[CStateObjectContainer::NAVMESH_IDX::S2]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), TEXT("Com_Navigation_S2"), reinterpret_cast<Component**>(&navigationComs[StateObjectContainer::NAVMESH_IDX::S2]), &NaviDesc)))
             return E_FAIL;
 
     }
         break;
-    case Client::CStateObjectContainer::S3:
+    case Client::StateObjectContainer::S3:
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), TEXT("Com_Navigation_S3"), reinterpret_cast<CComponent**>(&m_pNavigationComs[CStateObjectContainer::NAVMESH_IDX::S3]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), TEXT("Com_Navigation_S3"), reinterpret_cast<Component**>(&navigationComs[StateObjectContainer::NAVMESH_IDX::S3]), &NaviDesc)))
             return E_FAIL;
     }
         break;
-    case Client::CStateObjectContainer::S_BOSS:
+    case Client::StateObjectContainer::S_BOSS:
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), TEXT("Com_Navigation"), reinterpret_cast<CComponent**>(&m_pNavigationComs[CStateObjectContainer::NAVMESH_IDX::S_BOSS]), &NaviDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), TEXT("Com_Navigation"), reinterpret_cast<Component**>(&navigationComs[StateObjectContainer::NAVMESH_IDX::S_BOSS]), &NaviDesc)))
             return E_FAIL;
     }
         break;
-    case Client::CStateObjectContainer::S_END:
+    case Client::StateObjectContainer::S_END:
         break;
     default:
         break;
@@ -218,9 +218,9 @@ HRESULT CStateObjectContainer::ReadyNavMesh()
     return S_OK;
 }
 
-CGameObject* CStateObjectContainer::Clone(void* pArg)
+GameObject* StateObjectContainer::Clone(void* pArg)
 {
-    CStateObjectContainer* pInstance = new CStateObjectContainer(*this);
+    StateObjectContainer* pInstance = new StateObjectContainer(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -231,7 +231,7 @@ CGameObject* CStateObjectContainer::Clone(void* pArg)
     return pInstance;
 }
 
-void CStateObjectContainer::Free()
+void StateObjectContainer::Free()
 {
     __super::Free();
 }
@@ -241,28 +241,28 @@ void CStateObjectContainer::Free()
 
 
 
-string CStateObjectContainer::GetStateDebug()
+string StateObjectContainer::GetStateDebug()
 {
-    if (OBJECT_STATE::STATE_IDLE & m_iState) return "IDLE";
-    else if (OBJECT_STATE::STATE_WALK & m_iState) return "WALK";
-    else if (OBJECT_STATE::STATE_JUMP & m_iState) return "JUMP";
-    else if (OBJECT_STATE::STATE_FIRE & m_iState) return "FIRE";
-    else if (OBJECT_STATE::STATE_RELOAD & m_iState) return "RELOAD";
-    else if (OBJECT_STATE::STATE_PUT & m_iState) return "PUT";
-    else if (OBJECT_STATE::STATE_DRAW & m_iState) return "DRAW";
+    if (OBJECT_STATE::STATE_IDLE & state) return "IDLE";
+    else if (OBJECT_STATE::STATE_WALK & state) return "WALK";
+    else if (OBJECT_STATE::STATE_JUMP & state) return "JUMP";
+    else if (OBJECT_STATE::STATE_FIRE & state) return "FIRE";
+    else if (OBJECT_STATE::STATE_RELOAD & state) return "RELOAD";
+    else if (OBJECT_STATE::STATE_PUT & state) return "PUT";
+    else if (OBJECT_STATE::STATE_DRAW & state) return "DRAW";
 
     return "NONE";
 }
 
-string CStateObjectContainer::GetPrevStateDebug()
+string StateObjectContainer::GetPrevStateDebug()
 {
-    if (OBJECT_STATE::STATE_IDLE & m_iPrevState) return "IDLE";
-    else if (OBJECT_STATE::STATE_WALK & m_iPrevState) return "WALK";
-    else if (OBJECT_STATE::STATE_JUMP & m_iPrevState) return "JUMP";
-    else if (OBJECT_STATE::STATE_FIRE & m_iPrevState) return "FIRE";
-    else if (OBJECT_STATE::STATE_RELOAD & m_iPrevState) return "RELOAD";
-    else if (OBJECT_STATE::STATE_PUT & m_iPrevState) return "PUT";
-    else if (OBJECT_STATE::STATE_DRAW & m_iPrevState) return "DRAW";
+    if (OBJECT_STATE::STATE_IDLE & prevState) return "IDLE";
+    else if (OBJECT_STATE::STATE_WALK & prevState) return "WALK";
+    else if (OBJECT_STATE::STATE_JUMP & prevState) return "JUMP";
+    else if (OBJECT_STATE::STATE_FIRE & prevState) return "FIRE";
+    else if (OBJECT_STATE::STATE_RELOAD & prevState) return "RELOAD";
+    else if (OBJECT_STATE::STATE_PUT & prevState) return "PUT";
+    else if (OBJECT_STATE::STATE_DRAW & prevState) return "DRAW";
 
 
     return "NONE";

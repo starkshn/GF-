@@ -1,5 +1,5 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "StateObjectContainer.h"
 #include "GlobalFuncs.h"
 #include "EffectManager.h"
@@ -7,18 +7,18 @@
 
 BEGIN(Engine)
 
-class CCollider;
-class CGameInstance;
+class Collider;
+class GameInstance;
 
 END
 
 BEGIN(Client)
 
-class CPlayer;
-class CBoss;
-class CProjectile;
+class Player;
+class Boss;
+class Projectile;
 
-class CMonsterBase : public CStateObjectContainer
+class MonsterBase : public StateObjectContainer
 {
 public:
 	typedef struct monster_desc : public CONTAINER_OBJECT_DESC
@@ -60,9 +60,9 @@ public:
 	};
 
 protected:
-	CMonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterBase(const CMonsterBase& Prototype);
-	virtual ~CMonsterBase() = default;
+	MonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterBase(const MonsterBase& Prototype);
+	virtual ~MonsterBase() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -74,7 +74,7 @@ public:
 
 private:
 	_bool					CheckActive();
-	friend class CBoss;
+	friend class Boss;
 
 	_bool					CheckUpdateStateTime(_float fTimeDelta);
 
@@ -95,13 +95,13 @@ protected:
 	void					RotateMonsterToPlayer(_float fTimeDelta);
 	
 public:
-	_vector					GetTargetPos(CGameObject* pTarget);
-	_float					GetDistanceFromMonsterToTarget(CGameObject* pTarget);
-	_vector					GetDirectionToTarget(CGameObject* pTarget);
-	_bool					GetUpdateState() { return m_bUpdateState; }
-	_int					GetAttackAnimIndex() { return m_iAttackAnimIndex; }
-	_bool					GetEndActiveAnim() { return m_bEndActiveAnim; }
-	_float					GetAminingRange() { return m_fAimingRange; };
+	_vector					GetTargetPos(GameObject* pTarget);
+	_float					GetDistanceFromMonsterToTarget(GameObject* pTarget);
+	_vector					GetDirectionToTarget(GameObject* pTarget);
+	_bool					GetUpdateState() { return updateState; }
+	_int					GetAttackAnimIndex() { return attackAnimIndex; }
+	_bool					GetEndActiveAnim() { return endActiveAnim; }
+	_float					GetAminingRange() { return aimingRange; };
 
 	_vector					GetPlayerPos();
 	_float					GetDistanceFromMonsterToPlayer();
@@ -111,36 +111,36 @@ public:
 protected:
 	void					EndActiveAnim() 
 	{ 
-		m_bEndActiveAnim = true; 
+		endActiveAnim = true; 
 		// SetForcePrevState(MONSTER_STATE::MS_IDLE);
 		// SetForceState(MONSTER_STATE::MS_IDLE);
 	}
 
 public:
-	_bool					IsNotRollState() { return (MONSTER_STATE::MS_ROLL_LEFT ^ m_iState) && (MONSTER_STATE::MS_ROLL_RIGHT ^ m_iState); }
+	_bool					IsNotRollState() { return (MONSTER_STATE::MS_ROLL_LEFT ^ state) && (MONSTER_STATE::MS_ROLL_RIGHT ^ state); }
 
 	virtual _bool			IsTargetInAttackRange();
 	_bool					IsTargetInLookRange();
 	_bool					IsTargetInRollRange();
 	_bool					IsAttackAnimIndexInCoolTime(_int iIndex) 
 	{ 
-		return m_AttackCoolTimeList[iIndex]; 
+		return attackCoolTimeList[iIndex]; 
 	}
 	_bool					IsTargetInAimingRange();
 	_bool					IsTargetInMinDistance();
 
 public:
-	void					SetAlertPointName(string strAlertPointName) { m_strCurrentAlertPointName = strAlertPointName; }
+	void					SetAlertPointName(string strAlertPointName) { currentAlertPointName = strAlertPointName; }
 
 protected:
-	void					SetCurrentAttackAnimIndexInCoolTime() { m_AttackCoolTimeList[m_iAttackAnimIndex] = true;  }
+	void					SetCurrentAttackAnimIndexInCoolTime() { attackCoolTimeList[attackAnimIndex] = true;  }
 
 	void					CheckHP();
-	_float					m_fDAcc = 0.f;
-	_bool					m_bDamageSoundOnce = true;
+	_float					dAcc = 0.f;
+	_bool					damageSoundOnce = true;
 
 public:
-	_bool					IsDead() { return m_bDead; }
+	_bool					IsDead() { return dead; }
 
 protected:
 	void					CheckColPlayerBullet();
@@ -151,7 +151,7 @@ public:
 	virtual void			CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToBulletDir, PROJECTILE_TYPE eType) override;
 
 public:
-	_uint					GetCurrentLevelID() { return m_iLevelIndex; }
+	_uint					GetCurrentLevelID() { return levelIndex; }
 
 protected:
 	virtual void			CheckTrailAlertPoint() {};
@@ -166,7 +166,7 @@ public:
 	{
 		for (auto iter = strNames.begin(); iter != strNames.end(); ++iter)
 		{
-			m_strHPBarNames.push_back(*iter);
+			hpBarNames.push_back(*iter);
 		}
 	}
 	
@@ -181,85 +181,85 @@ protected:
 	void					PlayWalkSound(_float fTimeDelta);
 
 public:
-	_int					GetMaxHP() { return m_iMaxHP; }
-	_int					GetCurHP() { return m_iHP; }
-	_float					GetHPVerticalRatio() { return m_fHPVerticalRatio; }
+	_int					GetMaxHP() { return maxHP; }
+	_int					GetCurHP() { return hp; }
+	_float					GetHPVerticalRatio() { return hpVerticalRatio; }
 
 private:
-	const _float			m_fCycleTime = 0.3f;
-	_float					m_fAccCycleTime = 0;
+	const _float			cycleTime = 0.3f;
+	_float					accCycleTime = 0;
 	
 protected:
-	CGameObject*			m_pTargetPlayer = nullptr;
+	GameObject*			targetPlayer = nullptr;
 
 private:
 
-	_bool					m_bFindPlayer = false;
-	_float					m_fDefaultAttackRange = 0.f;
+	_bool					findPlayer = false;
+	_float					defaultAttackRange = 0.f;
 	
 protected:
-	_bool					m_bUpdateState = false;
+	_bool					updateState = false;
 
 protected:
-	_bool					m_bCanRoll = false;
+	_bool					canRoll = false;
 
 private:
-	vector<_float>			m_AttackRanges;
-	_int					m_iNumAttackRanges = 0;
-	_int					m_iAttackAnimIndex = 0;
+	vector<_float>			attackRanges;
+	_int					numAttackRanges = 0;
+	_int					attackAnimIndex = 0;
 
 private:
-	vector<_float>			m_AttackCoolTimes;
-	vector<_float>			m_CurrentAccAttackCoolTimes;
-	vector<_bool>			m_AttackCoolTimeList;
+	vector<_float>			attackCoolTimes;
+	vector<_float>			currentAccAttackCoolTimes;
+	vector<_bool>			attackCoolTimeList;
 
 private:
-	_bool					m_bEndActiveAnim = false;
-	friend class CBoss;
+	_bool					endActiveAnim = false;
+	friend class Boss;
 
 
 protected:
-	_float					m_fRollRange = 0.f;
-	const _float			m_fRollTime = 0.2f;
-	_float					m_fRollAccTime = 0.f;
-	_float					m_fRollSpeed = 3.5f;
-	_bool					m_bCanRollBack = false;
+	_float					rollRange = 0.f;
+	const _float			rollTime = 0.2f;
+	_float					rollAccTime = 0.f;
+	_float					rollSpeed = 3.5f;
+	_bool					canRollBack = false;
 
 protected:
-	_float					m_fAimingRange = 0.f;				// AminingRange안에 들어왔다면 left, right, front중에 골라서 다가간다.
-	_float					m_fMinDistanceFromTarget = 0.f;		// <- RollRange와 비슷, 해당 범위 안이라면 back으로 움직인다.
+	_float					aimingRange = 0.f;				// AminingRange안에 들어왔다면 left, right, front중에 골라서 다가간다.
+	_float					minDistanceFromTarget = 0.f;		// <- RollRange와 비슷, 해당 범위 안이라면 back으로 움직인다.
 
 protected:
-	_int					m_iCurrentMoveIndex = 0;
+	_int					currentMoveIndex = 0;
 	
 protected:
-	string					m_strCurrentAlertPointName = "NONE";
+	string					currentAlertPointName = "NONE";
 
 protected:
-	_bool					m_bStartTrailEffect = false;
+	_bool					startTrailEffect = false;
 
 
 protected:
-	const _float			m_fChaseParticleMaxTime = 0.3f;
-	_float					m_fChaseParticleAccTime = 0.f;
+	const _float			chaseParticleMaxTime = 0.3f;
+	_float					chaseParticleAccTime = 0.f;
 
 protected:
-	_int					m_iMaxHP = {};
-	vector<string>			m_strHPBarNames;
+	_int					maxHP = {};
+	vector<string>			hpBarNames;
 
 protected:
-	const _float			m_fMaxDist = 12.f;
-	_float					m_fCurDist = 0.f;
-	_float					m_fRatio = 0.f;
-	_float					m_fWalkAcc = 0.f;
-	const _float			m_fMaxWalk = 0.32f;
-	_int					m_iWalkIdx = 0;
+	const _float			maxDist = 12.f;
+	_float					curDist = 0.f;
+	_float					ratio = 0.f;
+	_float					walkAcc = 0.f;
+	const _float			maxWalk = 0.32f;
+	_int					walkIdx = 0;
 
 private:
-	_bool					m_bDeadOnce = true;
+	_bool					deadOnce = true;
 
 private:
-	_float					m_fHPVerticalRatio = 1.f;
+	_float					hpVerticalRatio = 1.f;
 
 private:
 	virtual HRESULT			ReadyComponents() override;

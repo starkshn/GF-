@@ -1,24 +1,24 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "StateObjectBody.h"
 #include "Model.h"
 #include "MonsterBase.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CTexture;
+class Shader;
+class Texture;
 
 END
 
 BEGIN(Client)
 
-class CMonsterBodyBase : public CStateObjectBody
+class MonsterBodyBase : public StateObjectBody
 {
 protected:
-	CMonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterBodyBase(const CMonsterBodyBase& Prototype);
-	virtual ~CMonsterBodyBase() = default;
+	MonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterBodyBase(const MonsterBodyBase& Prototype);
+	virtual ~MonsterBodyBase() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -51,33 +51,33 @@ protected:
 	virtual void				FindAlertPoint(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName) override;
 
 public:
-	void						StartNoise() { m_bNoiseStart = true; }
+	void						StartNoise() { noiseStart = true; }
 	virtual void				EndNoise() {}
 
 protected:
 	void						ResetAlertCnt(_uint iCurrentEndAnimIdx)
 	{
-		if (m_iAlertCnt[iCurrentEndAnimIdx])
-			m_iAlertCnt[iCurrentEndAnimIdx] = 0;
+		if (alertCnt[iCurrentEndAnimIdx])
+			alertCnt[iCurrentEndAnimIdx] = 0;
 	}
 
 protected:
-	CMonsterBase*				m_pOwnerMonster = nullptr;
+	MonsterBase*				ownerMonster = nullptr;
 
 protected:
-	_uint						m_iPrevTickState = CMonsterBase::MONSTER_STATE::MS_IDLE;
-	_int						m_iNextPlayAnimationIndex = 0;
+	_uint						prevTickState = MonsterBase::MONSTER_STATE::MS_IDLE;
+	_int						nextPlayAnimationIndex = 0;
 
-	_uint						m_iPrevPlayAnimIndex = 0;
+	_uint						prevPlayAnimIndex = 0;
 
 
 protected:
-	CTexture*					m_pTextureNoiseCom = nullptr;
-	_float						m_fNoiseMaxTime = 5.f;
-	_float						m_fNoiseAccTime = 0.f;
-	_bool						m_bNoiseStart = false;
+	Texture*					textureNoiseCom = nullptr;
+	_float						noiseMaxTime = 5.f;
+	_float						noiseAccTime = 0.f;
+	_bool						noiseStart = false;
 
-	_int						m_iAlertCnt[30] = {};
+	_int						alertCnt[30] = {};
 
 private:
 	virtual HRESULT				ReadyComponents() override;

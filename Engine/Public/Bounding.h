@@ -8,7 +8,7 @@
 
 BEGIN(Engine)
 
-class CBounding abstract : public CBase
+class Bounding abstract : public Base
 {
 public:
 	typedef struct bound_desc
@@ -19,28 +19,28 @@ public:
 	} BOUND_DESC;
 
 protected:
-	CBounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CBounding() = default;
+	Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~Bounding() = default;
 
 public:
 	virtual HRESULT				Initialize();
 	virtual void				Update(_fmatrix WorldMatrix) abstract;
 	virtual void				Render(PrimitiveBatch<VertexPositionColor>* pBatchs) abstract;
-	virtual _bool				Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding) abstract;
-	virtual _bool				Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding, HIT_RESULT& HitResult) abstract;
+	virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding) abstract;
+	virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult) abstract;
 	virtual _bool				Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos) abstract;
 
 
 protected:
-	void						FillHitResult(CCollider::COLLIDER_TYPE eTypeSrc, CCollider::COLLIDER_TYPE eTypeDst, CBounding* pSrc, CBounding* pDst, HIT_RESULT& HitResult);
+	void						FillHitResult(Collider::COLLIDER_TYPE eTypeSrc, Collider::COLLIDER_TYPE eTypeDst, Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
 private:
-	void						ComputeHitPointSphereAABB(CBounding* pSrc, CBounding* pDst, HIT_RESULT& HitResult);
+	void						ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
 protected:
-	ID3D11Device*				m_pDevice = nullptr;
-	ID3D11DeviceContext*		m_pContext = nullptr;
-	_bool						m_bIsCollsionEnter = false;
+	ID3D11Device*				device = nullptr;
+	ID3D11DeviceContext*		deviceContext = nullptr;
+	_bool						isCollsionEnter = false;
 
 public:
 	virtual void				Free() override;

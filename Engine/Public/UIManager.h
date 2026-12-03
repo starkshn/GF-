@@ -7,11 +7,11 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIManager : public CBase
+class ENGINE_DLL UIManager : public Base
 {
 public:
-	CUIManager();
-	virtual ~CUIManager() override = default;
+	UIManager();
+	virtual ~UIManager() override = default;
 
 public:
 	HRESULT						Initialize();
@@ -21,29 +21,29 @@ public:
 
 public:
 	// Panel 추가할 때 사용
-	HRESULT						AddPanelUI(string strName, CUIPanel* pPanel, UI_SHOW_TYPE eShowType);
-	CUIPanel*					GetPanelUI(string strName);
+	HRESULT						AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eShowType);
+	UIPanel*					GetPanelUI(string strName);
 
 	// Panel의 자식으로 추가할 때 사용, UI 생성해서 추가한다.
-	HRESULT						AddChildToPanel(string strPanelName, string strAddUIName, CUIElement* pUI, _float fSX, _float fSY);
-	CUIElement*					GetChildUIFromPanel(string strPanelName, string strAddUIName);
+	HRESULT						AddChildToPanel(string strPanelName, string strAddUIName, UIElement* pUI, _float fSX, _float fSY);
+	UIElement*					GetChildUIFromPanel(string strPanelName, string strAddUIName);
 
-	HRESULT						AddElementUI(string strName, CUIElement* pUI);
-	CUIElement*					GetElementUI(string strName);
+	HRESULT						AddElementUI(string strName, UIElement* pUI);
+	UIElement*					GetElementUI(string strName);
 
 public:
 	void						CheckDeadUI();
 
 
 public:
-	void						AddPlayerUI(CUIParent* pPlayerUI);
+	void						AddPlayerUI(UIParent* pPlayerUI);
 	void						RenderOffPlayerUI();
 	void						RenderOnPlayerUI();
 
 	
 public:
-	void						AddElementVertical(string strName, CUIElement* pUI);
-	CUIElement*					 GetElementVertical();
+	void						AddElementVertical(string strName, UIElement* pUI);
+	UIElement*					 GetElementVertical();
 
 
 public:
@@ -55,20 +55,20 @@ public:
 	void						AllOff();
 
 private:
-	CGameInstance*				m_pGameInst = nullptr;
-	map<string, CUIPanel*>		m_Panels[(_int)UI_SHOW_TYPE::UI_END];
-	map<string, CUIElement*>	m_Elements;
+	GameInstance*				gameInstance = nullptr;
+	map<string, UIPanel*>		panels[(_int)UI_SHOW_TYPE::UI_END];
+	map<string, UIElement*>	elements;
 
 
-	map<string, CUIElement*>	m_ElementsVertical;
+	map<string, UIElement*>	elementsVertical;
 
 
 private:
-	vector<CUIParent*>			m_PlayerUIs;
+	vector<UIParent*>			playerUIs;
 
 
 public:
-	static CUIManager*			Create();
+	static UIManager*			Create();
 	virtual void				Free() override;
 };
 

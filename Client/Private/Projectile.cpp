@@ -4,109 +4,109 @@
 #include "WallAABB.h"
 #include "Player.h"
 
-CProjectile::CProjectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Projectile::Projectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CProjectile::CProjectile(const CProjectile& Prototype)
+Projectile::Projectile(const Projectile& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 }
 
-HRESULT CProjectile::InitializePrototype()
+HRESULT Projectile::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CProjectile::Initialize(void* pArg)
+HRESULT Projectile::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         PROJECTILE_DESC* pDesc = static_cast<PROJECTILE_DESC*>(pArg);
-        XMStoreFloat3(&m_vDir, XMLoadFloat3(&pDesc->vDir));
+        XMStoreFloat3(&dir, XMLoadFloat3(&pDesc->vDir));
 
-        if (true == XMVector3Equal(XMLoadFloat3(&m_vDir), _vector{ 0.f, 0.f, 0.f }))
+        if (true == XMVector3Equal(XMLoadFloat3(&dir), _vector{ 0.f, 0.f, 0.f }))
             return E_FAIL;
 
-        m_eType = pDesc->ePJType;
+        type = pDesc->ePJType;
     }
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
 
-    m_pTransformCom->SetTransformState(CTransform::STATE_LOOK, XMLoadFloat3(&m_vDir));
+    transformCom->SetTransformState(Transform::STATE_LOOK, XMLoadFloat3(&dir));
 
     return S_OK;
 }
 
-void CProjectile::PriorityUpdate(_float fTimeDelta)
+void Projectile::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
 
-void CProjectile::Update(_float fTimeDelta)
+void Projectile::Update(_float fTimeDelta)
 {
 
 }
 
-void CProjectile::LateUpdate(_float fTimeDelta)
+void Projectile::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CProjectile::Render()
+HRESULT Projectile::Render()
 {
     return S_OK;
 }
 
-_bool CProjectile::MoveProjectile(_float fTimeDelta)
+_bool Projectile::MoveProjectile(_float fTimeDelta)
 {
-    m_pTransformCom->GoFoward(fTimeDelta);
+    transformCom->GoFoward(fTimeDelta);
     return false;
 }
 
-void CProjectile::CheckColWall()
+void Projectile::CheckColWall()
 {
-    if (m_bFire)
+    if (fire)
     {
-        if (m_pGameInst->CheckIntersectInLayerOnlyProjectile(m_iLevelIndex, TEXT("Layer_WallAABB"), m_pColliderCom, m_HitRet))
+        if (gameInstance->CheckIntersectInLayerOnlyProjectile(levelIndex, TEXT("Layer_WallAABB"), colliderCom, hitRet))
         {
-            CTransform* pPlayerCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+            Transform* pPlayerCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
 
-            _vector vPlayerPos = pPlayerCom->GetTransformState(CTransform::STATE_POS);
-            _vector vBulletPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+            _vector vPlayerPos = pPlayerCom->GetTransformState(Transform::STATE_POS);
+            _vector vBulletPos = transformCom->GetTransformState(Transform::STATE_POS);
             _vector vDir = XMVector3Normalize(vBulletPos - vPlayerPos);
 
-            if (m_HitRet.pOther)
+            if (hitRet.pOther)
             {
-                CWallAABB* pWall = static_cast<CWallAABB*>(m_HitRet.pOther);
-                pWall->CalHitPosAndNormalWithType(vPlayerPos, vDir, m_eType); 
+                WallAABB* pWall = static_cast<WallAABB*>(hitRet.pOther);
+                pWall->CalHitPosAndNormalWithType(vPlayerPos, vDir, type); 
             }
         }
     }
 }
 
-void CProjectile::CheckColMonster()
+void Projectile::CheckColMonster()
 {
-    if (m_bFire)
+    if (fire)
     {
         for (_int i = 0; i < 7; ++i)
         {
-            if (m_pGameInst->CheckIntersectInLayerOnlyProjectile(m_iLevelIndex, m_strMonsterLayers[i], m_pColliderCom, m_HitRet))
+            if (gameInstance->CheckIntersectInLayerOnlyProjectile(levelIndex, monsterLayers[i], colliderCom, hitRet))
             {
-                CTransform* pPlayerCom = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
-                _vector vPlayerPos = pPlayerCom->GetTransformState(CTransform::STATE_POS);
-                _vector vBulletPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+                Transform* pPlayerCom = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
+                _vector vPlayerPos = pPlayerCom->GetTransformState(Transform::STATE_POS);
+                _vector vBulletPos = transformCom->GetTransformState(Transform::STATE_POS);
                 _vector vDir = XMVector3Normalize(vBulletPos - vPlayerPos);
 
-                if (m_HitRet.pOther)
+                if (hitRet.pOther)
                 {
-                    CMonsterBase* pMonster = static_cast<CMonsterBase*>(m_HitRet.pOther);
-                    pMonster->CalHitPosAndNormal(vPlayerPos, vDir, m_eType);
+                    MonsterBase* pMonster = static_cast<MonsterBase*>(hitRet.pOther);
+                    pMonster->CalHitPosAndNormal(vPlayerPos, vDir, type);
                 }
             }
         }
@@ -114,19 +114,19 @@ void CProjectile::CheckColMonster()
     }
 }
 
-void CProjectile::CheckColPlayer()
+void Projectile::CheckColPlayer()
 {
-    if (m_bFire && !m_pColliderCom->IsEndCollision())
+    if (fire && !colliderCom->IsEndCollision())
     {
-        if (m_pGameInst->CheckIntersectInLayerOnlyProjectile(m_iLevelIndex, TEXT("A"), m_pColliderCom, m_HitRet))
+        if (gameInstance->CheckIntersectInLayerOnlyProjectile(levelIndex, TEXT("A"), colliderCom, hitRet))
         {
-            if (m_HitRet.pOther)
+            if (hitRet.pOther)
             {
-                CPlayer * pPlayer = static_cast<CPlayer*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, m_iLevelIndex, TEXT("A")));
+                Player * pPlayer = static_cast<Player*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, levelIndex, TEXT("A")));
 
-                if (pPlayer && m_HitRet.pOther == pPlayer)
+                if (pPlayer && hitRet.pOther == pPlayer)
                 {
-                    m_pColliderCom->SetEndCollision();
+                    colliderCom->SetEndCollision();
                     pPlayer->SetDamage(10);
                 }
                 else
@@ -138,13 +138,13 @@ void CProjectile::CheckColPlayer()
     }
 }
 
-void CProjectile::Free()
+void Projectile::Free()
 {
     __super::Free();
 
-    if (nullptr != m_pShaderCom)
-        SafeRelease(m_pShaderCom);
+    if (nullptr != shaderCom)
+        SafeRelease(shaderCom);
 
-    if (nullptr != m_pTextureCom)
-        SafeRelease(m_pTextureCom);
+    if (nullptr != textureCom)
+        SafeRelease(textureCom);
 }

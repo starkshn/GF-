@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIElement.h"
 
 BEGIN(Client)
 
-class CUIPlayerTex final : public CUIElement
+class UIPlayerTex final : public UIElement
 {
 private:
-	CUIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIPlayerTex(const CUIPlayerTex& Prototype);
-	virtual ~CUIPlayerTex() override = default;
+	UIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIPlayerTex(const UIPlayerTex& Prototype);
+	virtual ~UIPlayerTex() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -25,8 +25,8 @@ private:
 
 
 public:
-	static CUIPlayerTex*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUIPlayerTex*	Clone(void* pArg);
+	static UIPlayerTex*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UIPlayerTex*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

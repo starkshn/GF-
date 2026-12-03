@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectRoarNoise final : public CEffect
+class EffectRoarNoise final : public Effect
 {
 private:
-	CEffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectRoarNoise(const CEffectRoarNoise& Prototype);
-	virtual ~CEffectRoarNoise() = default;
+	EffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectRoarNoise(const EffectRoarNoise& Prototype);
+	virtual ~EffectRoarNoise() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -28,8 +28,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectRoarNoise*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static EffectRoarNoise*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

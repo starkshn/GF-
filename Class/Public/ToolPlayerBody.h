@@ -4,14 +4,14 @@
 #include "Model.h"
 BEGIN(Engine)
 
-class CShader;
-class CCollider;
+class Shader;
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CToolPlayerBody final : public CPartObject
+class ToolPlayerBody final : public PartObject
 {
 public:
 	typedef struct tool_player_body_desc : public PARTOBJECT_DESC
@@ -22,9 +22,9 @@ public:
 	} TOOL_PLAYER_BODY_DESC;
 
 private:
-	CToolPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CToolPlayerBody(const CToolPlayerBody& Prototype);
-	virtual ~CToolPlayerBody() = default;
+	ToolPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ToolPlayerBody(const ToolPlayerBody& Prototype);
+	virtual ~ToolPlayerBody() = default;
 
 
 
@@ -38,23 +38,23 @@ public:
 	virtual HRESULT				RenderShadow() override;
 
 public:
-	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return m_pModelCom->GetBoneCombinedMatrix(pBoneName); }
+	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return modelCom->GetBoneCombinedMatrix(pBoneName); }
 
 private:
-	CShader*					m_pShaderCom = nullptr;
-	CModel*						m_pModelCom = nullptr ;
-	CCollider*					m_pColliderCom = nullptr;
+	Shader*					shaderCom = nullptr;
+	Model*						modelCom = nullptr ;
+	Collider*					colliderCom = nullptr;
 
 private:
-	_uint*						m_pState = { nullptr };
+	_uint*						state = { nullptr };
 
 private:
 	HRESULT						ReadyComponents();
 	HRESULT						BindShaderResources();
 
 public:
-	static CToolPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static ToolPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

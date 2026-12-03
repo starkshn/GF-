@@ -1,11 +1,11 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "EffectTrail.h"
 
 
 BEGIN(Client)
 
-class CProjectileTrail : public CEffectTrail
+class ProjectileTrail : public EffectTrail
 {
 public:
 	typedef struct proj_desc : public EFFECT_DESC
@@ -17,9 +17,9 @@ public:
 	} PROJECTILE_TRAIL_DESC;
 	
 private:
-	CProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CProjectileTrail(const CProjectileTrail& Prototype);
-	virtual ~CProjectileTrail() = default;
+	ProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	ProjectileTrail(const ProjectileTrail& Prototype);
+	virtual ~ProjectileTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -34,11 +34,11 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 private:
-	PROJECTILE_TRAIL_TYPE		m_eTrailType = PROJECTILE_TRAIL_TYPE::TYPE_END;
+	PROJECTILE_TRAIL_TYPE		trailType = PROJECTILE_TRAIL_TYPE::TYPE_END;
 
 public:
-	static CProjectileTrail*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static ProjectileTrail*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

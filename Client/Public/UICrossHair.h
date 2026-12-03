@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIElement.h"
 
 BEGIN(Client)
 
-class CUICrossHair final : public CUIElement
+class UICrossHair final : public UIElement
 {
 private:
-	CUICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUICrossHair(const CUICrossHair& Prototype);
-	virtual ~CUICrossHair() override = default;
+	UICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UICrossHair(const UICrossHair& Prototype);
+	virtual ~UICrossHair() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -20,18 +20,18 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	void					StartScaling() { m_bStart = true; }
+	void					StartScaling() { start = true; }
 
 private:
-	_bool					m_bStart = false;
+	_bool					start = false;
 
 private:
 	HRESULT					BindShaderResources();
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static CUICrossHair*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUICrossHair*	Clone(void* pArg);
+	static UICrossHair*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UICrossHair*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

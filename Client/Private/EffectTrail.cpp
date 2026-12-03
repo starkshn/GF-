@@ -2,24 +2,24 @@
 #include "EffectTrail.h"
 #include "GameInstance.h"
 
-CEffectTrail::CEffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectTrail::EffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectTrail::CEffectTrail(const CEffectTrail& Prototype)
+EffectTrail::EffectTrail(const EffectTrail& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectTrail::InitializePrototype()
+HRESULT EffectTrail::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectTrail::Initialize(void* pArg)
+HRESULT EffectTrail::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -27,91 +27,91 @@ HRESULT CEffectTrail::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectTrail::PriorityUpdate(_float fTimeDelta)
+void EffectTrail::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectTrail::Update(_float fTimeDelta)
+void EffectTrail::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 }
 
-void CEffectTrail::LateUpdate(_float fTimeDelta)
+void EffectTrail::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectTrail::Render()
+HRESULT EffectTrail::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(4);
+        shaderCom->ApplyPass(SpriteEffectsPass::ImpactFlipbook);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectTrail::ReadyComponents()
+HRESULT EffectTrail::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectTrail::BindShaderResources()
+HRESULT EffectTrail::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectTrail* CEffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectTrail* EffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectTrail* pInstance = new CEffectTrail(pDevice, pContext);
+    EffectTrail* pInstance = new EffectTrail(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -122,9 +122,9 @@ CEffectTrail* CEffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
     return pInstance;
 }
 
-CGameObject* CEffectTrail::Clone(void* pArg)
+GameObject* EffectTrail::Clone(void* pArg)
 {
-    CEffectTrail* pInstance = new CEffectTrail(*this);
+    EffectTrail* pInstance = new EffectTrail(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -135,7 +135,7 @@ CGameObject* CEffectTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectTrail::Free()
+void EffectTrail::Free()
 {
     __super::Free();
 }

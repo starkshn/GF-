@@ -1,44 +1,44 @@
 #include "RenderTargetManager.h"
 #include "RenderTarget.h"
 
-CRenderTargetManager::CRenderTargetManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+RenderTargetManager::RenderTargetManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    m_pDevice(pDevice),
-    m_pContext(pContext)
+    device(pDevice),
+    deviceContext(pContext)
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
 }
 
-HRESULT CRenderTargetManager::Initialize()
+HRESULT RenderTargetManager::Initialize()
 {
     return S_OK;
 }
 
-HRESULT CRenderTargetManager::AddRenderTarget(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
+HRESULT RenderTargetManager::CreateTexture(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
 {
     if (nullptr != FindRenderTarget(strTargetTag))
         return E_FAIL;
 
-    CRenderTarget* pRenderTarget = CRenderTarget::Create(m_pDevice, m_pContext, iWidth, iHeight, ePixelFormat, vClearColor);
+    RenderTarget* pRenderTarget = RenderTarget::Create(device, deviceContext, iWidth, iHeight, ePixelFormat, vClearColor);
     if (nullptr == pRenderTarget)
         return E_FAIL;
 
-    m_RenderTargets.emplace(strTargetTag, pRenderTarget);
+    renderTargets.emplace(strTargetTag, pRenderTarget);
     return S_OK;
 }
 
-HRESULT CRenderTargetManager::AddMRT(const _wstring& strMRTTag, const _wstring& strTargetTag)
+HRESULT RenderTargetManager::AddRenderTargetToGroup(const _wstring& strMRTTag, const _wstring& strTargetTag)
 {
-    CRenderTarget* pRenderTarget = FindRenderTarget(strTargetTag);
+    RenderTarget* pRenderTarget = FindRenderTarget(strTargetTag);
     if (nullptr == pRenderTarget)
         return E_FAIL;
     
-    list<CRenderTarget*>* pMRTList = FindMRT(strMRTTag);
+    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
     if (nullptr == pMRTList)
     {
-        list<CRenderTarget*> MRTList = { pRenderTarget };
-        m_MRTs.emplace(strMRTTag, MRTList);
+        list<RenderTarget*> MRTList = { pRenderTarget };
+        renderTargetGroups.emplace(strMRTTag, MRTList);
     }
     else
         pMRTList->push_back(pRenderTarget);
@@ -48,15 +48,15 @@ HRESULT CRenderTargetManager::AddMRT(const _wstring& strMRTTag, const _wstring& 
     return S_OK;
 }
 
-HRESULT CRenderTargetManager::BeginMRT(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV, _bool bIsClear)
+HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV, _bool bIsClear)
 {
     // 모아놓은 RTV들을 장치에 바인딩한다.
-    list<CRenderTarget*>* pMRTList = FindMRT(strMRTTag);
+    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
     if (nullptr == pMRTList)
         return E_FAIL;
 
     // 현재 1번의 RTV, DSV를 가져온다.
-    m_pContext->OMGetRenderTargets(1, &m_pBackRTV, &m_pOriginalDSV);
+    deviceContext->OMGetRenderTargets(1, &previousRenderTargetView, &previousDepthStencilView);
 
     ID3D11RenderTargetView* pRenderTargets[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
     
@@ -71,39 +71,39 @@ HRESULT CRenderTargetManager::BeginMRT(const _wstring& strMRTTag, ID3D11DepthSte
     }
 
     if (nullptr != pDSV)
-        m_pContext->ClearDepthStencilView(pDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
+        deviceContext->ClearDepthStencilView(pDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
     
-    m_pContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? m_pOriginalDSV : pDSV);
+    deviceContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? previousDepthStencilView : pDSV);
 
     return S_OK;
 }
 
-HRESULT CRenderTargetManager::EndMRT()
+HRESULT RenderTargetManager::EndRenderTargetGroup()
 {
     // 그리는게 끝났으면 원래대로 되돌려준다.
-    m_pContext->OMSetRenderTargets(1, &m_pBackRTV, m_pOriginalDSV);
+    deviceContext->OMSetRenderTargets(1, &previousRenderTargetView, previousDepthStencilView);
 
     // BeginMRT를 호출하면 자동적으로 Ref 카운트가 증가 하기 때문에 EndMRT에서 내려준다.
     // - 내려주지 않으면 무한히 증가한다.
-    SafeRelease(m_pOriginalDSV);
-    SafeRelease(m_pBackRTV);
+    SafeRelease(previousDepthStencilView);
+    SafeRelease(previousRenderTargetView);
 
     return S_OK;
 }
 
-HRESULT CRenderTargetManager::BindShaderResource(CShader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag)
+HRESULT RenderTargetManager::BindTextureToShader(Shader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag)
 {
-    CRenderTarget* pRT = FindRenderTarget(strRenderTargetTag);
+    RenderTarget* pRT = FindRenderTarget(strRenderTargetTag);
 
     if (nullptr == pRT)
         return E_FAIL;
 
-    return pRT->BindShaderResource(pShader, pConstantName);
+    return pRT->BindTextureToShader(pShader, pConstantName);
 }
 
-HRESULT CRenderTargetManager::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDst)
+HRESULT RenderTargetManager::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDst)
 {
-    CRenderTarget* pRT = FindRenderTarget(strTargetTag);
+    RenderTarget* pRT = FindRenderTarget(strTargetTag);
 
     if (nullptr == pRT)
         return E_FAIL;
@@ -112,18 +112,18 @@ HRESULT CRenderTargetManager::CopyRTResource(const _wstring& strTargetTag, ID3D1
 }
 
 #ifdef _DEBUG
-HRESULT CRenderTargetManager::ReadyRTVDebug(const _wstring& strTargetTags, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
+HRESULT RenderTargetManager::ReadyRTVDebug(const _wstring& strTargetTags, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
 {
-    CRenderTarget* pRT = FindRenderTarget(strTargetTags);
+    RenderTarget* pRT = FindRenderTarget(strTargetTags);
     if (nullptr == pRT)
         return E_FAIL;
 
     return pRT->ReadyRTVDebug(fScreenX, fScreenY, fSizeX, fSizeY);
 }
 
-HRESULT CRenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, CShader* pShader, CVIBufferRect* pVIBufferRect)
+HRESULT RenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect)
 {
-    list<CRenderTarget*>* pMRTList = FindMRT(strMRTTag);
+    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
     if (nullptr == pMRTList)
         return E_FAIL;
 
@@ -134,27 +134,27 @@ HRESULT CRenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, CShader*
 }
 #endif
 
-CRenderTarget* CRenderTargetManager::FindRenderTarget(const _wstring& strTargetTag)
+RenderTarget* RenderTargetManager::FindRenderTarget(const _wstring& strTargetTag)
 {
-    auto iter = m_RenderTargets.find(strTargetTag);
-    if (iter == m_RenderTargets.end())
+    auto iter = renderTargets.find(strTargetTag);
+    if (iter == renderTargets.end())
         return nullptr;
     return iter->second;
 }
 
-list<CRenderTarget*>* CRenderTargetManager::FindMRT(const _wstring& strMRTTag)
+list<RenderTarget*>* RenderTargetManager::FindRenderTargetGroup(const _wstring& strMRTTag)
 {
-    auto	iter = m_MRTs.find(strMRTTag);
+    auto	iter = renderTargetGroups.find(strMRTTag);
 
-    if (iter == m_MRTs.end())
+    if (iter == renderTargetGroups.end())
         return nullptr;
 
     return &iter->second;
 }
 
-CRenderTargetManager* CRenderTargetManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+RenderTargetManager* RenderTargetManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CRenderTargetManager* pInstance = new CRenderTargetManager(pDevice, pContext);
+    RenderTargetManager* pInstance = new RenderTargetManager(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize()))
     {
@@ -165,24 +165,24 @@ CRenderTargetManager* CRenderTargetManager::Create(ID3D11Device* pDevice, ID3D11
     return pInstance;
 }
 
-void CRenderTargetManager::Free()
+void RenderTargetManager::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pContext);
-    SafeRelease(m_pDevice);
+    SafeRelease(deviceContext);
+    SafeRelease(device);
 
-    for (auto& Pair : m_RenderTargets)
+    for (auto& Pair : renderTargets)
         SafeRelease(Pair.second);
 
-    for (auto& Pair : m_MRTs)
+    for (auto& Pair : renderTargetGroups)
     {
         for (auto& pRenderTarget : Pair.second)
             SafeRelease(pRenderTarget);
 
         Pair.second.clear();
     }
-    m_MRTs.clear();
+    renderTargetGroups.clear();
 
-    m_RenderTargets.clear();
+    renderTargets.clear();
 }

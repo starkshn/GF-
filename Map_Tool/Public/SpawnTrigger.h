@@ -1,21 +1,21 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Tool)
 
-class CSpawnTrigger : public CGameObject
+class SpawnTrigger : public GameObject
 {
 private:
-	CSpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSpawnTrigger(const CSpawnTrigger& Prototype);
-	virtual ~CSpawnTrigger() override = default;
+	SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	SpawnTrigger(const SpawnTrigger& Prototype);
+	virtual ~SpawnTrigger() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -26,21 +26,21 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_bool					IsUsed() { return m_bUsed; }
-	void					SetUse() { m_bUsed = true; }
+	_bool					IsUsed() { return used; }
+	void					SetUse() { used = true; }
 
 private:
 	HRESULT					ReadyComponents();
 
 
 private:
-	CCollider* m_pColliderCom = nullptr;
-	_bool					m_bUsed = false;
+	Collider* colliderCom = nullptr;
+	_bool					used = false;
 
 
 public:
-	static CSpawnTrigger* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static SpawnTrigger* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void			Free() override;
 };
 

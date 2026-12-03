@@ -4,17 +4,17 @@
 #include "Layer.h"
 
 
-IMPLEMENT_SINGLETON(CParticleManager);
+IMPLEMENT_SINGLETON(ParticleManager);
 
-CParticleManager::CParticleManager()
+ParticleManager::ParticleManager()
     :
-    m_pGameInst(CGameInstance::GetInstance())
+    gameInstance(GameInstance::GetInstance())
 {
 }
 
-HRESULT CParticleManager::Initialize()
+HRESULT ParticleManager::Initialize()
 {
-    CLayer* pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_WallHit"));
+    Layer* pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_WallHit"));
     if (nullptr == pLayer)
         return E_FAIL;
 
@@ -25,15 +25,15 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            m_pParticleWallHits[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleWallHits[i]);
+            particleWallHits[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleWallHits[i]);
         }
     }
 
     
     // MonsterSpawn
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterSpawn"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterSpawn"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -42,14 +42,14 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            m_pParticleMonsterSpawns[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleMonsterSpawns[i]);
+            particleMonsterSpawns[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleMonsterSpawns[i]);
         }
     }
     
     // MonsterHit
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterHit"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterHit"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -58,14 +58,14 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            m_pParticleMonsterHits[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleMonsterHits[i]);
+            particleMonsterHits[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleMonsterHits[i]);
         }
     }
     
     // ProjectileHit
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_ProjectileHit"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_ProjectileHit"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -74,41 +74,41 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 50; ++i)
         {
-            m_pParticleProjectileHits[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleProjectileHits[i]);
+            particleProjectileHits[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleProjectileHits[i]);
         }
     }
 
 
     // ParticleBossRock
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRock"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRock"));
         if (nullptr == pLayer)
             return E_FAIL;
 
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
         
-        m_pParticleBossRock = static_cast<CParticle*>(*(iter++));
-        SafeAddRef(m_pParticleBossRock);
+        particleBossRock = static_cast<Particle*>(*(iter++));
+        SafeAddRef(particleBossRock);
     }
 
     // ParticleBossRockDust
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockDust"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockDust"));
         if (nullptr == pLayer)
             return E_FAIL;
 
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        m_pParticleBossRockDust = static_cast<CParticle*>(*(iter++));
-        SafeAddRef(m_pParticleBossRockDust);
+        particleBossRockDust = static_cast<Particle*>(*(iter++));
+        SafeAddRef(particleBossRockDust);
     }
 
     // ParticleBossRockCol
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockCol"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockCol"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -117,15 +117,15 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            m_pParticleBossRockCol[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleBossRockCol[i]);
+            particleBossRockCol[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleBossRockCol[i]);
         }
     }
 
 
     // ParticleBossRockColDust
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockColDust"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockColDust"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -134,15 +134,15 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            m_pParticleBossRockColDust[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleBossRockColDust[i]);
+            particleBossRockColDust[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleBossRockColDust[i]);
         }
     }
 
 
     // ParticleBossRockColDustLighting
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockColDustLighting"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossRockColDustLighting"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -151,28 +151,28 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            m_pParticleBossRockColDustLighting[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleBossRockColDustLighting[i]);
+            particleBossRockColDustLighting[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleBossRockColDustLighting[i]);
         }
     }
 
     // ParticleBossSmash
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossSmash"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossSmash"));
         if (nullptr == pLayer)
             return E_FAIL;
 
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        m_pParticleBossSmash = static_cast<CParticle*>(*(iter++));
-        SafeAddRef(m_pParticleBossSmash);
+        particleBossSmash = static_cast<Particle*>(*(iter++));
+        SafeAddRef(particleBossSmash);
     }
 
 
     // ParticleSmashDust
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossSmashDust"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossSmashDust"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -181,14 +181,14 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 3; ++i)
         {
-            m_pParticleBossSmashDust[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleBossSmashDust[i]);
+            particleBossSmashDust[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleBossSmashDust[i]);
         }
     }
 
     // MonsterSpawn
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterDead"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterDead"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -197,28 +197,28 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            m_pParticleMonsterDeads[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleMonsterDeads[i]);
+            particleMonsterDeads[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleMonsterDeads[i]);
         }
     }
    
     // ParticleBossWalk
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossWalk"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_BossWalk"));
         if (nullptr == pLayer)
             return E_FAIL;
 
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        m_pParticleBossWalk = static_cast<CParticle*>(*(iter++));
-        SafeAddRef(m_pParticleBossWalk);
+        particleBossWalk = static_cast<Particle*>(*(iter++));
+        SafeAddRef(particleBossWalk);
     }
 
 
     // FollowLightingDust
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_FollowLightingDust"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_FollowLightingDust"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -227,14 +227,14 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            m_pParticleFollowLightingDust[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleFollowLightingDust[i]);
+            particleFollowLightingDust[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleFollowLightingDust[i]);
         }
     }
 
     // MonsterChase
     {
-        pLayer = m_pGameInst->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterChase"));
+        pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Particles_MonsterChase"));
         if (nullptr == pLayer)
             return E_FAIL;
 
@@ -243,46 +243,46 @@ HRESULT CParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            m_pParticleMonsterChase[i] = static_cast<CParticle*>(*(iter++));
-            SafeAddRef(m_pParticleMonsterChase[i]);
+            particleMonsterChase[i] = static_cast<Particle*>(*(iter++));
+            SafeAddRef(particleMonsterChase[i]);
         }
     }
 
 	return S_OK;
 }
 
-void CParticleManager::Update(_float fTimeDelta)
+void ParticleManager::Update(_float fTimeDelta)
 {
     for (_int i = 0; i < 10; ++i)
     {
-        if (nullptr != m_pParticleWallHits[i] && false == m_pParticleWallHits[i]->IsActivate())
+        if (nullptr != particleWallHits[i] && false == particleWallHits[i]->IsActivate())
         {
-            m_pParticleWallHits[i]->ResetParticles();
-            m_pParticleWallHits[i]->DeActivate();
+            particleWallHits[i]->ResetParticles();
+            particleWallHits[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleMonsterSpawns[i] && false == m_pParticleMonsterSpawns[i]->IsActivate())
+        if (nullptr != particleMonsterSpawns[i] && false == particleMonsterSpawns[i]->IsActivate())
         {
-            m_pParticleMonsterSpawns[i]->ResetParticles();
-            m_pParticleMonsterSpawns[i]->DeActivate();
+            particleMonsterSpawns[i]->ResetParticles();
+            particleMonsterSpawns[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleMonsterHits[i] && false == m_pParticleMonsterHits[i]->IsActivate())
+        if (nullptr != particleMonsterHits[i] && false == particleMonsterHits[i]->IsActivate())
         {
-            m_pParticleMonsterHits[i]->ResetParticles();
-            m_pParticleMonsterHits[i]->DeActivate();
+            particleMonsterHits[i]->ResetParticles();
+            particleMonsterHits[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleProjectileHits[i] && false == m_pParticleProjectileHits[i]->IsActivate())
+        if (nullptr != particleProjectileHits[i] && false == particleProjectileHits[i]->IsActivate())
         {
-            m_pParticleProjectileHits[i]->ResetParticles();
-            m_pParticleProjectileHits[i]->DeActivate();
+            particleProjectileHits[i]->ResetParticles();
+            particleProjectileHits[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleMonsterDeads[i] && false == m_pParticleMonsterDeads[i]->IsActivate())
+        if (nullptr != particleMonsterDeads[i] && false == particleMonsterDeads[i]->IsActivate())
         {
-            m_pParticleMonsterDeads[i]->ResetParticles();
-            m_pParticleMonsterDeads[i]->DeActivate();
+            particleMonsterDeads[i]->ResetParticles();
+            particleMonsterDeads[i]->DeActivate();
         }
 
        /* if (nullptr != m_pParticleBossRock && false == m_pParticleBossRock->IsActivate())
@@ -292,40 +292,40 @@ void CParticleManager::Update(_float fTimeDelta)
         }*/
     }
 
-    if (nullptr != m_pParticleBossSmash && false == m_pParticleBossSmash->IsActivate())
+    if (nullptr != particleBossSmash && false == particleBossSmash->IsActivate())
     {
-        m_pParticleBossSmash->ResetParticles();
-        m_pParticleBossSmash->DeActivate();
+        particleBossSmash->ResetParticles();
+        particleBossSmash->DeActivate();
     }
 
     for (_int i = 0; i < 3; ++i)
     {
-        if (nullptr != m_pParticleBossSmashDust[i] && false == m_pParticleBossSmashDust[i]->IsActivate())
+        if (nullptr != particleBossSmashDust[i] && false == particleBossSmashDust[i]->IsActivate())
         {
-            m_pParticleBossSmashDust[i]->ResetParticles();
-            m_pParticleBossSmashDust[i]->DeActivate();
+            particleBossSmashDust[i]->ResetParticles();
+            particleBossSmashDust[i]->DeActivate();
         }
     }
 
 
     for (_int i = 0; i < 11; ++i)
     {
-        if (nullptr != m_pParticleBossRockCol[i] && false == m_pParticleBossRockCol[i]->IsActivate())
+        if (nullptr != particleBossRockCol[i] && false == particleBossRockCol[i]->IsActivate())
         {
-            m_pParticleBossRockCol[i]->ResetParticles();
-            m_pParticleBossRockCol[i]->DeActivate();
+            particleBossRockCol[i]->ResetParticles();
+            particleBossRockCol[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleBossRockColDust[i] && false == m_pParticleBossRockColDust[i]->IsActivate())
+        if (nullptr != particleBossRockColDust[i] && false == particleBossRockColDust[i]->IsActivate())
         {
-            m_pParticleBossRockColDust[i]->ResetParticles();
-            m_pParticleBossRockColDust[i]->DeActivate();
+            particleBossRockColDust[i]->ResetParticles();
+            particleBossRockColDust[i]->DeActivate();
         }
 
-        if (nullptr != m_pParticleBossRockColDustLighting[i]  && false == m_pParticleBossRockColDustLighting[i]->IsActivate())
+        if (nullptr != particleBossRockColDustLighting[i]  && false == particleBossRockColDustLighting[i]->IsActivate())
         {
-            m_pParticleBossRockColDustLighting[i]->ResetParticles();
-            m_pParticleBossRockColDustLighting[i]->DeActivate();
+            particleBossRockColDustLighting[i]->ResetParticles();
+            particleBossRockColDustLighting[i]->DeActivate();
         }
     }
     
@@ -335,20 +335,20 @@ void CParticleManager::Update(_float fTimeDelta)
 
     for (_int i = 0; i < 20; ++i)
     {
-        if (nullptr != m_pParticleFollowLightingDust[i] && false == m_pParticleFollowLightingDust[i]->IsActivate())
+        if (nullptr != particleFollowLightingDust[i] && false == particleFollowLightingDust[i]->IsActivate())
         {
-            m_pParticleFollowLightingDust[i]->ResetParticles();
-            m_pParticleFollowLightingDust[i]->DeActivate();
+            particleFollowLightingDust[i]->ResetParticles();
+            particleFollowLightingDust[i]->DeActivate();
         }
 
     }
 
     for (_int i = 0; i < 30; ++i)
     {
-        if (nullptr != m_pParticleMonsterChase[i] && false == m_pParticleMonsterChase[i]->IsActivate())
+        if (nullptr != particleMonsterChase[i] && false == particleMonsterChase[i]->IsActivate())
         {
-            m_pParticleMonsterChase[i]->ResetParticles();
-            m_pParticleMonsterChase[i]->DeActivate();
+            particleMonsterChase[i]->ResetParticles();
+            particleMonsterChase[i]->DeActivate();
         }
     }
 
@@ -356,85 +356,85 @@ void CParticleManager::Update(_float fTimeDelta)
     // m_pParticleBossSmash->UpdateParticleWorldPos(_vector{ 0.f, 3.f, 8.f, 1.f });
 }
 
-void CParticleManager::ActiveParticle(PARTICLE_TYPE eType, HIT_RESULT HitResult)
+void ParticleManager::ActiveParticle(PARTICLE_TYPE eType, HIT_RESULT HitResult)
 {
     switch (eType)
     {
-    case Client::CParticleManager::WALL_HIT:
+    case Client::ParticleManager::WALL_HIT:
     {
         for (_int i = 0; i < 10; ++i)
         {
-            if (nullptr == m_pParticleWallHits[i])
+            if (nullptr == particleWallHits[i])
                 continue;
 
-            if (m_pParticleWallHits[i]->IsActivate())
+            if (particleWallHits[i]->IsActivate())
                 continue;
 
-            m_pParticleWallHits[i]->Activate();
+            particleWallHits[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
 
-            m_pParticleWallHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
-            m_pParticleWallHits[i]->SetPivot(m_pGameInst->ConvertHitNormalToPivotPos(HitResult.vNormal) / 1.5f);
+            particleWallHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleWallHits[i]->SetPivot(gameInstance->ConvertHitNormalToPivotPos(HitResult.vNormal) / 1.5f);
             break;
         }
     }
         break;
-    case Client::CParticleManager::MONSTER_HIT:
+    case Client::ParticleManager::MONSTER_HIT:
     {
         for (_int i = 0; i < 10; ++i)
         {
-            if (nullptr == m_pParticleMonsterHits[i])
+            if (nullptr == particleMonsterHits[i])
                 continue;
 
-            if (m_pParticleMonsterHits[i]->IsActivate())
+            if (particleMonsterHits[i]->IsActivate())
                 continue;
 
-            m_pParticleMonsterHits[i]->Activate();
+            particleMonsterHits[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
 
-            m_pParticleMonsterHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleMonsterHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
             // m_pParticleMonsterHits[i]->SetPivot(m_pGameInst->ConvertHitNormalToPivotPos(HitResult.vNormal));
-            m_pParticleMonsterHits[i]->SetPivot(_vector{0.f, -2.f, 0.f, 0.f});
+            particleMonsterHits[i]->SetPivot(_vector{0.f, -2.f, 0.f, 0.f});
             break;
         }
     }
         break;
-    case Client::CParticleManager::MONSTER_SPAWN:
+    case Client::ParticleManager::MONSTER_SPAWN:
     {
         for (_int i = 0; i < 10; ++i)
         {
-            if (nullptr == m_pParticleMonsterSpawns[i])
+            if (nullptr == particleMonsterSpawns[i])
                 continue;
 
-            if (m_pParticleMonsterSpawns[i]->IsActivate())
+            if (particleMonsterSpawns[i]->IsActivate())
                 continue;
 
-            m_pParticleMonsterSpawns[i]->Activate();
+            particleMonsterSpawns[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
 
-            m_pParticleMonsterSpawns[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleMonsterSpawns[i]->UpdateParticleWorldMatrix(WorldMatrix);
             // m_pParticleMonsterSpawns[i]->SetPivot(m_pGameInst->ConvertHitNormalToPivotPos(HitResult.vNormal));
             break;
         }
     }
     break;
-    case CParticleManager::PROJETILE_HIT:
+    case ParticleManager::PROJETILE_HIT:
     {
         for (_int i = 0; i < 10; ++i)
         {
-            if (nullptr == m_pParticleProjectileHits[i])
+            if (nullptr == particleProjectileHits[i])
                 continue;
 
-            if (m_pParticleProjectileHits[i]->IsActivate())
+            if (particleProjectileHits[i]->IsActivate())
                 continue;
 
-            m_pParticleProjectileHits[i]->Activate();
+            particleProjectileHits[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
@@ -450,193 +450,193 @@ void CParticleManager::ActiveParticle(PARTICLE_TYPE eType, HIT_RESULT HitResult)
             WorldMatrix.r[1] = XMVectorSet(vUp.m128_f32[0], vUp.m128_f32[1], vUp.m128_f32[2], 0.f);
             WorldMatrix.r[2] = XMVectorSet(vLook.m128_f32[0], vLook.m128_f32[1], vLook.m128_f32[2], 0.f);
 
-            m_pParticleProjectileHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleProjectileHits[i]->UpdateParticleWorldMatrix(WorldMatrix);
 
             // m_pParticleMonsterSpawns[i]->SetPivot(m_pGameInst->ConvertHitNormalToPivotPos(HitResult.vNormal));
 
-            m_pParticleProjectileHits[i]->SetPivot(_vector{0.f, 0.f, 0.f});
+            particleProjectileHits[i]->SetPivot(_vector{0.f, 0.f, 0.f});
 
             break;
         }
     }
     break;
-    case CParticleManager::BOSS_ROCK:
+    case ParticleManager::BOSS_ROCK:
     {
-        if (nullptr == m_pParticleBossRock)
+        if (nullptr == particleBossRock)
             return;
 
-        if (m_pParticleBossRock->IsActivate())
+        if (particleBossRock->IsActivate())
             return;
 
-        m_pParticleBossRock->Activate();
+        particleBossRock->Activate();
 
         _matrix WorldMatrix = XMMatrixIdentity();
         WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-        m_pParticleBossRock->UpdateParticleWorldMatrix(WorldMatrix);
+        particleBossRock->UpdateParticleWorldMatrix(WorldMatrix);
     }
     break;
-    case CParticleManager::BOSS_ROCK_DUST:
+    case ParticleManager::BOSS_ROCK_DUST:
     {
-        if (nullptr == m_pParticleBossRockDust)
+        if (nullptr == particleBossRockDust)
             return;
 
-        if (m_pParticleBossRockDust->IsActivate())
+        if (particleBossRockDust->IsActivate())
             return;
 
-        m_pParticleBossRockDust->Activate();
+        particleBossRockDust->Activate();
 
         _matrix WorldMatrix = XMMatrixIdentity();
         WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-        m_pParticleBossRockDust->UpdateParticleWorldMatrix(WorldMatrix);
+        particleBossRockDust->UpdateParticleWorldMatrix(WorldMatrix);
     }
     break;
-    case CParticleManager::BOSS_ROCK_COL:
+    case ParticleManager::BOSS_ROCK_COL:
     {
         for (_int i = 0; i < 11; ++i)
         {
-            if (nullptr == m_pParticleBossRockCol[i] || m_pParticleBossRockCol[i]->IsActivate())
+            if (nullptr == particleBossRockCol[i] || particleBossRockCol[i]->IsActivate())
                 return;
 
-            m_pParticleBossRockCol[i]->Activate();
+            particleBossRockCol[i]->Activate();
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-            m_pParticleBossRockCol[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleBossRockCol[i]->UpdateParticleWorldMatrix(WorldMatrix);
 
             break;
         }
     }
     break;
-    case CParticleManager::BOSS_ROCK_COL_DUST:
+    case ParticleManager::BOSS_ROCK_COL_DUST:
     {
         for (_int i = 0; i < 11; ++i)
         {
-            if (nullptr == m_pParticleBossRockColDust[i] || m_pParticleBossRockColDust[i]->IsActivate())
+            if (nullptr == particleBossRockColDust[i] || particleBossRockColDust[i]->IsActivate())
                 return;
 
-            m_pParticleBossRockColDust[i]->Activate();
+            particleBossRockColDust[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-            m_pParticleBossRockColDust[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleBossRockColDust[i]->UpdateParticleWorldMatrix(WorldMatrix);
 
             break;
         }
     }
     break;
-    case CParticleManager::BOSS_ROCK_COL_DUST_LIGHTING:
+    case ParticleManager::BOSS_ROCK_COL_DUST_LIGHTING:
     {
         for (_int i = 0; i < 11; ++i)
         {
-            if (nullptr == m_pParticleBossRockColDustLighting[i] || m_pParticleBossRockColDustLighting[i]->IsActivate())
+            if (nullptr == particleBossRockColDustLighting[i] || particleBossRockColDustLighting[i]->IsActivate())
                 return;
 
-            m_pParticleBossRockColDustLighting[i]->Activate();
+            particleBossRockColDustLighting[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-            m_pParticleBossRockColDustLighting[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleBossRockColDustLighting[i]->UpdateParticleWorldMatrix(WorldMatrix);
 
             break;
         }
     }
     break;
-    case CParticleManager::BOSS_SMASH:
+    case ParticleManager::BOSS_SMASH:
     {
-        if (nullptr == m_pParticleBossSmash)
+        if (nullptr == particleBossSmash)
             return;
 
-        if (m_pParticleBossSmash->IsActivate())
+        if (particleBossSmash->IsActivate())
             return;
 
-        m_pParticleBossSmash->Activate();
+        particleBossSmash->Activate();
         
         _vector vWorldPos = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-        m_pParticleBossSmash->UpdateParticleWorldPos(vWorldPos);
+        particleBossSmash->UpdateParticleWorldPos(vWorldPos);
     }
     break;
-    case CParticleManager::BOSS_SMASH_DUST:
+    case ParticleManager::BOSS_SMASH_DUST:
     {
         for (_int i = 0; i < 3; ++i)
         {
-            if (nullptr == m_pParticleBossSmashDust[i] || m_pParticleBossSmashDust[i]->IsActivate())
+            if (nullptr == particleBossSmashDust[i] || particleBossSmashDust[i]->IsActivate())
                 continue;
 
-            m_pParticleBossSmashDust[i]->Activate();
+            particleBossSmashDust[i]->Activate();
             _vector vWorldPos = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-            m_pParticleBossSmashDust[i]->UpdateParticleWorldPos(vWorldPos);
+            particleBossSmashDust[i]->UpdateParticleWorldPos(vWorldPos);
             break;
         }
     }
     break;
-    case CParticleManager::BOSS_WALK:
+    case ParticleManager::BOSS_WALK:
     {
-        if (nullptr == m_pParticleBossWalk)
+        if (nullptr == particleBossWalk)
             return;
 
-        if (m_pParticleBossWalk->IsActivate())
+        if (particleBossWalk->IsActivate())
             return;
 
-        m_pParticleBossWalk->Activate();
+        particleBossWalk->Activate();
     }
     break;
-    case CParticleManager::MONSTER_DEAD:
+    case ParticleManager::MONSTER_DEAD:
     {
         for(_int i = 0; i < 10; ++i)
         {
-            if (nullptr == m_pParticleMonsterDeads[i])
+            if (nullptr == particleMonsterDeads[i])
                 continue;
 
-            if (m_pParticleMonsterDeads[i]->IsActivate())
+            if (particleMonsterDeads[i]->IsActivate())
                 continue;
 
-            m_pParticleMonsterDeads[i]->Activate();
+            particleMonsterDeads[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
 
-            m_pParticleMonsterDeads[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleMonsterDeads[i]->UpdateParticleWorldMatrix(WorldMatrix);
             // m_pParticleMonsterDeads[i]->SetPivot(m_pGameInst->ConvertHitNormalToPivotPos(HitResult.vNormal));
             break;
         }
     }
     break;
-    case CParticleManager::FOLLOW_LIGHTING_DUST:
+    case ParticleManager::FOLLOW_LIGHTING_DUST:
     {
         for (_int i = 0; i < 20; ++i)
         {
-            if (nullptr == m_pParticleFollowLightingDust[i])
+            if (nullptr == particleFollowLightingDust[i])
                 continue;
 
-            if (m_pParticleFollowLightingDust[i]->IsActivate())
+            if (particleFollowLightingDust[i]->IsActivate())
                 continue;
 
-            m_pParticleFollowLightingDust[i]->Activate();
+            particleFollowLightingDust[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
 
-            m_pParticleFollowLightingDust[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleFollowLightingDust[i]->UpdateParticleWorldMatrix(WorldMatrix);
             break;
         }
     }
     break;
-    case CParticleManager::MONSTER_CHASE:
+    case ParticleManager::MONSTER_CHASE:
     {
         for (_int i = 0; i < 30; ++i)
         {
-            if (nullptr == m_pParticleMonsterChase[i] || m_pParticleMonsterChase[i]->IsActivate())
+            if (nullptr == particleMonsterChase[i] || particleMonsterChase[i]->IsActivate())
                 continue;
 
-            m_pParticleMonsterChase[i]->Activate();
+            particleMonsterChase[i]->Activate();
 
             _matrix WorldMatrix = XMMatrixIdentity();
             WorldMatrix.r[3] = XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f);
-            m_pParticleMonsterChase[i]->UpdateParticleWorldMatrix(WorldMatrix);
+            particleMonsterChase[i]->UpdateParticleWorldMatrix(WorldMatrix);
             break;
         }
     }
     break;
-    case Client::CParticleManager::TYPE_END:
+    case Client::ParticleManager::TYPE_END:
         break;
     default:
         break;
@@ -644,143 +644,143 @@ void CParticleManager::ActiveParticle(PARTICLE_TYPE eType, HIT_RESULT HitResult)
 }
 
 // 활성화 되어 있는 첫번째 파티클을 찾아서 위치를 업데이트
-void CParticleManager::UpdateParticlePos(PARTICLE_TYPE eType, _fvector vPos)
+void ParticleManager::UpdateParticlePos(PARTICLE_TYPE eType, _fvector vPos)
 {
     switch (eType)
     {
-    case Client::CParticleManager::WALL_HIT:
+    case Client::ParticleManager::WALL_HIT:
         break;
-    case Client::CParticleManager::MONSTER_HIT:
+    case Client::ParticleManager::MONSTER_HIT:
         break;
-    case Client::CParticleManager::MONSTER_SPAWN:
+    case Client::ParticleManager::MONSTER_SPAWN:
         break;
-    case Client::CParticleManager::PROJETILE_HIT:
+    case Client::ParticleManager::PROJETILE_HIT:
         break;
-    case Client::CParticleManager::BOSS_ROCK:
+    case Client::ParticleManager::BOSS_ROCK:
     {
-        if (m_pParticleBossRock->IsActivate())
-            m_pParticleBossRock->UpdateParticleWorldPos(vPos);
+        if (particleBossRock->IsActivate())
+            particleBossRock->UpdateParticleWorldPos(vPos);
     }
         break;
-    case Client::CParticleManager::BOSS_ROCK_DUST:
+    case Client::ParticleManager::BOSS_ROCK_DUST:
     {
-        if (m_pParticleBossRockDust->IsActivate())
-            m_pParticleBossRockDust->UpdateParticleWorldPos(vPos);
+        if (particleBossRockDust->IsActivate())
+            particleBossRockDust->UpdateParticleWorldPos(vPos);
     }
     break;
-    case Client::CParticleManager::BOSS_SMASH:
+    case Client::ParticleManager::BOSS_SMASH:
     {
         // m_pParticleBossSmash->UpdateParticleWorldPos(vPos);
     }
         break;
 
-    case Client::CParticleManager::TYPE_END:
+    case Client::ParticleManager::TYPE_END:
         break;
     default:
         break;
     }
 }
 
-void CParticleManager::DeActivateParticle(PARTICLE_TYPE eType)
+void ParticleManager::DeActivateParticle(PARTICLE_TYPE eType)
 {
     switch (eType)
     {
-    case Client::CParticleManager::WALL_HIT:
+    case Client::ParticleManager::WALL_HIT:
         break;
-    case Client::CParticleManager::MONSTER_HIT:
+    case Client::ParticleManager::MONSTER_HIT:
         break;
-    case Client::CParticleManager::MONSTER_SPAWN:
+    case Client::ParticleManager::MONSTER_SPAWN:
         break;
-    case Client::CParticleManager::PROJETILE_HIT:
+    case Client::ParticleManager::PROJETILE_HIT:
         break;
-    case Client::CParticleManager::BOSS_ROCK:
+    case Client::ParticleManager::BOSS_ROCK:
     {
-        if (m_pParticleBossRock->IsActivate())
+        if (particleBossRock->IsActivate())
         {
-            m_pParticleBossRock->DeActivate();
-            m_pParticleBossRock->ResetParticles();
+            particleBossRock->DeActivate();
+            particleBossRock->ResetParticles();
         }
     }
         break;
-    case Client::CParticleManager::BOSS_ROCK_DUST:
+    case Client::ParticleManager::BOSS_ROCK_DUST:
     {
-        if (m_pParticleBossRockDust->IsActivate())
+        if (particleBossRockDust->IsActivate())
         {
-            m_pParticleBossRockDust->DeActivate();
-            m_pParticleBossRockDust->ResetParticles();
+            particleBossRockDust->DeActivate();
+            particleBossRockDust->ResetParticles();
         }
     }
     break;
-    case CParticleManager::BOSS_WALK:
+    case ParticleManager::BOSS_WALK:
     {
-        m_pParticleBossWalk->DeActivate();
+        particleBossWalk->DeActivate();
     }
     break;
-    case Client::CParticleManager::TYPE_END:
+    case Client::ParticleManager::TYPE_END:
         break;
     default:
         break;
     }
 }
 
-void CParticleManager::Free()
+void ParticleManager::Free()
 {
     __super::Free();
 
 
     for (_int i = 0; i < 30; ++i)
     {
-        if (m_pParticleWallHits[i])
-            SafeRelease(m_pParticleWallHits[i]);
+        if (particleWallHits[i])
+            SafeRelease(particleWallHits[i]);
 
-        if (m_pParticleMonsterHits[i])
-            SafeRelease(m_pParticleMonsterHits[i]);
+        if (particleMonsterHits[i])
+            SafeRelease(particleMonsterHits[i]);
 
-        if (m_pParticleMonsterChase[i])
-            SafeRelease(m_pParticleMonsterChase[i]);
+        if (particleMonsterChase[i])
+            SafeRelease(particleMonsterChase[i]);
     }
 
     for (_int i = 0; i < 50; ++i)
     {
-        if (m_pParticleProjectileHits[i])
-            SafeRelease(m_pParticleProjectileHits[i]);
+        if (particleProjectileHits[i])
+            SafeRelease(particleProjectileHits[i]);
     }
 
     for (_int i = 0; i < 20; ++i)
     {
-        if (m_pParticleMonsterSpawns[i])
-            SafeRelease(m_pParticleMonsterSpawns[i]);
+        if (particleMonsterSpawns[i])
+            SafeRelease(particleMonsterSpawns[i]);
 
-        if (m_pParticleFollowLightingDust[i])
-            SafeRelease(m_pParticleFollowLightingDust[i]);
+        if (particleFollowLightingDust[i])
+            SafeRelease(particleFollowLightingDust[i]);
     }
 
     for (_int i = 0; i < 11; ++i)
     {
-        if (m_pParticleBossRockCol[i])
-            SafeRelease(m_pParticleBossRockCol[i]);
+        if (particleBossRockCol[i])
+            SafeRelease(particleBossRockCol[i]);
 
-        if (m_pParticleBossRockColDust[i])
-            SafeRelease(m_pParticleBossRockColDust[i]);
+        if (particleBossRockColDust[i])
+            SafeRelease(particleBossRockColDust[i]);
 
-        if (m_pParticleBossRockColDustLighting[i])
-            SafeRelease(m_pParticleBossRockColDustLighting[i]);
+        if (particleBossRockColDustLighting[i])
+            SafeRelease(particleBossRockColDustLighting[i]);
 
     }
 
     for (_int i = 0; i < 10; ++i)
     {
-        if (m_pParticleMonsterDeads[i])
-            SafeRelease(m_pParticleMonsterDeads[i]);
+        if (particleMonsterDeads[i])
+            SafeRelease(particleMonsterDeads[i]);
     }
 
     for (_int i = 0; i < 3; ++i)
-        if (m_pParticleBossSmashDust[i])
-            SafeRelease(m_pParticleBossSmashDust[i]);
+        if (particleBossSmashDust[i])
+            SafeRelease(particleBossSmashDust[i]);
 
-    SafeRelease(m_pParticleBossRock);
-    SafeRelease(m_pParticleBossRockDust);
-    SafeRelease(m_pParticleBossSmash);
-    SafeRelease(m_pParticleBossWalk);
+    SafeRelease(particleBossRock);
+    SafeRelease(particleBossRockDust);
+    SafeRelease(particleBossSmash);
+    SafeRelease(particleBossWalk);
 }
 

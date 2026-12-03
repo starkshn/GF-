@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "EffectTrail.h"
 
 BEGIN(Client)
 
-class CBossEyeTrail final : public CEffectTrail
+class BossEyeTrail final : public EffectTrail
 {
 private:
-	CBossEyeTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossEyeTrail(const CBossEyeTrail& Prototype);
-	virtual ~CBossEyeTrail() = default;
+	BossEyeTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossEyeTrail(const BossEyeTrail& Prototype);
+	virtual ~BossEyeTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CBossEyeTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static BossEyeTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

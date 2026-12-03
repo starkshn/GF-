@@ -2,24 +2,24 @@
 #include "EffectBullet.h"
 #include "GameInstance.h"
 
-CEffectBullet::CEffectBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectBullet::EffectBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectBullet::CEffectBullet(const CEffectBullet& Prototype)
+EffectBullet::EffectBullet(const EffectBullet& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectBullet::InitializePrototype()
+HRESULT EffectBullet::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectBullet::Initialize(void* pArg)
+HRESULT EffectBullet::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -30,98 +30,98 @@ HRESULT CEffectBullet::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectBullet::PriorityUpdate(_float fTimeDelta)
+void EffectBullet::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectBullet::Update(_float fTimeDelta)
+void EffectBullet::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 
-    if (m_bMove)
+    if (move)
     {
-        _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
-        vPos = vPos + m_vMoveDir * m_pTransformCom->GetSpeed() * fTimeDelta;
-        m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+        _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
+        vPos = vPos + moveDir * transformCom->GetSpeed() * fTimeDelta;
+        transformCom->SetTransformState(Transform::STATE_POS, vPos);
     }
 }
 
-void CEffectBullet::LateUpdate(_float fTimeDelta)
+void EffectBullet::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectBullet::Render()
+HRESULT EffectBullet::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(6);
+        shaderCom->ApplyPass(SpriteEffectsPass::Projectile);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectBullet::ReadyComponents()
+HRESULT EffectBullet::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Bullet"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Bullet"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectBullet::BindShaderResources()
+HRESULT EffectBullet::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectBullet* CEffectBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectBullet* EffectBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectBullet* pInstance = new CEffectBullet(pDevice, pContext);
+    EffectBullet* pInstance = new EffectBullet(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -132,9 +132,9 @@ CEffectBullet* CEffectBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-CGameObject* CEffectBullet::Clone(void* pArg)
+GameObject* EffectBullet::Clone(void* pArg)
 {
-    CEffectBullet* pInstance = new CEffectBullet(*this);
+    EffectBullet* pInstance = new EffectBullet(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -145,7 +145,7 @@ CGameObject* CEffectBullet::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectBullet::Free()
+void EffectBullet::Free()
 {
     __super::Free();
 }

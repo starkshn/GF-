@@ -3,26 +3,26 @@
 #include "GameInstance.h"
 #include "ColBoundingBox.h"
 #include "Transform.h"
-#include "Level_Tool.h"
+#include "LevelTool.h"
 
-CColCube::CColCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ColCube::ColCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CGameObject(pDevice, pContext)
+	GameObject(pDevice, pContext)
 {
 }
 
-CColCube::CColCube(const CColCube& Prototype)
+ColCube::ColCube(const ColCube& Prototype)
 	:
-	CGameObject(Prototype)
+	GameObject(Prototype)
 {
 }
 
-HRESULT CColCube::InitializePrototype()
+HRESULT ColCube::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CColCube::Initialize(void* pArg)
+HRESULT ColCube::Initialize(void* pArg)
 {
 	if (__super::Initialize(pArg))
 		return E_FAIL;
@@ -34,36 +34,36 @@ HRESULT CColCube::Initialize(void* pArg)
 
 }
 
-void CColCube::PriorityUpdate(_float fTimeDelta)
+void ColCube::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CColCube::Update(_float fTimeDelta)
+void ColCube::Update(_float fTimeDelta)
 {
-	m_pBoundingBox->Update_Bouding_Box(m_pTransformCom);
+	boundingBox->Update_Bouding_Box(transformCom);
 }
 
-void CColCube::LateUpdate(_float fTimeDelta)
+void ColCube::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CColCube::Render()
+HRESULT ColCube::Render()
 {
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pBoundingBox->Render_Bounding_Box(m_pTransformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+	if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CColCube::Ready_Components()
+HRESULT ColCube::Ready_Components()
 {
 	// Com_BoudingBox
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<CComponent**>(&m_pBoundingBox))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<Component**>(&boundingBox))))
 			return E_FAIL;
 	}
 
@@ -72,9 +72,9 @@ HRESULT CColCube::Ready_Components()
 
 
 
-CColCube* CColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ColCube* ColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CColCube* pInst = new CColCube(pDevice, pContext);
+	ColCube* pInst = new ColCube(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -85,9 +85,9 @@ CColCube* CColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInst;
 }
 
-CGameObject* CColCube::Clone(void* pArg)
+GameObject* ColCube::Clone(void* pArg)
 {
-	CColCube* pInst = new CColCube(*this);
+	ColCube* pInst = new ColCube(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -98,9 +98,9 @@ CGameObject* CColCube::Clone(void* pArg)
 	return pInst;
 }
 
-void CColCube::Free()
+void ColCube::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pBoundingBox);
+	SafeRelease(boundingBox);
 }

@@ -1,25 +1,25 @@
 #include "UIOrtho.h"
 
-CUIOrtho::CUIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIOrtho::UIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIParent(pDevice, pContext)
+    UIParent(pDevice, pContext)
 {
 }
 
-CUIOrtho::CUIOrtho(const CUIOrtho& Prototype)
+UIOrtho::UIOrtho(const UIOrtho& Prototype)
     :
-    CUIParent(Prototype)
+    UIParent(Prototype)
 {
-    m_eShowType = UI_SHOW_TYPE::UI_ORTHO;
+    showType = UI_SHOW_TYPE::UI_ORTHO;
 }
 
-HRESULT CUIOrtho::InitializePrototype()
+HRESULT UIOrtho::InitializePrototype()
 {
-    m_eShowType = UI_SHOW_TYPE::UI_ORTHO;
+    showType = UI_SHOW_TYPE::UI_ORTHO;
     return S_OK;
 }
 
-HRESULT CUIOrtho::Initialize(void* pArg)
+HRESULT UIOrtho::Initialize(void* pArg)
 {
     if (!pArg) return E_FAIL;
     if (FAILED(__super::Initialize(pArg)))
@@ -28,7 +28,7 @@ HRESULT CUIOrtho::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUIOrtho::Free()
+void UIOrtho::Free()
 {
     __super::Free();
 }

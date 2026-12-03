@@ -1,10 +1,10 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIElement.h"
 
 BEGIN(Client)
 
-class CUIDamageFont final : public CUIElement
+class UIDamageFont final : public UIElement
 {
 public:
 	enum UI_DAMAGE_FONT_COLOR { UI_DAMAGE_FONT_DEFAULT, UI_DAMAGE_FONT_YELLOW,  };
@@ -20,9 +20,9 @@ public:
 	} UI_DAMAGE_FONT_DESC;
 
 private:
-	CUIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIDamageFont(const CUIDamageFont& Prototype);
-	virtual ~CUIDamageFont() override = default;
+	UIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIDamageFont(const UIDamageFont& Prototype);
+	virtual ~UIDamageFont() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -37,19 +37,19 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 private:
-	UI_DAMAGE_FONT_COLOR	m_eUIDamageColor = UI_DAMAGE_FONT_DEFAULT;
-	_float					m_fStartScale = 0.f;
-	_float					m_fEndScale = 0.f;
-	_float					m_fScalingSP = 0.f;
+	UI_DAMAGE_FONT_COLOR	uiDamageColor = UI_DAMAGE_FONT_DEFAULT;
+	_float					startScale = 0.f;
+	_float					endScale = 0.f;
+	_float					scalingSP = 0.f;
 
-	_float					m_fAcc = 0.f;
+	_float					acc = 0.f;
 
 private:
-	CTexture*				m_pTextureComs[12];
+	Texture*				textureComs[12] = {};
 
 public:
-	static CUIDamageFont*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUIDamageFont*	Clone(void* pArg);
+	static UIDamageFont*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UIDamageFont*	Clone(void* pArg);
 	virtual void			Free() override;
 
 };

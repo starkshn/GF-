@@ -1,13 +1,13 @@
 #pragma once
-#include "Client_Defines.h"	
+#include "ClientDefines.h"	
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CTorchFire final : public CEffect
+class TorchFire final : public Effect
 {
 public:
-	typedef struct torch_fire_desc : CEffect::EFFECT_DESC
+	typedef struct torch_fire_desc : Effect::EFFECT_DESC
 	{
 		_float fNoiseMax;
 		
@@ -15,9 +15,9 @@ public:
 
 
 private:
-	CTorchFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTorchFire(const CTorchFire& Prototype);
-	virtual ~CTorchFire() = default;
+	TorchFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TorchFire(const TorchFire& Prototype);
+	virtual ~TorchFire() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -33,16 +33,16 @@ private:
 
 
 private:
-	_float						m_fNoiseMax = 0.f;
-	_float						m_fNoiseCur = 0.f;
-	_bool						m_bReverse = false;
+	_float						noiseMax = 0.f;
+	_float						noiseCur = 0.f;
+	_bool						reverse = false;
 
 private:
-	CTexture*					m_pTextureNoise = nullptr;
+	Texture*					textureNoise = nullptr;
 
 public:
-	static CTorchFire*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static TorchFire*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

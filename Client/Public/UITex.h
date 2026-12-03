@@ -1,10 +1,10 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIElement.h"
 
 BEGIN(Client)
 
-class CUITex final : public CUIElement
+class UITex final : public UIElement
 {
 public:
 	enum UI_TEX_TYPE 
@@ -59,9 +59,9 @@ public:
 	};
 
 private:
-	CUITex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUITex(const CUITex& Prototype);
-	virtual ~CUITex() override = default;
+	UITex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UITex(const UITex& Prototype);
+	virtual ~UITex() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -72,72 +72,72 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	void					SetGunTexIdx(_int iIdx) { m_iGunTexIdx = iIdx; }
+	void					SetGunTexIdx(_int iIdx) { gunTexIdx = iIdx; }
 
 public:
-	void					SetUseTexCoordFlex() { m_bUseTexCoordFlex = true; }
-	void					SetTexCoordX(_float fTexCoordX) { m_fTexCoordX = fTexCoordX; }
+	void					SetUseTexCoordFlex() { useTexCoordFlex = true; }
+	void					SetTexCoordX(_float fTexCoordX) { texCoordX = fTexCoordX; }
 
 public:
 	void					StartAlphaEffect() 
 	{
-		if (m_eUITexEffectType == UI_TEX_EFFECT_ALPHA)
-			m_bStartAlphaEffect = true;
+		if (uiTexEffectType == UI_TEX_EFFECT_ALPHA)
+			startAlphaEffect = true;
 	}
 
-	void					StopAnim() { m_bStartAnim = false; }
-	void					StartAnim() { m_bStartAnim = true; }
+	void					StopAnim() { startAnim = false; }
+	void					StartAnim() { startAnim = true; }
 
 public:
-	_bool					GetStartScaling() { return m_bStartScaling; }
+	_bool					GetStartScaling() { return startScaling; }
 	void					SetScalingDesc(UI_TEX_SCALE_DESC Desc);
 	void					StartScaling();
 
 private:
-	UI_TEX_TYPE				m_eUITexType = UI_TEX_TYPE::TEX_END;
-	UI_TEX_EFFECT_TYPE		m_eUITexEffectType = UI_TEX_EFFECT_TYPE::UI_TEX_EFFECT_DEFAULT;
+	UI_TEX_TYPE				uiTexType = UI_TEX_TYPE::TEX_END;
+	UI_TEX_EFFECT_TYPE		uiTexEffectType = UI_TEX_EFFECT_TYPE::UI_TEX_EFFECT_DEFAULT;
 
 private:
-	vector<CTexture*>		m_pTextureGunsCom = { nullptr, nullptr, nullptr, nullptr };
-	_int					m_iGunTexIdx = 0;
+	vector<Texture*>		textureGunsCom = { nullptr, nullptr, nullptr, nullptr };
+	_int					gunTexIdx = 0;
 
 private:
-	_bool					m_bUseTexCoordFlex = false;
-	_float					m_fTexCoordX = 0.f;
+	_bool					useTexCoordFlex = false;
+	_float					texCoordX = 0.f;
 
 private:
-	_bool					m_bStartAlphaEffect = false;
-	const _float			m_fMaxAlphaTime = 0.5f;
-	_float					m_fAccAlphaTime = 0.f;
+	_bool					startAlphaEffect = false;
+	const _float			maxAlphaTime = 0.5f;
+	_float					accAlphaTime = 0.f;
 
 private:
-	_bool					m_bUseAnimUI = false;
-	_bool					m_bStartAnim = true;
-	_int					m_iAnimRow = 0;
-	_int					m_iAnimCol = 0;
-	_float					m_fAnimMaxTime = 0.f;
-	_float					m_fAccAnimTime = 0.f;
+	_bool					useAnimUI = false;
+	_bool					startAnim = true;
+	_int					animRow = 0;
+	_int					animCol = 0;
+	_float					animMaxTime = 0.f;
+	_float					accAnimTime = 0.f;
 
 private:
-	_bool					m_bUseScaling = false;
-	_bool					m_bStartScaling = false;
-	_float					m_fScalingSP = 0.f;
-	_float					m_fScalingMaxSizeX = 0.f;
-	_float					m_fScalingMaxSizeY = 0.f;
-	_float					m_fScalingMinSizeX = 0.f;
-	_float					m_fScalingMinSizeY = 0.f;
-	_float					m_fCurScale = 0.f;
+	_bool					useScaling = false;
+	_bool					startScaling = false;
+	_float					scalingSP = 0.f;
+	_float					scalingMaxSizeX = 0.f;
+	_float					scalingMaxSizeY = 0.f;
+	_float					scalingMinSizeX = 0.f;
+	_float					scalingMinSizeY = 0.f;
+	_float					curScale = 0.f;
 
-	_bool					m_bHold = false;
-	_float					m_fHoldTime = 0.f;
+	_bool					hold = false;
+	_float					holdTime = 0.f;
 
 private:
 	HRESULT					BindShaderResources();
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static CUITex*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUITex*			Clone(void* pArg);
+	static UITex*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UITex*			Clone(void* pArg);
 	virtual void			Free() override;
 };
 

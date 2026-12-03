@@ -4,36 +4,36 @@
 #include "Model.h"
 #include "StateObjectContainer.h"
 
-CStateObjectBody::CStateObjectBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+StateObjectBody::StateObjectBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CPartObject(pDevice, pContext)
+    PartObject(pDevice, pContext)
 {
 }
 
-CStateObjectBody::CStateObjectBody(const CStateObjectBody& Prototype)
+StateObjectBody::StateObjectBody(const StateObjectBody& Prototype)
     :
-    CPartObject(Prototype)
+    PartObject(Prototype)
 {
 }
 
-HRESULT CStateObjectBody::InitializePrototype()
+HRESULT StateObjectBody::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectBody::Initialize(void* pArg)
+HRESULT StateObjectBody::Initialize(void* pArg)
 {
     STATE_OBJECT_BODY_DESC* pDesc = static_cast<STATE_OBJECT_BODY_DESC*>(pArg);
 
     if (nullptr != pDesc)
     {
-        m_pState = pDesc->pState;
-        m_pPrevState = pDesc->pPrevState;
-        m_iNumModels = pDesc->iNumModels;
-        m_pOwner = pDesc->pOwner;
-        m_iNumModels = pDesc->iNumModels;
+        state = pDesc->pState;
+        prevState = pDesc->pPrevState;
+        numModels = pDesc->iNumModels;
+        owner = pDesc->pOwner;
+        numModels = pDesc->iNumModels;
 
-        SafeAddRef(m_pOwner);
+        SafeAddRef(owner);
     }
 
     if (FAILED(__super::Initialize(pDesc)))
@@ -42,29 +42,29 @@ HRESULT CStateObjectBody::Initialize(void* pArg)
     return S_OK;
 }
 
-void CStateObjectBody::PriorityUpdate(_float fTimeDelta)
+void StateObjectBody::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CStateObjectBody::Update(_float fTimeDelta)
+void StateObjectBody::Update(_float fTimeDelta)
 {
 
 }
 
-void CStateObjectBody::LateUpdate(_float fTimeDelta)
+void StateObjectBody::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CStateObjectBody::Render()
+HRESULT StateObjectBody::Render()
 {
     return S_OK;
 }
 
-CModel* CStateObjectBody::GetModelByName(string strName)
+Model* StateObjectBody::GetModelByName(string strName)
 {
-    auto iter = find_if(m_pModelComs.begin(), m_pModelComs.end(), [&strName](CModel* pModel) 
+    auto iter = find_if(modelComs.begin(), modelComs.end(), [&strName](Model* pModel) 
         {
             if (false == strcmp(pModel->GetModelName().c_str(), strName.c_str()))
                 return true;
@@ -72,14 +72,14 @@ CModel* CStateObjectBody::GetModelByName(string strName)
         }
     );
 
-    if (iter != m_pModelComs.end())
+    if (iter != modelComs.end())
         return *iter;
     return nullptr;
 }
 
-_int CStateObjectBody::GetAnimationIndexByState(_uint iState, _uint iModelIndex)
+_int StateObjectBody::GetAnimationIndexByState(_uint iState, _uint iModelIndex)
 {
-    if (iModelIndex >= m_iNumModels)
+    if (iModelIndex >= numModels)
         return -1;
     
     string strCurrentAnimationName = GetAnimationNameByState(iState);
@@ -92,78 +92,78 @@ _int CStateObjectBody::GetAnimationIndexByState(_uint iState, _uint iModelIndex)
         return GetAnimationIndexByAnimationName(strCurrentAnimationName, iModelIndex);
 }
 
-string CStateObjectBody::GetAnimationNameByAnimationName(string strAnimKeyName, _uint iModelIndex)
+string StateObjectBody::GetAnimationNameByAnimationName(string strAnimKeyName, _uint iModelIndex)
 {
-    auto iter = m_ModelsAnimationNames[iModelIndex].find(strAnimKeyName);
-    if (iter != m_ModelsAnimationNames[iModelIndex].end())
+    auto iter = modelsAnimationNames[iModelIndex].find(strAnimKeyName);
+    if (iter != modelsAnimationNames[iModelIndex].end())
         return (*iter).first;
     return "";
 }
 
-_int CStateObjectBody::GetAnimationIndexByAnimationName(string strAnimName, _uint iModelIndex)
+_int StateObjectBody::GetAnimationIndexByAnimationName(string strAnimName, _uint iModelIndex)
 {
-    if (iModelIndex >= m_iNumModels)
+    if (iModelIndex >= numModels)
         return -1;
         
-    auto iter = m_ModelsAnimationNames[iModelIndex].find(strAnimName);
-    if (iter == m_ModelsAnimationNames[iModelIndex].end())
+    auto iter = modelsAnimationNames[iModelIndex].find(strAnimName);
+    if (iter == modelsAnimationNames[iModelIndex].end())
         return -1;
     return (*iter).second;
 }
 
-string CStateObjectBody::GetAnimationNameByState(_uint iState)
+string StateObjectBody::GetAnimationNameByState(_uint iState)
 {
-    if (CStateObjectContainer::STATE_IDLE & iState) 
+    if (StateObjectContainer::STATE_IDLE & iState) 
         return "IDLE";
-    else if (CStateObjectContainer::STATE_WALK & iState) 
+    else if (StateObjectContainer::STATE_WALK & iState) 
         return "WALK";
-    else if (CStateObjectContainer::STATE_JUMP & iState)
+    else if (StateObjectContainer::STATE_JUMP & iState)
         return "JUMP";
-    else if (CStateObjectContainer::STATE_FIRE & iState)
+    else if (StateObjectContainer::STATE_FIRE & iState)
         return "FIRE";
-    else if (CStateObjectContainer::STATE_RELOAD & iState)
+    else if (StateObjectContainer::STATE_RELOAD & iState)
         return "RELOAD";
-    else if (CStateObjectContainer::STATE_PUT & iState)
+    else if (StateObjectContainer::STATE_PUT & iState)
         return "PUT";
-    else if (CStateObjectContainer::STATE_DRAW & iState)
+    else if (StateObjectContainer::STATE_DRAW & iState)
         return "DRAW";
     
 
     return "NONE";
 }
 
-string CStateObjectBody::GetAnimationNameByAnimationIndex(_int iAnimationIndex, _uint iModelIndex)
+string StateObjectBody::GetAnimationNameByAnimationIndex(_int iAnimationIndex, _uint iModelIndex)
 {
-    if (iModelIndex >= m_iNumModels)
+    if (iModelIndex >= numModels)
         return "NONE";
 
-    auto iter = find_if(m_ModelsAnimationNames[iModelIndex].begin(), m_ModelsAnimationNames[iModelIndex].end(), [&](const pair<string, _int>& pair) 
+    auto iter = find_if(modelsAnimationNames[iModelIndex].begin(), modelsAnimationNames[iModelIndex].end(), [&](const pair<string, _int>& pair) 
         {
             if (pair.second == iAnimationIndex)
                 return true;
             return false;
         });
 
-    if (iter != m_ModelsAnimationNames[iModelIndex].end())
+    if (iter != modelsAnimationNames[iModelIndex].end())
         return iter->first;
     return "NONE";
 }
 
 
-HRESULT CStateObjectBody::ReadyComponents()
+HRESULT StateObjectBody::ReadyComponents()
 {
     return S_OK;
 }
 
-HRESULT CStateObjectBody::BindShaderResources()
+HRESULT StateObjectBody::BindShaderResources()
 {
     return S_OK;
 }
 
-void CStateObjectBody::Free()
+void StateObjectBody::Free()
 {
     __super::Free();
 
-    if (nullptr != m_pOwner)
-        SafeRelease(m_pOwner);
+    if (nullptr != owner)
+        SafeRelease(owner);
 }

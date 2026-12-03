@@ -6,33 +6,33 @@
 #include "Texture.h"
 #include "Transform.h"
 
-CUIDamageFont::CUIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIDamageFont::UIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CUIElement(pDevice, pContext)
+    UIElement(pDevice, pContext)
 {
 }
 
-CUIDamageFont::CUIDamageFont(const CUIDamageFont& Prototype)
+UIDamageFont::UIDamageFont(const UIDamageFont& Prototype)
     :
-    CUIElement(Prototype)
+    UIElement(Prototype)
 {
 }
 
-HRESULT CUIDamageFont::InitializePrototype()
+HRESULT UIDamageFont::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CUIDamageFont::Initialize(void* pArg)
+HRESULT UIDamageFont::Initialize(void* pArg)
 {
     if (!pArg)
         return E_FAIL;
 
     UI_DAMAGE_FONT_DESC* pDesc = static_cast<UI_DAMAGE_FONT_DESC*>(pArg);
-    m_eUIDamageColor = pDesc->eUIDamageFontColor;
-    m_fStartScale = pDesc->fStartScale;
-    m_fEndScale = pDesc->fEndSacle;
-	m_fScalingSP = pDesc->fScalingSP;
+    uiDamageColor = pDesc->eUIDamageFontColor;
+    startScale = pDesc->fStartScale;
+    endScale = pDesc->fEndSacle;
+	scalingSP = pDesc->fScalingSP;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -43,130 +43,130 @@ HRESULT CUIDamageFont::Initialize(void* pArg)
     return S_OK;
 }
 
-void CUIDamageFont::PriorityUpdate(_float fTimeDelta)
+void UIDamageFont::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CUIDamageFont::Update(_float fTimeDelta)
+void UIDamageFont::Update(_float fTimeDelta)
 {
-	if (m_bRenderAvtive)
+	if (renderAvtive)
 	{
-		m_fAcc += fTimeDelta * m_fScalingSP;
+		acc += fTimeDelta * scalingSP;
 
-		if (m_fStartScale - m_fAcc < m_fEndScale)
+		if (startScale - acc < endScale)
 		{
-			m_fAcc = m_fEndScale;
-			m_bRenderAvtive = false;
-			m_pTransformCom->Scaling(m_fStartScale - m_fAcc, m_fStartScale - m_fAcc, 1.f);
+			acc = endScale;
+			renderAvtive = false;
+			transformCom->Scaling(startScale - acc, startScale - acc, 1.f);
 		}
 		else
 		{
-			m_pTransformCom->Scaling(m_fStartScale - m_fAcc, m_fStartScale - m_fAcc, 1.f);
+			transformCom->Scaling(startScale - acc, startScale - acc, 1.f);
 		}
 	}
 	else
 	{
-		m_fAcc = 0.f;
-		m_pTransformCom->Scaling(m_fStartScale, m_fStartScale, m_fStartScale);
+		acc = 0.f;
+		transformCom->Scaling(startScale, startScale, startScale);
 	}
 }
 
-void CUIDamageFont::LateUpdate(_float fTimeDelta)
+void UIDamageFont::LateUpdate(_float fTimeDelta)
 {
-	if (m_bRenderAvtive)
-		m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+	if (renderAvtive)
+		gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CUIDamageFont::Render()
+HRESULT UIDamageFont::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(9);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(UIPass::DamageNumber);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CUIDamageFont::BindShaderResources()
+HRESULT UIDamageFont::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureComs[GetDamageFontNum()]->BindShaderResource(m_pShaderCom, "g_Texture")))
+	if (FAILED(textureComs[GetDamageFontNum()]->BindShaderResource(shaderCom, "g_Texture")))
 		return E_FAIL;
 
 	_int iColor = GetDamageFontColor();
-	if (FAILED(m_pShaderCom->BindRawValue("g_iDamageFontColor", &iColor, sizeof _int)))
+	if (FAILED(shaderCom->BindRawValue("g_iDamageFontColor", &iColor, sizeof _int)))
 		return E_FAIL;
 
-	_float fRatio = (m_fAcc + m_fEndScale) / m_fStartScale;
+	_float fRatio = (acc + endScale) / startScale;
 	// cout << fRatio << endl;
-	if (FAILED(m_pShaderCom->BindRawValue("g_CurAlphaTime", &fRatio, sizeof _float)))
+	if (FAILED(shaderCom->BindRawValue("g_CurAlphaTime", &fRatio, sizeof _float)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUIDamageFont::ReadyComponents(void* pArg)
+HRESULT UIDamageFont::ReadyComponents(void* pArg)
 {
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
 		return E_FAIL;
 
 	// Tex
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_0"), TEXT("Com_Texture_0"), reinterpret_cast<CComponent**>(&m_pTextureComs[0]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_0"), TEXT("Com_Texture_0"), reinterpret_cast<Component**>(&textureComs[0]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_1"), TEXT("Com_Texture_1"), reinterpret_cast<CComponent**>(&m_pTextureComs[1]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_1"), TEXT("Com_Texture_1"), reinterpret_cast<Component**>(&textureComs[1]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_2"), TEXT("Com_Texture_2"), reinterpret_cast<CComponent**>(&m_pTextureComs[2]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_2"), TEXT("Com_Texture_2"), reinterpret_cast<Component**>(&textureComs[2]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_3"), TEXT("Com_Texture_3"), reinterpret_cast<CComponent**>(&m_pTextureComs[3]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_3"), TEXT("Com_Texture_3"), reinterpret_cast<Component**>(&textureComs[3]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_4"), TEXT("Com_Texture_4"), reinterpret_cast<CComponent**>(&m_pTextureComs[4]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_4"), TEXT("Com_Texture_4"), reinterpret_cast<Component**>(&textureComs[4]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_5"), TEXT("Com_Texture_5"), reinterpret_cast<CComponent**>(&m_pTextureComs[5]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_5"), TEXT("Com_Texture_5"), reinterpret_cast<Component**>(&textureComs[5]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_6"), TEXT("Com_Texture_6"), reinterpret_cast<CComponent**>(&m_pTextureComs[6]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_6"), TEXT("Com_Texture_6"), reinterpret_cast<Component**>(&textureComs[6]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_7"), TEXT("Com_Texture_7"), reinterpret_cast<CComponent**>(&m_pTextureComs[7]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_7"), TEXT("Com_Texture_7"), reinterpret_cast<Component**>(&textureComs[7]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_8"), TEXT("Com_Texture_8"), reinterpret_cast<CComponent**>(&m_pTextureComs[8]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_8"), TEXT("Com_Texture_8"), reinterpret_cast<Component**>(&textureComs[8]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_9"), TEXT("Com_Texture_9"), reinterpret_cast<CComponent**>(&m_pTextureComs[9]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_9"), TEXT("Com_Texture_9"), reinterpret_cast<Component**>(&textureComs[9]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_10"), TEXT("Com_Texture_10"), reinterpret_cast<CComponent**>(&m_pTextureComs[10]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_10"), TEXT("Com_Texture_10"), reinterpret_cast<Component**>(&textureComs[10]))))
 		return E_FAIL;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_11"), TEXT("Com_Texture_11"), reinterpret_cast<CComponent**>(&m_pTextureComs[11]))))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_11"), TEXT("Com_Texture_11"), reinterpret_cast<Component**>(&textureComs[11]))))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CUIDamageFont* CUIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIDamageFont* UIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CUIDamageFont* pInst = new CUIDamageFont(pDevice, pContext);
+	UIDamageFont* pInst = new UIDamageFont(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -177,9 +177,9 @@ CUIDamageFont* CUIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInst;
 }
 
-CUIDamageFont* CUIDamageFont::Clone(void* pArg)
+UIDamageFont* UIDamageFont::Clone(void* pArg)
 {
-	CUIDamageFont* pInst = new CUIDamageFont(*this);
+	UIDamageFont* pInst = new UIDamageFont(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -190,14 +190,14 @@ CUIDamageFont* CUIDamageFont::Clone(void* pArg)
 	return pInst;
 }
 
-void CUIDamageFont::Free()
+void UIDamageFont::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 
 	for (_int i = 0; i < 12; ++i)
-		SafeRelease(m_pTextureComs[i]);
+		SafeRelease(textureComs[i]);
 }

@@ -16,29 +16,29 @@
 #include "UITex.h"
 #include "MonsterManager.h"
 
-CBoss::CBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Boss::Boss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CMonsterBase(pDevice, pContext)
+    MonsterBase(pDevice, pContext)
 {
 
 }
 
-CBoss::CBoss(const CBoss& Prototype)
+Boss::Boss(const Boss& Prototype)
     :
-    CMonsterBase(Prototype)
+    MonsterBase(Prototype)
 {
 
 }
 
-HRESULT CBoss::InitializePrototype()
+HRESULT Boss::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CBoss::Initialize(void* pArg)
+HRESULT Boss::Initialize(void* pArg)
 {
-    CMonsterBase::MONSTER_DESC Desc = {};
-    Desc.iNumPartObjects = CMonsterBase::PART_END;
+    MonsterBase::MONSTER_DESC Desc = {};
+    Desc.iNumPartObjects = MonsterBase::PART_END;
     Desc.fSpeedPerSec = 3.f;
     Desc.fRotSpeedPerSec = XMConvertToRadians(180.f);
     Desc.strObjectTag = "Boss";
@@ -73,12 +73,12 @@ HRESULT CBoss::Initialize(void* pArg)
     XMStoreFloat3(&Desc.vSpawnPos, vSpawnPos);
 
     SetForceState(MONSTER_STATE::MS_DEACTIVE);
-    m_iPrevState = MONSTER_STATE::MS_DEACTIVE;
+    prevState = MONSTER_STATE::MS_DEACTIVE;
 
     if (FAILED(__super::Initialize(&Desc)))
         return E_FAIL;
 
-    SetNavMeshIdx(CStateObjectContainer::NAVMESH_IDX::S_BOSS);
+    SetNavMeshIdx(StateObjectContainer::NAVMESH_IDX::S_BOSS);
 
     if (FAILED(ReadyComponents()))
         return E_FAIL;
@@ -92,92 +92,92 @@ HRESULT CBoss::Initialize(void* pArg)
     if (FAILED(ReadyMeteors()))
         return E_FAIL;
 
-    m_pTransformCom->Rotation(m_pTransformCom->GetTransformState(CTransform::STATE_UP), XMConvertToDegrees(180.f));
+    transformCom->Rotation(transformCom->GetTransformState(Transform::STATE_UP), XMConvertToDegrees(180.f));
     SetActive(true);
 
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_EYE, HIT_RESULT{}, m_PartObjects[PART_EFFECT]);
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_EYE, HIT_RESULT{}, m_PartObjects[PART_EFFECT2]);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT]);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT2]);
 
     return S_OK;
 }
 
-void CBoss::PriorityUpdate(_float fTimeDelta)
+void Boss::PriorityUpdate(_float fTimeDelta)
 {
     __super::PriorityUpdate(fTimeDelta);
 }
 
-void CBoss::Update(_float fTimeDelta)
+void Boss::Update(_float fTimeDelta)
 {
     if (!CheckDead())
-        m_bUpdateState = UpdateBossAction(fTimeDelta);
+        updateState = UpdateBossAction(fTimeDelta);
     else
     {
         static _bool bDead = false;
 
         if (!bDead)
         {
-            m_bUpdateState = true;
+            updateState = true;
             bDead = true;
         }
     }
 
     __super::Update(fTimeDelta);
 
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 
     // ActivePazeTwo(fTimeDelta);
 }
 
-void CBoss::LateUpdate(_float fTimeDelta)
+void Boss::LateUpdate(_float fTimeDelta)
 {
     __super::LateUpdate(fTimeDelta);
 
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 
 #ifdef _DEBUG
     // m_pGameInst->AddDebugComponent(m_pColliderCom);
 #endif
 }
 
-HRESULT CBoss::Render()
+HRESULT Boss::Render()
 {
     // m_pColliderCom->Render();
     return S_OK;
 }
 
-_bool CBoss::UpdateBossState(_float fTimeDelta)
+_bool Boss::UpdateBossState(_float fTimeDelta)
 {
     if (CheckActive())
         return true;
 
     // ActiveAnimation이 끝나지 않았다면 애니매이션을 변경 못하도록 막는다.
-    if (false == m_bEndActiveAnim)
+    if (false == endActiveAnim)
         return false;
     
     if (CheckUpdateStateTime(fTimeDelta))
     {
-        if (false == m_bFindPlayer)
-            m_bFindPlayer = SearchPlayer();
+        if (false == findPlayer)
+            findPlayer = SearchPlayer();
         else
         {
             // 플레이어 찾았으면 상태를 변경한다는 의미에서 true 반환한다.
-            if (MONSTER_STATE::MS_IDLE & m_iState)
+            if (MONSTER_STATE::MS_IDLE & state)
             {
                 SetForceState(MONSTER_STATE::MS_CHASE);
 
                 HIT_RESULT Hit = {};
-                CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_WALK, Hit);
+                ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_WALK, Hit);
 
                 return true;
             }
-            else if (MONSTER_STATE::MS_CHASE & m_iState)
+            else if (MONSTER_STATE::MS_CHASE & state)
             {
-                if (IsTargetInLookRange() && (MONSTER_STATE::MS_ATTACK ^ m_iState))
+                if (IsTargetInLookRange() && (MONSTER_STATE::MS_ATTACK ^ state))
                 {
                     if (IsTargetInAttackRange())
                     {
                         RememberPrevState();
-                        SubState(m_iState);
+                        SubState(state);
                         SetForceState(MONSTER_STATE::MS_ATTACK);
 
                         // CParticleManager::GetInstance()->DeActivateParticle(CParticleManager::BOSS_WALK);
@@ -202,9 +202,9 @@ _bool CBoss::UpdateBossState(_float fTimeDelta)
     return false;
 }
 
-void CBoss::UpdateBossRockWorldMatrix(_float fTimeDelta)
+void Boss::UpdateBossRockWorldMatrix(_float fTimeDelta)
 {
-    _matrix BossHandMatrix = static_cast<CBossWeapon*>(m_PartObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
     _float4 vRight, vUp, vLook, vHandPos;
     XMStoreFloat4(&vRight, BossHandMatrix.r[0]);
     XMStoreFloat4(&vUp, BossHandMatrix.r[1]);
@@ -212,74 +212,74 @@ void CBoss::UpdateBossRockWorldMatrix(_float fTimeDelta)
     XMStoreFloat4(&vHandPos, BossHandMatrix.r[3]);
 
     // 소켓에 해당하는 Hand의 월드 행렬을 가져온다.
-    CTransform* pBossRockTransform = static_cast<CTransform*>(m_pBossRock->GetComponent(TEXT("Com_Transform")));
-    pBossRockTransform->SetTransformState(CTransform::STATE_RIGHT, XMLoadFloat4(&vRight));
-    pBossRockTransform->SetTransformState(CTransform::STATE_UP, XMLoadFloat4(&vUp));
-    pBossRockTransform->SetTransformState(CTransform::STATE_LOOK, XMLoadFloat4(&vLook));
-    pBossRockTransform->SetTransformState(CTransform::STATE_POS, XMLoadFloat4(&vHandPos));
+    Transform* pBossRockTransform = static_cast<Transform*>(bossRock->GetComponent(TEXT("Com_Transform")));
+    pBossRockTransform->SetTransformState(Transform::STATE_RIGHT, XMLoadFloat4(&vRight));
+    pBossRockTransform->SetTransformState(Transform::STATE_UP, XMLoadFloat4(&vUp));
+    pBossRockTransform->SetTransformState(Transform::STATE_LOOK, XMLoadFloat4(&vLook));
+    pBossRockTransform->SetTransformState(Transform::STATE_POS, XMLoadFloat4(&vHandPos));
 
-    m_fAccCurScalingTime += fTimeDelta;
+    accCurScalingTime += fTimeDelta;
 
     // 1.7초보다 작을 때 까지만 scale을 증가시킨다.
-    if (m_fMaxScalingTime > m_fAccCurScalingTime)
+    if (maxScalingTime > accCurScalingTime)
     {
-        m_fAccScaling += m_fScalingSP * fTimeDelta;
-        pBossRockTransform->Scaling(m_fAccScaling, m_fAccScaling, m_fAccScaling);
+        accScaling += scalingSP * fTimeDelta;
+        pBossRockTransform->Scaling(accScaling, accScaling, accScaling);
 
         _vector vPos = XMLoadFloat4(&vHandPos);
         _vector vHandUp = XMLoadFloat4(&vUp);
         
         // 파티클의 위치를 업데이트 한다.
-        CParticleManager::GetInstance()->UpdateParticlePos(CParticleManager::BOSS_ROCK, vPos);          
-        CParticleManager::GetInstance()->UpdateParticlePos(CParticleManager::BOSS_ROCK_DUST, vPos);
+        ParticleManager::GetInstance()->UpdateParticlePos(ParticleManager::BOSS_ROCK, vPos);          
+        ParticleManager::GetInstance()->UpdateParticlePos(ParticleManager::BOSS_ROCK_DUST, vPos);
     }
 }
 
-void CBoss::ResetBossRockScale()
+void Boss::ResetBossRockScale()
 {
-    m_fAccScaling = 0.f;
-    m_fAccCurScalingTime = 0.f;
+    accScaling = 0.f;
+    accCurScalingTime = 0.f;
 
-    _matrix BossHandMatrix = static_cast<CBossWeapon*>(m_PartObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
     _float4 vRight, vUp, vLook, vHandPos;
     XMStoreFloat4(&vRight, BossHandMatrix.r[0]);
     XMStoreFloat4(&vUp, BossHandMatrix.r[1]);
     XMStoreFloat4(&vLook, BossHandMatrix.r[2]);
     XMStoreFloat4(&vHandPos, BossHandMatrix.r[3]);
 
-    CTransform* pBossRockTC = static_cast<CTransform*>(m_pBossRock->GetComponent(TEXT("Com_Transform")));
+    Transform* pBossRockTC = static_cast<Transform*>(bossRock->GetComponent(TEXT("Com_Transform")));
 
-    pBossRockTC->SetTransformState(CTransform::STATE_RIGHT, XMLoadFloat4(&vRight));
-    pBossRockTC->SetTransformState(CTransform::STATE_UP, XMLoadFloat4(&vUp));
-    pBossRockTC->SetTransformState(CTransform::STATE_LOOK, XMLoadFloat4(&vLook));
-    pBossRockTC->SetTransformState(CTransform::STATE_POS, XMLoadFloat4(&vHandPos));
+    pBossRockTC->SetTransformState(Transform::STATE_RIGHT, XMLoadFloat4(&vRight));
+    pBossRockTC->SetTransformState(Transform::STATE_UP, XMLoadFloat4(&vUp));
+    pBossRockTC->SetTransformState(Transform::STATE_LOOK, XMLoadFloat4(&vLook));
+    pBossRockTC->SetTransformState(Transform::STATE_POS, XMLoadFloat4(&vHandPos));
 }
 
-_bool CBoss::UpdateBossAction(_float fTimeDelta)
+_bool Boss::UpdateBossAction(_float fTimeDelta)
 {
     _bool bUpdate = UpdateBossState(fTimeDelta);
 
-    if (MONSTER_STATE::MS_ACTIVE & m_iState)
+    if (MONSTER_STATE::MS_ACTIVE & state)
     {
         // ACTIVE알람이 울려서 이제 종료를 할 차례이다.
-        if (false == strcmp(m_strCurrentAlertPointName.c_str(), "ACTIVE"))
+        if (false == strcmp(currentAlertPointName.c_str(), "ACTIVE"))
         {
-            m_strCurrentAlertPointName = "NONE";
+            currentAlertPointName = "NONE";
             EndActiveAnim();
-            SetForceState(CMonsterBase::MONSTER_STATE::MS_IDLE);
-            m_pGameInst->RenderOnPlayerUI();
+            SetForceState(MonsterBase::MONSTER_STATE::MS_IDLE);
+            gameInstance->RenderOnPlayerUI();
             return true;
         }
     }
 
     if (false == bUpdate)
     {
-        if (MONSTER_STATE::MS_CHASE & m_iState)
+        if (MONSTER_STATE::MS_CHASE & state)
         {
-            m_pTransformCom->GoFoward(fTimeDelta, m_pNavigationComs[GetNavMeshIdx()]);
+            transformCom->GoFoward(fTimeDelta, navigationComs[GetNavMeshIdx()]);
             RotateMonsterToPlayer(fTimeDelta);
         }
-        else if (MONSTER_STATE::MS_ATTACK & m_iState)
+        else if (MONSTER_STATE::MS_ATTACK & state)
         {
             CheckBossAttackAnimAlert(fTimeDelta);
         }
@@ -287,82 +287,82 @@ _bool CBoss::UpdateBossAction(_float fTimeDelta)
         CheckBossAttackAnimIndex(fTimeDelta);
     }
 
-    _vector vPos = m_pNavigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(m_pTransformCom->GetTransformState(CTransform::STATE_POS));
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+    _vector vPos = navigationComs[GetNavMeshIdx()]->SetUpHeightOnNavigation(transformCom->GetTransformState(Transform::STATE_POS));
+    transformCom->SetTransformState(Transform::STATE_POS, vPos);
 
     return bUpdate;
 }
 
-void CBoss::StartRock()
+void Boss::StartRock()
 {
     ResetBossRockScale();
-    m_pBossRock->Active();
+    bossRock->Active();
     ActiveParticle(BOSS_PARTICLE_TYPE::PARITICLE_ROCK);
     ActiveParticle(BOSS_PARTICLE_TYPE::PARITICLE_ROCK_DUST);
-    m_pGameInst->ActivePointLight("BossRock");
+    gameInstance->ActivePointLight("BossRock");
     FindAlertPos();
 }
 
-void CBoss::EndRock()
+void Boss::EndRock()
 {
 
 }
 
-void CBoss::ThrowRock()
+void Boss::ThrowRock()
 {
-    m_pBossRock->Fire();
+    bossRock->Fire();
 
     CalThorwDir();
 
     // 파티클 비활성화
-    CParticleManager::GetInstance()->DeActivateParticle(CParticleManager::BOSS_ROCK);
-    CParticleManager::GetInstance()->DeActivateParticle(CParticleManager::BOSS_ROCK_DUST);
+    ParticleManager::GetInstance()->DeActivateParticle(ParticleManager::BOSS_ROCK);
+    ParticleManager::GetInstance()->DeActivateParticle(ParticleManager::BOSS_ROCK_DUST);
 }
 
-void CBoss::FindAlertPos()
+void Boss::FindAlertPos()
 {
-    _vector vDst = GetTargetPos(m_pTargetPlayer);
+    _vector vDst = GetTargetPos(targetPlayer);
     vDst.m128_f32[1] = 0.25f;
     
     HIT_RESULT Hit = {};
     XMStoreFloat3(&Hit.vHitPos, vDst);
 
-    m_vAlertPos = vDst;
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_ROCK_ALERT, Hit);
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_ROCK_ALERT_FINAL, Hit);
+    alertPos = vDst;
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_ROCK_ALERT, Hit);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_ROCK_ALERT_FINAL, Hit);
 }
 
-void CBoss::FindAlertPosOneHand()
+void Boss::FindAlertPosOneHand()
 {
-    _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
-    _vector vLook = m_pTransformCom->GetTransformState(CTransform::STATE_LOOK);
+    _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
+    _vector vLook = transformCom->GetTransformState(Transform::STATE_LOOK);
     vPos += vLook * 5.f;
     
     HIT_RESULT Hit = {};
     XMStoreFloat3(&Hit.vHitPos, vPos);
 
-    m_vAlertPos = vPos;
+    alertPos = vPos;
 
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_ROCK_ALERT, Hit);
-    CEffectManager::GetInstance()->ActiveEffect(CEffectManager::BOSS_ROCK_ALERT_FINAL, Hit);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_ROCK_ALERT, Hit);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_ROCK_ALERT_FINAL, Hit);
 }
 
-void CBoss::StartSpawnMonsters()
+void Boss::StartSpawnMonsters()
 {
     ActiveSpawnTriggers();
 }
 
-_bool CBoss::CheckDead()
+_bool Boss::CheckDead()
 {
     static _bool bDead = false;
-    if (m_iHP <= 0.f && m_bDead)
+    if (hp <= 0.f && dead)
     {
         if (!bDead)
         {
             bDead = true;
             SetForceState(MONSTER_STATE::MS_BOSS_DEAD);
 
-            CMonsterManager::GetInstance()->RemoveAllMonsters();
+            MonsterManager::GetInstance()->RemoveAllMonsters();
 
             /*CUITex* pUI = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexVictory"));
             if (pUI)
@@ -390,35 +390,35 @@ _bool CBoss::CheckDead()
     return false;
 }
 
-void CBoss::CalThorwDir()
+void Boss::CalThorwDir()
 {
-    _vector vSrc = static_cast<CTransform*>(m_pBossRock->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
+    _vector vSrc = static_cast<Transform*>(bossRock->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
     vSrc.m128_f32[1] -= 1.5f;
-    _vector vDir = m_vAlertPos - vSrc;
-    m_pBossRock->SetDir(XMVector3Normalize(vDir));
+    _vector vDir = alertPos - vSrc;
+    bossRock->SetDir(XMVector3Normalize(vDir));
 }
 
-void CBoss::StartJump()
+void Boss::StartJump()
 {
-    _vector vSrc = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
-    _vector vDst = GetTargetPos(m_pTargetPlayer);
-    m_vJumpEndPosDir = XMVector3Normalize(vDst - vSrc);
-    m_bJumpMoveStart = true;
+    _vector vSrc = transformCom->GetTransformState(Transform::STATE_POS);
+    _vector vDst = GetTargetPos(targetPlayer);
+    jumpEndPosDir = XMVector3Normalize(vDst - vSrc);
+    jumpMoveStart = true;
     FindAlertPos();
 
-    _float fDist = XMVectorGetX(XMVector4Length(m_vAlertPos - vSrc));
+    _float fDist = XMVectorGetX(XMVector4Length(alertPos - vSrc));
 
     // 플레이어까지의 거리에 따른 속도를 구한다.
-    _float fSP = fDist / m_fMaxAttack01MoveTime;
-    m_fAttackMoveSP = fSP;
+    _float fSP = fDist / maxAttack01MoveTime;
+    attackMoveSP = fSP;
 }
 
-void CBoss::Jumping(_float fTimeDelta)
+void Boss::Jumping(_float fTimeDelta)
 {
     
 }
 
-void CBoss::StartSmash()
+void Boss::StartSmash()
 {
     ActiveParticle(BOSS_PARTICLE_TYPE::PARTICLE_SMASH);
     ActiveParticle(BOSS_PARTICLE_TYPE::PARTICLE_SMASH_DUST);
@@ -426,18 +426,18 @@ void CBoss::StartSmash()
     EndSmash();
 }
 
-void CBoss::EndSmash()
+void Boss::EndSmash()
 {
     // CEffectManager::GetInstance()->DeActiveEffect(CEffectManager::BOSS_ROCK_ALERT);
     // CEffectManager::GetInstance()->DeActiveEffect(CEffectManager::BOSS_ROCK_ALERT_FINAL);
 }
 
-void CBoss::StartOneHandAttkack()
+void Boss::StartOneHandAttkack()
 {
     FindAlertPosOneHand();
 }
 
-void CBoss::OnHandAttackAlert()
+void Boss::OnHandAttackAlert()
 {
     ActiveParticle(BOSS_PARTICLE_TYPE::PARTICLE_SMASH_DUST);
     ActiveParticle(BOSS_PARTICLE_TYPE::PARTICLE_SMASH);
@@ -445,22 +445,22 @@ void CBoss::OnHandAttackAlert()
 
 }
 
-_bool CBoss::IsTargetInAttackRange()
+_bool Boss::IsTargetInAttackRange()
 {
-    _float fDistance = GetDistanceFromMonsterToTarget(m_pTargetPlayer);
+    _float fDistance = GetDistanceFromMonsterToTarget(targetPlayer);
     _float fMin = 99999.f;
 
-    for (_int i = 0; i < m_iNumAttackRanges; ++i)
+    for (_int i = 0; i < numAttackRanges; ++i)
     {
         // if (fDistance <= m_AttackRanges[i])
 
         // 쿨 타임이 아닌것들 중에서 가장 가까운 공격 Range를 가지는 공격을 찾는다.
         if (false == IsAttackAnimIndexInCoolTime(i))
         {
-            if (fMin > fabs(fDistance - m_AttackRanges[i]))
+            if (fMin > fabs(fDistance - attackRanges[i]))
             {
-                fMin = fabs(fDistance - m_AttackRanges[i]);
-                m_iAttackAnimIndex = i;
+                fMin = fabs(fDistance - attackRanges[i]);
+                attackAnimIndex = i;
             }
         }
         // true라면 현재 쿨탐임 중이기 때문에 continue로 다른 공격 인덱스를 찾는다.
@@ -473,31 +473,31 @@ _bool CBoss::IsTargetInAttackRange()
     return false;
 }
 
-void CBoss::CheckBossAttackAnimIndex(_float fTimeDelta)
+void Boss::CheckBossAttackAnimIndex(_float fTimeDelta)
 {
-    if (MONSTER_STATE::MS_ATTACK & m_iState)
+    if (MONSTER_STATE::MS_ATTACK & state)
     {
         if (ATTACK01 == GetAttackAnimIndex())
         {
-            if (m_bJumpMoveStart)
+            if (jumpMoveStart)
             {
-                m_fAccAttack01 += fTimeDelta;
-                if (m_fMaxAttack01MoveTime > m_fAccAttack01)
+                accAttack01 += fTimeDelta;
+                if (maxAttack01MoveTime > accAttack01)
                 {
-                    _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
-                    vPos = vPos + m_vJumpEndPosDir * fTimeDelta * m_fAttackMoveSP;
-                    m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+                    _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
+                    vPos = vPos + jumpEndPosDir * fTimeDelta * attackMoveSP;
+                    transformCom->SetTransformState(Transform::STATE_POS, vPos);
                 }
                 else
                 {
-                    m_fAccAttack01 = 0.f;
-                    m_bJumpMoveStart = false;
+                    accAttack01 = 0.f;
+                    jumpMoveStart = false;
                 }
             }
         }
         else if (ATTACK02 == GetAttackAnimIndex())
         {
-            if (false == m_pBossRock->IsFire())
+            if (false == bossRock->IsFire())
                 UpdateBossRockWorldMatrix(fTimeDelta);
         }
         else if (ATTACK03 == GetAttackAnimIndex())
@@ -508,31 +508,31 @@ void CBoss::CheckBossAttackAnimIndex(_float fTimeDelta)
     }
 }
 
-void CBoss::CheckBossAttackAnimAlert(_float fTimeDelta)
+void Boss::CheckBossAttackAnimAlert(_float fTimeDelta)
 {
     static _bool bOnce = false;
 
     if (ATTACK01 == GetAttackAnimIndex())
     {
-        if (false == strcmp("ATTACK01", m_strCurrentAlertPointName.c_str()))
+        if (false == strcmp("ATTACK01", currentAlertPointName.c_str()))
         {
             StartJump();
         }
-        else if (false == strcmp("SMASH", m_strCurrentAlertPointName.c_str()))
+        else if (false == strcmp("SMASH", currentAlertPointName.c_str()))
         {
             StartSmash();
         }
     }
     // 이때 BossRock 던진다.
-    else if (ATTACK02 == GetAttackAnimIndex() && (false == strcmp("ATTACK02", m_strCurrentAlertPointName.c_str())))
+    else if (ATTACK02 == GetAttackAnimIndex() && (false == strcmp("ATTACK02", currentAlertPointName.c_str())))
     {
         ThrowRock();
     }
-    else if (ATTACK03 == GetAttackAnimIndex() && (false == strcmp("ATTACK03", m_strCurrentAlertPointName.c_str())))
+    else if (ATTACK03 == GetAttackAnimIndex() && (false == strcmp("ATTACK03", currentAlertPointName.c_str())))
     {
         OnHandAttackAlert();
     }
-    else if (ATTACK04 == GetAttackAnimIndex() && (false == strcmp("ATTACK04", m_strCurrentAlertPointName.c_str())))
+    else if (ATTACK04 == GetAttackAnimIndex() && (false == strcmp("ATTACK04", currentAlertPointName.c_str())))
     {
         StartSpawnMonsters();
         bOnce = true;
@@ -548,25 +548,25 @@ void CBoss::CheckBossAttackAnimAlert(_float fTimeDelta)
             bOnce = false;
             
             HIT_RESULT Hit = {};
-            _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
-            _vector vLook = XMVector3Normalize(m_pTransformCom->GetTransformState(CTransform::STATE_LOOK));
-            _vector vUp = XMVector3Normalize(m_pTransformCom->GetTransformState(CTransform::STATE_UP));
-            _vector vRight = XMVector3Normalize(m_pTransformCom->GetTransformState(CTransform::STATE_RIGHT));
+            _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
+            _vector vLook = XMVector3Normalize(transformCom->GetTransformState(Transform::STATE_LOOK));
+            _vector vUp = XMVector3Normalize(transformCom->GetTransformState(Transform::STATE_UP));
+            _vector vRight = XMVector3Normalize(transformCom->GetTransformState(Transform::STATE_RIGHT));
 
             vPos += vUp * 3.f;
             vPos += vLook * 3.f;
 
             XMStoreFloat3(&Hit.vHitPos, vPos);
             XMStoreFloat3(&Hit.vNormal, -vRight);
-            CEffectManager::GetInstance()->ActiveEffect(CEffectManager::ROAR_NOISE, Hit);
+            EffectManager::GetInstance()->ActiveEffect(EffectManager::ROAR_NOISE, Hit);
         }
     }
    
-    m_strCurrentAlertPointName = "NONE";
+    currentAlertPointName = "NONE";
     SetCurrentAttackAnimIndexInCoolTime();
 }
 
-void CBoss::ActiveParticle(BOSS_PARTICLE_TYPE eType)
+void Boss::ActiveParticle(BOSS_PARTICLE_TYPE eType)
 {
     switch (eType)
     {
@@ -574,28 +574,28 @@ void CBoss::ActiveParticle(BOSS_PARTICLE_TYPE eType)
     {
         HIT_RESULT Hit = {};
         XMStoreFloat3(&Hit.vHitPos, GetPariticlePos(POS_ROCK));
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_ROCK, Hit);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK, Hit);
     }
         break;
     case BOSS_PARTICLE_TYPE::PARITICLE_ROCK_DUST:
     {
         HIT_RESULT Hit = {};
         XMStoreFloat3(&Hit.vHitPos, GetPariticlePos(POS_ROCK));
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_ROCK_DUST, Hit);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_ROCK_DUST, Hit);
     }
     break;
     case BOSS_PARTICLE_TYPE::PARTICLE_SMASH:
     {
         HIT_RESULT Hit = {};
         XMStoreFloat3(&Hit.vHitPos, GetPariticlePos(POS_SMASH));
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_SMASH, Hit);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_SMASH, Hit);
     }
         break;
     case BOSS_PARTICLE_TYPE::PARTICLE_SMASH_DUST:
     {
         HIT_RESULT Hit = {};
         XMStoreFloat3(&Hit.vHitPos, GetPariticlePos(POS_SMASH));
-        CParticleManager::GetInstance()->ActiveParticle(CParticleManager::BOSS_SMASH_DUST, Hit);
+        ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_SMASH_DUST, Hit);
     }
     break;
     case BOSS_PARTICLE_TYPE::PARTICLE_TYPE_END:
@@ -605,19 +605,19 @@ void CBoss::ActiveParticle(BOSS_PARTICLE_TYPE eType)
     }
 }
 
-_vector CBoss::GetPariticlePos(BOSS_PARTICLE_POS eType)
+_vector Boss::GetPariticlePos(BOSS_PARTICLE_POS eType)
 {
     switch (eType)
     {
     case BOSS_PARTICLE_POS::POS_ROCK:
     {
-        _matrix BossHandMatrix = static_cast<CBossWeapon*>(m_PartObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+        _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
         return BossHandMatrix.r[3];
     }
     break;
     case BOSS_PARTICLE_POS::POS_SMASH:
     {
-        _matrix SmashMatrix = static_cast<CBossWeapon*>(m_PartObjects[PART_WEAPON])->GetBossSmashWorldMatrix();
+        _matrix SmashMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossSmashWorldMatrix();
         return SmashMatrix.r[3];
     }
         break;
@@ -629,9 +629,9 @@ _vector CBoss::GetPariticlePos(BOSS_PARTICLE_POS eType)
     return _vector();
 }
 
-void CBoss::ActiveSpawnTriggers()
+void Boss::ActiveSpawnTriggers()
 {
-    CLayer* pLayer = m_pGameInst->FindLayer(LEVEL_BOSS, TEXT("Layer_SpawnTrigger"));
+    Layer* pLayer = gameInstance->FindLayer(LEVEL_BOSS, TEXT("Layer_SpawnTrigger"));
     if (pLayer)
     {
         auto& pObjs = pLayer->GetGameObjectList();
@@ -639,7 +639,7 @@ void CBoss::ActiveSpawnTriggers()
         {
             if (nullptr != pObj)
             {
-                CSpawnTrigger* pST = static_cast<CSpawnTrigger*>(pObj);
+                SpawnTrigger* pST = static_cast<SpawnTrigger*>(pObj);
                 if (pST)
                     pST->ActiveSpawnTrigger();
             }
@@ -647,7 +647,7 @@ void CBoss::ActiveSpawnTriggers()
     }
 }
 
-void CBoss::ActivePazeTwo(_float fTimeDelta)
+void Boss::ActivePazeTwo(_float fTimeDelta)
 {
     static _float fAcc = 0.f;
     fAcc += fTimeDelta;
@@ -658,7 +658,7 @@ void CBoss::ActivePazeTwo(_float fTimeDelta)
     }
 }
 
-void CBoss::SpawnMeteor()
+void Boss::SpawnMeteor()
 {
     /*for (_int i = 0; i < 1; ++i)
     {
@@ -672,21 +672,21 @@ void CBoss::SpawnMeteor()
     }*/
 }
 
-void CBoss::CalRandomEndPos(CMeteor* pRock)
+void Boss::CalRandomEndPos(Meteor* pRock)
 {
     _vector vEndPos{}, vStartPos{};
-    CLayer* pLayer = m_pGameInst->FindLayer(LEVEL_BOSS, TEXT("Layer_SpawnTrigger"));
+    Layer* pLayer = gameInstance->FindLayer(LEVEL_BOSS, TEXT("Layer_SpawnTrigger"));
     auto pObj = pLayer->GetGameObjectList().back();
-    CTransform* pCom = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")));
+    Transform* pCom = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")));
     if (pCom)
     {
-        vEndPos = vStartPos = pCom->GetTransformState(CTransform::STATE_POS);
+        vEndPos = vStartPos = pCom->GetTransformState(Transform::STATE_POS);
         vEndPos.m128_f32[1] += 20.f;
         vStartPos.m128_f32[1] += 20.f;
     }
 
-    _float fRandX = m_pGameInst->ComputeRandom(-50.f, 50.f);
-    _float fRandZ = m_pGameInst->ComputeRandom(-50.f, 50.f);
+    _float fRandX = gameInstance->ComputeRandom(-50.f, 50.f);
+    _float fRandZ = gameInstance->ComputeRandom(-50.f, 50.f);
     
     XMVectorSetX(vEndPos, XMVectorGetX(vEndPos) + fRandX);
     XMVectorSetZ(vEndPos, XMVectorGetZ(vEndPos) + fRandZ);
@@ -695,126 +695,126 @@ void CBoss::CalRandomEndPos(CMeteor* pRock)
     XMVectorSetY(vEndPos, 0.f);
     XMVectorSetZ(vStartPos, vStartPos.m128_f32[2] - 5.f);
 
-    CTransform* pRockCom = static_cast<CTransform*>(pRock->GetComponent(TEXT("Com_Transform")));
-    pRockCom->SetTransformState(CTransform::STATE_POS, vStartPos);
+    Transform* pRockCom = static_cast<Transform*>(pRock->GetComponent(TEXT("Com_Transform")));
+    pRockCom->SetTransformState(Transform::STATE_POS, vStartPos);
 
     _vector vDir = XMVector3Normalize(vEndPos - vStartPos);
     pRock->SetDir(vDir);
     pRock->Fire();
 }
 
-HRESULT CBoss::ReadyComponents()
+HRESULT Boss::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(3.f, 3.f, 3.f);
         ColliderDesc.vCenter = _float3(0.f, ColliderDesc.vExtents.y, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        m_pColliderCom->SetComOwner(this);
+        colliderCom->SetComOwner(this);
     }
 
-    SetNavMeshIdx(CStateObjectContainer::NAVMESH_IDX::S_BOSS);
+    SetNavMeshIdx(StateObjectContainer::NAVMESH_IDX::S_BOSS);
     if (FAILED(ReadyNavMesh()))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CBoss::ReadyPartObjects()
+HRESULT Boss::ReadyPartObjects()
 {
     // Body
     {
-        CStateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pState = &m_iState;
-        Desc.pPrevState = &m_iPrevState;
+        StateObjectBody::STATE_OBJECT_BODY_DESC Desc = {};
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
+        Desc.pPrevState = &prevState;
         Desc.pOwner = this;
         Desc.iNumModels = 1;
 
-        m_PartObjects[PART_BODY] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), &Desc));
+        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), &Desc));
 
-        if (nullptr == m_PartObjects[PART_BODY])
+        if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
 
 
     // Weapon
     {
-        CStateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
+        StateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
         Desc.pOwner = this;
-        Desc.pState = &m_iState;
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
+        Desc.pState = &state;
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 
         // Bip001 R Hand
-        Desc.pSocketMatrix = static_cast<CBossBody*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 R Hand");
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 R Hand");
 
-        m_PartObjects[PART_WEAPON] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), &Desc));
-        if (nullptr == m_PartObjects[PART_WEAPON])
+        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), &Desc));
+        if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
 
     // Eye Left
     {
-        CStateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
+        StateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
         Desc.pOwner = this;
-        Desc.pState = &m_iState;
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<CBossBody*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_L");
+        Desc.pState = &state;
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_L");
 
-        m_PartObjects[PART_EFFECT] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
-        if (nullptr == m_PartObjects[PART_EFFECT])
+        partObjects[PART_EFFECT] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
+        if (nullptr == partObjects[PART_EFFECT])
             return E_FAIL;
     }
 
     // Eye Right
     {
-        CStateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
+        StateObjectWeapon::STATE_OBJECT_WEAPON_DESC Desc = {};
         Desc.pOwner = this;
-        Desc.pState = &m_iState;
-        Desc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<CBossBody*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_R");
+        Desc.pState = &state;
+        Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_R");
 
-        m_PartObjects[PART_EFFECT2] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
-        if (nullptr == m_PartObjects[PART_EFFECT2])
+        partObjects[PART_EFFECT2] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
+        if (nullptr == partObjects[PART_EFFECT2])
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-HRESULT CBoss::ReadyBossRock()
+HRESULT Boss::ReadyBossRock()
 {
-    CGameObject* pObj = nullptr;
-    if (nullptr == (pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"))))
+    GameObject* pObj = nullptr;
+    if (nullptr == (pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_BossRock"))))
         return E_FAIL;
     
-    m_pBossRock = static_cast<CBossRock*>(pObj);
+    bossRock = static_cast<BossRock*>(pObj);
     return S_OK;
 }
 
-HRESULT CBoss::ReadyMeteors()
+HRESULT Boss::ReadyMeteors()
 {
-    auto GameObjects = m_pGameInst->FindLayer(LEVEL_BOSS, TEXT("Layer_Meteor"))->GetGameObjectList();
+    auto GameObjects = gameInstance->FindLayer(LEVEL_BOSS, TEXT("Layer_Meteor"))->GetGameObjectList();
     auto iter = GameObjects.begin();
 
     for (_int i = 0; i < 10; ++i)
     {
-        m_pMeteors[i] = static_cast<CMeteor*>(*(iter++));
-        if (!m_pMeteors[i])
+        meteors[i] = static_cast<Meteor*>(*(iter++));
+        if (!meteors[i])
             return E_FAIL;
 
-        m_pMeteors[i]->SetLightName(m_MNames[i]);
+        meteors[i]->SetLightName(mNames[i]);
     }
     return S_OK;
 }
 
-CBoss* CBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Boss* Boss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CBoss* pInstance = new CBoss(pDevice, pContext);
+    Boss* pInstance = new Boss(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -825,9 +825,9 @@ CBoss* CBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     return pInstance;
 }
 
-CGameObject* CBoss::Clone(void* pArg)
+GameObject* Boss::Clone(void* pArg)
 {
-    CBoss* pInstance = new CBoss(*this);
+    Boss* pInstance = new Boss(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -838,7 +838,7 @@ CGameObject* CBoss::Clone(void* pArg)
     return pInstance;
 }
 
-void CBoss::Free()
+void Boss::Free()
 {
     __super::Free();
 }

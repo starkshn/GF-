@@ -1,55 +1,55 @@
 #include "UIParent.h"
 #include "GameInstance.h"
 
-CUIParent::CUIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+UIParent::UIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIObject(pDevice, pContext)
+	UIObject(pDevice, pContext)
 {
 }
 
-CUIParent::CUIParent(const CUIParent& Prototype)
+UIParent::UIParent(const UIParent& Prototype)
 	:
-	CUIObject(Prototype)
+	UIObject(Prototype)
 {
 
 }
 
-HRESULT CUIParent::InitializePrototype()
+HRESULT UIParent::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CUIParent::Initialize(void* pArg)
+HRESULT UIParent::Initialize(void* pArg)
 {
 	if (!pArg) return E_FAIL;
 	
 	UI_DEFAULT_INFO* pDesc = static_cast<UI_DEFAULT_INFO*>(pArg);
-	m_eUIType = pDesc->eUIType;
-	m_eShowType = pDesc->eShowType;
+	uiType = pDesc->eUIType;
+	showType = pDesc->eShowType;
 	SetDepth(pDesc->iDepth);
 
-	m_fSX = pDesc->fSX;
-	m_fSY = pDesc->fSY;
-	m_fSSizeX = pDesc->fSSizeX;
-	m_fSSizeY = pDesc->fSSizeY;
+	sx = pDesc->fSX;
+	sy = pDesc->fSY;
+	sSizeX = pDesc->fSSizeX;
+	sSizeY = pDesc->fSSizeY;
 
 	if (pDesc->pUIOwner)
-		m_pUIOwner = pDesc->pUIOwner;
+		uiOwner = pDesc->pUIOwner;
 
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 		if (pDesc->pPerspectiveUIOwner)
-			m_pPerpectiveUIOwner = pDesc->pPerspectiveUIOwner;
+			perpectiveUIOwner = pDesc->pPerspectiveUIOwner;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
 	
-	if (FAILED(Init(m_eShowType, m_eUIType, *pDesc)))
+	if (FAILED(Init(showType, uiType, *pDesc)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CUIParent::Init(UI_SHOW_TYPE eShowType, UI_TYPE eType, UI_DEFAULT_INFO Desc)
+HRESULT UIParent::Init(UI_SHOW_TYPE eShowType, UI_TYPE eType, UI_DEFAULT_INFO Desc)
 {
 	if (UI_SHOW_TYPE::UI_END == eShowType)
 		return E_FAIL;
@@ -75,72 +75,72 @@ HRESULT CUIParent::Init(UI_SHOW_TYPE eShowType, UI_TYPE eType, UI_DEFAULT_INFO D
 }
 
 // 직교 투영
-HRESULT CUIParent::InitializeOrthoMatrix(UI_DEFAULT_INFO Desc)
+HRESULT UIParent::InitializeOrthoMatrix(UI_DEFAULT_INFO Desc)
 {
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
 	// 직교 투영을 위한 뷰 행렬을 만들어준다.
-	XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-	XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
+	XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+	XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
 
 	// 스크린 상의 사이즈 설정
-	m_fSSizeX = Desc.fSSizeX;
-	m_fSSizeY = Desc.fSSizeY;
+	sSizeX = Desc.fSSizeX;
+	sSizeY = Desc.fSSizeY;
 
 	// 스크린 상의 위치(중점) 설정
-	m_fSX = Desc.fSX;
-	m_fSY = Desc.fSY;
+	sx = Desc.fSX;
+	sy = Desc.fSY;
 
-	if (!m_pTransformCom)
+	if (!transformCom)
 		return E_FAIL;
 
-	m_pTransformCom->Scaling(m_fSSizeX, m_fSSizeY, 1.f);
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_fSX - ViewportDesc.Width * 0.5f, -m_fSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
+	transformCom->Scaling(sSizeX, sSizeY, 1.f);
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(sx - ViewportDesc.Width * 0.5f, -sy + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
 	return S_OK;
 }
 
 // 원근 
-HRESULT CUIParent::InitializePerpectiveMatrix(UI_DEFAULT_INFO Desc)
+HRESULT UIParent::InitializePerpectiveMatrix(UI_DEFAULT_INFO Desc)
 {
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
-	XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-	XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
+	XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+	XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
 
 	return S_OK;
 }
 
-void CUIParent::UpdatePerspectiveMatrix()
+void UIParent::UpdatePerspectiveMatrix()
 {
-	if (m_eShowType != UI_SHOW_TYPE::UI_PERSPECTIVE)
+	if (showType != UI_SHOW_TYPE::UI_PERSPECTIVE)
 		return;
 
-	if (!m_pUIOwner)
+	if (!uiOwner)
 	{
 		MSG_BOX("UI Owner is nullptr");
 		return;
 	}
 	
-	CTransform* pCom = static_cast<CTransform*>(m_pUIOwner->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(uiOwner->GetComponent(TEXT("Com_Transform")));
 	if (!pCom)
 		return;
 
-	_vector vUP = XMVector3Normalize(pCom->GetTransformState(CTransform::STATE_UP));
+	_vector vUP = XMVector3Normalize(pCom->GetTransformState(Transform::STATE_UP));
 	
 
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
 	// Owner의 World * View * Proj : 월드 * 뷰 * 투영을 직접 계산하여 NDC를 얻어 스크린 좌표를 계산한다.
-	_vector vOwnerWorldPos = pCom->GetTransformState(CTransform::STATE_POS) + vUP * 2.f;
-	_matrix View = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW);
-	_matrix Proj = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_PROJ);
+	_vector vOwnerWorldPos = pCom->GetTransformState(Transform::STATE_POS) + vUP * 2.f;
+	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
 	
 	_vector vViewPos = XMVector4Transform(vOwnerWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);
@@ -156,33 +156,33 @@ void CUIParent::UpdatePerspectiveMatrix()
 
 	_vector vScreenPos = { (XMVectorGetX(vNDC) + 1.f) * ViewportDesc.Width * 0.5f, -(XMVectorGetY(vNDC) - 1.f) * ViewportDesc.Height * 0.5f };
 
-	m_vPerpectiveScreenPos.x = XMVectorGetX(vScreenPos);
-	m_vPerpectiveScreenPos.y = XMVectorGetY(vScreenPos);
+	perpectiveScreenPos.x = XMVectorGetX(vScreenPos);
+	perpectiveScreenPos.y = XMVectorGetY(vScreenPos);
 	
 	_vector vNewWorldPos = {XMVectorGetX(vScreenPos) - ViewportDesc.Width * 0.5f, -XMVectorGetY(vScreenPos) + ViewportDesc.Height * 0.5f, 0.0f, 1.f};
 
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, vNewWorldPos);
-	m_pTransformCom->Scaling(GetSizeX(), GetSizeY(), 1.f);
+	transformCom->SetTransformState(Transform::STATE_POS, vNewWorldPos);
+	transformCom->Scaling(GetSizeX(), GetSizeY(), 1.f);
 }
 
-_vector CUIParent::CalWorldPosFromOwnerScreenPos(_float2 vOwnerUIScreenPos)
+_vector UIParent::CalWorldPosFromOwnerScreenPos(_float2 vOwnerUIScreenPos)
 {
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 	vOwnerUIScreenPos.x += GetSX();
 	vOwnerUIScreenPos.y += GetSY();
 	return _vector{ vOwnerUIScreenPos.x - ViewportDesc.Width * 0.5f, -vOwnerUIScreenPos.y + ViewportDesc.Height * 0.5f, 0.f, 1.f};
 }
 
-_bool CUIParent::GetPerpectiveUIOwnerIsInFrustum()
+_bool UIParent::GetPerpectiveUIOwnerIsInFrustum()
 {
-	if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
-		if (m_pUIOwner)
-			return m_pUIOwner->IsInFrustum();
+	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+		if (uiOwner)
+			return uiOwner->IsInFrustum();
 }
 
-_bool CUIParent::CheckPerspectiveCondition()
+_bool UIParent::CheckPerspectiveCondition()
 {
 	if (auto pOwner = GetPerspectiveUIOwner())
 	{
@@ -194,21 +194,21 @@ _bool CUIParent::CheckPerspectiveCondition()
 	return false;
 }
 
-_bool CUIParent::IsInCamera(_uint iTargetLevel)
+_bool UIParent::IsInCamera(_uint iTargetLevel)
 {
-	_uint iLevel = m_pGameInst->GetCurrentLevelIndex();
-	auto pPlayer = m_pGameInst->GetGameObjctInLayerBack(iTargetLevel, iLevel, TEXT("A"));
+	_uint iLevel = gameInstance->GetCurrentLevelIndex();
+	auto pPlayer = gameInstance->GetGameObjctInLayerBack(iTargetLevel, iLevel, TEXT("A"));
 	if (!pPlayer) 
 		return false;
 
-	CTransform* pCom = static_cast<CTransform*>(pPlayer->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(pPlayer->GetComponent(TEXT("Com_Transform")));
 	if (!pCom) 
 		return false;
 
-	_vector vPlayerPos = pCom->GetTransformState(CTransform::STATE_POS);
-	_vector vPlayerLook = XMVector3Normalize(pCom->GetTransformState(CTransform::STATE_LOOK));
+	_vector vPlayerPos = pCom->GetTransformState(Transform::STATE_POS);
+	_vector vPlayerLook = XMVector3Normalize(pCom->GetTransformState(Transform::STATE_LOOK));
 	
-	_vector vUIWorldPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+	_vector vUIWorldPos = transformCom->GetTransformState(Transform::STATE_POS);
 
 	_vector vMontoPlayerDir = -XMVector3Normalize(vPlayerPos - vUIWorldPos);
 	_float fDot = XMVectorGetX(XMVector3Dot(vPlayerLook, vMontoPlayerDir));
@@ -219,21 +219,21 @@ _bool CUIParent::IsInCamera(_uint iTargetLevel)
 		return false;
 }
 
-_vector CUIParent::CalWorldPosFromScreenPos(_float fSX, _float fSY)
+_vector UIParent::CalWorldPosFromScreenPos(_float fSX, _float fSY)
 {
-	auto ViewDesc = m_pGameInst->GetViewPortDesc();
+	auto ViewDesc = gameInstance->GetViewPortDesc();
 	return _vector{ fSX - ViewDesc.Width * 0.5f, -fSY + ViewDesc.Height * 0.5f, 0.f, 1.f };
 }
 
-_vector CUIParent::CalScreenPosFromWorldPos(_fvector vWorldPos)
+_vector UIParent::CalScreenPosFromWorldPos(_fvector vWorldPos)
 {	
 	_uint iNumViewPorts = 1;
 	D3D11_VIEWPORT ViewportDesc = {};
-	m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
 	// Owner의 World * View * Proj : 월드 * 뷰 * 투영을 직접 계산하여 NDC를 얻어 스크린 좌표를 계산한다.
-	_matrix View = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_VIEW);
-	_matrix Proj = m_pGameInst->GetTransformMatrix(CPipeLine::D3DTS_PROJ);
+	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
 
 	_vector vViewPos = XMVector4Transform(vWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);
@@ -251,7 +251,7 @@ _vector CUIParent::CalScreenPosFromWorldPos(_fvector vWorldPos)
 	return _vector{ (XMVectorGetX(vNDC) + 1.f) * ViewportDesc.Width * 0.5f, -(XMVectorGetY(vNDC) - 1.f) * ViewportDesc.Height * 0.5f };
 }
 
-void CUIParent::Free()
+void UIParent::Free()
 {
 	__super::Free();
 }

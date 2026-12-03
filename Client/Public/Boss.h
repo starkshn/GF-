@@ -1,14 +1,14 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBase.h"
 #include "Meteor.h"
 
 BEGIN(Client)
 
-class CBossRock;
-class CSpawner;
+class BossRock;
+class Spawner;
 
-class CBoss final : public CMonsterBase
+class Boss final : public MonsterBase
 {
 public:
 	// 0 : ÇÑ¼Õ ¹Ù´ÚÂï±â, 1 : µ¹µ¢ÀÌ ´øÁö±â, 2 : ¾ç¼Õ ¹Ù´Ú Âï±â
@@ -18,9 +18,9 @@ public:
 	enum BOSS_PARTICLE_POS { POS_ROCK, POS_SMASH, POS_END };
 
 private:
-	CBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBoss(const CBoss& Prototype);
-	virtual ~CBoss() = default;
+	Boss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Boss(const Boss& Prototype);
+	virtual ~Boss() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -79,26 +79,26 @@ private:
 private:
 	void					ActivePazeTwo(_float fTimeDelta);
 	void					SpawnMeteor();
-	void					CalRandomEndPos(CMeteor* pRock);
+	void					CalRandomEndPos(Meteor* pRock);
 
 private:
-	CBossRock*				m_pBossRock = nullptr;
-	const _float			m_fMaxScalingTime = 1.7f;
-	_float					m_fAccScaling = 0.f;
-	const _float			m_fMaxScale = 1.5f;
-	_float					m_fScalingSP = 0.65f;
-	_float					m_fAccCurScalingTime = 0.f;
+	BossRock*				bossRock = nullptr;
+	const _float			maxScalingTime = 1.7f;
+	_float					accScaling = 0.f;
+	const _float			maxScale = 1.5f;
+	_float					scalingSP = 0.65f;
+	_float					accCurScalingTime = 0.f;
 
-	_bool					m_bJumpMoveStart = false;
-	const _float			m_fMaxAttack01MoveTime = 0.7f;
-	_float					m_fAccAttack01 = 0.f;
-	_float					m_fAttackMoveSP = 30.f;
+	_bool					jumpMoveStart = false;
+	const _float			maxAttack01MoveTime = 0.7f;
+	_float					accAttack01 = 0.f;
+	_float					attackMoveSP = 30.f;
 
-	_vector					m_vJumpEndPosDir;
-	_vector					m_vAlertPos;
+	_vector					jumpEndPosDir;
+	_vector					alertPos;
 
-	CMeteor*				m_pMeteors[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
-	string					m_MNames[10] = { "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10" };
+	Meteor*				meteors[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+	string					mNames[10] = { "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10" };
 
 private:
 	virtual HRESULT			ReadyComponents() override;
@@ -107,8 +107,8 @@ private:
 	HRESULT					ReadyMeteors();
 
 public:
-	static CBoss*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg) override;
+	static Boss*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

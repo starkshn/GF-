@@ -1,10 +1,10 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectMuzzle final : public CEffect
+class EffectMuzzle final : public Effect
 {
 public:
 	typedef struct muzzle_effect_desc : public EFFECT_DESC
@@ -15,9 +15,9 @@ public:
 
 	} MUZZLE_EFFECT_DESC;
 private:
-	CEffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectMuzzle(const CEffectMuzzle& Prototype);
-	virtual ~CEffectMuzzle() = default;
+	EffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectMuzzle(const EffectMuzzle& Prototype);
+	virtual ~EffectMuzzle() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -29,7 +29,7 @@ public:
 
 
 private:
-	MUZZLE_EFFECT_TYPE			m_eMuzzleType = MUZZLE_EFFECT_TYPE::TYPE_END;
+	MUZZLE_EFFECT_TYPE			muzzleType = MUZZLE_EFFECT_TYPE::TYPE_END;
 
 
 private:
@@ -37,8 +37,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectMuzzle* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectMuzzle* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

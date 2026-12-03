@@ -1,17 +1,17 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Trigger.h"
 
 BEGIN(Client)
 
-class CSpawner;
+class Spawner;
 
-class CSpawnTrigger final : public CTrigger
+class SpawnTrigger final : public Trigger
 {
 private:
-	CSpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSpawnTrigger(const CSpawnTrigger& Prototype);
-	virtual ~CSpawnTrigger() = default;
+	SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	SpawnTrigger(const SpawnTrigger& Prototype);
+	virtual ~SpawnTrigger() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -23,10 +23,10 @@ public:
 
 
 public:
-	void					AddOwnSpawner(CSpawner* pSpawner) { m_Spawners.push_back(pSpawner); }
+	void					AddOwnSpawner(Spawner* pSpawner) { spawners.push_back(pSpawner); }
 
 private:
-	vector<CSpawner*>		m_Spawners;
+	vector<Spawner*>		spawners;
 
 public:
 	void					ActiveSpawnTrigger();
@@ -40,8 +40,8 @@ private:
 
 
 public:
-	static CSpawnTrigger*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static SpawnTrigger*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

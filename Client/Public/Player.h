@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "StateObjectContainer.h"
 #include "Model.h"
 #include "PlayerBody.h"
@@ -8,17 +8,17 @@
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 
 BEGIN(Client)
 
-class CPlayerBody;
-class CPlayerWeapon;
+class PlayerBody;
+class PlayerWeapon;
 
-class CPlayer final : public CStateObjectContainer
+class Player final : public StateObjectContainer
 {
 public:
 	typedef struct player_desc : public CONTAINER_OBJECT_DESC
@@ -52,9 +52,9 @@ private:
 	};
 
 private:
-	CPlayer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CPlayer(const CPlayer& Prototype);
-	virtual ~CPlayer() = default;
+	Player(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Player(const Player& Prototype);
+	virtual ~Player() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -80,31 +80,31 @@ private:
 	void					UpdateCurrentEndAnimation();
 
 private:
-	CPlayerBody*			GetPlayerBody();
-	CPlayerWeapon*			GetPlayerWeapon();
+	PlayerBody*			GetPlayerBody();
+	PlayerWeapon*			GetPlayerWeapon();
 
 public:
 	_uint					GetCurrentModelIndex();
-	_uint					GetNextDrawModelIndex() { return m_iNextDrawModelIndex; }
-	_uint					GetReserveState() { return m_iReserveState; }
-	void					SetReserveState(_uint iState) { m_iReserveState = iState; }
+	_uint					GetNextDrawModelIndex() { return nextDrawModelIndex; }
+	_uint					GetReserveState() { return reserveState; }
+	void					SetReserveState(_uint iState) { reserveState = iState; }
 
 private:
-	void					SetNextDrawModelIndex(_uint iNextDrawModelIndex) { m_iNextDrawModelIndex = iNextDrawModelIndex; }
+	void					SetNextDrawModelIndex(_uint iNextDrawModelIndex) { nextDrawModelIndex = iNextDrawModelIndex; }
 	void					ReadyToPlayPutAnimation(_uint iNextDrawModelIndex);
 
 public:
-	void					SetCurrentEndAnimationName(string strCurEndAnimName) { m_strCurrentEndAnimationName = strCurEndAnimName; }
-	void					SetCurrentAlertAnimationName(string strCurAlertAnimName) { m_strCurrentAlertAnimationName = strCurAlertAnimName; }
+	void					SetCurrentEndAnimationName(string strCurEndAnimName) { currentEndAnimationName = strCurEndAnimName; }
+	void					SetCurrentAlertAnimationName(string strCurAlertAnimName) { currentAlertAnimationName = strCurAlertAnimName; }
 
 private:
 	void					ActivateGunMuzzleEffect(_uint iGunFireCount);
-	void					SetReserverState(_uint iState) { m_iReserveState &= RESET; m_iReserveState = iState; }
-	void					ResetReserveState() { m_iReserveState &= RESET; }
+	void					SetReserverState(_uint iState) { reserveState &= RESET; reserveState = iState; }
+	void					ResetReserveState() { reserveState &= RESET; }
 
 public:
-	void					SetResetState(_uint iState) { m_iResetState &= RESET; m_iResetState = iState; }
-	_uint					GetResetState() { return m_iResetState; }
+	void					SetResetState(_uint iState) { resetState &= RESET; resetState = iState; }
+	_uint					GetResetState() { return resetState; }
 
 public:
 	virtual void			SetDamage(_int iDamage) override;
@@ -122,74 +122,74 @@ private:
 	void					UpdateDashUIEffect(_float fTimeDelta);
 
 private:
-	_uint					m_iNextDrawModelIndex = 0;
-	_float					m_fMouseSensor = 1.f;
-	_bool					m_bLockCursorPos = true;
-	string					m_strCurrentEndAnimationName = "NONE";
-	string					m_strCurrentAlertAnimationName = "NONE";
-	_uint					m_iReserveState = 0;
-	_uint					m_iMovePressCount = 0;
-	_uint					m_iResetState = 0;
+	_uint					nextDrawModelIndex = 0;
+	_float					mouseSensor = 1.f;
+	_bool					lockCursorPos = true;
+	string					currentEndAnimationName = "NONE";
+	string					currentAlertAnimationName = "NONE";
+	_uint					reserveState = 0;
+	_uint					movePressCount = 0;
+	_uint					resetState = 0;
 
 private:
-	_bool					m_bStartAcc = false;
-	_float					m_fAccAttackCoolTime = 0.f;
-	const _float			m_fAttackCoolTimes[4] = { 0.35f, 0.4f, 0.55f, 0.6f };
+	_bool					startAcc = false;
+	_float					accAttackCoolTime = 0.f;
+	const _float			attackCoolTimes[4] = { 0.35f, 0.4f, 0.55f, 0.6f };
 
 private:
-	_uint					m_iKeyDir = 0;
+	_uint					keyDir = 0;
 
 private:
-	_uint					m_iDefaultFireCount = 0;
-	const _uint				m_iDefaultFireCountMax = 2;
+	_uint					defaultFireCount = 0;
+	const _uint				defaultFireCountMax = 2;
 
 private:
-	const _uint				m_iMaxHP = 200;
-	string					m_strHPFontBlueNames[3] = { "UIPlayerHPBlueFirst", "UIPlayerHPBlueTwo", "UIPlayerHPBlueThree" };
-	_uint					m_iFontBlueNums[3] = {};
+	const _uint				maxHP = 200;
+	string					hpFontBlueNames[3] = { "UIPlayerHPBlueFirst", "UIPlayerHPBlueTwo", "UIPlayerHPBlueThree" };
+	_uint					fontBlueNums[3] = {};
 
-	string					m_strHPFontGreenNames[3] = { "UIPlayerHPGreenFirst", "UIPlayerHPGreenTwo", "UIPlayerHPGreenThree" };
-	_uint					m_iFontGreenNums[3] = {};
+	string					hpFontGreenNames[3] = { "UIPlayerHPGreenFirst", "UIPlayerHPGreenTwo", "UIPlayerHPGreenThree" };
+	_uint					fontGreenNums[3] = {};
 
 private:
-	vector<_int>			m_CurMagCnt{ 9, 5, 6, 7 };		// ÇöÀç ÅºÃ¢ ÃÑ¾Ë ¼ö
-	vector<_int>			m_MagCnt{ -1, 99, 99, 99 };		// ÀüÃ¼ ÅºÃ¢ ÃÑ¾Ë ¼ö
-	vector<_int>			m_MaxMagCnt{9, 5, 6, 7};		// ÅºÃ¢ ÃÖ´ë ÃÑ¾Ë ¼ö
+	vector<_int>			curMagCnt{ 9, 5, 6, 7 };		// ÇöÀç ÅºÃ¢ ÃÑ¾Ë ¼ö
+	vector<_int>			magCnt{ -1, 99, 99, 99 };		// ÀüÃ¼ ÅºÃ¢ ÃÑ¾Ë ¼ö
+	vector<_int>			maxMagCnt{9, 5, 6, 7};		// ÅºÃ¢ ÃÖ´ë ÃÑ¾Ë ¼ö
 	
-	string m_strBulletFonts[6] =
+	string bulletFonts[6] =
 	{
 		"UIPlayerBulletFontFirst", "UIPlayerBulletFontTwo", "UIPlayerBulletFontThree", "UIPlayerBulletFontFour", "UIPlayerBulletFontFive",
 		"UIPlayerBulletFontSix"
 	};
 
 private:
-	_bool					m_bDash = false;
-	_int					m_iDashDir = BACK;
-	_float					m_fDashTime = 0.2f;
-	_float					m_fDashSP = 5.f;
-	_bool					m_bDashReStart = true;
+	_bool					dash = false;
+	_int					dashDir = BACK;
+	_float					dashTime = 0.2f;
+	_float					dashSP = 5.f;
+	_bool					dashReStart = true;
 
 private:
-	_bool					m_bSkillMid = false;
+	_bool					skillMid = false;
 
 private:
-	_bool					m_bStartAccFontSize = false;
-	const _float			m_fSkillMidCoolTime = 3.f;
-	_float					m_fAccSkillMid = 0.f;
+	_bool					startAccFontSize = false;
+	const _float			skillMidCoolTime = 3.f;
+	_float					accSkillMid = 0.f;
 	
 private:
-	_bool					m_bGetDamageCoolDone = true;
+	_bool					getDamageCoolDone = true;
 
 private:
-	_bool					m_1508Fire = false;
+	_bool					fireSoundRepeatActive = false;
 
 private:
 	virtual HRESULT			ReadyComponents() override;
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	static CPlayer*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg) override;
+	static Player*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

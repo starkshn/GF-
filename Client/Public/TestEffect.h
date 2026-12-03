@@ -1,12 +1,12 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CTexture;
+class Shader;
+class Model;
+class Texture;
 
 END
 
@@ -14,12 +14,12 @@ END
 BEGIN(Client)
 
 
-class CTestEffect final : public CGameObject
+class TestEffect final : public GameObject
 {
 private:
-	CTestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestEffect(const CTestEffect& Prototype);
-	virtual ~CTestEffect() override = default;
+	TestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestEffect(const TestEffect& Prototype);
+	virtual ~TestEffect() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -34,19 +34,19 @@ private:
 	HRESULT					BindShaderResources();
 
 private:
-	_float						m_fMaxLifeTime = 2.f;
-	_float						m_fCurLifeTime = 0.f;
-	_float						m_fAccLifeTime = 0.f;
+	_float						maxLifeTime = 2.f;
+	_float						curLifeTime = 0.f;
+	_float						accLifeTime = 0.f;
 
 private:
-	CShader* m_pShaderCom = nullptr;
-	CModel* m_pModelCom = nullptr;
-	CTexture* m_pTextureCom = nullptr;
-	CTexture* m_pTextureColorCom = nullptr;
+	Shader* shaderCom = nullptr;
+	Model* modelCom = nullptr;
+	Texture* textureCom = nullptr;
+	Texture* textureColorCom = nullptr;
 
 public:
-	static CTestEffect* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static TestEffect* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void			Free() override;
 };
 

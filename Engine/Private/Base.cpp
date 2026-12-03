@@ -1,21 +1,21 @@
 #include "Base.h"
 
-Engine::CBase::CBase()
+Engine::Base::Base()
 {
 
 }
 
 /* _uint  : 증가한 결과물을 리턴한다. */
-_uint CBase::AddRef()
+_uint Base::AddRef()
 {
-	return ++m_iRefCnt;
+	return ++refCnt;
 }
 
 /* _uint  : 감소하기 전의 결과물을 리턴한다. */
-_uint CBase::Release()
+_uint Base::Release()
 {
 	/* 삭제한다. */
-	if (0 == m_iRefCnt)
+	if (0 == refCnt)
 	{
 		Free();
 		delete this;
@@ -23,10 +23,10 @@ _uint CBase::Release()
 	}
 	/* 감소한다. */
 	else
-		return m_iRefCnt--;
+		return refCnt--;
 }
 
-void CBase::Free()
+void Base::Free()
 {
 }
 

@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectCircle1004 final : public CEffect
+class EffectCircle1004 final : public Effect
 {
 private:
-	CEffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectCircle1004(const CEffectCircle1004& Prototype);
-	virtual ~CEffectCircle1004() = default;
+	EffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectCircle1004(const EffectCircle1004& Prototype);
+	virtual ~EffectCircle1004() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -21,16 +21,16 @@ public:
 
 
 private:
-	CTexture*					m_pNoiseTex = nullptr;
-	CTexture*					m_pColorTex = nullptr;
+	Texture*					noiseTex = nullptr;
+	Texture*					colorTex = nullptr;
 
 private:
 	virtual HRESULT				ReadyComponents() override;
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectCircle1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectCircle1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

@@ -2,8 +2,8 @@
 
 #include "Renderer.h"
 #include "PipeLine.h"
-#include "Prototype_Manager.h"
-#include "Input_Device.h"
+#include "PrototypeManager.h"
+#include "InputDevice.h"
 #include "Height.h"
 #include "Shadow.h"
 
@@ -20,29 +20,29 @@
 BEGIN(Engine)
 
 // forward declarations...
-class CLevel;
-class CGraphic_Device;
-class CTimer_Manager;
-class CLevel_Manager;
-class CPrototype_Manager;
-class CObject_Manager;
-class CBase;
-class CLightManager;
-class CLayer;
-class CFontManager;
-class CRenderTargetManager;
-class CPicking;
-class CFrustum;
-class CUIManager;
-class CSoundManager;
+class Level;
+class GraphicDevice;
+class TimerManager;
+class LevelManager;
+class PrototypeManager;
+class ObjectManager;
+class Base;
+class LightManager;
+class Layer;
+class FontManager;
+class RenderTargetManager;
+class Picking;
+class Frustum;
+class UIManager;
+class SoundManager;
 
-class ENGINE_DLL CGameInstance final : public CBase
+class ENGINE_DLL GameInstance final : public Base
 {
-	DECLARE_SINGLETON(CGameInstance)
+	DECLARE_SINGLETON(GameInstance)
 
 private:
-	CGameInstance();
-	virtual ~CGameInstance() = default;
+	GameInstance();
+	virtual ~GameInstance() = default;
 
 public: /* For.GameInstance */
 	HRESULT						InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext);
@@ -65,77 +65,83 @@ public:
 
 	// For Renderer
 public:
-	HRESULT						AddRenderObject(CRenderer::RENDER_GROUP eRenderGroup, class CGameObject* pRenderObject);
+	HRESULT						AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, class GameObject* pRenderObject);
+	void SetDistortionEnabled(_bool enabled);
+	_bool IsDistortionEnabled() const;
+	void SetGlowEnabled(_bool enabled);
+	_bool IsGlowEnabled() const;
 
 
 	// For Level MGR
 public:
-	HRESULT						OpenLevel(_int iLevelIndex, CLevel* pNewLevel);
-	CLevel*						GetCurrentLevel();
+	HRESULT						OpenLevel(_int iLevelIndex, Level* pNewLevel);
+	Level*						GetCurrentLevel();
 	_uint						GetCurrentLevelIndex();
 
 	// For Proto MGR
 public:
-	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, CBase* pProtoType);
-	CBase*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
+	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, Base* pProtoType);
+	Base*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
 
 
 	// For Obj MGR
 public:
 	HRESULT						AddGameObjectToLayer(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg = nullptr);
-	CLayer*						FindLayer(_uint iLevelIdx, const _wstring& strLayerTag);
-	CGameObject*				GetPickedGameObject(_uint iLevelID, _fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
-	_bool						RemoveObject(_uint iLevelID, CGameObject* pRemoveObject);
-	CComponent*					GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, const _wstring& strComponentTag, _uint iObjectIndex = 0);
-	CComponent*					GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, _uint iParObjetIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
+	Layer*						FindLayer(_uint iLevelIdx, const _wstring& strLayerTag);
+	GameObject*				GetPickedGameObject(_uint iLevelID, _fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
+	_bool						RemoveObject(_uint iLevelID, GameObject* pRemoveObject);
+	Component*					GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, const _wstring& strComponentTag, _uint iObjectIndex = 0);
+	Component*					GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, _uint iParObjetIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
 
 	void						ActiveMonsters(_uint iLevelIndex, const _wstring& strLayerTag, const _uint iTriggerID);
 
 	// 단순 충돌만 확인하는 함수
-	_bool						CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const CCollider* pSrc);
+	_bool						CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const Collider* pSrc);
 
 	// 충돌 정보도 함께 받는 함수
-	_bool						CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const CCollider* pSrc, HIT_RESULT& HitResult);
+	_bool						CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const Collider* pSrc, HIT_RESULT& HitResult);
 
-	_bool						CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const _wstring& strLayerTag, CCollider* pProjectileCol, HIT_RESULT& HitResult);
+	_bool						CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const _wstring& strLayerTag, Collider* pProjectileCol, HIT_RESULT& HitResult);
 
 	// For Tool Project
 public:
 	// 현재 레이어에 등록된 오브젝트중 가장 뒤에 녀석 빼옴.
-	CGameObject*				GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag);
-	CGameObject*				GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag);
+	GameObject*				GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag);
+	GameObject*				GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag);
 
 	// For PipeLine
 public:
-	void						SetTransformMatrix(CPipeLine::DTS eState, _fmatrix TransformMatrix);
-	_matrix						GetTransformMatrix(CPipeLine::DTS eState);
-	_float4x4					GetTransformMatrixFloat4x4(CPipeLine::DTS eState);
-	_float4x4					GetTransformMatrixFloat4x4Inverse(CPipeLine::DTS eState);
+	void						SetTransformMatrix(PipeLine::DTS eState, _fmatrix TransformMatrix);
+	_matrix						GetTransformMatrix(PipeLine::DTS eState);
+	_float4x4					GetTransformMatrixFloat4x4(PipeLine::DTS eState);
+	_float4x4					GetTransformMatrixFloat4x4Inverse(PipeLine::DTS eState);
 	const _float4*				GetCameraPosition() const;
 	const _float4*				GetCameraState(CAMERA_STATE eState);
-	_matrix						GetTransformMatrixInverse(CPipeLine::DTS eState);
+	_matrix						GetTransformMatrixInverse(PipeLine::DTS eState);
 
 	// For Light Manager
 public:
 	HRESULT						AddLight(const LIGHT_DESC& LightDesc);
 	const LIGHT_DESC*			GetLightDesc(_uint iIdx) const;
-	HRESULT						RenderLights(CShader* pShader, CVIBufferRect* pVIBuffer);
+	HRESULT						RenderLights(Shader* pShader, VIBufferRect* pVIBuffer);
 	HRESULT						ActivePointLight(const string& strLightName);
 	HRESULT						DeActivePointLight(const string& strLightName);
 	HRESULT						UpdatePointLightPos(const string& strLightName, _fvector vWorldPos);
 
 	// For RenderTargetManager
 public:
-	HRESULT						AddRenderTarget(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);
-	HRESULT						AddMRT(const _wstring& MRTTaag, const _wstring& strTargetTag);
-	HRESULT						BeginMRT(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV = nullptr, _bool bIsClear = true);
-	HRESULT						EndMRT();
-	HRESULT						BindRTShaderResource(CShader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag);
+	HRESULT						CreateTexture(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);
+	HRESULT						AddRenderTargetToGroup(const _wstring& MRTTaag, const _wstring& strTargetTag);
+	HRESULT						BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV = nullptr, _bool bIsClear = true);
+	HRESULT						EndRenderTargetGroup();
+	HRESULT						BindTextureToShader(Shader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag);
 	HRESULT						CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDest);
 
 #ifdef _DEBUG
+	ID3D11ShaderResourceView* GetRenderTargetShaderResourceView(const _wstring& textureName);
+	_bool IsSceneBlurEnabled() const;
 	HRESULT						ReadyRTVDebug(const _wstring& strTargetTag, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
-	HRESULT						RenderRTVDebug(const _wstring& strMRTTag, CShader* pShader, CVIBufferRect* pVIBuffer);
+	HRESULT						RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBuffer);
 #endif
 
 	void						AdjustBlur();
@@ -147,8 +153,8 @@ public:
 
 	// Key Manager
 private:
-	const KEY_STATE				GetKeyState(KEY eKey) { return m_pInputDevice->GetKeyState(eKey); }
-	const KEY_STATE				GetMouseState(MOUSE_KEY eKey) { return m_pInputDevice->GetMouseKeyState(eKey); }
+	const KEY_STATE				GetKeyState(KEY eKey) { return inputDevice->GetKeyState(eKey); }
+	const KEY_STATE				GetMouseState(MOUSE_KEY eKey) { return inputDevice->GetMouseKeyState(eKey); }
 
 public:
 	_bool						KeyCheck(KEY eKey, KEY_STATE eKeyState) { return GetKeyState(eKey) == eKeyState; }
@@ -162,7 +168,7 @@ public:
 	_bool						MouseDown(MOUSE_KEY eKey) {return MouseCheck(eKey, KEY_STATE::DOWN); }
 	_bool						MouseUp(MOUSE_KEY eKey) { return MouseCheck(eKey, KEY_STATE::UP); }
 
-	_long						GetMouseMove(MOUSE_MOVE eMouseMove) { return m_pInputDevice->Get_DIMouseMove(eMouseMove); }
+	_long						GetMouseMove(MOUSE_MOVE eMouseMove) { return inputDevice->Get_DIMouseMove(eMouseMove); }
 
 
 public: /* Font_Manager */
@@ -178,44 +184,44 @@ public: /* Picking */
 
 	// Height
 public:
-	const _float4x4*			GetHeightTransform(CHeight::D3D_TRANSFORM_STATE eState);
-	void						SetUpHeightTransformMatrix(CHeight::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix);
+	const _float4x4*			GetHeightTransform(Height::D3D_TRANSFORM_STATE eState);
+	void						SetUpHeightTransformMatrix(Height::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix);
 	_float						ComputeHeight(_fvector vWorldPos);
 
 	// Shadow
 public:
-	const _float4x4*			GetShadowTransform(CShadow::D3D_TRANSFORM_STATE eState);
-	void						SetUpShadowTransformMatrix(CShadow::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix);
+	const _float4x4*			GetShadowTransform(Shadow::D3D_TRANSFORM_STATE eState);
+	void						SetUpShadowTransformMatrix(Shadow::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix);
 
 #ifdef _DEBUG
 public:	
-	HRESULT						AddDebugComponent(class CComponent* pDebugCom);
+	HRESULT						AddDebugComponent(class Component* pDebugCom);
 
 #endif
 
 	// UI
 public:
-	HRESULT						AddPanelUIToManager(string strName, CUIPanel* pUI);
-	HRESULT						AddElementUIToManager(string strName, CUIElement* pUI);
+	HRESULT						AddPanelUIToManager(string strName, UIPanel* pUI);
+	HRESULT						AddElementUIToManager(string strName, UIElement* pUI);
 
 	HRESULT						AddElementToPanel(string strPanelName, string strEleName, _float fSX, _float fSY);
 
-	CUIElement*					GetEleUIFromPanel(string strPanelName, string strEleName);
-	CUIElement*					GetEleUI(string strEleName);
+	UIElement*					GetEleUIFromPanel(string strPanelName, string strEleName);
+	UIElement*					GetEleUI(string strEleName);
 
-	CUIPanel*					GetPanelUI(string strPanel);
+	UIPanel*					GetPanelUI(string strPanel);
 
 	void						SetDamageFont(_int iDamage, _int iColor, _float fSX, _float fSY);
 
 
-	void						AddPlayerUI(CUIParent* pUI);
+	void						AddPlayerUI(UIParent* pUI);
 	void						RenderOffPlayerUI();
 	void						RenderOnPlayerUI();
 
 
 
-	HRESULT						AddElementUIToManagerVertical(string strName, CUIElement* pUI);
-	CUIElement*					GetVerticalUI();
+	HRESULT						AddElementUIToManagerVertical(string strName, UIElement* pUI);
+	UIElement*					GetVerticalUI();
 
 	// Frustum
 public:
@@ -250,23 +256,23 @@ public:/* For SoundManager*/
 
 	
 private:
-	CGraphic_Device*			m_pGraphicDevice = { nullptr };
-	CInput_Device*				m_pInputDevice = { nullptr };
-	CTimer_Manager*				m_pTimerManager = { nullptr };	
-	CLevel_Manager*				m_pLevelManager = { nullptr };
-	CPrototype_Manager*			m_pPrototypeManager = nullptr;
-	CObject_Manager*			m_pObjectManager = nullptr;
-	CRenderer*					m_pRenderer = nullptr;
-	CPipeLine*					m_pPipeLine = nullptr;
-	CLightManager*				m_pLightManager = nullptr;
-	CFontManager*				m_pFontManager = nullptr;
-	CRenderTargetManager*		m_pRenderTargetManager = nullptr;
-	CPicking*					m_pPicking = nullptr;
-	CHeight*					m_pHeight = nullptr;
-	CShadow*					m_pShadow = nullptr;
-	CFrustum*					m_pFrustum = nullptr;
-	CUIManager*					m_pUIManager = nullptr;
-	CSoundManager*				m_pSoundManager = nullptr;
+	GraphicDevice*			graphicDevice = { nullptr };
+	InputDevice*				inputDevice = { nullptr };
+	TimerManager*				timerManager = { nullptr };	
+	LevelManager*				levelManager = { nullptr };
+	PrototypeManager*			prototypeManager = nullptr;
+	ObjectManager*			objectManager = nullptr;
+	Renderer*					renderer = nullptr;
+	PipeLine*					pipeLine = nullptr;
+	LightManager*				lightManager = nullptr;
+	FontManager*				fontManager = nullptr;
+	RenderTargetManager*		renderTargetManager = nullptr;
+	Picking*					picking = nullptr;
+	Height*					height = nullptr;
+	Shadow*					shadow = nullptr;
+	Frustum*					frustum = nullptr;
+	UIManager*					uiManager = nullptr;
+	SoundManager*				soundManager = nullptr;
 	
 public:
 	static void					ReleaseEngine();

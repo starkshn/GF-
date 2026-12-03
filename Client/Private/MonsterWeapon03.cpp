@@ -2,26 +2,26 @@
 #include "MonsterWeapon03.h"
 #include "GameInstance.h"
 
-CMonsterWeapon03::CMonsterWeapon03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterWeapon03::MonsterWeapon03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CMonsterWeaponBase(pDevice, pContext)
+	MonsterWeaponBase(pDevice, pContext)
 {
 
 }
 
-CMonsterWeapon03::CMonsterWeapon03(const CMonsterWeapon03& Prototype)
+MonsterWeapon03::MonsterWeapon03(const MonsterWeapon03& Prototype)
 	:
-	CMonsterWeaponBase(Prototype)
+	MonsterWeaponBase(Prototype)
 {
 
 }
 
-HRESULT CMonsterWeapon03::InitializePrototype()
+HRESULT MonsterWeapon03::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CMonsterWeapon03::Initialize(void* pArg)
+HRESULT MonsterWeapon03::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -32,73 +32,73 @@ HRESULT CMonsterWeapon03::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CMonsterWeapon03::PriorityUpdate(_float fTimeDelta)
+void MonsterWeapon03::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CMonsterWeapon03::Update(_float fTimeDelta)
+void MonsterWeapon03::Update(_float fTimeDelta)
 {
-	_matrix     SocketMatrix = XMLoadFloat4x4(m_pSocketMatrix);
+	_matrix     SocketMatrix = XMLoadFloat4x4(socketMatrix);
 
 	for (_int i = 0; i < 3; ++i)
 		SocketMatrix.r[i] = XMVector3Normalize(SocketMatrix.r[i]);
 
-	m_pTransformCom->Scaling(0.1f, 0.1f, 0.1f);
+	transformCom->Scaling(0.1f, 0.1f, 0.1f);
 	// m_pTransformCom->Rotation(XMVectorSet(0.f, 0.f, 0.f, 0.f), XMConvertToRadians(90.f));
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(0.0f, -0.12f, -1.f, 1.f));
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(0.0f, -0.12f, -1.f, 1.f));
 
-	XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
+	XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
 
 
-	m_pColliderCom->Update(XMLoadFloat4x4(&m_WorldMatrix));
+	colliderCom->Update(XMLoadFloat4x4(&worldMatrix));
 }
 
-void CMonsterWeapon03::LateUpdate(_float fTimeDelta)
+void MonsterWeapon03::LateUpdate(_float fTimeDelta)
 {
-	if (m_pColliderCom->Intersect(m_pOtherCol))
+	if (colliderCom->Intersect(otherCol))
 	{
 		// TODO
 	}
 
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
 #ifdef _DEBUG
 	// m_pGameInst->AddDebugComponent(m_pColliderCom);
 #endif
 }
 
-HRESULT CMonsterWeapon03::Render()
+HRESULT MonsterWeapon03::Render()
 {
 	// m_pColliderCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CMonsterWeapon03::ReadyComponents()
+HRESULT MonsterWeapon03::ReadyComponents()
 {
 	/* Com_Collider */
-	CBoundingOBB::BOUND_OBB_DESC		ColliderDesc{};
+	BoundingOBB::BOUND_OBB_DESC		ColliderDesc{};
 
 	ColliderDesc.vExtents = _float3(0.6f, 1.3f, 5.f);
 	ColliderDesc.vCenter = _float3(0.f, ColliderDesc.vExtents.y, 0.f);
 	ColliderDesc.vRotation = _float3(XMConvertToRadians(0.f), XMConvertToRadians(0.f), XMConvertToRadians(0.f));
 
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_OBB"),
-		TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+		TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CMonsterWeapon03::BindShaderResources()
+HRESULT MonsterWeapon03::BindShaderResources()
 {
 	return S_OK;
 }
 
-CMonsterWeapon03* CMonsterWeapon03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+MonsterWeapon03* MonsterWeapon03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CMonsterWeapon03* pInstance = new CMonsterWeapon03(pDevice, pContext);
+	MonsterWeapon03* pInstance = new MonsterWeapon03(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -109,9 +109,9 @@ CMonsterWeapon03* CMonsterWeapon03::Create(ID3D11Device* pDevice, ID3D11DeviceCo
 	return pInstance;
 }
 
-CGameObject* CMonsterWeapon03::Clone(void* pArg)
+GameObject* MonsterWeapon03::Clone(void* pArg)
 {
-	CMonsterWeapon03* pInstance = new CMonsterWeapon03(*this);
+	MonsterWeapon03* pInstance = new MonsterWeapon03(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -122,7 +122,7 @@ CGameObject* CMonsterWeapon03::Clone(void* pArg)
 	return pInstance;
 }
 
-void CMonsterWeapon03::Free()
+void MonsterWeapon03::Free()
 {
 	__super::Free();
 }

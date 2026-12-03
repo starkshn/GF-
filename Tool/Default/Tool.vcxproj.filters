@@ -60,7 +60,7 @@
     <ClInclude Include="Tool.h">
       <Filter>98.Default</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Defines.h">
+    <ClInclude Include="..\Public\ToolDefines.h">
       <Filter>99.Tool_Defines</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\MainApp.h">
@@ -69,22 +69,22 @@
     <ClInclude Include="..\Public\Loader.h">
       <Filter>01.Levels\Loading\Loader</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Loading.h">
+    <ClInclude Include="..\Public\LevelLoading.h">
       <Filter>01.Levels\Loading</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\TempWater.h">
       <Filter>02.Objects\Temp_Warter</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Tool.h">
+    <ClInclude Include="..\Public\LevelTool.h">
       <Filter>01.Levels\Tool</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Terrain.h">
+    <ClInclude Include="..\Public\ToolTerrain.h">
       <Filter>02.Objects\Terrain</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Camera.h">
+    <ClInclude Include="..\Public\ToolCamera.h">
       <Filter>02.Objects\Camera\Tool_Test_Camera</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Tool_Main_Camera.h">
+    <ClInclude Include="..\Public\ToolMainCamera.h">
       <Filter>02.Objects\Camera\Tool_Main_Camera</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\imgui\imconfig.h">
@@ -135,33 +135,33 @@
     <ClCompile Include="..\Private\Loader.cpp">
       <Filter>01.Levels\Loading\Loader</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Loading.cpp">
+    <ClCompile Include="..\Private\LevelLoading.cpp">
       <Filter>01.Levels\Loading</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\TempWater.cpp">
       <Filter>02.Objects\Temp_Warter</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Tool.cpp">
+    <ClCompile Include="..\Private\LevelTool.cpp">
       <Filter>01.Levels\Tool</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Terrain.cpp">
+    <ClCompile Include="..\Private\ToolTerrain.cpp">
       <Filter>02.Objects\Terrain</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Camera.cpp">
+    <ClCompile Include="..\Private\ToolCamera.cpp">
       <Filter>02.Objects\Camera\Tool_Test_Camera</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Tool_Main_Camera.cpp">
+    <ClCompile Include="..\Private\ToolMainCamera.cpp">
       <Filter>02.Objects\Camera\Tool_Main_Camera</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_TempWater.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\ShaderVtxNorTexTempWater.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\TexturedSurface.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
   </ItemGroup>

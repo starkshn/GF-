@@ -3,12 +3,12 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CAlphaObject abstract : public CGameObject
+class ENGINE_DLL AlphaObject abstract : public GameObject
 {
 protected:
-	CAlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CAlphaObject(const CAlphaObject& Prototype);
-	virtual ~CAlphaObject() = default;
+	AlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	AlphaObject(const AlphaObject& Prototype);
+	virtual ~AlphaObject() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -22,13 +22,13 @@ protected:
 	void					ComputeViewZ();
 
 public:
-	_float					GetViewZ() const { return m_fViewZ; }
+	_float					GetViewZ() const { return viewZ; }
 
 protected:
-	_float					m_fViewZ = 0.f;
+	_float					viewZ = 0.f;
 
 public:
-	virtual CGameObject*	Clone(void* pArg) = 0;
+	virtual GameObject*	Clone(void* pArg) = 0;
 	virtual void			Free() override;
 };
 

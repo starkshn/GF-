@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CNavigation;
+class Shader;
+class Model;
+class Navigation;
 
 END
 
 BEGIN(Client)
 
-class CBossStage final : public CGameObject
+class BossStage final : public GameObject
 {
 private:
-	CBossStage(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBossStage(const CBossStage& Prototype);
-	virtual ~CBossStage() override = default;
+	BossStage(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	BossStage(const BossStage& Prototype);
+	virtual ~BossStage() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,13 +32,13 @@ private:
 	HRESULT					BindShaderResources();
 
 private:
-	CShader*				m_pShaderCom = nullptr;
-	CModel*					m_pModelCom = nullptr;
-	CNavigation*			m_pNavMesh = nullptr;
+	Shader*				shaderCom = nullptr;
+	Model*					modelCom = nullptr;
+	Navigation*			navMesh = nullptr;
 
 public:
-	static CBossStage*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static BossStage*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

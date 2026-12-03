@@ -9,24 +9,24 @@
 #include "TestModelWeapon.h"
 #include "TestModelBody.h"
 
-CTestModel::CTestModel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestModel::TestModel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CContainerObject(pDevice, pContext)
+	ContainerObject(pDevice, pContext)
 {
 }
 
-CTestModel::CTestModel(const CTestModel& Prototype)
+TestModel::TestModel(const TestModel& Prototype)
 	:
-	CContainerObject(Prototype)
+	ContainerObject(Prototype)
 {
 }
 
-HRESULT CTestModel::InitializePrototype()
+HRESULT TestModel::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CTestModel::Initialize(void* pArg)
+HRESULT TestModel::Initialize(void* pArg)
 {
 	CONTAINER_OBJECT_DESC Desc = {};
 	Desc.iNumPartObjects = PART_END;
@@ -43,66 +43,66 @@ HRESULT CTestModel::Initialize(void* pArg)
 		return E_FAIL;
 
 
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_pGameInst->ComputeRandom(0.f, 10.f), 0.f, m_pGameInst->ComputeRandom(0.f, 10.f), 1.f));
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(gameInstance->ComputeRandom(0.f, 10.f), 0.f, gameInstance->ComputeRandom(0.f, 10.f), 1.f));
 
 	return S_OK;
 }
 
-void CTestModel::PriorityUpdate(_float fTimeDelta)
+void TestModel::PriorityUpdate(_float fTimeDelta)
 {
 	
 }
 
-void CTestModel::Update(_float fTimeDelta)
+void TestModel::Update(_float fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
-	m_pBoundingBox->Update_Bouding_Box(m_pTransformCom);
-	m_pColliderCom[COLL_AABB]->Update(m_pTransformCom->GetWorldMatrix());
+	boundingBox->Update_Bouding_Box(transformCom);
+	colliderCom[COLL_AABB]->Update(transformCom->GetWorldMatrix());
 }
 
-void CTestModel::LateUpdate(_float fTimeDelta)
+void TestModel::LateUpdate(_float fTimeDelta)
 {
 	__super::LateUpdate(fTimeDelta);
 
-	CCollider* pOtherCollider = static_cast<CCollider*>(m_pGameInst->GetComponent(LEVEL_TOOL, TEXT("Layer_Tool_Player"), TEXT("Com_Collider")));
-	m_pColliderCom[COLL_AABB]->Intersect(pOtherCollider);
+	Collider* pOtherCollider = static_cast<Collider*>(gameInstance->GetComponent(LEVEL_TOOL, TEXT("Layer_Tool_Player"), TEXT("Com_Collider")));
+	colliderCom[COLL_AABB]->Intersect(pOtherCollider);
 
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CTestModel::Render()
+HRESULT TestModel::Render()
 {
 	// 바운딩 박스 렌더
 	{
-		_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-		_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-		if (FAILED(m_pBoundingBox->Render_Bounding_Box(m_pTransformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+		if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 			return E_FAIL;
 	}
 
-	m_pColliderCom[COLL_AABB]->Render();
+	colliderCom[COLL_AABB]->Render();
 
 	return S_OK;
 }
 
-HRESULT CTestModel::ReadyComponents()
+HRESULT TestModel::ReadyComponents()
 {
 	// Com_BoudingBox
 	{
-		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<CComponent**>(&m_pBoundingBox))))
+		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), TEXT("Com_BoundingBox"), reinterpret_cast<Component**>(&boundingBox))))
 			return E_FAIL;
 	}
 
 	{
 		/* Com_Collider */
-		CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+		BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
 		ColliderDesc.vExtents = _float3(0.3f, 0.7f, 0.3f);
 		ColliderDesc.vCenter = _float3(0.f, ColliderDesc.vExtents.y, 0.f);
 
 		if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"),
-			TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom[COLL_AABB]), &ColliderDesc)))
+			TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom[COLL_AABB]), &ColliderDesc)))
 			return E_FAIL;
 
 		return S_OK;
@@ -111,32 +111,32 @@ HRESULT CTestModel::ReadyComponents()
 	return S_OK;
 }
 
-HRESULT CTestModel::ReadyPartObjects()
+HRESULT TestModel::ReadyPartObjects()
 {
-	CTestModelBody::TESTMODELBODY_DESC TestModelBodyDesc = {};
-	TestModelBodyDesc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-	TestModelBodyDesc.pState = &m_iState;
+	TestModelBody::TESTMODELBODY_DESC TestModelBodyDesc = {};
+	TestModelBodyDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+	TestModelBodyDesc.pState = &state;
 
-	m_PartObjects[PART_BODY] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), &TestModelBodyDesc));
-	if (nullptr == m_PartObjects[PART_BODY]) return E_FAIL;
+	partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), &TestModelBodyDesc));
+	if (nullptr == partObjects[PART_BODY]) return E_FAIL;
 
 
-	CTestModelWeapon::TESTMODELWEAPON_DESC TestModelWeaponDesc = {};
-	TestModelWeaponDesc.pParentMatrix = m_pTransformCom->GetWorldMatrixPtr();
-	TestModelWeaponDesc.pState = &m_iState;
-	TestModelWeaponDesc.pSocketMatrix = static_cast<CTestModelBody*>(m_PartObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
+	TestModelWeapon::TESTMODELWEAPON_DESC TestModelWeaponDesc = {};
+	TestModelWeaponDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
+	TestModelWeaponDesc.pState = &state;
+	TestModelWeaponDesc.pSocketMatrix = static_cast<TestModelBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
 
-	m_PartObjects[PART_WEAPON] = static_cast<CPartObject*>(m_pGameInst->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), &TestModelWeaponDesc));
-	if (nullptr == m_PartObjects[PART_WEAPON]) return E_FAIL;
+	partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), &TestModelWeaponDesc));
+	if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
 
 	return S_OK;
 }
 
 
 
-CTestModel* CTestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestModel* TestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CTestModel* pInst = new CTestModel(pDevice, pContext);
+	TestModel* pInst = new TestModel(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -147,9 +147,9 @@ CTestModel* CTestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-CGameObject* CTestModel::Clone(void* pArg)
+GameObject* TestModel::Clone(void* pArg)
 {
-	CTestModel* pInst = new CTestModel(*this);
+	TestModel* pInst = new TestModel(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -160,7 +160,7 @@ CGameObject* CTestModel::Clone(void* pArg)
 	return pInst;
 }
 
-void CTestModel::Free()
+void TestModel::Free()
 {
 	__super::Free();
 }

@@ -5,23 +5,23 @@
 #include <DirectXCollision.h> // BoundingBox 정의
 #include <DirectXMath.h>      // FXMVECTOR 및 XMVector 관련 함수
 
-CBoundingAABB::CBoundingAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BoundingAABB::BoundingAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	: 
-	CBounding(pDevice, pContext)
+	Bounding(pDevice, pContext)
 {
 }
 
-HRESULT CBoundingAABB::Initialize(const BOUND_DESC* pBoundDesc)
+HRESULT BoundingAABB::Initialize(const BOUND_DESC* pBoundDesc)
 {
 	const BOUND_AABB_DESC* pDesc = static_cast<const BOUND_AABB_DESC*>(pBoundDesc);
 
-	m_pOriginBoundingBox = new BoundingBox(pDesc->vCenter, pDesc->vExtents);
-	m_pBoundingBox = new BoundingBox(*m_pOriginBoundingBox);
+	originBoundingBox = new BoundingBox(pDesc->vCenter, pDesc->vExtents);
+	boundingBox = new BoundingBox(*originBoundingBox);
 
     return S_OK;
 }
 
-void CBoundingAABB::Update(_fmatrix WorldMatrix)
+void BoundingAABB::Update(_fmatrix WorldMatrix)
 {
 	_matrix			TransformMatrix = WorldMatrix;
 
@@ -29,80 +29,80 @@ void CBoundingAABB::Update(_fmatrix WorldMatrix)
 	TransformMatrix.r[1] = XMVectorSet(0.f, 1.f, 0.f, 0.f) * XMVector3Length(TransformMatrix.r[1]);
 	TransformMatrix.r[2] = XMVectorSet(0.f, 0.f, 1.f, 0.f) * XMVector3Length(TransformMatrix.r[2]);
 
-	m_pOriginBoundingBox->Transform(*m_pBoundingBox, TransformMatrix);
+	originBoundingBox->Transform(*boundingBox, TransformMatrix);
 }
 
-void CBoundingAABB::Render(PrimitiveBatch<VertexPositionColor>* pBatch)
+void BoundingAABB::Render(PrimitiveBatch<VertexPositionColor>* pBatch)
 {
-	DX::Draw(pBatch, *m_pBoundingBox, m_bIsCollsionEnter == true ? XMVectorSet(1.f, 0.f, 0.f, 1.f) : XMVectorSet(0.f, 1.f, 0.f, 1.f));
+	DX::Draw(pBatch, *boundingBox, isCollsionEnter == true ? XMVectorSet(1.f, 0.f, 0.f, 1.f) : XMVectorSet(0.f, 1.f, 0.f, 1.f));
 }
 
-_bool CBoundingAABB::Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding)
+_bool BoundingAABB::Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding)
 {
-	m_bIsCollsionEnter = false;
+	isCollsionEnter = false;
 
 	switch (eType)
 	{
-	case CCollider::TYPE_AABB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_AABB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingAABB*>(pOtherBounding)->GetBounding());
 		// m_bIsCollsionEnter = IntersectToAABB(static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_OBB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingOBB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_OBB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingOBB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_SPHERE:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingSphere*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_SPHERE:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<SphereBounds*>(pOtherBounding)->GetBounding());
 		break;
 	}
 
-	return m_bIsCollsionEnter;
+	return isCollsionEnter;
 }
 
-_bool CBoundingAABB::Intersect(CCollider::COLLIDER_TYPE eType, CBounding* pOtherBounding, HIT_RESULT& HitResult)
+_bool BoundingAABB::Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult)
 {
-	m_bIsCollsionEnter = false;
+	isCollsionEnter = false;
 
 	switch (eType)
 	{
-	case CCollider::TYPE_AABB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_AABB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingAABB*>(pOtherBounding)->GetBounding());
 		// m_bIsCollsionEnter = IntersectToAABB(static_cast<CBoundingAABB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_OBB:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingOBB*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_OBB:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<BoundingOBB*>(pOtherBounding)->GetBounding());
 		break;
 
-	case CCollider::TYPE_SPHERE:
-		m_bIsCollsionEnter = m_pBoundingBox->Intersects(*static_cast<CBoundingSphere*>(pOtherBounding)->GetBounding());
+	case Collider::TYPE_SPHERE:
+		isCollsionEnter = boundingBox->Intersects(*static_cast<SphereBounds*>(pOtherBounding)->GetBounding());
 		break;
 	}
 
-	return m_bIsCollsionEnter;
+	return isCollsionEnter;
 }
 
-_bool CBoundingAABB::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+_bool BoundingAABB::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
 	// 방향 벡터 정규화 (필수)
 	_vector vRayNorDir = XMVector3Normalize(vRayDir);	
 
 	// Ray ray;
-	if (m_pBoundingBox->Intersects(vRayOrigin, vRayNorDir, fDist))
+	if (boundingBox->Intersects(vRayOrigin, vRayNorDir, fDist))
 		return true;
 	return false;
 }
 
-_bool CBoundingAABB::IntersectToAABB(CBoundingAABB* pOther)
+_bool BoundingAABB::IntersectToAABB(BoundingAABB* pOther)
 {
 	_float3		vSrcMin, vSrcMax, vDstMin, vDstMax;
 
-	vSrcMin = _float3(m_pBoundingBox->Center.x - m_pBoundingBox->Extents.x, m_pBoundingBox->Center.y - m_pBoundingBox->Extents.y, m_pBoundingBox->Center.z - m_pBoundingBox->Extents.z);
-	vSrcMax = _float3(m_pBoundingBox->Center.x + m_pBoundingBox->Extents.x, m_pBoundingBox->Center.y + m_pBoundingBox->Extents.y, m_pBoundingBox->Center.z + m_pBoundingBox->Extents.z);
+	vSrcMin = _float3(boundingBox->Center.x - boundingBox->Extents.x, boundingBox->Center.y - boundingBox->Extents.y, boundingBox->Center.z - boundingBox->Extents.z);
+	vSrcMax = _float3(boundingBox->Center.x + boundingBox->Extents.x, boundingBox->Center.y + boundingBox->Extents.y, boundingBox->Center.z + boundingBox->Extents.z);
 
-	vDstMin = _float3(pOther->m_pBoundingBox->Center.x - pOther->m_pBoundingBox->Extents.x, pOther->m_pBoundingBox->Center.y - pOther->m_pBoundingBox->Extents.y, pOther->m_pBoundingBox->Center.z - pOther->m_pBoundingBox->Extents.z);
-	vDstMax = _float3(pOther->m_pBoundingBox->Center.x + pOther->m_pBoundingBox->Extents.x, pOther->m_pBoundingBox->Center.y = pOther->m_pBoundingBox->Extents.y, pOther->m_pBoundingBox->Center.z + pOther->m_pBoundingBox->Extents.z);
+	vDstMin = _float3(pOther->boundingBox->Center.x - pOther->boundingBox->Extents.x, pOther->boundingBox->Center.y - pOther->boundingBox->Extents.y, pOther->boundingBox->Center.z - pOther->boundingBox->Extents.z);
+	vDstMax = _float3(pOther->boundingBox->Center.x + pOther->boundingBox->Extents.x, pOther->boundingBox->Center.y = pOther->boundingBox->Extents.y, pOther->boundingBox->Center.z + pOther->boundingBox->Extents.z);
 
 	// 너비가 곂치지 않았나?
 	if (min(vSrcMax.x, vDstMax.x) < max(vSrcMin.x, vDstMin.x))
@@ -119,9 +119,9 @@ _bool CBoundingAABB::IntersectToAABB(CBoundingAABB* pOther)
 	return true;
 }
 
-CBoundingAABB* CBoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
+BoundingAABB* BoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
 {
-	CBoundingAABB* pInstance = new CBoundingAABB(pDevice, pContext);
+	BoundingAABB* pInstance = new BoundingAABB(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
@@ -131,10 +131,10 @@ CBoundingAABB* CBoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInstance;
 }
 
-void CBoundingAABB::Free()
+void BoundingAABB::Free()
 {
     __super::Free();
 
-    SafeDelete(m_pOriginBoundingBox);
-    SafeDelete(m_pBoundingBox);
+    SafeDelete(originBoundingBox);
+    SafeDelete(boundingBox);
 }

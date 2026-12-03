@@ -1,13 +1,13 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Projectile.h"
 
-class CBullet : public CProjectile
+class Bullet : public Projectile
 {
 protected:
-	CBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CBullet(const CBullet& Prototype);
-	virtual ~CBullet() override = default;
+	Bullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Bullet(const Bullet& Prototype);
+	virtual ~Bullet() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -22,8 +22,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	CBullet*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	CGameObject*	Clone(void* pArg) override;
+	static	Bullet*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	GameObject*	Clone(void* pArg) override;
 	virtual	void			Free() override;
 };
 

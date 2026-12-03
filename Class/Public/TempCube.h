@@ -1,24 +1,24 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 
 BEGIN(Engine)
 
-class CTexture;
-class CColBoundingBox;
+class Texture;
+class ColBoundingBox;
 
 END
 
 BEGIN(Tool)
 
 
-class CTempCube final : public CGameObject
+class TempCube final : public GameObject
 {
 private:
-	CTempCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTempCube(const CTempCube& Prototype);
-	virtual ~CTempCube() override = default;
+	TempCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TempCube(const TempCube& Prototype);
+	virtual ~TempCube() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,12 +32,12 @@ private:
 	HRESULT					Ready_Components();
 
 private:
-	CColBoundingBox*			m_pBoundingBox = nullptr;
-	CTexture*					m_pTextureCom = nullptr;
+	ColBoundingBox*			boundingBox = nullptr;
+	Texture*					textureCom = nullptr;
 
 public:
-	static CTempCube*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static TempCube*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 
 };

@@ -2,30 +2,30 @@
 #include "GameInstance.h"
 #include "GlobalFuncs.h"
 
-CPicking::CPicking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Picking::Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    m_pDevice(pDevice),
-    m_pContext(pContext),
-    m_pGameInst(CGameInstance::GetInstance())
+    device(pDevice),
+    deviceContext(pContext),
+    gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
-    SafeAddRef(m_pGameInst);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
+    SafeAddRef(gameInstance);
 }
 
-HRESULT CPicking::Initialize(HWND hWnd)
+HRESULT Picking::Initialize(HWND hWnd)
 {
-    m_hWnd = hWnd;
+    windowHandle = hWnd;
     
     _uint           inumViewPort = 1;
     D3D11_VIEWPORT  ViewPortDesc = {};
     
-    m_pContext->RSGetViewports(&inumViewPort, &ViewPortDesc);
+    deviceContext->RSGetViewports(&inumViewPort, &ViewPortDesc);
 
     D3D11_TEXTURE2D_DESC TexDesc = {};
 
-    TexDesc.Width = m_iWidth    = (_uint)ViewPortDesc.Width;
-    TexDesc.Height = m_iHeight  = (_uint)ViewPortDesc.Height;
+    TexDesc.Width = width    = (_uint)ViewPortDesc.Width;
+    TexDesc.Height = height  = (_uint)ViewPortDesc.Height;
     TexDesc.MipLevels = 1;
     TexDesc.ArraySize = 1;
     TexDesc.Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
@@ -38,32 +38,32 @@ HRESULT CPicking::Initialize(HWND hWnd)
     TexDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ | D3D11_CPU_ACCESS_WRITE;
     TexDesc.MiscFlags = 0;
 
-    if (FAILED(m_pDevice->CreateTexture2D(&TexDesc, nullptr, &m_pPickingTexture)))
+    if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pickingTexture)))
         return E_FAIL;
 
     return S_OK;
 }
 
-void CPicking::Update()
+void Picking::Update()
 {
-    if (FAILED(m_pGameInst->CopyRTResource(TEXT("TargetPickingWorld"), m_pPickingTexture)))
+    if (FAILED(gameInstance->CopyRTResource(TEXT("WorldPositionTexture"), pickingTexture)))
         return;
 }
 
-_bool CPicking::IsPicked(_float4* pWorldPos)
+_bool Picking::IsPicked(_float4* pWorldPos)
 {
     _bool   bIsPicked = false;
     POINT   MousePos = {};
     GetCursorPos(&MousePos);
-    ScreenToClient(m_hWnd, &MousePos);
+    ScreenToClient(windowHandle, &MousePos);
 
     // 픽셀의 인덱스를 구해준다.
     // 마우스 Y 좌표 * 화면의 가로 너비(픽셀 개수) + 마우스 X 좌표
-    _uint iPixelIndex = MousePos.y * m_iWidth + MousePos.x;
+    _uint iPixelIndex = MousePos.y * width + MousePos.x;
     
     D3D11_MAPPED_SUBRESOURCE    SubResource = {};
     
-    m_pContext->Map(m_pPickingTexture, 0, D3D11_MAP_READ_WRITE, 0, &SubResource);
+    deviceContext->Map(pickingTexture, 0, D3D11_MAP_READ_WRITE, 0, &SubResource);
     _float4* pPixels = static_cast<_float4*>(SubResource.pData);
     
     // 원래 PickingTarget의 w값을 0으로 채워두었는데 0 초과라면 뭔가 값이 기록된 것이라 간주가 가능하다.
@@ -80,23 +80,23 @@ _bool CPicking::IsPicked(_float4* pWorldPos)
         *pWorldPos = pPixels[iPixelIndex];
     }
 
-    m_pContext->Unmap(m_pPickingTexture, 0);
+    deviceContext->Unmap(pickingTexture, 0);
     
     return bIsPicked;
 }
 
-D3D11_VIEWPORT CPicking::GetViewPortDesc()
+D3D11_VIEWPORT Picking::GetViewPortDesc()
 {
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewportDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
     return ViewportDesc;
 }
 
 
-CPicking* CPicking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd)
+Picking* Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd)
 {
-    CPicking* pInstance = new CPicking(pDevice, pContext);
+    Picking* pInstance = new Picking(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize(hwnd)))
     {
@@ -107,12 +107,12 @@ CPicking* CPicking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext,
     return pInstance;
 }
 
-void CPicking::Free()
+void Picking::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pPickingTexture);
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
-    SafeRelease(m_pGameInst);
+    SafeRelease(pickingTexture);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
+    SafeRelease(gameInstance);
 }

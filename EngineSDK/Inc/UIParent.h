@@ -1,5 +1,5 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 #include "UIObject.h"
 #include "VIBufferRect.h"
 #include "Shader.h"
@@ -9,27 +9,27 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
-class ENGINE_DLL CUIParent abstract : public CUIObject
+class ENGINE_DLL UIParent abstract : public UIObject
 {
 public:
-	typedef struct ui_parent_desc : public CUIObject::UI_OBJECT_DESC
+	typedef struct ui_parent_desc : public UIObject::UI_OBJECT_DESC
 	{
 		UI_SHOW_TYPE eShowType;
 		UI_TYPE eUIType;
 		_uint iDepth;
-		CGameObject* pUIOwner;
+		GameObject* pUIOwner;
 
-		CUIParent* pPerspectiveUIOwner;
+		UIParent* pPerspectiveUIOwner;
 
 
 	} UI_DEFAULT_INFO;
 
 protected:
-	CUIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIParent(const CUIParent& Prototype);
-	virtual ~CUIParent() override = default;
+	UIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIParent(const UIParent& Prototype);
+	virtual ~UIParent() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -48,35 +48,35 @@ public:
 	_vector					CalScreenPosFromWorldPos(_fvector vWorldPos);
 
 public:
-	UI_SHOW_TYPE			GetShowType() { return m_eShowType; }
-	UI_TYPE					GetUIType() { return m_eUIType; }
+	UI_SHOW_TYPE			GetShowType() { return showType; }
+	UI_TYPE					GetUIType() { return uiType; }
 
-	_float					GetSX() { return m_fSX; }
-	_float					GetSY() { return m_fSY; }
+	_float					GetSX() { return sx; }
+	_float					GetSY() { return sy; }
 
-	_float					GetSizeX() { return m_fSSizeX; }
-	_float					GetSizeY() { return m_fSSizeY; }
-
-public:
-	_bool					IsActiveRender() { return m_bRenderAvtive; }
-	void					DeActiveRender() { m_bRenderAvtive = false; }
-	void					ActiveRender() { m_bRenderAvtive = true; }
+	_float					GetSizeX() { return sSizeX; }
+	_float					GetSizeY() { return sSizeY; }
 
 public:
-	void					SetUIOwner(CGameObject* pOwner) 
+	_bool					IsActiveRender() { return renderAvtive; }
+	void					DeActiveRender() { renderAvtive = false; }
+	void					ActiveRender() { renderAvtive = true; }
+
+public:
+	void					SetUIOwner(GameObject* pOwner) 
 	{ 
 		if (pOwner)
 		{
-			m_pUIOwner = pOwner;
+			uiOwner = pOwner;
 			// SafeAddRef(m_pUIOwner);
 		}
 	}
-	CGameObject*			GetUIOwner() { return m_pUIOwner; }
+	GameObject*			GetUIOwner() { return uiOwner; }
 
-	CUIParent*				GetPerspectiveUIOwner() 
+	UIParent*				GetPerspectiveUIOwner() 
 	{ 
-		if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
-			return m_pPerpectiveUIOwner;
+		if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+			return perpectiveUIOwner;
 		else
 			return nullptr;
 	}
@@ -87,8 +87,8 @@ public:
 public:
 	_float2					GetPerspectiveScreenPos()
 	{
-		if (m_eShowType == UI_SHOW_TYPE::UI_PERSPECTIVE)
-			return m_vPerpectiveScreenPos;
+		if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
+			return perpectiveScreenPos;
 		else
 			return _float2{0.f, 0.f};
 	}
@@ -97,18 +97,18 @@ public:
 
 
 public:
-	_bool					CanRender() { return m_bDoRender; }
-	void					SetDoNotRender() { m_bDoRender = false; }
-	void					SetDoRender() { m_bDoRender = true; }
+	_bool					CanRender() { return doRender; }
+	void					SetDoNotRender() { doRender = false; }
+	void					SetDoRender() { doRender = true; }
 
 
 public:
 
 public:
-	void					SetDamageFontNum(_int iNum) { m_iDamageFontNum = iNum; }
-	_int					GetDamageFontNum() { return m_iDamageFontNum; }
-	void					SetDamageFontColor(_int iColor) { m_iDamageFontColor = iColor; }
-	_int					GetDamageFontColor() { return m_iDamageFontColor; }
+	void					SetDamageFontNum(_int iNum) { damageFontNum = iNum; }
+	_int					GetDamageFontNum() { return damageFontNum; }
+	void					SetDamageFontColor(_int iColor) { damageFontColor = iColor; }
+	_int					GetDamageFontColor() { return damageFontColor; }
 
 	
 public:
@@ -116,31 +116,31 @@ public:
 	_bool					IsInCamera(_uint iTargetLevel);
 
 protected:
-	UI_SHOW_TYPE			m_eShowType = UI_SHOW_TYPE::UI_END;
-	UI_TYPE					m_eUIType = UI_TYPE::UI_END;
-	_bool					m_bRenderAvtive = true;
+	UI_SHOW_TYPE			showType = UI_SHOW_TYPE::UI_END;
+	UI_TYPE					uiType = UI_TYPE::UI_END;
+	_bool					renderAvtive = true;
 
 protected:
-	CGameObject*			m_pUIOwner = nullptr;
-	CUIParent*				m_pPerpectiveUIOwner = nullptr;
+	GameObject*			uiOwner = nullptr;
+	UIParent*				perpectiveUIOwner = nullptr;
 
 private:
-	_float2					m_vPerpectiveScreenPos = {};
+	_float2					perpectiveScreenPos = {};
 
 private:
-	_bool					m_bDoRender = false;
+	_bool					doRender = false;
 
 private:
-	_int					m_iDamageFontNum = 0;
-	_int					m_iDamageFontColor = 0;
+	_int					damageFontNum = 0;
+	_int					damageFontColor = 0;
 
 protected:
-	CVIBufferRect*			m_pVIBufferCom = nullptr;
-	CShader*				m_pShaderCom = nullptr;
-	CTexture*				m_pTextureCom = nullptr;
+	VIBufferRect*			viBufferCom = nullptr;
+	Shader*				shaderCom = nullptr;
+	Texture*				textureCom = nullptr;
 
 public:
-	virtual	CUIParent*		Clone(void* pArg) abstract;
+	virtual	UIParent*		Clone(void* pArg) abstract;
 	virtual	void			Free() override;
 	
 };

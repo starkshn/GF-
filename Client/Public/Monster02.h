@@ -1,17 +1,17 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBase.h"
 #include "MonsterBody02.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Client)
 
-class CMonster02 final : public CMonsterBase
+class Monster02 final : public MonsterBase
 {
 public:
 	enum ATTACK_INDEX
@@ -20,9 +20,9 @@ public:
 	};
 
 private:
-	CMonster02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonster02(const CMonster02& Prototype);
-	virtual ~CMonster02() = default;
+	Monster02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Monster02(const Monster02& Prototype);
+	virtual ~Monster02() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -39,9 +39,9 @@ public:
 
 
 private:
-	const _float			m_fRushTime = 0.3f;
-	_float					m_fRushAcctime = 0.f;
-	_float					m_fRushSpeed = 4.f;
+	const _float			rushTime = 0.3f;
+	_float					rushAcctime = 0.f;
+	_float					rushSpeed = 4.f;
 
 
 private:
@@ -49,8 +49,8 @@ private:
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	static CMonster02*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg) override;
+	static Monster02*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg) override;
 	virtual void			Free() override;
 };
 

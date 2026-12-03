@@ -2,25 +2,25 @@
 #include "BoundingAABB.h"
 #include "GameInstance.h"
 
-CAABB::CAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+AABB::AABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CAABB::CAABB(const CAABB& Prototype)
+AABB::AABB(const AABB& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
     
 }
 
-HRESULT CAABB::InitializePrototype()
+HRESULT AABB::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CAABB::Initialize(void* pArg)
+HRESULT AABB::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -32,46 +32,46 @@ HRESULT CAABB::Initialize(void* pArg)
     return S_OK;
 }
 
-void CAABB::PriorityUpdate(_float fTimeDelta)
+void AABB::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CAABB::Update(_float fTimeDelta)
+void AABB::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CAABB::LateUpdate(_float fTimeDelta)
+void AABB::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CAABB::Render()
+HRESULT AABB::Render()
 {
-    m_pColliderCom->Render();
+    colliderCom->Render();
 
     return S_OK;
 }
 
-HRESULT CAABB::ReadyComponents()
+HRESULT AABB::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
         ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CAABB* CAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+AABB* AABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CAABB* pInstance = new CAABB(pDevice, pContext);
+    AABB* pInstance = new AABB(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -82,9 +82,9 @@ CAABB* CAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     return pInstance;
 }
 
-CGameObject* CAABB::Clone(void* pArg)
+GameObject* AABB::Clone(void* pArg)
 {
-    CAABB* pInstance = new CAABB(*this);
+    AABB* pInstance = new AABB(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -95,9 +95,9 @@ CGameObject* CAABB::Clone(void* pArg)
     return pInstance;
 }
 
-void CAABB::Free()
+void AABB::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }

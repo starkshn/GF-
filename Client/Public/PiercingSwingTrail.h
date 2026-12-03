@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "EffectTrail.h"
 
 BEGIN(Client)
 
-class CPiercingSwingTrail final : public CEffectTrail
+class PiercingSwingTrail final : public EffectTrail
 {
 private:
-	CPiercingSwingTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CPiercingSwingTrail(const CPiercingSwingTrail& Prototype);
-	virtual ~CPiercingSwingTrail() = default;
+	PiercingSwingTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	PiercingSwingTrail(const PiercingSwingTrail& Prototype);
+	virtual ~PiercingSwingTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CPiercingSwingTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static PiercingSwingTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

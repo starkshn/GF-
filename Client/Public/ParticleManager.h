@@ -1,20 +1,20 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Base.h"
 #include "Particle.h"
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
 END
 
 
 BEGIN(Client)
 
-class CParticleManager : public CBase
+class ParticleManager : public Base
 {
-	DECLARE_SINGLETON(CParticleManager)
+	DECLARE_SINGLETON(ParticleManager)
 
 public:
 	enum PARTICLE_TYPE 
@@ -24,8 +24,8 @@ public:
 	};
 
 private:
-	CParticleManager();
-	virtual ~CParticleManager() = default;
+	ParticleManager();
+	virtual ~ParticleManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -39,32 +39,32 @@ public:
 	void				DeActivateParticle(PARTICLE_TYPE eType);
 
 public:
-	CParticle* m_pParticleProjectileHits[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleProjectileHits[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleWallHits[30] =  { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CParticle* m_pParticleMonsterHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleWallHits[30] =  { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleMonsterHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleMonsterSpawns[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleMonsterSpawns[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleFollowLightingDust[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleFollowLightingDust[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleBossRockCol[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CParticle* m_pParticleBossRockColDust[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	CParticle* m_pParticleBossRockColDustLighting[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleBossRockCol[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleBossRockColDust[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleBossRockColDustLighting[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleMonsterDeads[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	Particle* particleMonsterDeads[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	CParticle* m_pParticleBossRock = nullptr;
-	CParticle* m_pParticleBossRockDust = nullptr;
-	CParticle* m_pParticleBossSmash = nullptr;
-	CParticle* m_pParticleBossSmashDust[3] = { nullptr , nullptr, nullptr};
-	CParticle* m_pParticleBossWalk = nullptr;
+	Particle* particleBossRock = nullptr;
+	Particle* particleBossRockDust = nullptr;
+	Particle* particleBossSmash = nullptr;
+	Particle* particleBossSmashDust[3] = { nullptr , nullptr, nullptr};
+	Particle* particleBossWalk = nullptr;
 
-	CParticle* m_pParticleMonsterChase[30] = {};
+	Particle* particleMonsterChase[30] = {};
 
 
 private:
-	CGameInstance*		m_pGameInst = nullptr;
+	GameInstance*		gameInstance = nullptr;
 
 public:
 	virtual void		Free() override;

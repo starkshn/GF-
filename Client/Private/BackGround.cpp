@@ -2,25 +2,25 @@
 #include "BackGround.h"
 #include "GameInstance.h"
 
-CBackGround::CBackGround(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BackGround::BackGround(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : 
-    CUIObject{ pDevice, pContext}
+    UIObject{ pDevice, pContext}
 {
 }
 
-CBackGround::CBackGround(const CBackGround& Prototype)
+BackGround::BackGround(const BackGround& Prototype)
     :
-    CUIObject(Prototype)
+    UIObject(Prototype)
 {
     
 }
 
-HRESULT CBackGround::InitializePrototype()
+HRESULT BackGround::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CBackGround::Initialize(void* pArg)
+HRESULT BackGround::Initialize(void* pArg)
 {
     //BACKGROUND_DESC* pDesc = static_cast<BACKGROUND_DESC*>(pArg);
 
@@ -39,44 +39,44 @@ HRESULT CBackGround::Initialize(void* pArg)
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
-    m_fSSizeX = g_iWinSizeX;
-    m_fSSizeY = g_iWinSizeY;
+    sSizeX = g_iWinSizeX;
+    sSizeY = g_iWinSizeY;
 
     // 스크린 상의 위치(중점) 설정
-    m_fSX = (g_iWinSizeX * 0.5f);
-    m_fSY = (g_iWinSizeY * 0.5f);
+    sx = (g_iWinSizeX * 0.5f);
+    sy = (g_iWinSizeY * 0.5f);
 
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewportDesc = {};
-    m_pContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
+    deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
     // 직교 투영을 위한 뷰 행렬을 만들어준다.
-    XMStoreFloat4x4(&m_ViewMatrix, XMMatrixIdentity());
-    XMStoreFloat4x4(&m_ProjMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
+    XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
+    XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewportDesc.Width, ViewportDesc.Height, 0.f, 1.f));
 
-    m_pTransformCom->Scaling(m_fSSizeX, m_fSSizeY, 1.f);
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(m_fSX - ViewportDesc.Width * 0.5f, -m_fSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
+    transformCom->Scaling(sSizeX, sSizeY, 1.f);
+    transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(sx - ViewportDesc.Width * 0.5f, -sy + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
     return S_OK;
 }
 
-void CBackGround::PriorityUpdate(_float fTimeDelta)
+void BackGround::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CBackGround::Update(_float fTimeDelta)
+void BackGround::Update(_float fTimeDelta)
 {
 
 }
 
-void CBackGround::LateUpdate(_float fTimeDelta)
+void BackGround::LateUpdate(_float fTimeDelta)
 {
     if (GetActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+        gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CBackGround::Render()
+HRESULT BackGround::Render()
 {
     if (GetActive())
     {
@@ -84,20 +84,20 @@ HRESULT CBackGround::Render()
             return E_FAIL;
 
         // 어떤 pass를 사용할 것인지 설정해주고 IASetInputLayout을 설정
-        m_pShaderCom->Begin(0);
+        shaderCom->ApplyPass(SpriteEffectsPass::Textured);
 
         // 이곳에서 IASet VertexBuffer, IndexBuffer, IASetTopology 셋팅을 한다.
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
         // DrawIndexed를 호출하여 VS가 동작하기 시작한다.
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CBackGround::Ready_Components()
+HRESULT BackGround::Ready_Components()
 {
     // Loader에서 원형객체들을 다 만들어 두었다. 컴포넌트 포함해서
     // 이제 원형으로 부터 사본을 만드는데 사본 초기화 함수 호출시 Ready_Components가 불려지며 아래 컴포넌트들을 Add_Component 함수로 추가한다.
@@ -108,45 +108,45 @@ HRESULT CBackGround::Ready_Components()
     // - 일단 단일 레벨의 포인터에 대해서만 캐스팅을 지원하기도 하는데 CShader*가 CComponent*를 상속받고 있지 않기 때문에 이또한 논리적이지 않다. 따라서 강제 캐스팅을 지원하는 C++ 문법은 reinterpret_cast를 사용한다.
     // Com_Shader
     {   
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
             return E_FAIL;
     }
 
     // Com_VIBuffer
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
             return E_FAIL;
     }
 
     // Com_Texture
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-HRESULT CBackGround::Bind_ShaderResources()
+HRESULT BackGround::Bind_ShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CBackGround* CBackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BackGround* BackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CBackGround* pInst = new CBackGround(pDevice, pContext);
+    BackGround* pInst = new BackGround(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
@@ -157,10 +157,10 @@ CBackGround* CBackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInst;
 }
 
-CGameObject* CBackGround::Clone(void* pArg)
+GameObject* BackGround::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    CBackGround* pInst = new CBackGround(*this);
+    BackGround* pInst = new BackGround(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
@@ -171,11 +171,11 @@ CGameObject* CBackGround::Clone(void* pArg)
     return pInst;
 }
 
-void CBackGround::Free()
+void BackGround::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pVIBufferCom);
-    SafeRelease(m_pTextureCom);
+    SafeRelease(shaderCom);
+    SafeRelease(viBufferCom);
+    SafeRelease(textureCom);
 }

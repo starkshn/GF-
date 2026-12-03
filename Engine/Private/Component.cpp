@@ -1,46 +1,46 @@
 #include "Component.h"
 #include "GameInstance.h"
 
-CComponent::CComponent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Component::Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    m_pDevice(pDevice),
-    m_pContext(pContext),
-    m_pGameInst(CGameInstance::GetInstance()),
-    m_bIsCloned(false)
+    device(pDevice),
+    deviceContext(pContext),
+    gameInstance(GameInstance::GetInstance()),
+    isCloned(false)
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
-    SafeAddRef(m_pGameInst);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
+    SafeAddRef(gameInstance);
 }
 
-CComponent::CComponent(const CComponent& Prototype)
+Component::Component(const Component& Prototype)
     :
-    m_pDevice(Prototype.m_pDevice),
-    m_pContext(Prototype.m_pContext),
-    m_pGameInst(CGameInstance::GetInstance()),
-    m_bIsCloned(true)
+    device(Prototype.device),
+    deviceContext(Prototype.deviceContext),
+    gameInstance(GameInstance::GetInstance()),
+    isCloned(true)
 {
-    SafeAddRef(m_pDevice);
-    SafeAddRef(m_pContext);
-    SafeAddRef(m_pGameInst);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
+    SafeAddRef(gameInstance);
 }
 
-HRESULT CComponent::InitializePrototype()
+HRESULT Component::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CComponent::Initialize(void* pArg)
+HRESULT Component::Initialize(void* pArg)
 {
 
     return S_OK;
 }
 
-void CComponent::Free()
+void Component::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
-    SafeRelease(m_pGameInst);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
+    SafeRelease(gameInstance);
 }

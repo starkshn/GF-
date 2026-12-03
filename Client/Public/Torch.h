@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CModel;
-class CNavigation;
+class Shader;
+class Model;
+class Navigation;
 
 END
 
 BEGIN(Client)
 
-class CTorch final : public CGameObject
+class Torch final : public GameObject
 {
 private:
-	CTorch(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTorch(const CTorch& Prototype);
-	virtual ~CTorch() override = default;
+	Torch(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Torch(const Torch& Prototype);
+	virtual ~Torch() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,12 +32,12 @@ private:
 	HRESULT					BindShaderResources();
 
 private:
-	CShader* m_pShaderCom = nullptr;
-	CModel* m_pModelCom = nullptr;
+	Shader* shaderCom = nullptr;
+	Model* modelCom = nullptr;
 
 public:
-	static CTorch*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static Torch*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

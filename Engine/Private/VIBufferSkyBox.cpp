@@ -1,42 +1,42 @@
 #include "VIBufferSkyBox.h"
 
-CVIBufferSkyBox::CVIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferSkyBox::VIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CVIBuffer(pDevice, pContext)
+    VIBuffer(pDevice, pContext)
 {
 }
 
-CVIBufferSkyBox::CVIBufferSkyBox(const CVIBufferSkyBox& Prototype)
+VIBufferSkyBox::VIBufferSkyBox(const VIBufferSkyBox& Prototype)
     :
-    CVIBuffer(Prototype)
+    VIBuffer(Prototype)
 {
 }
 
-HRESULT CVIBufferSkyBox::InitializePrototype()
+HRESULT VIBufferSkyBox::InitializePrototype()
 {
-    m_iNumVertexBuffers = 1;
+    numVertexBuffers = 1;
 
-    m_iVertexStride = sizeof(VTXCUBE);
-    m_iNumVertices = 8;
+    vertexStride = sizeof(VTXCUBE);
+    numVertices = 8;
 
-    m_iIndexStride = sizeof(_ushort);
-    m_iNumIndices = 36;
-    m_eIndexFormat = DXGI_FORMAT_R16_UINT;
-    m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+    indexStride = sizeof(_ushort);
+    numIndices = 36;
+    indexFormat = DXGI_FORMAT_R16_UINT;
+    primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 #pragma region VERTEX_BUFFER	
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	VTXCUBE* pVertices = new VTXCUBE[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTXCUBE) * m_iNumVertices);
+	VTXCUBE* pVertices = new VTXCUBE[numVertices];
+	ZeroMemory(pVertices, sizeof(VTXCUBE) * numVertices);
 
 	pVertices[0].vPosition = XMFLOAT3(-0.5f, 0.5f, -0.5f);
 	pVertices[0].vTexcoord = pVertices[0].vPosition;
@@ -62,11 +62,11 @@ HRESULT CVIBufferSkyBox::InitializePrototype()
 	pVertices[7].vPosition = XMFLOAT3(-0.5f, -0.5f, 0.5f);
 	pVertices[7].vTexcoord = pVertices[7].vPosition;
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -74,18 +74,18 @@ HRESULT CVIBufferSkyBox::InitializePrototype()
 #pragma endregion
 
 #pragma region INDEX_BUFFER
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = /*m_iIndexStride*/0;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = /*m_iIndexStride*/0;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[m_iNumIndices];
-	ZeroMemory(pIndices, sizeof(_ushort) * m_iNumIndices);
+	_ushort* pIndices = new _ushort[numIndices];
+	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	/* +x */
 	pIndices[0] = 1; pIndices[1] = 5; pIndices[2] = 6;
@@ -111,10 +111,10 @@ HRESULT CVIBufferSkyBox::InitializePrototype()
 	pIndices[30] = 0; pIndices[31] = 1; pIndices[32] = 2;
 	pIndices[33] = 0; pIndices[34] = 2; pIndices[35] = 3;
 
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -124,14 +124,14 @@ HRESULT CVIBufferSkyBox::InitializePrototype()
 	return S_OK;
 }
 
-HRESULT CVIBufferSkyBox::Initialize(void* pArg)
+HRESULT VIBufferSkyBox::Initialize(void* pArg)
 {
     return S_OK;
 }
 
-CVIBufferSkyBox* CVIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferSkyBox* VIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CVIBufferSkyBox* pInstance = new CVIBufferSkyBox(pDevice, pContext);
+    VIBufferSkyBox* pInstance = new VIBufferSkyBox(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -142,9 +142,9 @@ CVIBufferSkyBox* CVIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceCont
     return pInstance;
 }
 
-CComponent* CVIBufferSkyBox::Clone(void* pArg)
+Component* VIBufferSkyBox::Clone(void* pArg)
 {
-    CVIBufferSkyBox* pInstance = new CVIBufferSkyBox(*this);
+    VIBufferSkyBox* pInstance = new VIBufferSkyBox(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -155,7 +155,7 @@ CComponent* CVIBufferSkyBox::Clone(void* pArg)
     return pInstance;
 }
 
-void CVIBufferSkyBox::Free()
+void VIBufferSkyBox::Free()
 {
     __super::Free();
 }

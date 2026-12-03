@@ -1,19 +1,30 @@
 #include "pch.h"
+#include "GameControls.h"
 #include "MainApp.h"
 #include "GameInstance.h"
-#include "Level_Loading.h"
+#include "LevelLoading.h"
 #include "BackGround.h"
 #include "LoadingBar.h"
 #include "UIObject.h"
 #include "LoadingColor.h"
 
-CMainApp::CMainApp()
-    : m_pGameInstance{ CGameInstance::GetInstance() }
+#ifdef _DEBUG
+#include "imgui.h"
+#include "RenderTargetPreview.h"
+#include "imgui_impl_win32.h"
+#include "imgui_impl_dx11.h"
+#endif
+
+bool Client::g_bSettingsMode = false;
+bool Client::g_bGameInputEnabled = false;
+
+MainApp::MainApp()
+    : gameInstance{ GameInstance::GetInstance() }
 {
-    SafeAddRef(m_pGameInstance);
+    SafeAddRef(gameInstance);
 }
 
-HRESULT CMainApp::Initialize()
+HRESULT MainApp::Initialize()
 {
     ENGINE_DESC EngineDESC{};
 
@@ -24,7 +35,7 @@ HRESULT CMainApp::Initialize()
     EngineDESC.iViewportWidth = g_iWinSizeX;
     EngineDESC.iViewportHeight = g_iWinSizeY;
 
-    if (FAILED(m_pGameInstance->InitializeEngine(EngineDESC, &m_pDevice, &m_pContext)))
+    if (FAILED(gameInstance->InitializeEngine(EngineDESC, &device, &deviceContext)))
         return E_FAIL;
 
     if (FAILED(ReadyLoadUI()))
@@ -37,92 +48,177 @@ HRESULT CMainApp::Initialize()
         return E_FAIL;
 
 
-    // m_pGameInstance->AdjustBlur();
+#ifdef _DEBUG
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+    ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
+    ImGui::StyleColorsDark();
+    ImGui::GetStyle().WindowRounding = 0.f;
+    ImGui::GetStyle().Colors[ImGuiCol_WindowBg].w = 1.f;
+    if (!ImGui_ImplWin32_Init(g_hWnd) || !ImGui_ImplDX11_Init(device, deviceContext))
+        return E_FAIL;
+    renderTargetPreview = new RenderTargetPreview();
+    if (FAILED(renderTargetPreview->Initialize(device, deviceContext)))
+        return E_FAIL;
+#endif
 
     return S_OK;
 }
 
-void CMainApp::Update(_float fTimeDelta)
+void MainApp::Update(_float fTimeDelta)
 {
-    while (ShowCursor(FALSE) >= 0) 
+    const _bool focused = GetForegroundWindow() == g_hWnd;
+    const _bool distortionKey = (GetAsyncKeyState(VK_F6) & 0x8000) != 0;
+    const _bool glowKey = (GetAsyncKeyState(VK_F7) & 0x8000) != 0;
+    if (focused && distortionKey && !distortionKeyDown)
+        gameInstance->SetDistortionEnabled(!gameInstance->IsDistortionEnabled());
+    if (focused && glowKey && !glowKeyDown)
+        gameInstance->SetGlowEnabled(!gameInstance->IsGlowEnabled());
+    distortionKeyDown = distortionKey;
+    glowKeyDown = glowKey;
+
+    static bool wasGameInput = false;
+    const bool gameInput = focused && !g_bSettingsMode;
+    g_bGameInputEnabled = gameInput && wasGameInput;
+    wasGameInput = gameInput;
+    static int cursorMode = -1;
+    const int nextCursorMode = gameInput ? 0 : 1;
+    if (cursorMode != nextCursorMode)
     {
-        // 커서를 숨길 때 반환값이 0보다 작아질 때까지 반복
+        if (gameInput)
+        {
+            while (ShowCursor(FALSE) >= 0) {}
+        }
+        else
+        {
+            ClipCursor(nullptr);
+            while (ShowCursor(TRUE) < 0) {}
+        }
+        cursorMode = nextCursorMode;
     }
+#ifdef _DEBUG
+    if (gameInput)
+        ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouse;
+    else
+        ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+#endif
 
     if (fTimeDelta > 1.f / 60.0f)
         fTimeDelta = 1.f / 60.0f;
 
-    if (nullptr != m_pGameInstance)
-        m_pGameInstance->UpdateEngine(fTimeDelta);
+    if (nullptr != gameInstance)
+        gameInstance->UpdateEngine(fTimeDelta);
 
 #ifdef _DEBUG
-    m_fTimeAcc += fTimeDelta;
+    timeAcc += fTimeDelta;
 #endif
 }
 
-HRESULT CMainApp::Render()
+HRESULT MainApp::Render()
 {
-    if (nullptr == m_pGameInstance)
+    if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(m_pGameInstance->RenderBegin()))
+    if (FAILED(gameInstance->RenderBegin()))
         return E_FAIL;
 
-    m_pGameInstance->Draw();
+#ifdef _DEBUG
+    ImGui_ImplDX11_NewFrame();
+    ImGui_ImplWin32_NewFrame();
+    ImGui::NewFrame();
+#endif
+    gameInstance->Draw();
+#ifdef _DEBUG
+    const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowViewport(mainViewport->ID);
+    ImGui::SetNextWindowPos(ImVec2(mainViewport->Pos.x + mainViewport->Size.x - 12.f, mainViewport->Pos.y + 12.f), ImGuiCond_Always, ImVec2(1.f, 0.f));
+    ImGui::SetNextWindowSize(ImVec2(280.f, 0.f), ImGuiCond_Always);
+    ImGui::Begin("Render options", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::Text("Tab: %s | Esc: Exit", g_bSettingsMode ? "Return to game" : "Mouse / settings");
+    bool distortion = gameInstance->IsDistortionEnabled();
+    bool glow = gameInstance->IsGlowEnabled();
+    if (ImGui::Checkbox("Distortion", &distortion))
+        gameInstance->SetDistortionEnabled(distortion);
+    if (ImGui::Checkbox("Glow blur", &glow))
+        gameInstance->SetGlowEnabled(glow);
+    ImGui::Checkbox("Render pass previews", &showRenderTargets);
+    ImGui::End();
+    renderTargetPreview->Draw(gameInstance, &showRenderTargets);
+    ImGui::Render();
+    ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+    if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+    {
+        ID3D11RenderTargetView* gameRenderTarget = nullptr;
+        ID3D11DepthStencilView* gameDepthStencil = nullptr;
+        D3D11_VIEWPORT gameViewports[D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE] = {};
+        UINT viewportCount = D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE;
+        deviceContext->OMGetRenderTargets(1, &gameRenderTarget, &gameDepthStencil);
+        deviceContext->RSGetViewports(&viewportCount, gameViewports);
+
+        ImGui::UpdatePlatformWindows();
+        ImGui::RenderPlatformWindowsDefault();
+
+        deviceContext->OMSetRenderTargets(1, &gameRenderTarget, gameDepthStencil);
+        deviceContext->RSSetViewports(viewportCount, gameViewports);
+        SafeRelease(gameRenderTarget);
+        SafeRelease(gameDepthStencil);
+    }
+#endif
 
 #ifdef _DEBUG
 
-    ++m_iNumDraw;
+    ++numDraw;
 
-    if (m_fTimeAcc >= 1.f)
+    if (timeAcc >= 1.f)
     {
-        wsprintf(m_szFPS, TEXT("FPS : %d"), m_iNumDraw);
+        wsprintf(fps, TEXT("FPS : %d"), numDraw);
 
-        m_iNumDraw = 0;
-        m_fTimeAcc = 0.f;
+        numDraw = 0;
+        timeAcc = 0.f;
     }
 
-    m_pGameInstance->RenderFont(TEXT("Font_147"), m_szFPS, _float2(0.f, 0.f), XMVectorSet(1.f, 1.f, 1.f, 1.f));
+    gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(0.f, 0.f), XMVectorSet(1.f, 1.f, 1.f, 1.f));
 
 #endif
 
 
-    if (FAILED(m_pGameInstance->Render_End()))
+    if (FAILED(gameInstance->Render_End()))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-HRESULT CMainApp::SetUpStartLevel(const LEVELID eLevelID)
+HRESULT MainApp::SetUpStartLevel(const LEVELID eLevelID)
 {
-    if (FAILED(m_pGameInstance->OpenLevel(LEVEL_LOADING, CLevel_Loading::Create(m_pDevice, m_pContext, eLevelID))))
+    if (FAILED(gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device, deviceContext, eLevelID))))
         return E_FAIL;
     return S_OK;
 }
 
-HRESULT CMainApp::ReadyLoadUI()
+HRESULT MainApp::ReadyLoadUI()
 {
     {
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), CBackGround::Create(m_pDevice, m_pContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), BackGround::Create(device, deviceContext))))
             return E_FAIL;
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/resources/Textures/Default_BG.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Default_BG.png")))))
             return E_FAIL;
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxPosTex.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), CVIBufferRect::Create(m_pDevice, m_pContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device, deviceContext))))
             return E_FAIL;
 
 
         _wstring strLayerTag = TEXT("Layer_Loading_UI");
-        CBackGround::BACKGROUND_DESC Desc{};
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), LEVEL_GLOBAL, strLayerTag, &Desc)))
+        BackGround::BACKGROUND_DESC Desc{};
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
 
-        auto pUI = static_cast<CUIObject*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI")));
+        auto pUI = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI")));
         
         pUI->SetActive(true);
         pUI->SetDepth(2);
@@ -131,40 +227,40 @@ HRESULT CMainApp::ReadyLoadUI()
 
     // LoadingBar
     {
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), CShader::Create(m_pDevice, m_pContext, TEXT("../Bin/ShaderFiles/Shader_VtxPosTexLoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/LoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), CLoadingBar::Create(m_pDevice, m_pContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LoadingBar::Create(device, deviceContext))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingBar");
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LEVEL_GLOBAL, strLayerTag)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LEVEL_GLOBAL, strLayerTag)))
             return E_FAIL;
 
 
-        auto pObj = static_cast<CUIObject*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
+        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_LoadingBar")));
         pObj->SetActive(false);
         pObj->SetDepth(1);
     }
 
 
     {
-        if (FAILED(m_pGameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), CLoadingColor::Create(m_pDevice, m_pContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LoadingColor::Create(device, deviceContext))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingColor");
-        if (FAILED(m_pGameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LEVEL_GLOBAL, strLayerTag)))
+        if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LEVEL_GLOBAL, strLayerTag)))
             return E_FAIL;
 
 
-        auto pObj = static_cast<CUIObject*>(m_pGameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
+        auto pObj = static_cast<UIObject*>(gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_GLOBAL, strLayerTag));
         pObj->SetActive(false);
         pObj->SetDepth(0);
     }
@@ -173,7 +269,7 @@ HRESULT CMainApp::ReadyLoadUI()
     return S_OK;
 }
 
-HRESULT CMainApp::ReadyGara()
+HRESULT MainApp::ReadyGara()
 {
     _ulong dwByte = {};
     HANDLE hFile = CreateFile(TEXT("../Bin/DataFiles/Navigation.dat"), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
@@ -208,7 +304,7 @@ HRESULT CMainApp::ReadyGara()
 
     // Font
     {
-        if (FAILED(m_pGameInstance->AddFont(TEXT("Font_147"), TEXT("../Bin/Resources/Fonts/146ex.spritefont"))))
+        if (FAILED(gameInstance->AddFont(TEXT("Font_147"), TEXT("../Bin/Resources/Fonts/146ex.spritefont"))))
             return E_FAIL;
     }
 
@@ -217,9 +313,9 @@ HRESULT CMainApp::ReadyGara()
     return S_OK;
 }
 
-CMainApp* CMainApp::Create()
+MainApp* MainApp::Create()
 {
-    CMainApp* pInst = new CMainApp();
+    MainApp* pInst = new MainApp();
     
     if (FAILED(pInst->Initialize()))
     {
@@ -230,16 +326,32 @@ CMainApp* CMainApp::Create()
     return pInst;
 }
 
-void CMainApp::Free()
+void MainApp::Free()
 {
+    ClipCursor(nullptr);
+    while (ShowCursor(TRUE) < 0) {}
+#ifdef _DEBUG
+    if (ImGui::GetCurrentContext())
+        ImGui::DestroyPlatformWindows();
+    delete renderTargetPreview;
+    renderTargetPreview = nullptr;
+    if (ImGui::GetCurrentContext())
+    {
+        if (ImGui::GetIO().BackendRendererUserData)
+            ImGui_ImplDX11_Shutdown();
+        if (ImGui::GetIO().BackendPlatformUserData)
+            ImGui_ImplWin32_Shutdown();
+        ImGui::DestroyContext();
+    }
+#endif
 
     // 부모 멤버를 먼저 정리한다.
     __super::Free();
 
     // 내 맴버를 정리한다.
-    SafeRelease(m_pGameInstance);
-    SafeRelease(m_pDevice);
-    SafeRelease(m_pContext);
+    SafeRelease(gameInstance);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
     
-    CGameInstance::ReleaseEngine();
+    GameInstance::ReleaseEngine();
 }

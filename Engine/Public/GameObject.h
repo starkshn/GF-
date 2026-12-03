@@ -3,12 +3,12 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
-class ENGINE_DLL CGameObject abstract : public CBase
+class ENGINE_DLL GameObject abstract : public Base
 {
 public:
-	typedef struct GameObjDesc : public CTransform::TRANSFORM_DESC
+	typedef struct GameObjDesc : public Transform::TRANSFORM_DESC
 	{
 		string	strObjectTag;
 		_float3 vSpawnPos;
@@ -18,9 +18,9 @@ public:
 	} GAMEOBJECT_DESC;
 
 protected:
-	CGameObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CGameObject(const CGameObject& ProtoType);
-	virtual ~CGameObject() override = default;
+	GameObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	GameObject(const GameObject& ProtoType);
+	virtual ~GameObject() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype();				// 원형이 호출할 함수
@@ -37,66 +37,66 @@ public:
 public:
 	void								SetActive(_bool bActive)
 	{ 
-		m_bActive = bActive; 
+		active = bActive; 
 	}
 
-	_bool								GetActive() { return m_bActive; }
+	_bool								GetActive() { return active; }
 
 
 public:
-	HRESULT								AddComponent(_uint iPrototypeLevelIdx, const _wstring& strPrototypeTag, const _wstring& strComponentTag, CComponent** ppOut, void* pArg = nullptr);
-	virtual CComponent*					GetComponent(const _wstring& strCompTag);
+	HRESULT								AddComponent(_uint iPrototypeLevelIdx, const _wstring& strPrototypeTag, const _wstring& strComponentTag, Component** ppOut, void* pArg = nullptr);
+	virtual Component*					GetComponent(const _wstring& strCompTag);
 
 public:
 	virtual void						CalNotAccuarteHitPosAndNormal(_fvector vDstPos, _fvector vNotAccuarteFromPos, _fvector vFromDir, _float3& vOutPos, _float3& vOutNormal) {};
 
 public:
-	string								GetObjectTag() { return m_strObjectTag; }
+	string								GetObjectTag() { return objectTag; }
 
 public:
 	virtual void						CalHitPosAndNormal(_fvector vPlayerPos, _fvector vPlayerToDir) {};
 
 public:
-	void								SetRemoveFromLayerNextTick() { m_bRemoveFromLayer = true; }
-	_bool								GetRemoveFromLayerNextTick() { return m_bRemoveFromLayer; }
+	void								SetRemoveFromLayerNextTick() { removeFromLayer = true; }
+	_bool								GetRemoveFromLayerNextTick() { return removeFromLayer; }
 
 public:
-	_bool								IsInFrustum() { return m_bIsInFrustum; }
-	void								SetInFrustum() { m_bIsInFrustum = true; }
-	void								SetOutFrustum() { m_bIsInFrustum = false; }
+	_bool								IsInFrustum() { return isInFrustum; }
+	void								SetInFrustum() { isInFrustum = true; }
+	void								SetOutFrustum() { isInFrustum = false; }
 
 
 public:
 	_bool								IsObjInCam(_uint iGlobal);
 
 private:
-	_bool								m_bActive = false;
+	_bool								active = false;
 	
 protected:
-	ID3D11Device*						m_pDevice = { nullptr };
-	ID3D11DeviceContext*				m_pContext = { nullptr };
-	CGameInstance*						m_pGameInst = nullptr;
-	CTransform*							m_pTransformCom = { nullptr };
+	ID3D11Device*						device = { nullptr };
+	ID3D11DeviceContext*				deviceContext = { nullptr };
+	GameInstance*						gameInstance = nullptr;
+	Transform*							transformCom = { nullptr };
 
 protected:
-	map<const _wstring, CComponent*>	m_Components;
-	string								m_strObjectTag = "NONE";
-	_float3								m_vSpawnPos = {};
-	_uint								m_iLevelIndex = -1;
-	HIT_RESULT							m_HitRet = {};
+	map<const _wstring, Component*>	components;
+	string								objectTag = "NONE";
+	_float3								spawnPos = {};
+	_uint								levelIndex = -1;
+	HIT_RESULT							hitRet = {};
 
 
 private:
-	_bool								m_bRemoveFromLayer = false;
+	_bool								removeFromLayer = false;
 
 
 
 private:
-	_bool								m_bIsInFrustum = false;
+	_bool								isInFrustum = false;
 	
 
 public:
-	virtual CGameObject*				Clone(void* pArg) abstract;
+	virtual GameObject*				Clone(void* pArg) abstract;
 	virtual void						Free() override;
 };
 

@@ -2,6 +2,7 @@
 //
 
 #include "pch.h"
+#include "GameControls.h"
 #include "framework.h"
 #include "Client.h"
 #include "MainApp.h"
@@ -36,7 +37,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    CMainApp* pMainApp = nullptr;
+    MainApp* pMainApp = nullptr;
 
     // Initialize global strings
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
@@ -49,11 +50,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
         return FALSE;
     }
 
-    pMainApp = CMainApp::Create();
+    pMainApp = MainApp::Create();
     if (nullptr == pMainApp)
         return FALSE;
 
-    CGameInstance* pGameInst = CGameInstance::GetInstance();
+    GameInstance* pGameInst = GameInstance::GetInstance();
     if (nullptr == pGameInst)
         return FALSE;
 
@@ -83,6 +84,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
                 DispatchMessage(&msg);
             }
         }
+
+        if (!IsWindow(g_hWnd))
+            continue;
 
         pGameInst->UpdateTimeDelta(TEXT("Timer_Default"));
         fTimeAcc += pGameInst->GetTimeDelta(TEXT("Timer_Default"));
@@ -161,10 +165,31 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    if (message == WM_KEYDOWN && (lParam & (1LL << 30)) == 0)
+    {
+        if (wParam == VK_ESCAPE)
+        {
+            PostMessage(hWnd, WM_CLOSE, 0, 0);
+            return 0;
+        }
+        if (wParam == VK_TAB)
+        {
+            Client::g_bSettingsMode = !Client::g_bSettingsMode;
+            return 0;
+        }
+    }
+    if (message == WM_ACTIVATEAPP && !wParam)
+    {
+        Client::g_bSettingsMode = true;
+        Client::g_bGameInputEnabled = false;
+        ClipCursor(nullptr);
+        while (ShowCursor(TRUE) < 0) {}
+    }
+
 
 #ifdef _DEBUG
 
-    if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
+    if (ImGui::GetCurrentContext() && ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
         return true;
 
 #endif

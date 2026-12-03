@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CMonster03Fire final : public CEffect
+class Monster03Fire final : public Effect
 {
 private:
-	CMonster03Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonster03Fire(const CMonster03Fire& Prototype);
-	virtual ~CMonster03Fire() = default;
+	Monster03Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Monster03Fire(const Monster03Fire& Prototype);
+	virtual ~Monster03Fire() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CMonster03Fire*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static Monster03Fire*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticleMonsterDead.h"
 
-CParticleMonsterDead::CParticleMonsterDead(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleMonsterDead::ParticleMonsterDead(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleMonsterDead::CParticleMonsterDead(const CParticleMonsterDead& Prototype)
+ParticleMonsterDead::ParticleMonsterDead(const ParticleMonsterDead& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticleMonsterDead::InitializePrototype()
+HRESULT ParticleMonsterDead::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleMonsterDead::Initialize(void* pArg)
+HRESULT ParticleMonsterDead::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,40 +29,40 @@ HRESULT CParticleMonsterDead::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleMonsterDead::PriorityUpdate(_float fTimeDelta)
+void ParticleMonsterDead::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CParticleMonsterDead::Update(_float fTimeDelta)
+void ParticleMonsterDead::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleMonsterDead::LateUpdate(_float fTimeDelta)
+void ParticleMonsterDead::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleMonsterDead::Render()
+HRESULT ParticleMonsterDead::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0); // 패스 설정
+        shaderCom->ApplyPass(SpawnParticlesPass::Loop); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
@@ -70,48 +70,48 @@ HRESULT CParticleMonsterDead::Render()
 }
 
 
-HRESULT CParticleMonsterDead::ReadyComponents()
+HRESULT ParticleMonsterDead::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterDead"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterDead"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterDead"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterDead"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleMonsterDead::BindShaderResources()
+HRESULT ParticleMonsterDead::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-        return E_FAIL;
-
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleMonsterDead* CParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleMonsterDead* ParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleMonsterDead* pInstance = new CParticleMonsterDead(pDevice, pContext);
+    ParticleMonsterDead* pInstance = new ParticleMonsterDead(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -122,9 +122,9 @@ CParticleMonsterDead* CParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11
     return pInstance;
 }
 
-CGameObject* CParticleMonsterDead::Clone(void* pArg)
+GameObject* ParticleMonsterDead::Clone(void* pArg)
 {
-    CParticleMonsterDead* pInstance = new CParticleMonsterDead(*this);
+    ParticleMonsterDead* pInstance = new ParticleMonsterDead(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -135,7 +135,7 @@ CGameObject* CParticleMonsterDead::Clone(void* pArg)
     return pInstance;
 }
 
-void CParticleMonsterDead::Free()
+void ParticleMonsterDead::Free()
 {
     __super::Free();
 }

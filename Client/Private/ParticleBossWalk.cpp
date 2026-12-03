@@ -2,25 +2,25 @@
 #include "ParticleBossWalk.h"
 #include "GameInstance.h"
 
-CParticleBossWalk::CParticleBossWalk(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossWalk::ParticleBossWalk(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticleBossWalk::CParticleBossWalk(const CParticleBossWalk& Prototype)
+ParticleBossWalk::ParticleBossWalk(const ParticleBossWalk& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 
 }
 
-HRESULT CParticleBossWalk::InitializePrototype()
+HRESULT ParticleBossWalk::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleBossWalk::Initialize(void* pArg)
+HRESULT ParticleBossWalk::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -31,89 +31,89 @@ HRESULT CParticleBossWalk::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticleBossWalk::PriorityUpdate(_float fTimeDelta)
+void ParticleBossWalk::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CParticleBossWalk::Update(_float fTimeDelta)
+void ParticleBossWalk::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        _vector vPos = static_cast<CTransform*>(m_pGameInst->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"))->GetComponent(TEXT("Com_Transform")))->GetTransformState(CTransform::STATE_POS);
-        m_pTransformCom->SetTransformState(CTransform::STATE_POS, vPos);
+        _vector vPos = static_cast<Transform*>(gameInstance->GetGameObjctInLayerBack(LEVEL_BOSS, LEVEL_BOSS, TEXT("Layer_Boss"))->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
+        transformCom->SetTransformState(Transform::STATE_POS, vPos);
 
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticleBossWalk::LateUpdate(_float fTimeDelta)
+void ParticleBossWalk::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleBossWalk::Render()
+HRESULT ParticleBossWalk::Render()
 {
     if (IsActivate())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(4); // 패스 설정
+        shaderCom->ApplyPass(InstancedParticlesPass::Shockwave); // 패스 설정
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
     return S_OK;
 }
 
-HRESULT CParticleBossWalk::ReadyComponents()
+HRESULT ParticleBossWalk::ReadyComponents()
 {
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossWalk"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossWalk"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossWalk"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossWalk"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleBossWalk::BindShaderResources()
+HRESULT ParticleBossWalk::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
-        return E_FAIL;
-
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
+        return E_FAIL;
+
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleBossWalk* CParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleBossWalk* ParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleBossWalk* pInstance = new CParticleBossWalk(pDevice, pContext);
+    ParticleBossWalk* pInstance = new ParticleBossWalk(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -124,9 +124,9 @@ CParticleBossWalk* CParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11Device
     return pInstance;
 }
 
-CGameObject* CParticleBossWalk::Clone(void* pArg)
+GameObject* ParticleBossWalk::Clone(void* pArg)
 {
-    CParticleBossWalk* pInstance = new CParticleBossWalk(*this);
+    ParticleBossWalk* pInstance = new ParticleBossWalk(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -137,7 +137,7 @@ CGameObject* CParticleBossWalk::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void CParticleBossWalk::Free()
+void ParticleBossWalk::Free()
 {
     __super::Free();
 }

@@ -5,25 +5,25 @@
 #include "Layer.h"
 #include "Effect.h"
 
-CSpawnTrigger::CSpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SpawnTrigger::SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CTrigger(pDevice, pContext)
+    Trigger(pDevice, pContext)
 {
 
 }
 
-CSpawnTrigger::CSpawnTrigger(const CSpawnTrigger& Prototype)
+SpawnTrigger::SpawnTrigger(const SpawnTrigger& Prototype)
     :
-    CTrigger(Prototype)
+    Trigger(Prototype)
 {
 }
 
-HRESULT CSpawnTrigger::InitializePrototype()
+HRESULT SpawnTrigger::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CSpawnTrigger::Initialize(void* pArg)
+HRESULT SpawnTrigger::Initialize(void* pArg)
 {
     // TRIGGER_DESC Desc{};
     // Desc.eType = CTrigger::TRIGGER_TYPE::TYPE_SPAWN;
@@ -44,27 +44,27 @@ HRESULT CSpawnTrigger::Initialize(void* pArg)
     return S_OK;
 }
 
-void CSpawnTrigger::PriorityUpdate(_float fTimeDelta)
+void SpawnTrigger::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CSpawnTrigger::Update(_float fTimeDelta)
+void SpawnTrigger::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CSpawnTrigger::LateUpdate(_float fTimeDelta)
+void SpawnTrigger::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
     
-    if (m_pColliderCom->Intersect(GetTargetCollider()))
+    if (colliderCom->Intersect(GetTargetCollider()))
     {
         if (false == GetIsTriggered())
         {
             SetIsTriggered(true);
 
-            for (auto& pSpawner : m_Spawners)
+            for (auto& pSpawner : spawners)
             {
                 if (FAILED(pSpawner->SpawnMonster()))
                 {
@@ -72,8 +72,8 @@ void CSpawnTrigger::LateUpdate(_float fTimeDelta)
                 }
             }
 
-            for (auto& pSpawner : m_Spawners)
-                m_pGameInst->ActiveMonsters(m_iLevelIndex, pSpawner->GetLayerTag(), 0);
+            for (auto& pSpawner : spawners)
+                gameInstance->ActiveMonsters(levelIndex, pSpawner->GetLayerTag(), 0);
         }
 
         ActiveLightAndEffect();
@@ -81,16 +81,16 @@ void CSpawnTrigger::LateUpdate(_float fTimeDelta)
     }
 }
 
-HRESULT CSpawnTrigger::Render()
+HRESULT SpawnTrigger::Render()
 {
     return S_OK;
 }
 
-void CSpawnTrigger::ActiveSpawnTrigger()
+void SpawnTrigger::ActiveSpawnTrigger()
 {
     if (false == GetIsTriggered())
     {
-        for (auto& pSpawner : m_Spawners)
+        for (auto& pSpawner : spawners)
         {
             if (FAILED(pSpawner->SpawnMonster()))
             {
@@ -98,30 +98,30 @@ void CSpawnTrigger::ActiveSpawnTrigger()
             }
         }
 
-        for (auto& pSpawner : m_Spawners)
+        for (auto& pSpawner : spawners)
         {
-            m_pGameInst->ActiveMonsters(m_iLevelIndex, pSpawner->GetLayerTag(), 0);
+            gameInstance->ActiveMonsters(levelIndex, pSpawner->GetLayerTag(), 0);
         }
     }
 }
 
-void CSpawnTrigger::ActiveLightAndEffect()
+void SpawnTrigger::ActiveLightAndEffect()
 {
     if ("FirstSpawnTrigger" == GetObjectTag())
     {
         for (_int i = 0; i < 8; ++i)
         {
             string strLightName = "S1TorchLight";
-            m_pGameInst->ActivePointLight(strLightName + to_string(i));
+            gameInstance->ActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S1TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->Active();
+                    static_cast<Effect*>(pLightEffect)->Active();
         }
     }
     else if ("FourSpawnTrigger" == GetObjectTag())
@@ -130,16 +130,16 @@ void CSpawnTrigger::ActiveLightAndEffect()
         for (_int i = 0; i < 3; ++i)
         {
             string strLightName = "S2TorchLight";
-            m_pGameInst->ActivePointLight(strLightName + to_string(i));
+            gameInstance->ActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S2TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->Active();
+                    static_cast<Effect*>(pLightEffect)->Active();
         }
     }
     else if ("SixSpawnTrigger" == GetObjectTag())
@@ -148,53 +148,53 @@ void CSpawnTrigger::ActiveLightAndEffect()
         for (_int i = 0; i < 6; ++i)
         {
             string strLightName = "S3TorchLight";
-            m_pGameInst->ActivePointLight(strLightName + to_string(i));
+            gameInstance->ActivePointLight(strLightName + to_string(i));
         }
 
-        auto pLayer = m_pGameInst->FindLayer(m_iLevelIndex, TEXT("Layer_S3TorchEffect"));
+        auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));
         if (pLayer)
         {
             auto List = pLayer->GetGameObjectList();
             for (auto pLightEffect : List)
                 if (pLightEffect)
-                    static_cast<CEffect*>(pLightEffect)->Active();
+                    static_cast<Effect*>(pLightEffect)->Active();
         }
     }
 }
 
-HRESULT CSpawnTrigger::ReadyComponents()
+HRESULT SpawnTrigger::ReadyComponents()
 {
     /* Com_Collider */
-    CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+    BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
     ColliderDesc.vExtents = _float3(0.6f, 1.3f, 5.f);
 
-    _vector vPos = m_pTransformCom->GetTransformState(CTransform::STATE_POS);
+    _vector vPos = transformCom->GetTransformState(Transform::STATE_POS);
     ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CSpawnTrigger::ReadyComponents(void* pArg)
+HRESULT SpawnTrigger::ReadyComponents(void* pArg)
 {
     if (nullptr != pArg)
     {
-        TRIGGER_DESC* pDesc = static_cast<CTrigger::TRIGGER_DESC*>(pArg);
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        TRIGGER_DESC* pDesc = static_cast<Trigger::TRIGGER_DESC*>(pArg);
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         // ColliderDesc.vCenter = pDesc->vSpawnPos;
         ColliderDesc.vExtents = pDesc->vExtents;
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CSpawnTrigger* CSpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SpawnTrigger* SpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CSpawnTrigger* pInstance = new CSpawnTrigger(pDevice, pContext);
+    SpawnTrigger* pInstance = new SpawnTrigger(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -205,9 +205,9 @@ CSpawnTrigger* CSpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-CGameObject* CSpawnTrigger::Clone(void* pArg)
+GameObject* SpawnTrigger::Clone(void* pArg)
 {
-    CSpawnTrigger* pInstance = new CSpawnTrigger(*this);
+    SpawnTrigger* pInstance = new SpawnTrigger(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -218,7 +218,7 @@ CGameObject* CSpawnTrigger::Clone(void* pArg)
     return pInstance;
 }
 
-void CSpawnTrigger::Free()
+void SpawnTrigger::Free()
 {
     __super::Free();
 }

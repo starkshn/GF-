@@ -432,22 +432,25 @@
     <ClInclude Include="..\Public\MainApp.h">
       <Filter>00.MainApp</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Client_Defines.h">
+    <ClInclude Include="..\Public\RenderTargetPreview.h">
+      <Filter>00.MainApp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Public\ClientDefines.h">
       <Filter>99.Defines</Filter>
     </ClInclude>
     <ClInclude Include="pch.h">
       <Filter>98.Default</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Loading.h">
+    <ClInclude Include="..\Public\LevelLoading.h">
       <Filter>01.Levels\00.Loading</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\Loader.h">
       <Filter>01.Levels\00.Loading\Loader</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_Logo.h">
+    <ClInclude Include="..\Public\LevelLogo.h">
       <Filter>01.Levels\01.Logo</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Level_GamePlay.h">
+    <ClInclude Include="..\Public\LevelGamePlay.h">
       <Filter>01.Levels\02.GamePlay</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\BackGround.h">
@@ -456,7 +459,7 @@
     <ClInclude Include="..\Public\Terrain.h">
       <Filter>02.GameObjects\NonStateObject\Terrain</Filter>
     </ClInclude>
-    <ClInclude Include="..\Public\Camera_Free.h">
+    <ClInclude Include="..\Public\CameraFree.h">
       <Filter>02.GameObjects\NonStateObject\Camera\Free</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\TestPlayer.h">
@@ -823,7 +826,7 @@
       <Filter>02.GameObjects\NonStateObject\Trigger\UITrigger</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\UITexPerspective.h">
-      <Filter>02.GameObjects\NonStateObject\UI\CUITexPerspective</Filter>
+      <Filter>02.GameObjects\NonStateObject\UI\UITexPerspective</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\DoorEffect.h">
       <Filter>02.GameObjects\NonStateObject\Effect\DoorEffect</Filter>
@@ -858,19 +861,22 @@
     <ClCompile Include="..\Private\MainApp.cpp">
       <Filter>00.MainApp</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\RenderTargetPreview.cpp">
+      <Filter>00.MainApp</Filter>
+    </ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>98.Default</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Loading.cpp">
+    <ClCompile Include="..\Private\LevelLoading.cpp">
       <Filter>01.Levels\00.Loading</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Loader.cpp">
       <Filter>01.Levels\00.Loading\Loader</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_Logo.cpp">
+    <ClCompile Include="..\Private\LevelLogo.cpp">
       <Filter>01.Levels\01.Logo</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Level_GamePlay.cpp">
+    <ClCompile Include="..\Private\LevelGamePlay.cpp">
       <Filter>01.Levels\02.GamePlay</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\BackGround.cpp">
@@ -879,7 +885,7 @@
     <ClCompile Include="..\Private\Terrain.cpp">
       <Filter>02.GameObjects\NonStateObject\Terrain</Filter>
     </ClCompile>
-    <ClCompile Include="..\Private\Camera_Free.cpp">
+    <ClCompile Include="..\Private\CameraFree.cpp">
       <Filter>02.GameObjects\NonStateObject\Camera\Free</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\TestPlayer.cpp">
@@ -1222,7 +1228,7 @@
       <Filter>02.GameObjects\NonStateObject\Trigger\UITrigger</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\UITexPerspective.cpp">
-      <Filter>02.GameObjects\NonStateObject\UI\CUITexPerspective</Filter>
+      <Filter>02.GameObjects\NonStateObject\UI\UITexPerspective</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\DoorEffect.cpp">
       <Filter>02.GameObjects\NonStateObject\Effect\DoorEffect</Filter>
@@ -1238,53 +1244,58 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_Terrain_Brush.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\TerrainBrush.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxCube_SkyBox.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\Skybox.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosColor.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\VertexColor.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxAnimMesh.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SkinnedMesh.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxMesh.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\StaticMesh.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedQuads.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\InstancedParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_PlayerGunFire.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\MuzzleParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_WallHit.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SurfaceImpactParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_MonsterSpawn.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\SpawnParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPointInstance_ProjectileHit.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\ImpactParticles.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxRectInstance_ProjectileHit.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\ImpactQuads.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTexTime.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\TimedTrail.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex_UI.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\UI.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTexLoadingBar.hlsl">
+    <FxCompile Include="..\Bin\ShaderFiles\LoadingBar.hlsl">
       <Filter>97.ShaderFiles</Filter>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Bin\ShaderFiles\DebugTexturePreview.hlsl">
+      <Filter>97.ShaderFiles</Filter>
+    </None>
   </ItemGroup>
 </Project>

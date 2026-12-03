@@ -1,29 +1,30 @@
 #include "pch.h"
+#include "GameControls.h"
 #include "DebugCamera.h"
 #include "GameInstance.h"
 #include "Player.h"
 
-CDebugCamera::CDebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+DebugCamera::DebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CCamera(pDevice, pContext)
+	Camera(pDevice, pContext)
 {
 }
 
-CDebugCamera::CDebugCamera(const CDebugCamera& Prototype)
+DebugCamera::DebugCamera(const DebugCamera& Prototype)
 	:
-	CCamera(Prototype)
+	Camera(Prototype)
 {
 }
 
-HRESULT CDebugCamera::InitializePrototype()
+HRESULT DebugCamera::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CDebugCamera::Initialize(void* pArg)
+HRESULT DebugCamera::Initialize(void* pArg)
 {
 	CAMERA_FREE_DESC* pDesc = static_cast<CAMERA_FREE_DESC*>(pArg);
-	m_fMouseSensor = pDesc->fMouseSensor;
+	mouseSensor = pDesc->fMouseSensor;
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -31,27 +32,27 @@ HRESULT CDebugCamera::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CDebugCamera::PriorityUpdate(_float fTimeDelta)
+void DebugCamera::PriorityUpdate(_float fTimeDelta)
 {
 	UpdateDebugModeCamera(fTimeDelta);
 }
 
-void CDebugCamera::Update(_float fTimeDelta)
+void DebugCamera::Update(_float fTimeDelta)
 {
 
 }
 
-void CDebugCamera::LateUpdate(_float fTimeDelta)
+void DebugCamera::LateUpdate(_float fTimeDelta)
 {
 
 }
 
-HRESULT CDebugCamera::Render()
+HRESULT DebugCamera::Render()
 {
 	return S_OK;
 }
 
-void CDebugCamera::UpdateImGameModeCamera(_float fTimeDelta)
+void DebugCamera::UpdateImGameModeCamera(_float fTimeDelta)
 {
 	//m_pTransformCom->SetTransformState(CTransform::STATE_RIGHT, m_pPlayerTransform->GetTransformState(CTransform::STATE::STATE_RIGHT));
 	//m_pTransformCom->SetTransformState(CTransform::STATE_UP, m_pPlayerTransform->GetTransformState(CTransform::STATE::STATE_UP));
@@ -60,77 +61,75 @@ void CDebugCamera::UpdateImGameModeCamera(_float fTimeDelta)
 	__super::Compute_PipeLine_Matrices();
 }
 
-void CDebugCamera::UpdateDebugModeCamera(_float fTimeDelta)
+void DebugCamera::UpdateDebugModeCamera(_float fTimeDelta)
 {
-	if (m_pGameInst->KeyDown(KEY::TAB))
+	if (!g_bGameInputEnabled)
+		return;
+
+	if (gameInstance->KeyPressing(KEY::W))
 	{
-		m_bBlockCamMove == false ? m_bBlockCamMove = true : m_bBlockCamMove = false;
+		if (blockCamMove) return;
+
+		transformCom->GoFoward(fTimeDelta);
 	}
 
-	if (m_pGameInst->KeyPressing(KEY::W))
+	if (gameInstance->KeyPressing(KEY::S))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->GoFoward(fTimeDelta);
+		transformCom->GoBackward(fTimeDelta);
 	}
 
-	if (m_pGameInst->KeyPressing(KEY::S))
+	if (gameInstance->KeyPressing(KEY::A))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->GoBackward(fTimeDelta);
+		transformCom->GoLeft(fTimeDelta);
 	}
 
-	if (m_pGameInst->KeyPressing(KEY::A))
+	if (gameInstance->KeyPressing(KEY::D))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->GoLeft(fTimeDelta);
+		transformCom->GoRight(fTimeDelta);
 	}
 
-	if (m_pGameInst->KeyPressing(KEY::D))
+	if (gameInstance->KeyPressing(KEY::E))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->GoRight(fTimeDelta);
+		transformCom->GoUp(fTimeDelta);
 	}
 
-	if (m_pGameInst->KeyPressing(KEY::E))
+	if (gameInstance->KeyPressing(KEY::Q))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->GoUp(fTimeDelta);
-	}
-
-	if (m_pGameInst->KeyPressing(KEY::Q))
-	{
-		if (m_bBlockCamMove) return;
-
-		m_pTransformCom->GoDown(fTimeDelta);
+		transformCom->GoDown(fTimeDelta);
 	}
 
 	_long MouseMove = {};
 
-	if (MouseMove = m_pGameInst->GetMouseMove(MOUSE_MOVE::X))
+	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * m_fMouseSensor);
+		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
 	}
 
-	if (MouseMove = m_pGameInst->GetMouseMove(MOUSE_MOVE::Y))
+	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
 	{
-		if (m_bBlockCamMove) return;
+		if (blockCamMove) return;
 
-		m_pTransformCom->Turn(m_pTransformCom->GetTransformState(CTransform::STATE_RIGHT), MouseMove * fTimeDelta * m_fMouseSensor);
+		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * fTimeDelta * mouseSensor);
 	}
 
 	__super::Compute_PipeLine_Matrices();
 }
 
-CDebugCamera* CDebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+DebugCamera* DebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CDebugCamera* pInstance = new CDebugCamera(pDevice, pContext);
+	DebugCamera* pInstance = new DebugCamera(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -141,9 +140,9 @@ CDebugCamera* CDebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInstance;
 }
 
-CGameObject* CDebugCamera::Clone(void* pArg)
+GameObject* DebugCamera::Clone(void* pArg)
 {
-	CDebugCamera* pInstance = new CDebugCamera(*this);
+	DebugCamera* pInstance = new DebugCamera(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -154,7 +153,7 @@ CGameObject* CDebugCamera::Clone(void* pArg)
 	return pInstance;
 }
 
-void CDebugCamera::Free()
+void DebugCamera::Free()
 {
 	__super::Free();
 }

@@ -1,16 +1,16 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CCollider;
+class Collider;
 
 END
 
 BEGIN(Client)
 
-class CSpawner final : public CGameObject
+class Spawner final : public GameObject
 {
 public:
 	typedef struct spawner_desc : public GAMEOBJECT_DESC
@@ -22,9 +22,9 @@ public:
 
 
 private:
-	CSpawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CSpawner(const CSpawner& Prototype);
-	virtual ~CSpawner() override = default;
+	Spawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Spawner(const Spawner& Prototype);
+	virtual ~Spawner() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,38 +35,38 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	_bool					IsUsed() { return m_bUsed; }
-	void					SetUse() { m_bUsed = true; }
+	_bool					IsUsed() { return used; }
+	void					SetUse() { used = true; }
 
-	void					SetSpawnMonsterType(SPAWN_MONSTER_TYPE eType) { m_eSpawnMonsterType = eType; }
-	SPAWN_MONSTER_TYPE		GetSpawnMonsterType() { return m_eSpawnMonsterType; }
+	void					SetSpawnMonsterType(SPAWN_MONSTER_TYPE eType) { spawnMonsterType = eType; }
+	SPAWN_MONSTER_TYPE		GetSpawnMonsterType() { return spawnMonsterType; }
 
 public:
 	HRESULT					SpawnMonster();
 
-	_wstring				GetLayerTag() { return m_strLayerTag; }
+	_wstring				GetLayerTag() { return layerTag; }
 
-	void					SetSpawnNavMeshIdx(_int iIdx) { m_iNavMeshIdx = iIdx; }
-	_int					GetspawnNavMeshIdx() { return m_iNavMeshIdx; }
+	void					SetSpawnNavMeshIdx(_int iIdx) { navMeshIdx = iIdx; }
+	_int					GetspawnNavMeshIdx() { return navMeshIdx; }
 
-	HRESULT					CreateMonsterHPBar(CGameObject* pOwner, _int iLevelIdx, _int iMaxHP);
+	HRESULT					CreateMonsterHPBar(GameObject* pOwner, _int iLevelIdx, _int iMaxHP);
 
 private:
 	HRESULT					ReadyComponents();
 
 private:
-	CCollider*				m_pColliderCom = nullptr;
-	_bool					m_bUsed = false;
-	SPAWN_MONSTER_TYPE		m_eSpawnMonsterType = SPAWN_MONSTER_TYPE::MONSTER01;
-	_int					m_iInitRotType = -1;
-	_wstring					m_strLayerTag;
+	Collider*				colliderCom = nullptr;
+	_bool					used = false;
+	SPAWN_MONSTER_TYPE		spawnMonsterType = SPAWN_MONSTER_TYPE::MONSTER01;
+	_int					initRotType = -1;
+	_wstring					layerTag;
 
-	_int m_iNavMeshIdx = 0;
+	_int navMeshIdx = 0;
 
 
 public:
-	static CSpawner*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static Spawner*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 
 

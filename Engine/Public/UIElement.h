@@ -1,18 +1,18 @@
 #pragma once
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 #include "UIParent.h"
 
 BEGIN(Engine)
 
-class ENGINE_DLL CUIElement : public CUIParent
+class ENGINE_DLL UIElement : public UIParent
 {
 
 
 
 protected:
-	CUIElement(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIElement(const CUIElement& Prototype);
-	virtual ~CUIElement() override = default;
+	UIElement(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIElement(const UIElement& Prototype);
+	virtual ~UIElement() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -21,7 +21,7 @@ public:
 	
 
 public:
-	virtual	CUIElement*			Clone(void* pArg) abstract;
+	virtual	UIElement*			Clone(void* pArg) abstract;
 	virtual	void				Free() override;
 };
 

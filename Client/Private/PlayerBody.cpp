@@ -5,30 +5,30 @@
 #include "Player.h"
 
 
-CPlayerBody::CPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+PlayerBody::PlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CStateObjectBody(pDevice, pContext)
+    StateObjectBody(pDevice, pContext)
 {
 }
 
-CPlayerBody::CPlayerBody(const CPlayerBody& Prototype)
+PlayerBody::PlayerBody(const PlayerBody& Prototype)
     :
-    CStateObjectBody(Prototype)
+    StateObjectBody(Prototype)
 {
 }
 
-HRESULT CPlayerBody::InitializePrototype()
+HRESULT PlayerBody::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CPlayerBody::Initialize(void* pArg)
+HRESULT PlayerBody::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         STATE_OBJECT_BODY_DESC* pDesc = static_cast<STATE_OBJECT_BODY_DESC*>(pArg);
-        m_pPlayer = dynamic_cast<CPlayer*>(pDesc->pOwner);
-        if (nullptr == m_pPlayer)
+        player = dynamic_cast<Player*>(pDesc->pOwner);
+        if (nullptr == player)
             return E_FAIL;
     }
 
@@ -54,166 +54,166 @@ HRESULT CPlayerBody::Initialize(void* pArg)
     return S_OK;
 }
 
-void CPlayerBody::PriorityUpdate(_float fTimeDelta)
+void PlayerBody::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CPlayerBody::Update(_float fTimeDelta)
+void PlayerBody::Update(_float fTimeDelta)
 {
     if (CanChangeAnimation())
     {
-        ChangeAnimationByAnimIndex(GetAnimationIndexByState(m_iPrevTickState, GetCurrentModelIndex()), GetAnimationIndexByState(*m_pState, GetCurrentModelIndex()), GetCurrentModelIndex());
-        m_iPrevTickState = *m_pState;
+        ChangeAnimationByAnimIndex(GetAnimationIndexByState(prevTickState, GetCurrentModelIndex()), GetAnimationIndexByState(*state, GetCurrentModelIndex()), GetCurrentModelIndex());
+        prevTickState = *state;
     }
 
-    m_bIsAnimationPlaying = m_pModelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta, true);
+    isAnimationPlaying = modelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta, true);
 
     // 애니매이션이 끝난 경우
-    if (false == m_bIsAnimationPlaying)
+    if (false == isAnimationPlaying)
     {
         AnimationEnd(GetCurrentModelIndex());
-        m_bIsAnimationPlaying = true;
+        isAnimationPlaying = true;
 
-        if (m_bIsInterpolationing)
+        if (isInterpolationing)
         {
-            m_iInterpolationIndex = -1;
-            m_bIsInterpolationing = false;
+            interpolationIndex = -1;
+            isInterpolationing = false;
         }
     }
 
 
-    if (CPlayer::DRAW & *m_pState)
-        m_vTempAccTime += fTimeDelta;
+    if (Player::DRAW & *state)
+        tempAccTime += fTimeDelta;
 
-    if (CPlayer::DRAW & *m_pState)
-        FindAlertPoint(CPlayer::DRAW, *m_pState, "DRAW", "DRAW");
+    if (Player::DRAW & *state)
+        FindAlertPoint(Player::DRAW, *state, "DRAW", "DRAW");
 
     // 현재 CTestPlayerBody의 월드 행렬은 나의 월드 변환행렬(다른 말로 로컬 변환행렬) 곱하기 부모의 월드 변환행렬이 된다.
-    XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * XMLoadFloat4x4(m_pParentMatrix));
+    XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * XMLoadFloat4x4(parentMatrix));
 
 
     CheckAlertPointSoundName();
 }
 
-void CPlayerBody::LateUpdate(_float fTimeDelta)
+void PlayerBody::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
     // m_pGameInst->AddRenderObject(CRenderer::RG_SHADOW, this);
 }
 
-HRESULT CPlayerBody::Render()
+HRESULT PlayerBody::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
     // 현재 사용하고 있는 모델의 메쉬 개수를 가져온다.
-    _uint   iNumMeshes = m_pModelComs[GetCurrentModelIndex()]->GetNumMeshes();
+    _uint   iNumMeshes = modelComs[GetCurrentModelIndex()]->GetNumMeshes();
 
     _int iMd = GetCurrentModelIndex();
 
     for (_uint i = 0; i < iNumMeshes; ++i)
     {
-        if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
+        if (FAILED(modelComs[GetCurrentModelIndex()]->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
             return E_FAIL;
 
-        if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+        if (FAILED(modelComs[GetCurrentModelIndex()]->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
             return E_FAIL;
 
   /*      if (i == 0)
             continue;*/
-        m_pShaderCom->Begin(0);
-        m_pModelComs[GetCurrentModelIndex()]->Render(i);
+        shaderCom->ApplyPass(SkinnedMeshPass::GBuffer);
+        modelComs[GetCurrentModelIndex()]->Render(i);
     }
 
     return S_OK;
 }
 
-HRESULT CPlayerBody::RenderShadow()
+HRESULT PlayerBody::RenderShadow()
 {
-    if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", m_pGameInst->GetShadowTransform(CShadow::D3DTS_VIEW))))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_VIEW))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", m_pGameInst->GetShadowTransform(CShadow::D3DTS_PROJ))))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_PROJ))))
         return E_FAIL;
 
-    _uint		iNumMeshes = m_pModelComs[GetCurrentModelIndex()]->GetNumMeshes();
+    _uint		iNumMeshes = modelComs[GetCurrentModelIndex()]->GetNumMeshes();
 
     for (_uint i = 0; i < iNumMeshes; i++)
     {
-        if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0)))
+        if (FAILED(modelComs[GetCurrentModelIndex()]->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0)))
             return E_FAIL;
-        if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+        if (FAILED(modelComs[GetCurrentModelIndex()]->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
             return E_FAIL;
 
-        m_pShaderCom->Begin(2);
-        m_pModelComs[GetCurrentModelIndex()]->Render(i);
+        shaderCom->ApplyPass(SkinnedMeshPass::ShadowDepth);
+        modelComs[GetCurrentModelIndex()]->Render(i);
     }
 
     return S_OK;
 }
 
-HRESULT CPlayerBody::LoadPlayerAnimations()
+HRESULT PlayerBody::LoadPlayerAnimations()
 {
     // 1201_Right, 0 : FIRE, 2 : RELOAD, 4 : IDLE, 5, WALK, 6 : JUMP
 
-    for (_uint i = 0; i < m_iNumModels; ++i)
+    for (_uint i = 0; i < numModels; ++i)
     {
-        if (nullptr != m_pModelComs[i])
+        if (nullptr != modelComs[i])
         {
             if (PLAYER_MODEL_INDEX::RIGHT_1201 == (PLAYER_MODEL_INDEX)i)
             {
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1201_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1201_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_JUMP, "1201_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1201_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1201_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_HOME, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_JUMP, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1201_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_HOME, "1201_Right");
 
-                m_pModelComs[i]->SetAnimationName(0, "FIRE");
-                m_pModelComs[i]->GetAnimation(0)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(0, "FIRE");
+                modelComs[i]->GetAnimation(0)->SetInterpolationTime(0.1f);
 
-                m_pModelComs[i]->SetAnimationName(2, "RELOAD");
+                modelComs[i]->SetAnimationName(2, "RELOAD");
 
-                m_pModelComs[i]->SetAnimationName(4, "IDLE");
-                m_pModelComs[i]->GetAnimation(4)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(4, "IDLE");
+                modelComs[i]->GetAnimation(4)->SetInterpolationTime(0.1f);
 
-                m_pModelComs[i]->SetAnimationName(5, "WALK");
-                m_pModelComs[i]->GetAnimation(5)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(5, "WALK");
+                modelComs[i]->GetAnimation(5)->SetInterpolationTime(0.1f);
 
-                m_pModelComs[i]->SetAnimationName(6, "JUMP");
-                m_pModelComs[i]->GetAnimation(6)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(6, "JUMP");
+                modelComs[i]->GetAnimation(6)->SetInterpolationTime(0.1f);
 
 
-                m_pModelComs[i]->SetAnimationName(7, "PUT");
-                m_pModelComs[i]->GetAnimation(7)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(7, "PUT");
+                modelComs[i]->GetAnimation(7)->SetInterpolationTime(0.1f);
                 {
-                    CAnimation* pPutAnim = m_pModelComs[0]->GetAnimation(7);
+                    Animation* pPutAnim = modelComs[0]->GetAnimation(7);
                     pPutAnim->InsertAlertPointSound("PUT", 0.1f);
                 }
 
-                m_pModelComs[i]->SetAnimationName(8, "DRAW");
-                CAnimation* pDrawAnim = m_pModelComs[0]->GetAnimation(8);
+                modelComs[i]->SetAnimationName(8, "DRAW");
+                Animation* pDrawAnim = modelComs[0]->GetAnimation(8);
                 {
                     pDrawAnim->InsertAlertPoint("DRAW", 1.5f);
                     pDrawAnim->InsertAlertPointSound("DRAW", 0.8f);
                 }
 
 
-                m_pModelComs[i]->GetAnimation(8)->SetInterpolationTime(0.1f);
-                m_pModelComs[i]->SetAnimationName(9, "HOME");
+                modelComs[i]->GetAnimation(8)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(9, "HOME");
 
 
-                m_ModelsAnimationNames[i].insert({ "IDLE", 4 });
-                m_ModelsAnimationNames[i].insert({ "WALK", 5 });
-                m_ModelsAnimationNames[i].insert({ "JUMP", 6 });
-                m_ModelsAnimationNames[i].insert({ "FIRE", 0 });
-                m_ModelsAnimationNames[i].insert({ "RELOAD", 2 });
+                modelsAnimationNames[i].insert({ "IDLE", 4 });
+                modelsAnimationNames[i].insert({ "WALK", 5 });
+                modelsAnimationNames[i].insert({ "JUMP", 6 });
+                modelsAnimationNames[i].insert({ "FIRE", 0 });
+                modelsAnimationNames[i].insert({ "RELOAD", 2 });
                 {
-                    CAnimation* pAnim = m_pModelComs[0]->GetAnimation(2);
+                    Animation* pAnim = modelComs[0]->GetAnimation(2);
                     pAnim->InsertAlertPointSound("RELOAD_START", 0.25f);
                     pAnim->InsertAlertPointSound("RELOAD_END", 0.5f);
                     pAnim->InsertAlertPointSound("RELOAD_FINAL", 1.25f);
@@ -223,138 +223,138 @@ HRESULT CPlayerBody::LoadPlayerAnimations()
 
 
 
-                m_ModelsAnimationNames[i].insert({ "PUT", 7 });
-                m_ModelsAnimationNames[i].insert({ "DRAW", 8 });
-                m_ModelsAnimationNames[i].insert({ "HOME", 9 });
+                modelsAnimationNames[i].insert({ "PUT", 7 });
+                modelsAnimationNames[i].insert({ "DRAW", 8 });
+                modelsAnimationNames[i].insert({ "HOME", 9 });
             }
             else if (PLAYER_MODEL_INDEX::RIGHT_1004 == (PLAYER_MODEL_INDEX)i)
             {
 
                 // 1004 불꽃비늘
                 // 0 : 못씀, 1 : 장전, 2 : 못씀, 3 : 못씀, 4 : 발사, 5 : IDLE, 6 : WALk, 7 : PUT, 8 : DRAW
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1004_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1004_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1004_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1004_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1004_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1004_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1004_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1004_Right");
 
-                m_pModelComs[i]->SetAnimationName(5, "IDLE");
-                m_pModelComs[i]->GetAnimation(5)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(5, "IDLE");
+                modelComs[i]->GetAnimation(5)->SetInterpolationTime(0.1f);
 
-                m_pModelComs[i]->SetAnimationName(6, "WALK");
-                m_pModelComs[i]->GetAnimation(6)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(6, "WALK");
+                modelComs[i]->GetAnimation(6)->SetInterpolationTime(0.1f);
 
-                m_pModelComs[i]->SetAnimationName(4, "FIRE");
-                m_pModelComs[i]->SetAnimationName(1, "RELOAD");
+                modelComs[i]->SetAnimationName(4, "FIRE");
+                modelComs[i]->SetAnimationName(1, "RELOAD");
                 {
-                    CAnimation* pAnim = m_pModelComs[1]->GetAnimation(1);
+                    Animation* pAnim = modelComs[1]->GetAnimation(1);
                     pAnim->InsertAlertPointSound("RELOAD", 0.5);
                 }
 
-                m_pModelComs[i]->SetAnimationName(7, "PUT");
-                m_pModelComs[i]->GetAnimation(7)->SetInterpolationTime(0.1f);
+                modelComs[i]->SetAnimationName(7, "PUT");
+                modelComs[i]->GetAnimation(7)->SetInterpolationTime(0.1f);
                 {
-                    CAnimation* pPutAnim = m_pModelComs[1]->GetAnimation(7);
+                    Animation* pPutAnim = modelComs[1]->GetAnimation(7);
                     pPutAnim->InsertAlertPointSound("PUT", 0.1f);
                 }
 
-                m_pModelComs[i]->SetAnimationName(8, "DRAW");
-                CAnimation* pDrawAnim = m_pModelComs[1]->GetAnimation(8);
+                modelComs[i]->SetAnimationName(8, "DRAW");
+                Animation* pDrawAnim = modelComs[1]->GetAnimation(8);
                 {
                     pDrawAnim->InsertAlertPoint("DRAW", 1.5f);
                     pDrawAnim->InsertAlertPointSound("DRAW", 0.5f);
                 }
 
-                m_pModelComs[i]->GetAnimation(8)->SetInterpolationTime(0.1f);
+                modelComs[i]->GetAnimation(8)->SetInterpolationTime(0.1f);
 
-                m_ModelsAnimationNames[i].insert({ "IDLE", 5 });
-                m_ModelsAnimationNames[i].insert({ "WALK", 6 });
-                m_ModelsAnimationNames[i].insert({ "FIRE", 4 });
-                m_ModelsAnimationNames[i].insert({ "RELOAD", 1 });
-                m_ModelsAnimationNames[i].insert({ "PUT", 7 });
-                m_ModelsAnimationNames[i].insert({ "DRAW", 8 });
+                modelsAnimationNames[i].insert({ "IDLE", 5 });
+                modelsAnimationNames[i].insert({ "WALK", 6 });
+                modelsAnimationNames[i].insert({ "FIRE", 4 });
+                modelsAnimationNames[i].insert({ "RELOAD", 1 });
+                modelsAnimationNames[i].insert({ "PUT", 7 });
+                modelsAnimationNames[i].insert({ "DRAW", 8 });
             }
             else if (PLAYER_MODEL_INDEX::RIGHT_1503 == (PLAYER_MODEL_INDEX)i)
             {
                 // 0 : 못씀, 1 : RELOAD, 2 : X, 3 : FIRE, 4 : X, 5 : X
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1503_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1503_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1503_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1503_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1503_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1503_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1503_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1503_Right");
 
-                m_pModelComs[i]->SetAnimationName(6, "IDLE");
-                m_pModelComs[i]->SetAnimationName(7, "WALK");
-                m_pModelComs[i]->SetAnimationName(3, "FIRE");
-                m_pModelComs[i]->SetAnimationName(1, "RELOAD");
-                m_pModelComs[i]->SetAnimationName(8, "PUT");
+                modelComs[i]->SetAnimationName(6, "IDLE");
+                modelComs[i]->SetAnimationName(7, "WALK");
+                modelComs[i]->SetAnimationName(3, "FIRE");
+                modelComs[i]->SetAnimationName(1, "RELOAD");
+                modelComs[i]->SetAnimationName(8, "PUT");
                 {
-                    CAnimation* pPutAnim = m_pModelComs[2]->GetAnimation(8);
+                    Animation* pPutAnim = modelComs[2]->GetAnimation(8);
                     pPutAnim->InsertAlertPoint("PUT", 0.15f);
                 }
 
 
-                m_pModelComs[i]->SetAnimationName(9, "DRAW");
-                CAnimation* pDrawAnim = m_pModelComs[2]->GetAnimation(9);
+                modelComs[i]->SetAnimationName(9, "DRAW");
+                Animation* pDrawAnim = modelComs[2]->GetAnimation(9);
                 pDrawAnim->InsertAlertPoint("DRAW", 1.5f);
                 {
                     pDrawAnim->InsertAlertPointSound("DRAW", 0.5f);
                 }
 
-                m_ModelsAnimationNames[i].insert({ "IDLE", 6 });
-                m_ModelsAnimationNames[i].insert({ "WALK", 7 });
-                m_ModelsAnimationNames[i].insert({ "FIRE", 3 });
-                m_ModelsAnimationNames[i].insert({ "RELOAD", 1 });
+                modelsAnimationNames[i].insert({ "IDLE", 6 });
+                modelsAnimationNames[i].insert({ "WALK", 7 });
+                modelsAnimationNames[i].insert({ "FIRE", 3 });
+                modelsAnimationNames[i].insert({ "RELOAD", 1 });
                 {
                     {
-                        CAnimation* pAnim = m_pModelComs[2]->GetAnimation(1);
+                        Animation* pAnim = modelComs[2]->GetAnimation(1);
                         pAnim->InsertAlertPointSound("RELOAD", 0.35f);
                     }
                 }
 
 
 
-                m_ModelsAnimationNames[i].insert({ "PUT", 8 });
-                m_ModelsAnimationNames[i].insert({ "DRAW", 9 });
+                modelsAnimationNames[i].insert({ "PUT", 8 });
+                modelsAnimationNames[i].insert({ "DRAW", 9 });
             }
             else if (PLAYER_MODEL_INDEX::RIGHT_1508 == (PLAYER_MODEL_INDEX)i)
             {
                 // 0 : FIRE(2발 발싸), 1 : X, 2 : X, 3 : X, 4 : FIRE(X), 5 : FIRE(1발, X), 6 : RELOAD, 7 : X, 8 : X, 9 : X, 10 : X, 11 : X 
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1508_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1508_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1508_Right");
-                m_pModelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1508_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_IDLE, "1508_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_WALK, "1508_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_PUT, "1508_Right");
+                modelComs[i]->LoadAnimFile(LOADANIMTYPE::LOADANIM_DRAW, "1508_Right");
 
-                m_pModelComs[i]->SetAnimationName(12, "IDLE");
-                m_pModelComs[i]->SetAnimationName(13, "WALK");
-                m_pModelComs[i]->SetAnimationName(0, "FIRE");
-                m_pModelComs[i]->SetAnimationName(6, "RELOAD");
-                m_pModelComs[i]->SetAnimationName(14, "PUT");
+                modelComs[i]->SetAnimationName(12, "IDLE");
+                modelComs[i]->SetAnimationName(13, "WALK");
+                modelComs[i]->SetAnimationName(0, "FIRE");
+                modelComs[i]->SetAnimationName(6, "RELOAD");
+                modelComs[i]->SetAnimationName(14, "PUT");
                 {
-                    CAnimation* pPutAnim = m_pModelComs[3]->GetAnimation(14);
+                    Animation* pPutAnim = modelComs[3]->GetAnimation(14);
                     pPutAnim->InsertAlertPointSound("PUT", 0.1f);
                 }
 
 
-                m_pModelComs[i]->SetAnimationName(15, "DRAW");
-                CAnimation* pAnim = m_pModelComs[3]->GetAnimation(15);
+                modelComs[i]->SetAnimationName(15, "DRAW");
+                Animation* pAnim = modelComs[3]->GetAnimation(15);
                 pAnim->InsertAlertPoint("DRAW", 1.5f);
                 {
                     pAnim->InsertAlertPointSound("DRAW", 0.5f);
                 }
 
-                m_ModelsAnimationNames[i].insert({ "IDLE", 12 });
-                m_ModelsAnimationNames[i].insert({ "WALK", 13 });
-                m_ModelsAnimationNames[i].insert({ "FIRE", 0 });
-                m_ModelsAnimationNames[i].insert({ "RELOAD", 6 });
+                modelsAnimationNames[i].insert({ "IDLE", 12 });
+                modelsAnimationNames[i].insert({ "WALK", 13 });
+                modelsAnimationNames[i].insert({ "FIRE", 0 });
+                modelsAnimationNames[i].insert({ "RELOAD", 6 });
                 {
-                    CAnimation* pAnim = m_pModelComs[3]->GetAnimation(6);
+                    Animation* pAnim = modelComs[3]->GetAnimation(6);
                     pAnim->InsertAlertPointSound("RELOAD_START", 0.15f);
                     pAnim->InsertAlertPointSound("RELOAD_DO", 0.5f);
                     pAnim->InsertAlertPointSound("RELOAD_END", 1.3f);
                 }
 
 
-                m_ModelsAnimationNames[i].insert({ "PUT", 14 });
-                m_ModelsAnimationNames[i].insert({ "DRAW", 15 });
+                modelsAnimationNames[i].insert({ "PUT", 14 });
+                modelsAnimationNames[i].insert({ "DRAW", 15 });
             }
         }
     }
@@ -362,40 +362,40 @@ HRESULT CPlayerBody::LoadPlayerAnimations()
     return S_OK;
 }
 
-HRESULT CPlayerBody::SetupPlayerModelFristTransformationMatrices()
+HRESULT PlayerBody::SetupPlayerModelFristTransformationMatrices()
 {
-    for (_uint i = 0; i < m_iNumModels; ++i)
+    for (_uint i = 0; i < numModels; ++i)
     {
-        if (nullptr != m_pModelComs[i])
+        if (nullptr != modelComs[i])
         {
             // 1201_Right
             if (PLAYER_MODEL_INDEX::RIGHT_1201 == (PLAYER_MODEL_INDEX)i)
-                m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1201), 2.f);
+                modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1201), 2.f);
             else if (PLAYER_MODEL_INDEX::RIGHT_1004 == (PLAYER_MODEL_INDEX)i)
-                m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004), 2.f);
+                modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004), 2.f);
             else if (PLAYER_MODEL_INDEX::RIGHT_1503 == (PLAYER_MODEL_INDEX)i)
-                m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1503), 5.f);
+                modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1503), 5.f);
             else if (PLAYER_MODEL_INDEX::RIGHT_1508 == (PLAYER_MODEL_INDEX)i)
-                m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1508), 5.f);
+                modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("RELOAD", (_uint)PLAYER_MODEL_INDEX::RIGHT_1508), 5.f);
         }
     }
 
     return S_OK;
 }
 
-HRESULT CPlayerBody::SetupPlayerModelFirstAnimationsState()
+HRESULT PlayerBody::SetupPlayerModelFirstAnimationsState()
 {
     // 1201_Right
     {
         _int iIndex = GetAnimationIndexByAnimationName("WALK", (_uint)PLAYER_MODEL_INDEX::RIGHT_1201);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
 
         iIndex = GetAnimationIndexByAnimationName("IDLE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1201);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
     }
@@ -405,17 +405,17 @@ HRESULT CPlayerBody::SetupPlayerModelFirstAnimationsState()
 
         _int iIndex = GetAnimationIndexByAnimationName("WALK", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
 
         iIndex = GetAnimationIndexByAnimationName("IDLE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
 
-        CAnimation* pAnim = m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->GetAnimation(GetAnimationIndexByAnimationName("FIRE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004));
+        Animation* pAnim = modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]->GetAnimation(GetAnimationIndexByAnimationName("FIRE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1004));
         pAnim->SetFireName("1004");
         pAnim->SetFireInterpolationSP(5.f);
     }
@@ -425,13 +425,13 @@ HRESULT CPlayerBody::SetupPlayerModelFirstAnimationsState()
 
         _int iIndex = GetAnimationIndexByAnimationName("WALK", (_uint)PLAYER_MODEL_INDEX::RIGHT_1503);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
 
         iIndex = GetAnimationIndexByAnimationName("IDLE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1503);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
     }
@@ -441,14 +441,14 @@ HRESULT CPlayerBody::SetupPlayerModelFirstAnimationsState()
 
         _int iIndex = GetAnimationIndexByAnimationName("WALK", (_uint)PLAYER_MODEL_INDEX::RIGHT_1508);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
 
 
         iIndex = GetAnimationIndexByAnimationName("IDLE", (_uint)PLAYER_MODEL_INDEX::RIGHT_1508);
         if (-1 != iIndex)
-            m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]->SetupAnimation(iIndex, Animation::LOOP);
         else
             return E_FAIL;
     }
@@ -456,89 +456,89 @@ HRESULT CPlayerBody::SetupPlayerModelFirstAnimationsState()
     return S_OK;
 }
 
-void CPlayerBody::SetPlayAnimation(_uint iState)
+void PlayerBody::SetPlayAnimation(_uint iState)
 {
     _int iIndex = -1;
-    if (*m_pState & CStateObjectContainer::STATE_IDLE)
+    if (*state & StateObjectContainer::STATE_IDLE)
     {
         iIndex = GetAnimationIndexByAnimationName("IDLE", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::LOOP);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_WALK)
+    else if (*state & StateObjectContainer::STATE_WALK)
     {
         iIndex = GetAnimationIndexByAnimationName("WALK", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::LOOP);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::LOOP);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_JUMP)
+    else if (*state & StateObjectContainer::STATE_JUMP)
     {
         iIndex = GetAnimationIndexByAnimationName("JUMP", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_FIRE)
+    else if (*state & StateObjectContainer::STATE_FIRE)
     {
         iIndex = GetAnimationIndexByAnimationName("FIRE", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_RELOAD)
+    else if (*state & StateObjectContainer::STATE_RELOAD)
     {
         iIndex = GetAnimationIndexByAnimationName("RELOAD", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_PUT)
+    else if (*state & StateObjectContainer::STATE_PUT)
     {
         iIndex = GetAnimationIndexByAnimationName("PUT", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
-    else if (*m_pState & CStateObjectContainer::STATE_DRAW)
+    else if (*state & StateObjectContainer::STATE_DRAW)
     {
         iIndex = GetAnimationIndexByAnimationName("DRAW", GetCurrentModelIndex());
         if (-1 != iIndex)
-            m_pModelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, CAnimation::ONCE);
+            modelComs[GetCurrentModelIndex()]->SetupAnimation(iIndex, Animation::ONCE);
         else
             MSG_BOX("SetPlayAnimaion Index Error!");
     }
 }
 
-void CPlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iModelIndex)
+void PlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iModelIndex)
 {
     // 내가 직접 만든 애니매이션으로 부터 iTo로 변경해야하는 경우
     if (GetAnimIndex("IDLE", iModelIndex) == iFrom)
     {
         if (GetAnimIndex("WALK", iModelIndex) == iTo)
         {
-            m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+            modelComs[iModelIndex]->ResetAnimation(iTo);
             ChangeAnimationInterpolationByAnimIndex(iFrom, iTo, iModelIndex);
         }
         else if (GetAnimIndex("JUMP", iModelIndex) == iTo)
-            m_pModelComs[iModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
+            modelComs[iModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
         else if (GetAnimIndex("FIRE", iModelIndex) == iTo)
             ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
         else if (GetAnimIndex("PUT", iModelIndex) == iTo)
         {
-            m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+            modelComs[iModelIndex]->ResetAnimation(iTo);
             ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
         }
         else if (GetAnimIndex("RELOAD", iModelIndex) == iTo)
         {
-            m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+            modelComs[iModelIndex]->ResetAnimation(iTo);
             ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
         }
     }
@@ -554,12 +554,12 @@ void CPlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iMode
         }
         else if (GetAnimIndex("RELOAD", iModelIndex) == iTo)
         {
-            m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+            modelComs[iModelIndex]->ResetAnimation(iTo);
             ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
         }
         else if (GetAnimIndex("PUT", iModelIndex) == iTo)
         {
-            m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+            modelComs[iModelIndex]->ResetAnimation(iTo);
             ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
         }
     }
@@ -575,12 +575,12 @@ void CPlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iMode
             {
                 // m_pModelComs[iModelIndex]->InterpolationAnimationIndex();
                 // m_pModelComs[iModelIndex]->SetInterpolationWithSameAnim();
-                m_pModelComs[iModelIndex]->ResetCurrentAnimation();
+                modelComs[iModelIndex]->ResetCurrentAnimation();
 
             }
             else
             {
-                m_pModelComs[iModelIndex]->ResetCurrentAnimation();
+                modelComs[iModelIndex]->ResetCurrentAnimation();
             }
         }
         else
@@ -592,9 +592,9 @@ void CPlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iMode
     }
     else if (GetAnimIndex("PUT", iModelIndex) == iFrom)
     {
-        m_pModelComs[iModelIndex]->ResetAnimation(iFrom);
+        modelComs[iModelIndex]->ResetAnimation(iFrom);
 
-        SetCurrentModelIndex(m_pPlayer->GetNextDrawModelIndex());
+        SetCurrentModelIndex(player->GetNextDrawModelIndex());
 
         _uint iCurModelIdx = GetCurrentModelIndex();
 
@@ -603,20 +603,20 @@ void CPlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iMode
     }
     else if (GetAnimIndex("DRAW", iModelIndex) == iFrom)
     {
-        m_pModelComs[iModelIndex]->ResetAnimation(iFrom);
+        modelComs[iModelIndex]->ResetAnimation(iFrom);
         ChangeAnimationWhenDrawEnd(iFrom, iTo, iModelIndex);
     }
 }
 
-void CPlayerBody::AnimationEnd(_uint iCurrentModelIndex)
+void PlayerBody::AnimationEnd(_uint iCurrentModelIndex)
 {
-    _int iCurrentEndAnimIndex = GetAnimationIndexByState(*m_pState, iCurrentModelIndex);
+    _int iCurrentEndAnimIndex = GetAnimationIndexByState(*state, iCurrentModelIndex);
 
     if (GetAnimationIndexByAnimationName("IDLE", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        if (m_bIsInterpolationing)
+        if (isInterpolationing)
         {
-            m_pModelComs[iCurrentModelIndex]->ResetAnimationTrackPosition(iCurrentEndAnimIndex);
+            modelComs[iCurrentModelIndex]->ResetAnimationTrackPosition(iCurrentEndAnimIndex);
         }
     }
     else if (GetAnimationIndexByAnimationName("WALK", iCurrentModelIndex) == iCurrentEndAnimIndex)
@@ -625,8 +625,8 @@ void CPlayerBody::AnimationEnd(_uint iCurrentModelIndex)
     }
     else if (GetAnimationIndexByAnimationName("RELOAD", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        m_pPlayer->SetCurrentEndAnimationName("RELOAD");
-        m_strCurrentEndAnimName = "RELOAD";
+        player->SetCurrentEndAnimationName("RELOAD");
+        currentEndAnimName = "RELOAD";
     }
     else if (GetAnimationIndexByAnimationName("FIRE", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
@@ -643,9 +643,9 @@ void CPlayerBody::AnimationEnd(_uint iCurrentModelIndex)
         //    m_strCurrentEndAnimName = "FIRE";
         //}
 
-        m_pModelComs[iCurrentModelIndex]->ResetCurrentAnimation();
-        m_pPlayer->SetCurrentEndAnimationName("FIRE");
-        m_strCurrentEndAnimName = "FIRE";
+        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        player->SetCurrentEndAnimationName("FIRE");
+        currentEndAnimName = "FIRE";
 
 
         if (1 == GetCurrentModelIndex())
@@ -657,44 +657,44 @@ void CPlayerBody::AnimationEnd(_uint iCurrentModelIndex)
     }
     else if (GetAnimationIndexByAnimationName("PUT", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        m_pModelComs[iCurrentModelIndex]->ResetCurrentAnimation();
-        m_pPlayer->SetCurrentEndAnimationName("PUT");
-        m_strCurrentEndAnimName = "PUT";
+        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        player->SetCurrentEndAnimationName("PUT");
+        currentEndAnimName = "PUT";
     }
     else if (GetAnimationIndexByAnimationName("DRAW", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        m_pModelComs[iCurrentModelIndex]->ResetCurrentAnimation();
-        m_pPlayer->SetCurrentEndAnimationName("DRAW");
-        m_strCurrentEndAnimName = "DRAW";
+        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        player->SetCurrentEndAnimationName("DRAW");
+        currentEndAnimName = "DRAW";
     }
 }
 
-void CPlayerBody::ChangeAnimationInterpolationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
+void PlayerBody::ChangeAnimationInterpolationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex)
 {
-    m_pModelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
-    m_bIsInterpolationing = true;
+    modelComs[iCurrentModelIndex]->SetInterpolationAnimationIndex(iFrom, iTo);
+    isInterpolationing = true;
 }
 
 
-void CPlayerBody::ChangeAnimationWhenFireEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
+void PlayerBody::ChangeAnimationWhenFireEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
 {
     if (GetAnimIndex("IDLE", iModelIndex) == iTo)
     {
         ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
-        m_pModelComs[iModelIndex]->ResetInterpolation();
-        m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+        modelComs[iModelIndex]->ResetInterpolation();
+        modelComs[iModelIndex]->ResetAnimation(iTo);
 
     }
     else if (GetAnimIndex("WALK", iModelIndex) == iTo)
     {
         ChangeAnimationImmediatelyByAnimIndex(iTo, iModelIndex);
-        m_pModelComs[iModelIndex]->ResetInterpolation();
-        m_pModelComs[iModelIndex]->ResetAnimation(iTo);
+        modelComs[iModelIndex]->ResetInterpolation();
+        modelComs[iModelIndex]->ResetAnimation(iTo);
 
     }
 }
 
-void CPlayerBody::ChangeAnimationWhenPutEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
+void PlayerBody::ChangeAnimationWhenPutEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
 {
     // 아래 경우 하나밖에 없다.
     if (GetAnimIndex("DRAW", iModelIndex) == iTo)
@@ -703,7 +703,7 @@ void CPlayerBody::ChangeAnimationWhenPutEnd(_uint iFrom, _uint iTo, _uint iModel
     }
 }
 
-void CPlayerBody::ChangeAnimationWhenDrawEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
+void PlayerBody::ChangeAnimationWhenDrawEnd(_uint iFrom, _uint iTo, _uint iModelIndex)
 {
     if (GetAnimIndex("IDLE", iModelIndex) == iTo)
     {
@@ -715,7 +715,7 @@ void CPlayerBody::ChangeAnimationWhenDrawEnd(_uint iFrom, _uint iTo, _uint iMode
     }
 }
 
-_uint CPlayerBody::GetAnimIndex(string strAnimName, _uint iModelIndex)
+_uint PlayerBody::GetAnimIndex(string strAnimName, _uint iModelIndex)
 {
     if ((_uint)PLAYER_MODEL_INDEX::RIGHT_1201 == iModelIndex)
     {
@@ -791,20 +791,20 @@ _uint CPlayerBody::GetAnimIndex(string strAnimName, _uint iModelIndex)
     return 999;
 }
 
-const _float4x4* CPlayerBody::GetModelSocketMatrix(string strSocketBoneName, _uint iModelIndex)
+const _float4x4* PlayerBody::GetModelSocketMatrix(string strSocketBoneName, _uint iModelIndex)
 {
-    if (nullptr != m_pModelComs[iModelIndex])
-        return m_pModelComs[iModelIndex]->GetBoneCombinedMatrix(strSocketBoneName.c_str());
+    if (nullptr != modelComs[iModelIndex])
+        return modelComs[iModelIndex]->GetBoneCombinedMatrix(strSocketBoneName.c_str());
     return nullptr;
 }
 
-_bool CPlayerBody::CanChangeAnimation()
+_bool PlayerBody::CanChangeAnimation()
 {
-    if (m_iPrevTickState == *m_pState)
+    if (prevTickState == *state)
     {
-        if (m_pPlayer->GetResetState() & CPlayer::FIRE)
+        if (player->GetResetState() & Player::FIRE)
         {
-            m_pPlayer->SetResetState(0);
+            player->SetResetState(0);
             return true;
         }
 
@@ -812,39 +812,39 @@ _bool CPlayerBody::CanChangeAnimation()
     }
 
     // 이전에 끝난 애니매이션의 이름이 FIRE인경우 변경할 수 있도록 한다.
-    if (false == strcmp("FIRE", m_strCurrentEndAnimName.c_str()))
+    if (false == strcmp("FIRE", currentEndAnimName.c_str()))
     {
         ResetCurrentEndAnimName();
         return true;
     }
-    else if (false == strcmp("PUT", m_strCurrentEndAnimName.c_str()))
+    else if (false == strcmp("PUT", currentEndAnimName.c_str()))
     {
         // ResetCurrentEndAnimName();
         return true;
     }
-    else if (false == strcmp("DRAW", m_strCurrentEndAnimName.c_str()))
+    else if (false == strcmp("DRAW", currentEndAnimName.c_str()))
     {
         ResetCurrentEndAnimName();
         return true;
     }
-    else if (false == strcmp("RELOAD", m_strCurrentEndAnimName.c_str()))
+    else if (false == strcmp("RELOAD", currentEndAnimName.c_str()))
     {
         ResetCurrentEndAnimName();
         return true;
     }
 
     _int    iCurModelIdx = (_int)GetCurrentModelIndex();
-    _int    iNextAnimIndex = (_int)GetAnimationIndexByState(*m_pState, iCurModelIdx);
-    _int    iCurPlayingAnimIndex = m_pModelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex();
-    _bool   bIsPlaying = m_pModelComs[GetCurrentModelIndex()]->IsAnimationPlaying();
+    _int    iNextAnimIndex = (_int)GetAnimationIndexByState(*state, iCurModelIdx);
+    _int    iCurPlayingAnimIndex = modelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex();
+    _bool   bIsPlaying = modelComs[GetCurrentModelIndex()]->IsAnimationPlaying();
 
     // 변경할 애니매이션이 IDLE인경우
     if (GetAnimIndex("IDLE", iCurModelIdx) == iNextAnimIndex)
     {
         if (GetAnimIndex("WALK", iCurModelIdx) == iCurPlayingAnimIndex)
         {
-            m_iInterpolationIndex = iNextAnimIndex;
-            m_iCurAnimIndex = iNextAnimIndex;
+            interpolationIndex = iNextAnimIndex;
+            curAnimIndex = iNextAnimIndex;
             return true;
         }
         // FIRE가 재생중인 경우 변경하지 못하도록 한다.
@@ -857,7 +857,7 @@ _bool CPlayerBody::CanChangeAnimation()
         else if (GetAnimIndex("DRAW", iCurModelIdx) == iCurPlayingAnimIndex)
             return false;
 
-        m_iInterpolationIndex = -1;
+        interpolationIndex = -1;
         return false;
     }
     // 변경할 애니매이션이 WALK인경우
@@ -865,8 +865,8 @@ _bool CPlayerBody::CanChangeAnimation()
     {
         if (GetAnimIndex("IDLE", iCurModelIdx) == iCurPlayingAnimIndex)
         {
-            m_iInterpolationIndex = iNextAnimIndex;
-            m_iCurAnimIndex = iNextAnimIndex;
+            interpolationIndex = iNextAnimIndex;
+            curAnimIndex = iNextAnimIndex;
             return true;
         }
         // FIRE가 재생중인 경우 변경하지 못하도록 한다.
@@ -885,41 +885,41 @@ _bool CPlayerBody::CanChangeAnimation()
             return false;
         }
 
-        m_iInterpolationIndex = -1;
+        interpolationIndex = -1;
         return false;
     }
     // 변경할 애니매이션이 FIRE인경우
     else if (GetAnimIndex("FIRE", iCurModelIdx) == iNextAnimIndex)
     {
         // IDLE -> WALK || WALK -> IDLE로 보간중일 때 호출되는 경우
-        if (-1 != m_iInterpolationIndex)
+        if (-1 != interpolationIndex)
         {
             // IDLE이 재생중인 경우 변경할 수 있도록 한다.
             if (GetAnimIndex("IDLE", iCurModelIdx) == iCurPlayingAnimIndex)
             {
-                m_iCurAnimIndex = iNextAnimIndex;
+                curAnimIndex = iNextAnimIndex;
                 return true;
             }
             // WALK가 재생중인경우 변경할 수 있도록 한다.
             else if (GetAnimIndex("WALK", iCurModelIdx) == iCurPlayingAnimIndex)
             {
-                m_iCurAnimIndex = iNextAnimIndex;
+                curAnimIndex = iNextAnimIndex;
                 return true;
             }
-            m_iInterpolationIndex = -1;
+            interpolationIndex = -1;
         }
         else
         {
             // IDLE이 재생중인 경우 변경할 수 있도록 한다.
             if (GetAnimIndex("IDLE", iCurModelIdx) == iCurPlayingAnimIndex)
             {
-                m_iCurAnimIndex = iNextAnimIndex;
+                curAnimIndex = iNextAnimIndex;
                 return true;
             }
             // WALK가 재생중인경우 변경할 수 있도록 한다.
             else if (GetAnimIndex("WALK", iCurModelIdx) == iCurPlayingAnimIndex)
             {
-                m_iCurAnimIndex = iNextAnimIndex;
+                curAnimIndex = iNextAnimIndex;
                 return true;
             }
             // 현재 재생중인 애니매이션이 DRAW인경우 변경할 수 없도록 한다.
@@ -932,7 +932,7 @@ _bool CPlayerBody::CanChangeAnimation()
             {
                 return false;
             }
-            m_iInterpolationIndex = -1;
+            interpolationIndex = -1;
         }
         
         return false;
@@ -949,18 +949,18 @@ _bool CPlayerBody::CanChangeAnimation()
         else if (GetAnimIndex("PUT", iCurModelIdx) == iCurPlayingAnimIndex)
             return false;
 
-        m_iInterpolationIndex = -1;
-        m_iCurAnimIndex = iNextAnimIndex;
+        interpolationIndex = -1;
+        curAnimIndex = iNextAnimIndex;
         return true;
     }
     else if (GetAnimIndex("PUT", iCurModelIdx) == iNextAnimIndex)
     {
-        m_iCurAnimIndex = iNextAnimIndex;
+        curAnimIndex = iNextAnimIndex;
         return true;
     }
     else if (GetAnimIndex("DRAW", iCurModelIdx) == iNextAnimIndex)
     {
-        if (false == strcmp("PUT", m_strCurrentEndAnimName.c_str()))
+        if (false == strcmp("PUT", currentEndAnimName.c_str()))
         {
             ResetCurrentEndAnimName();
             return true;
@@ -970,31 +970,31 @@ _bool CPlayerBody::CanChangeAnimation()
     return false;
 }
 
-void CPlayerBody::FindAlertPoint(_uint iCurState, _uint iState, string strCompAnimName, string AlertPointName)
+void PlayerBody::FindAlertPoint(_uint iCurState, _uint iState, string strCompAnimName, string AlertPointName)
 {
     if (iCurState & iState)
     {
         _int iCurAttackAnimIndex = GetAnimationIndexByState(iState);
         if (false == strcmp(strCompAnimName.c_str(), GetAnimationNameByAnimationIndex(iCurAttackAnimIndex).c_str()))
         {
-            string strCurrentAlertName = m_pModelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
+            string strCurrentAlertName = modelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
             if (false == strcmp(AlertPointName.c_str(), strCurrentAlertName.c_str()))
-                m_pPlayer->SetCurrentAlertAnimationName(AlertPointName);
+                player->SetCurrentAlertAnimationName(AlertPointName);
         }
     }
 }
 
-void CPlayerBody::CheckAlertPointSoundName()
+void PlayerBody::CheckAlertPointSoundName()
 {
-    string strCurName = m_pModelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
+    string strCurName = modelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
 
-    if (m_strPrevAlertName == strCurName)
+    if (prevAlertName == strCurName)
     {
         _uint iTmp = GetCurrentModelIndex();
         return;
     }
 
-    _int iCurAttackAnimIndex = GetAnimationIndexByState(*m_pState);
+    _int iCurAttackAnimIndex = GetAnimationIndexByState(*state);
     string str = GetAnimationNameByAnimationIndex(iCurAttackAnimIndex, GetCurrentModelIndex());
 
     _uint iCur = GetCurrentModelIndex();
@@ -1007,29 +1007,29 @@ void CPlayerBody::CheckAlertPointSoundName()
         {
             if (strCurName == "RELOAD_START")
             {
-                m_pGameInst->PlayEffect(TEXT("1205_ReloadStart.ogg"), 1.f);
+                gameInstance->PlayEffect(TEXT("1205_ReloadStart.ogg"), 1.f);
             }
 
             else if (strCurName == "RELOAD_END")
             {
-                m_pGameInst->PlayEffect(TEXT("1205_ReloadEnd.ogg"), 1.f);
+                gameInstance->PlayEffect(TEXT("1205_ReloadEnd.ogg"), 1.f);
             }
 
             else if (strCurName == "RELOAD_FINAL")
             {
-                m_pGameInst->PlayEffect(TEXT("1205_ReloadFinal.ogg"), 1.f);
+                gameInstance->PlayEffect(TEXT("1205_ReloadFinal.ogg"), 1.f);
             }
         }
         else if (str == "PUT")
         {
             if (strCurName == "PUT")
-                m_pGameInst->PlayEffect(TEXT("GunPut.mp3"), 1.f);
+                gameInstance->PlayEffect(TEXT("GunPut.mp3"), 1.f);
 
         }
         else if (str == "DRAW")
         {
             if (strCurName == "PUT")
-                m_pGameInst->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
+                gameInstance->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
         }
     }
     else if (iCur == 1)
@@ -1037,16 +1037,16 @@ void CPlayerBody::CheckAlertPointSoundName()
 
         if (strCurName == "RELOAD")
         {
-            m_pGameInst->PlayEffect(TEXT("1004_Reload.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("1004_Reload.ogg"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            m_pGameInst->PlayEffect(TEXT("GunPut.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("GunPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            m_pGameInst->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("GunDraw.mp3"), 1.f);
 
         }
     }
@@ -1054,94 +1054,94 @@ void CPlayerBody::CheckAlertPointSoundName()
     {
         if (strCurName == "RELOAD")
         {
-            m_pGameInst->PlayEffect(TEXT("1503_Reload.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("1503_Reload.ogg"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            m_pGameInst->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            m_pGameInst->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
 
         }
     }
     else if (iCur == 3)
     {
         if (strCurName == "RELOAD_START")
-            m_pGameInst->PlayEffect(TEXT("1508_ReloadStart.ogg"), 1.f);
+            gameInstance->PlayEffect(TEXT("1508_ReloadStart.ogg"), 1.f);
         else if (strCurName == "RELOAD_DO")
-            m_pGameInst->PlayEffect(TEXT("1508_ReloadDo.ogg"), 3.f);
+            gameInstance->PlayEffect(TEXT("1508_ReloadDo.ogg"), 3.f);
         else if (strCurName == "RELOAD_END")
         {
             // m_pGameInst->PlayEffect(TEXT("1508_ReloadEnd.ogg"), 3.f);
-            m_pGameInst->PlayEffect(TEXT("1508_ReloadFinal2.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("1508_ReloadFinal2.mp3"), 1.f);
         }
         else if (strCurName == "PUT")
         {
-            m_pGameInst->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("ArrpwPut.mp3"), 1.f);
 
         }
         else if (strCurName == "DRAW")
         {
-            m_pGameInst->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
+            gameInstance->PlayEffect(TEXT("ArrowDraw.mp3"), 1.f);
 
         }
     }
 
-    m_strPrevAlertName = strCurName;
+    prevAlertName = strCurName;
 }
 
-HRESULT CPlayerBody::ReadyComponents()
+HRESULT PlayerBody::ReadyComponents()
 {
-    m_pModelComs.assign(m_iNumModels, nullptr);
-    m_ModelsAnimationNames.resize(m_iNumModels);
+    modelComs.assign(numModels, nullptr);
+    modelsAnimationNames.resize(numModels);
 
     // Com_Shader
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
             return E_FAIL;
     }
 
     // Com_Model
     {
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1201"), TEXT("Com_Model_1201"), reinterpret_cast<CComponent**>(&m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1201"), TEXT("Com_Model_1201"), reinterpret_cast<Component**>(&modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1201]))))
             return E_FAIL;
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1004"), TEXT("Com_Model_1004"), reinterpret_cast<CComponent**>(&m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1004"), TEXT("Com_Model_1004"), reinterpret_cast<Component**>(&modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1004]))))
             return E_FAIL;
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1503"), TEXT("Com_Model_1503"), reinterpret_cast<CComponent**>(&m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1503"), TEXT("Com_Model_1503"), reinterpret_cast<Component**>(&modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1503]))))
             return E_FAIL;
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1508"), TEXT("Com_Model_1508"), reinterpret_cast<CComponent**>(&m_pModelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]))))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1508"), TEXT("Com_Model_1508"), reinterpret_cast<Component**>(&modelComs[(_uint)PLAYER_MODEL_INDEX::RIGHT_1508]))))
             return E_FAIL;
     }
     
     return S_OK;
 }
 
-HRESULT CPlayerBody::BindShaderResources()
+HRESULT PlayerBody::BindShaderResources()
 {
-    if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix))) 
+    if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix))) 
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) 
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) 
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) 
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) 
         return E_FAIL;
 
     return S_OK;
 }
 
-CPlayerBody* CPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+PlayerBody* PlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CPlayerBody* pInstance = new CPlayerBody(pDevice, pContext);
+    PlayerBody* pInstance = new PlayerBody(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -1152,9 +1152,9 @@ CPlayerBody* CPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInstance;
 }
 
-CGameObject* CPlayerBody::Clone(void* pArg)
+GameObject* PlayerBody::Clone(void* pArg)
 {
-    CPlayerBody* pInstance = new CPlayerBody(*this);
+    PlayerBody* pInstance = new PlayerBody(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -1165,15 +1165,15 @@ CGameObject* CPlayerBody::Clone(void* pArg)
     return pInstance;
 }
 
-void CPlayerBody::Free()
+void PlayerBody::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
+    SafeRelease(shaderCom);
 
-    for (auto& pModel : m_pModelComs)
+    for (auto& pModel : modelComs)
         if (nullptr != pModel)
             SafeRelease(pModel);
 
-    m_pModelComs.clear();
+    modelComs.clear();
 }

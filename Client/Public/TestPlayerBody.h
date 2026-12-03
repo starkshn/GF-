@@ -1,17 +1,17 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "PartObject.h"
 #include "Model.h"
 
 BEGIN(Engine)
 
-class CShader;
+class Shader;
 
 END
 
 BEGIN(Client)
 
-class CTestPlayerBody final: public CPartObject
+class TestPlayerBody final: public PartObject
 {
 public:
 	typedef struct testplayerbody_decs : public PARTOBJECT_DESC
@@ -21,9 +21,9 @@ public:
 	} TESTPLAYERBODY_DESC;
 
 private:
-	CTestPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTestPlayerBody(const CTestPlayerBody& Prototype);
-	virtual ~CTestPlayerBody() = default;
+	TestPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TestPlayerBody(const TestPlayerBody& Prototype);
+	virtual ~TestPlayerBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -34,22 +34,22 @@ public:
 	virtual HRESULT				Render() override;
 
 public:
-	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return m_pModelCom->GetBoneCombinedMatrix(pBoneName); }
+	const _float4x4*			GetBoneCombiedMatrix(const _char* pBoneName) const { return modelCom->GetBoneCombinedMatrix(pBoneName); }
 
 private:
-	CShader*					m_pShaderCom = { nullptr };
-	CModel*						m_pModelCom = { nullptr };
+	Shader*					shaderCom = { nullptr };
+	Model*						modelCom = { nullptr };
 
 private:
-	_uint*						m_pState = { nullptr };
+	_uint*						state = { nullptr };
 
 private:
 	HRESULT						ReadyComponents();
 	HRESULT						BindShaderResources();
 
 public:
-	static CTestPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static TestPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

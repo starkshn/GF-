@@ -1,33 +1,33 @@
 #include "VIBufferRect.h"
 
-CVIBufferRect::CVIBufferRect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferRect::VIBufferRect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CVIBuffer(pDevice, pContext)
+	VIBuffer(pDevice, pContext)
 {
 }
 
-CVIBufferRect::CVIBufferRect(const CVIBufferRect& Prototype)
+VIBufferRect::VIBufferRect(const VIBufferRect& Prototype)
 	:
-	CVIBuffer(Prototype)
+	VIBuffer(Prototype)
 {
 }
 
-HRESULT CVIBufferRect::InitializePrototype()
+HRESULT VIBufferRect::InitializePrototype()
 {
 	// 버텍스 버퍼 개수
-	m_iNumVertexBuffers = 1;
+	numVertexBuffers = 1;
 
 	// Stride는 '크기'를 나타낸다. 즉, 한 정점의 크기가 몇인지 m_iVertexStride에 저장한다.
-	m_iVertexStride = sizeof(VTX_POSTEX);
-	m_iNumVertices = 4;
+	vertexStride = sizeof(VTX_POSTEX);
+	numVertices = 4;
 
-	m_iIndexStride = sizeof(_ushort);
-	m_iNumIndices = 6;
-	m_eIndexFormat = DXGI_FORMAT_R16_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	indexStride = sizeof(_ushort);
+	numIndices = 6;
+	indexFormat = DXGI_FORMAT_R16_UINT;
+	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	
 #pragma region VERTEX_BUFFER
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	// 24.09.24
 	// 수업에서 위처럼 되어있는데 뭘까?
@@ -37,25 +37,25 @@ HRESULT CVIBufferRect::InitializePrototype()
 	// 식이 들어가거나 의도를 명확하게 하고싶으면 () 를 붙여주자
 
 	// 정점 버퍼를 몇 바이트 할당 할까요?
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
 
 	// 연결(바인드) 플래그
 	// - 자원을 파이프 라인의 어디에 연결할 수 있을지를 나타낸다. (OR 비트 플래그 사용가능)
 	// - VERTEX_BUFFER, INDEX_BUFFER는 파이프라인에 기하구조 자료를 공급하기 위한 입력 조립기 단계(Input Assemble)에 부착할 자원에 쓰인다.
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
 	
 	// 자원 용도 플래그
 	// - 해당 필드는 응용 프로그램이 자원을 어떤 용도로 쓸 것인지를 나타낸다.
 	// - 여기서 자원은 컴퓨터안의 어딘가의 메모리 블록이다. 그런데 자원이 존재하는 메모리는 비디오 카드의 메모리일 수도 있고(GPU), 시스템 메모리(메인 메모리)일 수도 있다. 또한 비디오 -> 시스템, 시스템 -> 비디오 방향 이 있을 수 있다.
 	// - 실행 시점 모듈/구동기가 자원을 최적의 장소에 두고 내부적으로 자원을 효울적으로 처리할 수 있게 하기 위해 반드시 Usage를 설정하여 '의도'를 나타내주어야 한다.
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;					// 용도 : Default(정적) GPU : Read, CPU : Read
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;					// 용도 : Default(정적) GPU : Read, CPU : Read
 
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;					// CPU의 접근 방식, 기본 용도는 CPU의 접근을 막는다(0으로 설정)
-	m_BufferDesc.MiscFlags = 0;							// 아직 안 씀
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;					// CPU의 접근 방식, 기본 용도는 CPU의 접근을 막는다(0으로 설정)
+	bufferDesc.MiscFlags = 0;							// 아직 안 씀
 	
-	VTX_POSTEX* pVertices = new VTX_POSTEX[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTX_POSTEX) * m_iNumVertices);
+	VTX_POSTEX* pVertices = new VTX_POSTEX[numVertices];
+	ZeroMemory(pVertices, sizeof(VTX_POSTEX) * numVertices);
 
 	// 0 1
 	// 3 2
@@ -82,10 +82,10 @@ HRESULT CVIBufferRect::InitializePrototype()
 	// 용도가 뭔가?
 	// - 버퍼나 텍스쳐에 데이터를 초기화할 때 쓴다.
 	// - GPU가 사용할 데이터를 CPU에서 미리 준비해서 GPU로 전송할때 , GPU 메모리에 어떻게 데이터를 채울지 알려주는 역할을 한다.
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	// GPU에게 데이터는 넘겨주었으니 pVertices는 필요없다. 동적할당한 메모리를 해제해주자.
@@ -95,19 +95,19 @@ HRESULT CVIBufferRect::InitializePrototype()
 
 #pragma region INDEX_BUFFER
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	// 24.09.25
 	// 정점 버퍼를 몇 바이트 할당할까요?
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = 0;//m_iIndexStride; // 0 으로 설정해도 무방하다. 나중에 이를 지정하는 함수가 따로 있어서 무방하다고 한다.
-	m_BufferDesc.CPUAccessFlags = 0; // 접근 X
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = 0;//m_iIndexStride; // 0 으로 설정해도 무방하다. 나중에 이를 지정하는 함수가 따로 있어서 무방하다고 한다.
+	bufferDesc.CPUAccessFlags = 0; // 접근 X
+	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[m_iNumIndices];
-	ZeroMemory(pIndices, sizeof(_ushort) * m_iNumIndices);
+	_ushort* pIndices = new _ushort[numIndices];
+	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	pIndices[0] = 0;
 	pIndices[1] = 1;
@@ -117,10 +117,10 @@ HRESULT CVIBufferRect::InitializePrototype()
 	pIndices[4] = 2;
 	pIndices[5] = 3;
 
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -130,14 +130,14 @@ HRESULT CVIBufferRect::InitializePrototype()
 	return S_OK;
 }
 
-HRESULT CVIBufferRect::Initialize(void* pArg)
+HRESULT VIBufferRect::Initialize(void* pArg)
 {
 	return S_OK;
 }
 
-CVIBufferRect* CVIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferRect* VIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CVIBufferRect* pInstance = new CVIBufferRect(pDevice, pContext);
+	VIBufferRect* pInstance = new VIBufferRect(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -148,9 +148,9 @@ CVIBufferRect* CVIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInstance;
 }
 
-CComponent* CVIBufferRect::Clone(void* pArg)
+Component* VIBufferRect::Clone(void* pArg)
 {
-	CVIBufferRect* pInstance = new CVIBufferRect(*this);
+	VIBufferRect* pInstance = new VIBufferRect(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -161,7 +161,7 @@ CComponent* CVIBufferRect::Clone(void* pArg)
 	return pInstance;
 }
 
-void CVIBufferRect::Free()
+void VIBufferRect::Free()
 {
 	__super::Free();
 }

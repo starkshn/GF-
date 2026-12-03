@@ -6,29 +6,29 @@
 
 #include "Model.h"
 
-CTestPlayerWeapon::CTestPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayerWeapon::TestPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CPartObject(pDevice, pContext)
+    PartObject(pDevice, pContext)
 {
 }
 
-CTestPlayerWeapon::CTestPlayerWeapon(const CTestPlayerWeapon& Prototype)
+TestPlayerWeapon::TestPlayerWeapon(const TestPlayerWeapon& Prototype)
     :
-    CPartObject(Prototype)
+    PartObject(Prototype)
 {
 }
 
-HRESULT CTestPlayerWeapon::InitializePrototype()
+HRESULT TestPlayerWeapon::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CTestPlayerWeapon::Initialize(void* pArg)
+HRESULT TestPlayerWeapon::Initialize(void* pArg)
 {
     TESTWEAPON_DESC* pDesc = static_cast<TESTWEAPON_DESC*>(pArg);
 
-    m_pState = pDesc->pState;
-    m_pSocketMatrix = pDesc->pSocketMatrix;
+    state = pDesc->pState;
+    socketMatrix = pDesc->pSocketMatrix;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -39,71 +39,71 @@ HRESULT CTestPlayerWeapon::Initialize(void* pArg)
     return S_OK;
 }
 
-void CTestPlayerWeapon::PriorityUpdate(_float fTimeDelta)
+void TestPlayerWeapon::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CTestPlayerWeapon::Update(_float fTimeDelta)
+void TestPlayerWeapon::Update(_float fTimeDelta)
 {
-    _matrix     SocketMatrix = XMLoadFloat4x4(m_pSocketMatrix);
+    _matrix     SocketMatrix = XMLoadFloat4x4(socketMatrix);
 
     for (_int i = 0; i < 3; ++i)
         SocketMatrix.r[i] = XMVector3Normalize(SocketMatrix.r[i]);
 
-    m_pTransformCom->Scaling(0.1f, 0.1f, 0.1f);
-    m_pTransformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(90.f));
-    m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(0.6f, 0.f, 0.f, 1.f));
+    transformCom->Scaling(0.1f, 0.1f, 0.1f);
+    transformCom->Rotation(XMVectorSet(0.f, 1.f, 0.f, 0.f), XMConvertToRadians(90.f));
+    transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(0.6f, 0.f, 0.f, 1.f));
 
-    XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
+    XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
 }
 
-void CTestPlayerWeapon::LateUpdate(_float fTimeDelta)
+void TestPlayerWeapon::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CTestPlayerWeapon::Render()
+HRESULT TestPlayerWeapon::Render()
 {
     if (FAILED(BindShaderResources())) return E_FAIL;
 
-    _uint		iNumMeshes = m_pModelCom->GetNumMeshes();
+    _uint		iNumMeshes = modelCom->GetNumMeshes();
     for (_uint i = 0; i < iNumMeshes; i++)
     {
-        if (FAILED(m_pModelCom->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0))) return E_FAIL;
-        m_pShaderCom->Begin(0);
-        m_pModelCom->Render(i);
+        if (FAILED(modelCom->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE, 0))) return E_FAIL;
+        shaderCom->ApplyPass(StaticMeshPass::GBuffer);
+        modelCom->Render(i);
     }
 
     return S_OK;
 }
 
-HRESULT CTestPlayerWeapon::ReadyComponents()
+HRESULT TestPlayerWeapon::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom)))) return E_FAIL;
+    if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Shader_VtxMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom)))) return E_FAIL;
 
     /* Com_Model */
-    if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_ForkLift"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelCom)))) return E_FAIL;
+    if (FAILED(AddComponent(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_ForkLift"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelCom)))) return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CTestPlayerWeapon::BindShaderResources()
+HRESULT TestPlayerWeapon::BindShaderResources()
 {
-    if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix))) return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix))) return E_FAIL;
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix))) return E_FAIL;
 
     return S_OK;
 }
 
-CTestPlayerWeapon* CTestPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPlayerWeapon* TestPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CTestPlayerWeapon* pInstance = new CTestPlayerWeapon(pDevice, pContext);
+    TestPlayerWeapon* pInstance = new TestPlayerWeapon(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -114,9 +114,9 @@ CTestPlayerWeapon* CTestPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11Device
     return pInstance;
 }
 
-CGameObject* CTestPlayerWeapon::Clone(void* pArg)
+GameObject* TestPlayerWeapon::Clone(void* pArg)
 {
-    CTestPlayerWeapon* pInstance = new CTestPlayerWeapon(*this);
+    TestPlayerWeapon* pInstance = new TestPlayerWeapon(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -127,10 +127,10 @@ CGameObject* CTestPlayerWeapon::Clone(void* pArg)
     return pInstance;
 }
 
-void CTestPlayerWeapon::Free()
+void TestPlayerWeapon::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pModelCom);
+    SafeRelease(shaderCom);
+    SafeRelease(modelCom);
 }

@@ -2,29 +2,29 @@
 #include "BulletHit.h"
 #include "GameInstance.h"
 
-CBulletHit::CBulletHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BulletHit::BulletHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CBulletHit::CBulletHit(const CBulletHit& Prototype)
+BulletHit::BulletHit(const BulletHit& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CBulletHit::InitializePrototype()
+HRESULT BulletHit::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CBulletHit::Initialize(void* pArg)
+HRESULT BulletHit::Initialize(void* pArg)
 {
     if (!pArg)
         return E_FAIL;
 
-    m_eHitType = static_cast<BULLET_HIT_DESC*>(pArg)->eHitType;
+    hitType = static_cast<BULLET_HIT_DESC*>(pArg)->eHitType;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -35,29 +35,29 @@ HRESULT CBulletHit::Initialize(void* pArg)
     return S_OK;
 }
 
-void CBulletHit::PriorityUpdate(_float fTimeDelta)
+void BulletHit::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CBulletHit::Update(_float fTimeDelta)
+void BulletHit::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
         BillBoard();
 
-        switch (m_eHitType)
+        switch (hitType)
         {
         case Client::BULLET_HIT_TYPE::PLAYER01:
             break;
         case Client::BULLET_HIT_TYPE::PLAYER02:
             break;
         case Client::BULLET_HIT_TYPE::PLAYER03:
-            m_pTransformCom->Scaling(3.f, 3.f, 3.f);
+            transformCom->Scaling(3.f, 3.f, 3.f);
             break;
         case Client::BULLET_HIT_TYPE::PLAYER04:
-            m_pTransformCom->Scaling(2.f, 2.f, 2.f);
+            transformCom->Scaling(2.f, 2.f, 2.f);
             break;
         case Client::BULLET_HIT_TYPE::TYPE_END:
             break;
@@ -67,30 +67,30 @@ void CBulletHit::Update(_float fTimeDelta)
     }
 }
 
-void CBulletHit::LateUpdate(_float fTimeDelta)
+void BulletHit::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CBulletHit::Render()
+HRESULT BulletHit::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        switch (m_eHitType)
+        switch (hitType)
         {
         case Client::BULLET_HIT_TYPE::PLAYER01:
             break;
         case Client::BULLET_HIT_TYPE::PLAYER02:
             break;
         case Client::BULLET_HIT_TYPE::PLAYER03:
-            m_pShaderCom->Begin(16);
+            shaderCom->ApplyPass(SpriteEffectsPass::ImpactFlipbook4x4);
             break;
         case Client::BULLET_HIT_TYPE::PLAYER04:
-            m_pShaderCom->Begin(17);
+            shaderCom->ApplyPass(SpriteEffectsPass::ImpactFlipbook2x2);
             break;
         case Client::BULLET_HIT_TYPE::TYPE_END:
             break;
@@ -98,28 +98,28 @@ HRESULT CBulletHit::Render()
             break;
         }
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CBulletHit::ReadyComponents()
+HRESULT BulletHit::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     // Tex
     {
-        switch (m_eHitType)
+        switch (hitType)
         {
         case Client::BULLET_HIT_TYPE::PLAYER01:
             break;
@@ -127,14 +127,14 @@ HRESULT CBulletHit::ReadyComponents()
             break;
         case Client::BULLET_HIT_TYPE::PLAYER03:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit03"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit03"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
 
             break;
         case Client::BULLET_HIT_TYPE::PLAYER04:
         {
-            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit04"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+            if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit04"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
                 return E_FAIL;
         }
 
@@ -150,40 +150,40 @@ HRESULT CBulletHit::ReadyComponents()
     return S_OK;
 }
 
-HRESULT CBulletHit::BindShaderResources()
+HRESULT BulletHit::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CBulletHit* CBulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BulletHit* BulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CBulletHit* pInstance = new CBulletHit(pDevice, pContext);
+    BulletHit* pInstance = new BulletHit(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -194,9 +194,9 @@ CBulletHit* CBulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-CGameObject* CBulletHit::Clone(void* pArg)
+GameObject* BulletHit::Clone(void* pArg)
 {
-    CBulletHit* pInstance = new CBulletHit(*this);
+    BulletHit* pInstance = new BulletHit(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -207,7 +207,7 @@ CGameObject* CBulletHit::Clone(void* pArg)
     return pInstance;
 }
 
-void CBulletHit::Free()
+void BulletHit::Free()
 {
     __super::Free();
 }

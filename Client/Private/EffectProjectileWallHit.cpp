@@ -2,24 +2,24 @@
 #include "EffectProjectileWallHit.h"
 #include "GameInstance.h"
 
-CEffectProjectileWallHit::CEffectProjectileWallHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectProjectileWallHit::EffectProjectileWallHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectProjectileWallHit::CEffectProjectileWallHit(const CEffectProjectileWallHit& Prototype)
+EffectProjectileWallHit::EffectProjectileWallHit(const EffectProjectileWallHit& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectProjectileWallHit::InitializePrototype()
+HRESULT EffectProjectileWallHit::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectProjectileWallHit::Initialize(void* pArg)
+HRESULT EffectProjectileWallHit::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -30,92 +30,92 @@ HRESULT CEffectProjectileWallHit::Initialize(void* pArg)
     return S_OK;
 }
 
-void CEffectProjectileWallHit::PriorityUpdate(_float fTimeDelta)
+void EffectProjectileWallHit::PriorityUpdate(_float fTimeDelta)
 {
        
 }
 
-void CEffectProjectileWallHit::Update(_float fTimeDelta)
+void EffectProjectileWallHit::Update(_float fTimeDelta)
 {
     if (IsActive())
         __super::Update(fTimeDelta);
 }
 
-void CEffectProjectileWallHit::LateUpdate(_float fTimeDelta)
+void EffectProjectileWallHit::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectProjectileWallHit::Render()
+HRESULT EffectProjectileWallHit::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(2);
+        shaderCom->ApplyPass(SpriteEffectsPass::ImpactLateFade);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectProjectileWallHit::ReadyComponents()
+HRESULT EffectProjectileWallHit::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHit"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHit"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectProjectileWallHit::BindShaderResources()
+HRESULT EffectProjectileWallHit::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
     
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
         
 
     return S_OK;
 }
 
-CEffectProjectileWallHit* CEffectProjectileWallHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectProjectileWallHit* EffectProjectileWallHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectProjectileWallHit* pInstance = new CEffectProjectileWallHit(pDevice, pContext);
+    EffectProjectileWallHit* pInstance = new EffectProjectileWallHit(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -126,9 +126,9 @@ CEffectProjectileWallHit* CEffectProjectileWallHit::Create(ID3D11Device* pDevice
     return pInstance;
 }
 
-CGameObject* CEffectProjectileWallHit::Clone(void* pArg)
+GameObject* EffectProjectileWallHit::Clone(void* pArg)
 {
-    CEffectProjectileWallHit* pInstance = new CEffectProjectileWallHit(*this);
+    EffectProjectileWallHit* pInstance = new EffectProjectileWallHit(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -139,7 +139,7 @@ CGameObject* CEffectProjectileWallHit::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectProjectileWallHit::Free()
+void EffectProjectileWallHit::Free()
 {
     __super::Free();
 }

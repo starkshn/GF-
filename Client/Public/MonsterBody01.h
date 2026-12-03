@@ -1,20 +1,20 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "MonsterBodyBase.h"
 
 BEGIN(Engine)
-class CShader;
+class Shader;
 END
 
 
 BEGIN(Client)
 
-class CMonsterBody01 final : public CMonsterBodyBase
+class MonsterBody01 final : public MonsterBodyBase
 {
 private:
-	CMonsterBody01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CMonsterBody01(const CMonsterBody01& Prototype);
-	virtual ~CMonsterBody01() = default;
+	MonsterBody01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	MonsterBody01(const MonsterBody01& Prototype);
+	virtual ~MonsterBody01() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -35,8 +35,8 @@ private:
 	virtual string				GetAnimationNameByState(_uint iState) override;
 
 private:
-	_bool	m_bOnce = true;
-	_bool	m_OuterState = false;
+	_bool	once = true;
+	_bool	outerState = false;
 
 private:
 	void						CheckAlertPointSoundName() override;
@@ -46,8 +46,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CMonsterBody01*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg) override;
+	static MonsterBody01*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg) override;
 	virtual void				Free() override;
 };
 

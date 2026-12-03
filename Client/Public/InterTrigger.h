@@ -1,11 +1,11 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Trigger.h"
 
 
 BEGIN(Client)
 
-class CInterTrigger : public CTrigger
+class InterTrigger : public Trigger
 {
 public:
 	enum INTER_TYPE { INTER_MOVE, INTER_NONE, };
@@ -19,9 +19,9 @@ public:
 	} INTER_TRIGGER_DESC;
 
 protected:
-	CInterTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CInterTrigger(const CInterTrigger& Prototype);
-	virtual ~CInterTrigger() = default;
+	InterTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	InterTrigger(const InterTrigger& Prototype);
+	virtual ~InterTrigger() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -32,10 +32,10 @@ public:
 	virtual HRESULT			Render() override;
 
 public:
-	INTER_TYPE				GetInterType() { return m_eInterType; }
+	INTER_TYPE				GetInterType() { return interType; }
 
 protected:
-	INTER_TYPE				m_eInterType = INTER_NONE;
+	INTER_TYPE				interType = INTER_NONE;
 
 private:
 	virtual HRESULT			ReadyComponents() override;

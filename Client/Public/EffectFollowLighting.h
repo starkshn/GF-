@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectFollowLighting final : public CEffect
+class EffectFollowLighting final : public Effect
 {
 private:
-	CEffectFollowLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectFollowLighting(const CEffectFollowLighting& Prototype);
-	virtual ~CEffectFollowLighting() = default;
+	EffectFollowLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectFollowLighting(const EffectFollowLighting& Prototype);
+	virtual ~EffectFollowLighting() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectFollowLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectFollowLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

@@ -1,34 +1,34 @@
 #include "Mesh.h"
 #include "Collider.h"
-#include "Engine_Defines.h"
+#include "EngineDefines.h"
 
-CMesh::CMesh(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+Mesh::Mesh(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CVIBuffer{ pDevice, pContext }
+    VIBuffer{ pDevice, pContext }
 {
 
 }
 
-HRESULT CMesh::InitializePrototype(CModel::TYPE eModelType, CModel* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
+HRESULT Mesh::InitializePrototype(Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
 {
-	m_iMaterialIndex = pAIMesh->mMaterialIndex;
+	materialIndex = pAIMesh->mMaterialIndex;
 
 	// 메쉬의 이름 복사 (나중에 중요하기 쓰인다)
-	strcpy_s(m_szName, pAIMesh->mName.data);
+	strcpy_s(name, pAIMesh->mName.data);
 
 	// 정점 버퍼 정보 셋팅
-	m_iNumVertexBuffers = 1;					// 정점 버퍼 개수 선언 및 정의
-	m_iNumVertices = pAIMesh->mNumVertices;		// 정점 개수 복사
+	numVertexBuffers = 1;					// 정점 버퍼 개수 선언 및 정의
+	numVertices = pAIMesh->mNumVertices;		// 정점 개수 복사
 
 	// 인덱스 버퍼 정보 셋팅
-	m_iIndexStride = sizeof(_uint);				// 정점이 몇개 일지 모르니.
-	m_iNumIndices = pAIMesh->mNumFaces * 3;		// 면당 3개의 인덱스
-	m_eIndexFormat = DXGI_FORMAT_R32_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	indexStride = sizeof(_uint);				// 정점이 몇개 일지 모르니.
+	numIndices = pAIMesh->mNumFaces * 3;		// 면당 3개의 인덱스
+	indexFormat = DXGI_FORMAT_R32_UINT;
+	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 #pragma region VERTEX_BUFFER
 
-	HRESULT hr = CModel::TYPE_NONANIM == eModelType ? ReadyVertexBufferForNonAnim(pAIMesh, PreTransformMatrix) : ReadyVertexBufferForAnim(pAIMesh, pModel);
+	HRESULT hr = Model::TYPE_NONANIM == eModelType ? ReadyVertexBufferForNonAnim(pAIMesh, PreTransformMatrix) : ReadyVertexBufferForAnim(pAIMesh, pModel);
 	if (FAILED(hr))
 		return E_FAIL;
 
@@ -36,18 +36,18 @@ HRESULT CMesh::InitializePrototype(CModel::TYPE eModelType, CModel* pModel, cons
 
 
 #pragma region INDEX_BUFFER
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = /*m_iIndexStride*/0;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = /*m_iIndexStride*/0;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[m_iNumIndices];
-	ZeroMemory(pIndices, sizeof(_uint) * m_iNumIndices);
+	_uint* pIndices = new _uint[numIndices];
+	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	_uint		iNumIndices = { 0 };
 
@@ -58,10 +58,10 @@ HRESULT CMesh::InitializePrototype(CModel::TYPE eModelType, CModel* pModel, cons
 		pIndices[iNumIndices++] = pAIMesh->mFaces[i].mIndices[2];
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -72,44 +72,44 @@ HRESULT CMesh::InitializePrototype(CModel::TYPE eModelType, CModel* pModel, cons
 }
 
 // NONANIM의 경우
-HRESULT CMesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecFacesInfo)
+HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecFacesInfo)
 {
 	
-	strcpy_s(m_szName, pMeshName);										// 1. 메쉬 이름 복사.
-	m_iMaterialIndex = iMeshMaterialIndex;
+	strcpy_s(name, pMeshName);										// 1. 메쉬 이름 복사.
+	materialIndex = iMeshMaterialIndex;
 	
 
 	// 정점 버퍼 정보 셋팅
-	m_iNumVertexBuffers = 1;											// 정점 버퍼 개수 선언 및 정의
-	m_iNumVertices = static_cast<_uint>(vecVtxInfos.size());			// 정점 개수 복사
+	numVertexBuffers = 1;											// 정점 버퍼 개수 선언 및 정의
+	numVertices = static_cast<_uint>(vecVtxInfos.size());			// 정점 개수 복사
 
 	// 인덱스 버퍼 정보 셋팅
-	m_iIndexStride = sizeof(_uint);										// 정점이 몇개 일지 모르니.
-	m_iNumIndices = static_cast<_uint>(vecFacesInfo.size() * 3);		// 면당 3개의 인덱스
-	m_eIndexFormat = DXGI_FORMAT_R32_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	indexStride = sizeof(_uint);										// 정점이 몇개 일지 모르니.
+	numIndices = static_cast<_uint>(vecFacesInfo.size() * 3);		// 면당 3개의 인덱스
+	indexFormat = DXGI_FORMAT_R32_UINT;
+	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 	
 
 #pragma region VERTEX_BUFFER
 
-	m_iVertexStride = sizeof(VTX_MESH);
+	vertexStride = sizeof(VTX_MESH);
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	VTX_MESH* pVertices = new VTX_MESH[m_iNumVertices];
-	m_pVertices = new VTX_MESH[m_iNumVertices];
+	VTX_MESH* pVertices = new VTX_MESH[numVertices];
+	vertices = new VTX_MESH[numVertices];
 
-	ZeroMemory(pVertices, sizeof(VTX_MESH) * m_iNumVertices);
+	ZeroMemory(pVertices, sizeof(VTX_MESH) * numVertices);
 
-	for (size_t i = 0; i < m_iNumVertices; i++)
+	for (size_t i = 0; i < numVertices; i++)
 	{
 		XMStoreFloat3(&pVertices[i].vPosition, XMLoadFloat3(&vecVtxInfos[i].vPosition));
 		XMStoreFloat3(&pVertices[i].vNormal, XMLoadFloat3(&vecVtxInfos[i].vNormal));
@@ -117,16 +117,16 @@ HRESULT CMesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialInde
 		XMStoreFloat3(&pVertices[i].vTangent, XMLoadFloat3(&vecVtxInfos[i].vTangent));
 
 
-		XMStoreFloat3(&m_pVertices[i].vPosition, XMLoadFloat3(&vecVtxInfos[i].vPosition));
-		XMStoreFloat3(&m_pVertices[i].vNormal, XMLoadFloat3(&vecVtxInfos[i].vNormal));
-		XMStoreFloat2(&m_pVertices[i].vTexcoord, XMLoadFloat2(&vecVtxInfos[i].vTexcoord));
-		XMStoreFloat3(&m_pVertices[i].vTangent, XMLoadFloat3(&vecVtxInfos[i].vTangent));
+		XMStoreFloat3(&vertices[i].vPosition, XMLoadFloat3(&vecVtxInfos[i].vPosition));
+		XMStoreFloat3(&vertices[i].vNormal, XMLoadFloat3(&vecVtxInfos[i].vNormal));
+		XMStoreFloat2(&vertices[i].vTexcoord, XMLoadFloat2(&vecVtxInfos[i].vTexcoord));
+		XMStoreFloat3(&vertices[i].vTangent, XMLoadFloat3(&vecVtxInfos[i].vTangent));
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -136,41 +136,41 @@ HRESULT CMesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialInde
 
 #pragma region INDEX_BUFFER
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = /*m_iIndexStride*/0;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = /*m_iIndexStride*/0;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[m_iNumIndices];
-	m_pIndices = new _uint[m_iNumIndices];
+	_uint* pIndices = new _uint[numIndices];
+	indices = new _uint[numIndices];
 
-	ZeroMemory(pIndices, sizeof(_uint) * m_iNumIndices);
+	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	_uint		iNumIndices = { 0 };
 
 	for (size_t i = 0; i < vecFacesInfo.size(); i++)
 	{
 		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex0;
-		m_pIndices[iNumIndices] = vecFacesInfo[i].iIndex0;
+		indices[iNumIndices] = vecFacesInfo[i].iIndex0;
 
 
 		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex1;
-		m_pIndices[iNumIndices] = vecFacesInfo[i].iIndex1;
+		indices[iNumIndices] = vecFacesInfo[i].iIndex1;
 
 
 		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex2;
-		m_pIndices[iNumIndices] = vecFacesInfo[i].iIndex2;
+		indices[iNumIndices] = vecFacesInfo[i].iIndex2;
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -182,42 +182,42 @@ HRESULT CMesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialInde
 }
 
 // Anim인경우 초가화 함수
-HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
+HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
 {
-	m_iNumBones = AnimMeshInfo.iNumBones;
-	m_iMaterialIndex = AnimMeshInfo.iAnimMeshMaterialIndex;
+	numBones = AnimMeshInfo.iNumBones;
+	materialIndex = AnimMeshInfo.iAnimMeshMaterialIndex;
 
-	strcpy_s(m_szName, AnimMeshInfo.szAnimMeshName);								// 1. 메쉬 이름 복사.
+	strcpy_s(name, AnimMeshInfo.szAnimMeshName);								// 1. 메쉬 이름 복사.
 
 	// 정점 버퍼 정보 셋팅
-	m_iNumVertexBuffers = 1;														// 정점 버퍼 개수 선언 및 정의
-	m_iNumVertices = static_cast<_uint>(AnimMeshInfo.iAnimMeshVertices);			// 정점 개수 복사
+	numVertexBuffers = 1;														// 정점 버퍼 개수 선언 및 정의
+	numVertices = static_cast<_uint>(AnimMeshInfo.iAnimMeshVertices);			// 정점 개수 복사
 
 	// 인덱스 버퍼 정보 셋팅
-	m_iIndexStride = sizeof(_uint);													// 정점이 몇개 일지 모르니.
-	m_iNumIndices = static_cast<_uint>(AnimMeshInfo.iAnimMeshNumFaces * 3);			// 면당 3개의 인덱스
-	m_eIndexFormat = DXGI_FORMAT_R32_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
+	indexStride = sizeof(_uint);													// 정점이 몇개 일지 모르니.
+	numIndices = static_cast<_uint>(AnimMeshInfo.iAnimMeshNumFaces * 3);			// 면당 3개의 인덱스
+	indexFormat = DXGI_FORMAT_R32_UINT;
+	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 
 #pragma region VERTEX_BUFFER
 
-	m_iVertexStride = sizeof(VTX_ANIMMESH);
+	vertexStride = sizeof(VTX_ANIMMESH);
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * m_iNumVertices);
+	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[numVertices];
+	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * numVertices);
 
-	for (size_t i = 0; i < m_iNumVertices; i++)
+	for (size_t i = 0; i < numVertices; i++)
 	{
 		pVertices[i].vPosition = vecVtxAnimMesh[i].vPosition;
 		pVertices[i].vNormal = vecVtxAnimMesh[i].vNormal;
@@ -227,10 +227,10 @@ HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INF
 		pVertices[i].vBlendWeights = vecVtxAnimMesh[i].vBlendWeights;
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -241,18 +241,18 @@ HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INF
 
 #pragma region INDEX_BUFFER
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = /*m_iIndexStride*/0;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = /*m_iIndexStride*/0;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[m_iNumIndices];
-	ZeroMemory(pIndices, sizeof(_uint) * m_iNumIndices);
+	_uint* pIndices = new _uint[numIndices];
+	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 	
 	_uint		iNumIndices = { 0 };
 
@@ -263,10 +263,10 @@ HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INF
 		pIndices[iNumIndices++] = vecAnimMeshIndex[i].iIndex2;
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -278,8 +278,8 @@ HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INF
 
 	for (_int i = 0; i < vecBoneIndexOffsetMatrix.size(); ++i)
 	{
-		m_BoneIndices.push_back(vecBoneIndexOffsetMatrix[i].iBoneIndex);
-		m_BoneOffsetMatrices.push_back(vecBoneIndexOffsetMatrix[i].OffsetMatrix);
+		boneIndices.push_back(vecBoneIndexOffsetMatrix[i].iBoneIndex);
+		boneOffsetMatrices.push_back(vecBoneIndexOffsetMatrix[i].OffsetMatrix);
 	}
 
 #pragma endregion
@@ -290,40 +290,40 @@ HRESULT CMesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INF
 
 
 
-HRESULT CMesh::Initialize(void* pArg)
+HRESULT Mesh::Initialize(void* pArg)
 {
 	return S_OK;
 }
 
-HRESULT CMesh::BindBoneMatrices(CShader* pShader, const _char* pConstantName, const vector<CBone*>& Bones)
+HRESULT Mesh::BindBoneMatrices(Shader* pShader, const _char* pConstantName, const vector<Bone*>& Bones)
 {
-	ZeroMemory(m_BoneMatrices, sizeof(_float4x4) * 512);
+	ZeroMemory(boneMatrices, sizeof(_float4x4) * 512);
 
 	_uint	iNumBones = 0;
 
 	// 현재 m_BoneIndices의 iBoneIndex에 해당하는 이 번호를 i라하자.
 	// m_BoneOffsetMatrices 메쉬마다 각 다른 뼈의 정보를 써야할 때 사용한다.
 	// 모델이 다른데 같은 애니매이션을 적용하는 경우
-	for (auto& iBoneIndex : m_BoneIndices)
+	for (auto& iBoneIndex : boneIndices)
 	{
-		XMStoreFloat4x4(&m_BoneMatrices[iNumBones], XMLoadFloat4x4(&m_BoneOffsetMatrices[iNumBones]) * Bones[iBoneIndex]->GetCombinedTransformationMatrix());
+		XMStoreFloat4x4(&boneMatrices[iNumBones], XMLoadFloat4x4(&boneOffsetMatrices[iNumBones]) * Bones[iBoneIndex]->GetCombinedTransformationMatrix());
 		++iNumBones;
 	}
 	
-	return pShader->BindMatrices(pConstantName, m_BoneMatrices, 512);
+	return pShader->BindMatrices(pConstantName, boneMatrices, 512);
 }
 
-_vector CMesh::FindHitPos(_fvector vOriginPos, _fvector vRayDir, _float fDist, _matrix WorldMatrix, _matrix PreTransformMatrix)
+_vector Mesh::FindHitPos(_fvector vOriginPos, _fvector vRayDir, _float fDist, _matrix WorldMatrix, _matrix PreTransformMatrix)
 {
 	_float3 vHitPos = { 0.f, 0.f, 0.f };
 
 	_matrix Ret = XMMatrixMultiply(WorldMatrix, PreTransformMatrix);
 
-	for (_uint i = 0; i < m_iNumIndices; i += 3)
+	for (_uint i = 0; i < numIndices; i += 3)
 	{
-		_vector v0 = XMVector3TransformCoord(XMLoadFloat3(&m_pVertices[m_pIndices[i]].vPosition), Ret);
-		_vector v1 = XMVector3TransformCoord(XMLoadFloat3(&m_pVertices[m_pIndices[i + 1]].vPosition), Ret);
-		_vector v2 = XMVector3TransformCoord(XMLoadFloat3(&m_pVertices[m_pIndices[i + 2]].vPosition), Ret);
+		_vector v0 = XMVector3TransformCoord(XMLoadFloat3(&vertices[indices[i]].vPosition), Ret);
+		_vector v1 = XMVector3TransformCoord(XMLoadFloat3(&vertices[indices[i + 1]].vPosition), Ret);
+		_vector v2 = XMVector3TransformCoord(XMLoadFloat3(&vertices[indices[i + 2]].vPosition), Ret);
 
 		_float distance;
 		_float closestDistance = FLT_MAX;
@@ -344,24 +344,24 @@ _vector CMesh::FindHitPos(_fvector vOriginPos, _fvector vRayDir, _float fDist, _
 }
 
 
-HRESULT CMesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
+HRESULT Mesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
 {
-	m_iVertexStride = sizeof(VTX_MESH);
+	vertexStride = sizeof(VTX_MESH);
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	VTX_MESH* pVertices = new VTX_MESH[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTX_MESH) * m_iNumVertices);
+	VTX_MESH* pVertices = new VTX_MESH[numVertices];
+	ZeroMemory(pVertices, sizeof(VTX_MESH) * numVertices);
 
-	for (size_t i = 0; i < m_iNumVertices; i++)
+	for (size_t i = 0; i < numVertices; i++)
 	{
 		// aiMesh의 Vertixes의 타입과 pVertices의 타입이 다르기 때문에 그냥 memcpy 해버린다.
 		memcpy(&pVertices[i].vPosition, &pAIMesh->mVertices[i], sizeof(_float3));
@@ -377,10 +377,10 @@ HRESULT CMesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTr
 		XMStoreFloat3(&pVertices[i].vTangent, XMVector3TransformNormal(XMLoadFloat3(&pVertices[i].vTangent), PreTransformMatrix));
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -388,24 +388,24 @@ HRESULT CMesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTr
 	return S_OK;
 }
 
-HRESULT CMesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, CModel* pModel)
+HRESULT Mesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, Model* pModel)
 {
-	m_iVertexStride = sizeof(VTX_ANIMMESH);
+	vertexStride = sizeof(VTX_ANIMMESH);
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * m_iNumVertices);
+	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[numVertices];
+	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * numVertices);
 
-	for (size_t i = 0; i < m_iNumVertices; i++)
+	for (size_t i = 0; i < numVertices; i++)
 	{
 		memcpy(&pVertices[i].vPosition, &pAIMesh->mVertices[i], sizeof(_float3));
 		memcpy(&pVertices[i].vNormal, &pAIMesh->mNormals[i], sizeof(_float3));
@@ -415,10 +415,10 @@ HRESULT CMesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, CModel* pModel)
 
 	// vBlendIndices, vBlendWeights의 경우 밖에서 구해주어야한다.
 	
-	m_iNumBones = pAIMesh->mNumBones; // 이 메시에게 영향을 주는 뼈의 개수
+	numBones = pAIMesh->mNumBones; // 이 메시에게 영향을 주는 뼈의 개수
 
 	// aiBone : 이 메시에 영향을 주는 뼈가 어떤 정점에게 얼마나 영향을 주는지에 대한 정보를 가지는지를 가진다.
-	for (_uint i = 0; i < m_iNumBones; ++i)
+	for (_uint i = 0; i < numBones; ++i)
 	{
 		// 현재 해당 메쉬의(pAIMesh의)mBones의 i번째 aiBone을 가져온다.
 		aiBone* pAIBone = pAIMesh->mBones[i];
@@ -428,11 +428,11 @@ HRESULT CMesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, CModel* pModel)
 		_float4x4	OffsetMatrix = {};
 		memcpy(&OffsetMatrix, &pAIBone->mOffsetMatrix, sizeof(_float4x4));
 		XMStoreFloat4x4(&OffsetMatrix, XMMatrixTranspose(XMLoadFloat4x4(&OffsetMatrix)));		// col-major로 들어가 있기때문에 전치해서 다시 저장해준다.
-		m_BoneOffsetMatrices.push_back(OffsetMatrix);
+		boneOffsetMatrices.push_back(OffsetMatrix);
 
 		// 현재 pAIBone(pAIMesh의 i번째 aiBone)의 이름에 해당하는 인덱스를 찾아 m_BoneIndices에 추가해준다.
 		// m_BoneIndices는 모델의 실제 본의 인덱스를 가진다.
-		m_BoneIndices.push_back(pModel->GetBoneIndex(pAIBone->mName.data));
+		boneIndices.push_back(pModel->GetBoneIndex(pAIBone->mName.data));
 
 		// pAIBone->mNumWeights : 이 뼈는 몇개의 정점에게 영향을 주는가?
 		// 즉, 영향을 주는 정점 수 만큼 순회한다.
@@ -471,22 +471,22 @@ HRESULT CMesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, CModel* pModel)
 	// 특정 메쉬는 뼈가 없을 수도 있다.
 	// Fiona의 경우 sword라는 메쉬는 뼈가 없어서 원점에 배치되어서 offsetMatrix가 영행렬이 되어 보이지 않는다.
 	// 이 경우를 방지?하고 원래 붙어야할 뼈에 붙게 하기 위해서 이름으로 실제 붙을 뼈를 찾고 붙여준다.
-	if (0 == m_iNumBones)
+	if (0 == numBones)
 	{
-		m_iNumBones = 1;
+		numBones = 1;
 
-		m_BoneIndices.push_back(pModel->GetBoneIndex(m_szName));
+		boneIndices.push_back(pModel->GetBoneIndex(name));
 
 		_float4x4		OffsetMatrix;
 		XMStoreFloat4x4(&OffsetMatrix, XMMatrixIdentity());
 
-		m_BoneOffsetMatrices.push_back(OffsetMatrix);
+		boneOffsetMatrices.push_back(OffsetMatrix);
 	}
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -494,9 +494,9 @@ HRESULT CMesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, CModel* pModel)
 	return S_OK;
 }
 
-CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, CModel::TYPE eModelType, CModel* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
+Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
 {
-	CMesh* pInstance = new CMesh(pDevice, pContext);
+	Mesh* pInstance = new Mesh(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(eModelType, pModel, pAIMesh, PreTransformMatrix)))
 	{
@@ -506,9 +506,9 @@ CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, CMode
 	return pInstance;
 }
 
-CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecIndixesInfo)
+Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecIndixesInfo)
 {
-	CMesh* pInstance = new CMesh(pDevice, pContext);
+	Mesh* pInstance = new Mesh(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(pMeshName, iMeshMaterialIndex, vecVtxInfos, vecIndixesInfo)))
 	{
@@ -519,9 +519,9 @@ CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const
 }
 
 
-CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
+Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
 {
-	CMesh* pInstance = new CMesh(pDevice, pContext);
+	Mesh* pInstance = new Mesh(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(PreTransformMatrix, AnimMeshInfo, vecVtxAnimMesh, vecAnimMeshIndex, vecBoneIndexOffsetMatrix)))
 	{
@@ -531,18 +531,18 @@ CMesh* CMesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmat
 	return pInstance;
 }
 
-CComponent* CMesh::Clone(void* pArg)
+Component* Mesh::Clone(void* pArg)
 {
 	return nullptr;
 }
 
-void CMesh::Free()
+void Mesh::Free()
 {
     __super::Free();
 
-	if (nullptr != m_pVertices)
-		delete[] m_pVertices;
+	if (nullptr != vertices)
+		delete[] vertices;
 
-	if (nullptr != m_pIndices)
-		delete[] m_pIndices;
+	if (nullptr != indices)
+		delete[] indices;
 }

@@ -7,13 +7,13 @@
 
 BEGIN(Engine)
 
-class ENGINE_DLL CVIBuffer abstract : public CComponent
+class ENGINE_DLL VIBuffer abstract : public Component
 {
 protected:
 	// 외부에서 CVIBuffer의 생성을 막기 위해서 protected로 설정함.
-	CVIBuffer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CVIBuffer(const CVIBuffer& Prototype);
-	virtual ~CVIBuffer() override = default;
+	VIBuffer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	VIBuffer(const VIBuffer& Prototype);
+	virtual ~VIBuffer() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,33 +24,33 @@ public:
 	HRESULT						BindBufferDesc();
 
 protected:
-	ID3D11Buffer*				m_pVB = nullptr;			// 정점 버퍼
-	ID3D11Buffer*				m_pIB = nullptr;			// 인덱스 버퍼
+	ID3D11Buffer*				vb = nullptr;			// 정점 버퍼
+	ID3D11Buffer*				ib = nullptr;			// 인덱스 버퍼
 
 protected:
-	D3D11_BUFFER_DESC			m_BufferDesc;				// 버퍼 디스크립션
-	D3D11_SUBRESOURCE_DATA		m_SubResourceDesc;			// 서브리소스 디스크립션
+	D3D11_BUFFER_DESC			bufferDesc;				// 버퍼 디스크립션
+	D3D11_SUBRESOURCE_DATA		subResourceDesc;			// 서브리소스 디스크립션
 
 protected:
-	_uint						m_iVertexStride = 0;		// 정점 하나의 크기
-	_uint						m_iNumVertices = 0;			// 정점 개수
-	_uint						m_iNumVertexBuffers = 0;	// 정점 버퍼 개수
+	_uint						vertexStride = 0;		// 정점 하나의 크기
+	_uint						numVertices = 0;			// 정점 개수
+	_uint						numVertexBuffers = 0;	// 정점 버퍼 개수
 
-	_uint						m_iIndexStride = 0;			// 인덱스 버퍼 크기
-	_uint						m_iNumIndices = 0;			// 인덱스 버퍼 개수 
-	DXGI_FORMAT					m_eIndexFormat = {};		// 인덱스 버퍼 포맷
-	D3D11_PRIMITIVE_TOPOLOGY	m_ePrimitiveTopology = {};	// 인덱스 버퍼 그릴 포맷?
+	_uint						indexStride = 0;			// 인덱스 버퍼 크기
+	_uint						numIndices = 0;			// 인덱스 버퍼 개수 
+	DXGI_FORMAT					indexFormat = {};		// 인덱스 버퍼 포맷
+	D3D11_PRIMITIVE_TOPOLOGY	primitiveTopology = {};	// 인덱스 버퍼 그릴 포맷?
 
 	// 쿼드 트리 수업하면서 추가함 241211
 protected:
-	_float3*					m_pVertexPos = nullptr;;
+	_float3*					vertexPos = nullptr;;
 
 protected:
 	// 결과물로 ppOut에 받아주도록 하겠다.
 	HRESULT						CreateBuffer(ID3D11Buffer** ppOut);
 
 public:
-	virtual CComponent*			Clone(void* pArg) abstract;
+	virtual Component*			Clone(void* pArg) abstract;
 	virtual void				Free() override;
 };
 

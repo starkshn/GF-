@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Effect.h"
 
 BEGIN(Client)
 
-class CEffectProjectileWallHitFront final : public CEffect
+class EffectProjectileWallHitFront final : public Effect
 {
 private:
-	CEffectProjectileWallHitFront(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CEffectProjectileWallHitFront(const CEffectProjectileWallHitFront& Prototype);
-	virtual ~CEffectProjectileWallHitFront() = default;
+	EffectProjectileWallHitFront(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	EffectProjectileWallHitFront(const EffectProjectileWallHitFront& Prototype);
+	virtual ~EffectProjectileWallHitFront() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CEffectProjectileWallHitFront* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject* Clone(void* pArg);
+	static EffectProjectileWallHitFront* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject* Clone(void* pArg);
 	virtual void				Free() override;
 };
 

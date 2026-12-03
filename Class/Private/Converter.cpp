@@ -1,23 +1,23 @@
 #include "Converter.h"
 
-IMPLEMENT_SINGLETON(CConverter)
+IMPLEMENT_SINGLETON(Converter)
 
-CConverter::CConverter()
+Converter::Converter()
 {
 
 }
 
-void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, CModel::TYPE eModelType, _fmatrix PreTransformMatrix)
+void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix)
 {
 	_uint   iFlag = { aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast };
 
-	if (eModelType != CModel::TYPE_ANIM)
+	if (eModelType != Model::TYPE_ANIM)
 		iFlag |= aiProcess_PreTransformVertices;
 
 	// 읽는다.
-	m_pAIScene = m_pImporter.ReadFile(pModelFilePath, iFlag);
+	aiScene = importer.ReadFile(pModelFilePath, iFlag);
 
-    if (0 == m_pAIScene)
+    if (0 == aiScene)
         return;
 
     ofstream OutFile(pModelExportPath, ios::out | ios_base::binary);
@@ -25,35 +25,35 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
         return;
     
     // 뼈 부터 정보를 써준다.
-    if (eModelType == CModel::TYPE_ANIM)
+    if (eModelType == Model::TYPE_ANIM)
     {
         // 1. 뼈 정보 쓰기
         {
-            aiNode* pAINode = m_pAIScene->mRootNode;                                        // 루트 노드 가져온다. (뼈의 시작점)
+            aiNode* pAINode = aiScene->mRootNode;                                        // 루트 노드 가져온다. (뼈의 시작점)
 
             _int    iRootIndex = -1;                                                        // 루트 시작 인덱스
             ReadBones(pAINode, iRootIndex, PreTransformMatrix);                   // 루트 부터 재귀적으로 뼈들의 정보를 읽어서 써준다.
 
             // 1-1. 전체 뼈 개수 쓰기
-            _int iLenBone = static_cast<_int>(m_BoneInfos.size());
+            _int iLenBone = static_cast<_int>(boneInfos.size());
             OutFile.write((_char*)&iLenBone, sizeof(_int));
 
             // 1-2. 뼈 개수 만큼 뼈 정보 쓰기
             for (_int i = 0; i < iLenBone; ++i)
-                OutFile.write((_char*)&m_BoneInfos[i], sizeof(AI_BONE_INFO));
+                OutFile.write((_char*)&boneInfos[i], sizeof(AI_BONE_INFO));
 
-            m_bTrans = false;
+            trans = false;
         }
 
         // 2. 애니매이션 정보 쓰기
         {
             // 2-1. 애니매이션 전체 개수 쓰기
-            _int iNumAnimations = static_cast<_int>(m_pAIScene->mNumAnimations);
+            _int iNumAnimations = static_cast<_int>(aiScene->mNumAnimations);
             OutFile.write((_char*)&iNumAnimations, sizeof(_int));
 
             for (_int i = 0; i < iNumAnimations; ++i)
             {
-                aiAnimation* pAIAnimation = m_pAIScene->mAnimations[i];
+                aiAnimation* pAIAnimation = aiScene->mAnimations[i];
                 if (nullptr == pAIAnimation) 
                     continue;
 
@@ -120,19 +120,19 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
         }
 
         // 3-1. 메쉬의 전채 개수 쓰기
-        _int iNumMeshes = static_cast<_int>(m_pAIScene->mNumMeshes);
+        _int iNumMeshes = static_cast<_int>(aiScene->mNumMeshes);
         OutFile.write((_char*)(&iNumMeshes), sizeof(_int));
 
         vector<AI_BONEINDEX_OFFSETMATRX> BoneIndicesOffsetMatrcies;
 
         for (_int iMeshIndex = 0; iMeshIndex < iNumMeshes; ++iMeshIndex)
         {
-            const aiMesh* pAIMesh = m_pAIScene->mMeshes[iMeshIndex];
+            const aiMesh* pAIMesh = aiScene->mMeshes[iMeshIndex];
 
             AI_ANIM_MESH_INFO AnimMeshnfo = {};
             strcpy_s(AnimMeshnfo.szAnimMeshName, pAIMesh->mName.data);
             AnimMeshnfo.iLenAnimMeshName = static_cast<_int>(strlen(AnimMeshnfo.szAnimMeshName) + 1);
-            AnimMeshnfo.iAnimMeshMaterialIndex = static_cast<_int>(m_pAIScene->mMeshes[iMeshIndex]->mMaterialIndex);
+            AnimMeshnfo.iAnimMeshMaterialIndex = static_cast<_int>(aiScene->mMeshes[iMeshIndex]->mMaterialIndex);
             AnimMeshnfo.iAnimMeshVertices = static_cast<_int>(pAIMesh->mNumVertices);
             AnimMeshnfo.iAnimMeshNumFaces = static_cast<_int>(pAIMesh->mNumFaces);
             AnimMeshnfo.iNumBones = static_cast<_int>(pAIMesh->mNumBones);
@@ -230,12 +230,12 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
 
         // 2. Material 정보 쓰기
         {
-            _int iNumMaterials = m_pAIScene->mNumMaterials;
+            _int iNumMaterials = aiScene->mNumMaterials;
             OutFile.write((_char*)&iNumMaterials, sizeof(_int));                      // 9. material 개수를 쓴다.
 
             for (_int i = 0; i < iNumMaterials; ++i)
             {
-                aiMaterial* pAIMaterial = m_pAIScene->mMaterials[i];
+                aiMaterial* pAIMaterial = aiScene->mMaterials[i];
 
                 for (_int j = 0; j < AI_TEXTURE_TYPE_MAX; ++j)
                 {
@@ -286,7 +286,7 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
     }
     else
     {
-        _int iNumMeshes = m_pAIScene->mNumMeshes;
+        _int iNumMeshes = aiScene->mNumMeshes;
         OutFile.write((char*)(&iNumMeshes), sizeof(_int));                         // 1. 메쉬의 개수 쓰기
 
         // 1. 메쉬 정보 쓰기
@@ -294,11 +294,11 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
             for (_int i = 0; i < iNumMeshes; ++i)
             {
                 _char			szMeshName[MAX_PATH] = "";
-                const aiMesh* pAIMesh = m_pAIScene->mMeshes[i];
+                const aiMesh* pAIMesh = aiScene->mMeshes[i];
                 strcpy_s(szMeshName, pAIMesh->mName.data);
                 _int LenMeshName = static_cast<_int>(strlen(szMeshName) + 1);        // 널문자 포함
 
-                _int iMeshMaterialIndex = m_pAIScene->mMeshes[i]->mMaterialIndex;
+                _int iMeshMaterialIndex = aiScene->mMeshes[i]->mMaterialIndex;
 
                 OutFile.write((char*)&LenMeshName, sizeof(_int));                       // 2. 메쉬의 이름의 길이 쓰기
                 OutFile.write((char*)szMeshName, sizeof(char) * LenMeshName);           // 3. 메쉬의 이름 쓰기
@@ -339,12 +339,12 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
 
         // 2. Material 정보 쓰기
         {
-            _int iNumMaterials = m_pAIScene->mNumMaterials;
+            _int iNumMaterials = aiScene->mNumMaterials;
             OutFile.write((char*)&iNumMaterials, sizeof(_int));                      // 9. material 개수를 쓴다.
 
             for (_int i = 0; i < iNumMaterials; ++i)
             {
-                aiMaterial* pAIMaterial = m_pAIScene->mMaterials[i];
+                aiMaterial* pAIMaterial = aiScene->mMaterials[i];
 
                 for (_int j = 0; j < AI_TEXTURE_TYPE_MAX; ++j)
                 {
@@ -396,85 +396,85 @@ void CConverter::ExportAssetFile(const _char* pModelFilePath, const _char* pMode
     OutFile.close();
 }
 
-void CConverter::ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, CModel::TYPE eModelType)
+void Converter::ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType)
 {
     _uint   iFlag = { aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast };
 
-    if (eModelType != CModel::TYPE_ANIM)
+    if (eModelType != Model::TYPE_ANIM)
         iFlag |= aiProcess_PreTransformVertices;
 
     // 읽는다.
-    m_pAIScene = m_pImporter.ReadFile(pModelFilePath, iFlag);
+    aiScene = importer.ReadFile(pModelFilePath, iFlag);
 
-    if (eModelType == CModel::TYPE_ANIM)
+    if (eModelType == Model::TYPE_ANIM)
     {
-        m_pDocBone = new tinyxml2::XMLDocument;
+        docBone = new tinyxml2::XMLDocument;
 
-        tinyxml2::XMLDeclaration* decl = m_pDocBone->NewDeclaration();
-        m_pDocBone->LinkEndChild(decl);
+        tinyxml2::XMLDeclaration* decl = docBone->NewDeclaration();
+        docBone->LinkEndChild(decl);
 
-        m_pBoneRoot = m_pDocBone->NewElement("Bones");
-        m_pDocBone->LinkEndChild(m_pBoneRoot);
+        boneRoot = docBone->NewElement("Bones");
+        docBone->LinkEndChild(boneRoot);
 
         // 1. 뼈 정보 쓰기
         {
-            aiNode* pAINode = m_pAIScene->mRootNode;
-            ReadBones(m_pBoneRoot, pAINode, -1);
+            aiNode* pAINode = aiScene->mRootNode;
+            ReadBones(boneRoot, pAINode, -1);
         }
 
-        m_pDocBone->SaveFile(pModelExportPath);
+        docBone->SaveFile(pModelExportPath);
 
     }
 }
 
-void CConverter::ExportAnimToXML(const _char* pModelFilePath, const _char* pModelExportPath)
+void Converter::ExportAnimToXML(const _char* pModelFilePath, const _char* pModelExportPath)
 {
     _uint   iFlag = { aiProcess_ConvertToLeftHanded | aiProcessPreset_TargetRealtime_Fast };
-    m_pAIScene = m_pImporter.ReadFile(pModelFilePath, iFlag);
+    aiScene = importer.ReadFile(pModelFilePath, iFlag);
 
-    aiNode* pAINode = m_pAIScene->mRootNode;                                        // 루트 노드 가져온다. (뼈의 시작점)
+    aiNode* pAINode = aiScene->mRootNode;                                        // 루트 노드 가져온다. (뼈의 시작점)
     _int    iRootIndex = -1;
     _fmatrix PreTransformMatrix = XMMatrixIdentity();
     ReadBones(pAINode, iRootIndex, PreTransformMatrix);
 
-    m_pDocAnim = new tinyxml2::XMLDocument;
-    tinyxml2::XMLDeclaration* decl = m_pDocAnim->NewDeclaration();
-    m_pDocAnim->LinkEndChild(decl);
+    docAnim = new tinyxml2::XMLDocument;
+    tinyxml2::XMLDeclaration* decl = docAnim->NewDeclaration();
+    docAnim->LinkEndChild(decl);
     
-    m_pRootAnim = m_pDocAnim->NewElement("Animations");
-    m_pDocAnim->LinkEndChild(m_pRootAnim);
+    rootAnim = docAnim->NewElement("Animations");
+    docAnim->LinkEndChild(rootAnim);
 
-    tinyxml2::XMLElement* pNode = m_pDocAnim->NewElement("Animation");
-    m_pRootAnim->LinkEndChild(pNode);
+    tinyxml2::XMLElement* pNode = docAnim->NewElement("Animation");
+    rootAnim->LinkEndChild(pNode);
 
-    for (_int i = 0; i < static_cast<_int>(m_pAIScene->mNumAnimations); ++i)
+    for (_int i = 0; i < static_cast<_int>(aiScene->mNumAnimations); ++i)
     {
         tinyxml2::XMLElement* pAnimationElement = nullptr;
-        pAnimationElement = m_pDocAnim->NewElement("AnimationInfo");
+        pAnimationElement = docAnim->NewElement("AnimationInfo");
 
-        pAnimationElement->SetAttribute("Name", m_pAIScene->mAnimations[i]->mName.C_Str());
-        pAnimationElement->SetAttribute("TickPerSecond", m_pAIScene->mAnimations[i]->mTicksPerSecond);
-        pAnimationElement->SetAttribute("NumChannels", m_pAIScene->mAnimations[i]->mNumChannels);
+        pAnimationElement->SetAttribute("Name", aiScene->mAnimations[i]->mName.C_Str());
+        pAnimationElement->SetAttribute("TickPerSecond", aiScene->mAnimations[i]->mTicksPerSecond);
+        pAnimationElement->SetAttribute("NumChannels", aiScene->mAnimations[i]->mNumChannels);
         pNode->LinkEndChild(pAnimationElement);
 
         tinyxml2::XMLElement* pChannelRootElement = nullptr;
-        pChannelRootElement = m_pDocAnim->NewElement("ChannelsInfo");
+        pChannelRootElement = docAnim->NewElement("ChannelsInfo");
         pNode->LinkEndChild(pChannelRootElement);
 
 
-        for (_int j = 0; j < static_cast<_int>(m_pAIScene->mAnimations[i]->mNumChannels); ++j)
+        for (_int j = 0; j < static_cast<_int>(aiScene->mAnimations[i]->mNumChannels); ++j)
         {
             tinyxml2::XMLElement* pChannelElement = nullptr;
-            pChannelElement = m_pDocAnim->NewElement("Channel");
+            pChannelElement = docAnim->NewElement("Channel");
 
             
-            pChannelElement->SetAttribute("ChannelName", m_pAIScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str());
-            pChannelElement->SetAttribute("BoneIndex", Get_BoneIndex(m_pAIScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str()));
+            pChannelElement->SetAttribute("ChannelName", aiScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str());
+            pChannelElement->SetAttribute("BoneIndex", Get_BoneIndex(aiScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str()));
            
 
             _int iNumKeyFrames = 0;
-            iNumKeyFrames = max(m_pAIScene->mAnimations[i]->mChannels[j]->mNumScalingKeys, m_pAIScene->mAnimations[i]->mChannels[j]->mNumRotationKeys);
-            iNumKeyFrames = max(iNumKeyFrames, static_cast<_int>(m_pAIScene->mAnimations[i]->mChannels[j]->mNumPositionKeys));
+            iNumKeyFrames = max(aiScene->mAnimations[i]->mChannels[j]->mNumScalingKeys, aiScene->mAnimations[i]->mChannels[j]->mNumRotationKeys);
+            iNumKeyFrames = max(iNumKeyFrames, static_cast<_int>(aiScene->mAnimations[i]->mChannels[j]->mNumPositionKeys));
 
             pChannelElement->SetAttribute("KeyFrameCount", iNumKeyFrames);
             pChannelRootElement->LinkEndChild(pChannelElement);
@@ -482,20 +482,20 @@ void CConverter::ExportAnimToXML(const _char* pModelFilePath, const _char* pMode
 
 
              tinyxml2::XMLElement* pKeyFrameRootElement = nullptr;
-             pKeyFrameRootElement = m_pDocAnim->NewElement("KeyFramesInfo");
+             pKeyFrameRootElement = docAnim->NewElement("KeyFramesInfo");
              pChannelElement->LinkEndChild(pKeyFrameRootElement);
 
         }
     }
 
     
-    m_pDocAnim->SaveFile(pModelExportPath);
+    docAnim->SaveFile(pModelExportPath);
 
 }
 
 
 
-void CConverter::ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix PreTransformMatrix)
+void Converter::ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix PreTransformMatrix)
 {
     AI_BONE_INFO vInfo = {};
     strcpy_s(vInfo.szBoneName, pAINode->mName.data);
@@ -509,46 +509,46 @@ void CConverter::ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix Pr
     _float4 Trans; 
     memcpy(&Trans, (_float4*)&vInfo.TransformMatrix._41, sizeof(_float4));
     
-    if (m_bTrans == false && (Trans.x != 0.f || Trans.y != 0.f || Trans.z != 0.f))
+    if (trans == false && (Trans.x != 0.f || Trans.y != 0.f || Trans.z != 0.f))
     {
         _float4 t = _float4{ 0.01f, 0.01f, 0.01f, 1.f };
         // m_bTrans = true;
         memcpy((_float4*)&vInfo.TransformMatrix._41, &t, sizeof(_float4));
     }
 
-    m_BoneInfos.push_back(vInfo);
+    boneInfos.push_back(vInfo);
 
 
     array<_char, MAX_PATH> pathArr;
     memcpy(pathArr.data(), vInfo.szBoneName, sizeof(char) * vInfo.iLenBoneName);
-    m_Bones.push_back(pathArr);
+    bones.push_back(pathArr);
 
 
-    _int iNextParentIndex = static_cast<_int>(m_Bones.size() - 1);
+    _int iNextParentIndex = static_cast<_int>(bones.size() - 1);
     for (_int i = 0; i < vInfo.iNumChild; ++i)
         ReadBones(pAINode->mChildren[i], iNextParentIndex, PreTransformMatrix);
 }
 
-void CConverter::ReadBones(tinyxml2::XMLElement* pParent, const aiNode* pAINode, _int iParentIndex)
+void Converter::ReadBones(tinyxml2::XMLElement* pParent, const aiNode* pAINode, _int iParentIndex)
 {
-    tinyxml2::XMLElement* pBone = m_pDocBone->NewElement("Bone");
+    tinyxml2::XMLElement* pBone = docBone->NewElement("Bone");
     pBone->SetAttribute("Name", pAINode->mName.C_Str());
     pBone->SetAttribute("ParentIndex", iParentIndex);
     pBone->SetAttribute("NumChildren", pAINode->mNumChildren);
     pParent->LinkEndChild(pBone); // 부모 노드에 현재 뼈를 추가
 
-    m_BonesSizeCheck.push_back(0);
-    _int iNextParentIndex = static_cast<_int>(m_BonesSizeCheck.size() - 1);
+    bonesSizeCheck.push_back(0);
+    _int iNextParentIndex = static_cast<_int>(bonesSizeCheck.size() - 1);
 
     for (_int i = 0; i < static_cast<_int>(pAINode->mNumChildren); ++i)
         ReadBones(pBone, pAINode->mChildren[i], iNextParentIndex);
 }
 
-_int CConverter::Get_BoneIndex(const _char* pBoneName)
+_int Converter::Get_BoneIndex(const _char* pBoneName)
 {
     _int iBoneIndex = 0;
 
-    auto	iter = find_if(m_Bones.begin(), m_Bones.end(), [&](const array<_char, MAX_PATH>& arr)->_bool
+    auto	iter = find_if(bones.begin(), bones.end(), [&](const array<_char, MAX_PATH>& arr)->_bool
         {
             if (false == strcmp(arr.data(), pBoneName))
                 return true;
@@ -559,7 +559,7 @@ _int CConverter::Get_BoneIndex(const _char* pBoneName)
         });
 
 
-    if (iter == m_Bones.end())
+    if (iter == bones.end())
     {
         MSG_BOX("없어");
         return 99999999;
@@ -569,11 +569,11 @@ _int CConverter::Get_BoneIndex(const _char* pBoneName)
 }
 
 
-void CConverter::Free()
+void Converter::Free()
 {
 	__super::Free();
 
 
-    delete m_pDocBone;
-    delete m_pDocAnim;
+    delete docBone;
+    delete docAnim;
 }

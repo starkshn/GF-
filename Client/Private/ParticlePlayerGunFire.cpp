@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "ParticlePlayerGunFire.h"
 
-CParticlePlayerGunFire::CParticlePlayerGunFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticlePlayerGunFire::ParticlePlayerGunFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CParticle(pDevice, pContext)
+    Particle(pDevice, pContext)
 {
 }
 
-CParticlePlayerGunFire::CParticlePlayerGunFire(const CParticlePlayerGunFire& Prototype)
+ParticlePlayerGunFire::ParticlePlayerGunFire(const ParticlePlayerGunFire& Prototype)
     :
-    CParticle(Prototype)
+    Particle(Prototype)
 {
 }
 
-HRESULT CParticlePlayerGunFire::InitializePrototype()
+HRESULT ParticlePlayerGunFire::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticlePlayerGunFire::Initialize(void* pArg)
+HRESULT ParticlePlayerGunFire::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -29,90 +29,90 @@ HRESULT CParticlePlayerGunFire::Initialize(void* pArg)
     return S_OK;
 }
 
-void CParticlePlayerGunFire::PriorityUpdate(_float fTimeDelta)
+void ParticlePlayerGunFire::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CParticlePlayerGunFire::Update(_float fTimeDelta)
+void ParticlePlayerGunFire::Update(_float fTimeDelta)
 {
     if (IsActivate())
     {
-        m_pVIBufferCom->SpreadParticles(fTimeDelta);
+        viBufferCom->SpreadParticles(fTimeDelta);
 
-        if (false == m_pVIBufferCom->IsActivate())
+        if (false == viBufferCom->IsActivate())
             DeActivate();
     }
 }
 
-void CParticlePlayerGunFire::LateUpdate(_float fTimeDelta)
+void ParticlePlayerGunFire::LateUpdate(_float fTimeDelta)
 {
     if (IsActivate())
-        m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+        gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticlePlayerGunFire::Render()
+HRESULT ParticlePlayerGunFire::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
-    m_pShaderCom->Begin(0); // 패스 설정
+    shaderCom->ApplyPass(MuzzleParticlesPass::Loop); // 패스 설정
 
-    m_pVIBufferCom->BindBufferDesc();
+    viBufferCom->BindBufferDesc();
 
-    m_pVIBufferCom->Render();
+    viBufferCom->Render();
 
     return S_OK;
 }
 
-HRESULT CParticlePlayerGunFire::ReadyComponents()
+HRESULT ParticlePlayerGunFire::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_PlayerGunFire"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_PlayerGunFire"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Explosion"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Explosion"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticlePlayerGunFire::BindShaderResources()
+HRESULT ParticlePlayerGunFire::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_GunFireCount", &m_iGunFireCount, sizeof _uint)))
+    if (FAILED(shaderCom->BindRawValue("g_GunFireCount", &gunFireCount, sizeof _uint)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
 
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticlePlayerGunFire* CParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticlePlayerGunFire* ParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticlePlayerGunFire* pInstance = new CParticlePlayerGunFire(pDevice, pContext);
+    ParticlePlayerGunFire* pInstance = new ParticlePlayerGunFire(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -123,9 +123,9 @@ CParticlePlayerGunFire* CParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID
     return pInstance;
 }
 
-CGameObject* CParticlePlayerGunFire::Clone(void* pArg)
+GameObject* ParticlePlayerGunFire::Clone(void* pArg)
 {
-    CParticlePlayerGunFire* pInstance = new CParticlePlayerGunFire(*this);
+    ParticlePlayerGunFire* pInstance = new ParticlePlayerGunFire(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -136,7 +136,7 @@ CGameObject* CParticlePlayerGunFire::Clone(void* pArg)
     return pInstance;
 }
 
-void CParticlePlayerGunFire::Free()
+void ParticlePlayerGunFire::Free()
 {
     __super::Free();
 

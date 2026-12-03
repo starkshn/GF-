@@ -4,24 +4,24 @@
 #include "GameObject.h"
 #include "PartObject.h"
 
-CChaseTrail::CChaseTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ChaseTrail::ChaseTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffectTrail(pDevice, pContext)
+    EffectTrail(pDevice, pContext)
 {
 }
 
-CChaseTrail::CChaseTrail(const CChaseTrail& Prototype)
+ChaseTrail::ChaseTrail(const ChaseTrail& Prototype)
     :
-    CEffectTrail(Prototype)
+    EffectTrail(Prototype)
 {
 }
 
-HRESULT CChaseTrail::InitializePrototype()
+HRESULT ChaseTrail::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CChaseTrail::Initialize(void* pArg)
+HRESULT ChaseTrail::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -32,116 +32,116 @@ HRESULT CChaseTrail::Initialize(void* pArg)
     return S_OK;
 }
 
-void CChaseTrail::PriorityUpdate(_float fTimeDelta)
+void ChaseTrail::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CChaseTrail::Update(_float fTimeDelta)
+void ChaseTrail::Update(_float fTimeDelta)
 {
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (m_pOwner)
+        if (owner)
         {
-            if (CPartObject* pPartObj = dynamic_cast<CPartObject*>(m_pOwner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
             {
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
-                m_pVIBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
+                viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
             }
-            else if (CGameObject* pObj = dynamic_cast<CGameObject*>(m_pOwner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
             {
-                _matrix WorldMatrix = static_cast<CTransform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetWorldMatrix();
-                m_pVIBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
+                _matrix WorldMatrix = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetWorldMatrix();
+                viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
             }
         }
 
         if (!IsActive())
         {
-            m_pVIBufferTrailCom->ResetTrailBuffers();
+            viBufferTrailCom->ResetTrailBuffers();
         }
     }
 }
 
-void CChaseTrail::LateUpdate(_float fTimeDelta)
+void ChaseTrail::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CChaseTrail::Render()
+HRESULT ChaseTrail::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(0);
+        shaderCom->ApplyPass(TimedTrailPass::Default);
 
-        m_pVIBufferTrailCom->BindBufferDesc();
+        viBufferTrailCom->BindBufferDesc();
 
-        m_pVIBufferTrailCom->Render();
+        viBufferTrailCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CChaseTrail::ReadyComponents()
+HRESULT ChaseTrail::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
-    CVIBufferTrail::TRAIL_DESC Desc = {};
+    VIBufferTrail::TRAIL_DESC Desc = {};
     Desc.fTrailLength = 1.f;
     Desc.iNumMaxVertices = 50;
     Desc.fOffset = 10.f;
     Desc.fLifeTime = 0.25f;
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferTrailCom), &Desc)))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferTrailCom), &Desc)))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ChaseTrail"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ChaseTrail"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CChaseTrail::BindShaderResources()
+HRESULT ChaseTrail::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture")))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CChaseTrail* CChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ChaseTrail* ChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CChaseTrail* pInstance = new CChaseTrail(pDevice, pContext);
+    ChaseTrail* pInstance = new ChaseTrail(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -152,9 +152,9 @@ CChaseTrail* CChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return pInstance;
 }
 
-CGameObject* CChaseTrail::Clone(void* pArg)
+GameObject* ChaseTrail::Clone(void* pArg)
 {
-    CChaseTrail* pInstance = new CChaseTrail(*this);
+    ChaseTrail* pInstance = new ChaseTrail(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -165,7 +165,7 @@ CGameObject* CChaseTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void CChaseTrail::Free()
+void ChaseTrail::Free()
 {
     __super::Free();
 }

@@ -1,42 +1,42 @@
 #include "VIBufferLine.h"
 
-CVIBufferLine::CVIBufferLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferLine::VIBufferLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CVIBuffer(pDevice, pContext)
+    VIBuffer(pDevice, pContext)
 {
 }
 
-CVIBufferLine::CVIBufferLine(const CVIBufferLine& Prototype)
+VIBufferLine::VIBufferLine(const VIBufferLine& Prototype)
     :
-    CVIBuffer(Prototype)
+    VIBuffer(Prototype)
 {
 }
 
-HRESULT CVIBufferLine::InitializePrototype()
+HRESULT VIBufferLine::InitializePrototype()
 {
-	m_iNumVertexBuffers = 1;
-	m_iVertexStride = sizeof(VTX_POS);
-	m_iNumVertices = 2;                 // 정점은 3개
+	numVertexBuffers = 1;
+	vertexStride = sizeof(VTX_POS);
+	numVertices = 2;                 // 정점은 3개
 
-	m_iIndexStride = sizeof(_ushort);
-	m_iNumIndices = 2;						// 0 1 순
-	m_eIndexFormat = DXGI_FORMAT_R16_UINT;
-	m_ePrimitiveTopology = D3D_PRIMITIVE_TOPOLOGY_LINELIST;
+	indexStride = sizeof(_ushort);
+	numIndices = 2;						// 0 1 순
+	indexFormat = DXGI_FORMAT_R16_UINT;
+	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_LINELIST;
 
 
 #pragma region VERTEX_BUFFER	
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
-	m_BufferDesc.ByteWidth = m_iVertexStride * m_iNumVertices;
-	m_BufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-	m_BufferDesc.StructureByteStride = m_iVertexStride;
-	m_BufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = vertexStride * numVertices;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+	bufferDesc.StructureByteStride = vertexStride;
+	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+	bufferDesc.MiscFlags = 0;
 
-	VTX_POS* pVertices = new VTX_POS[m_iNumVertices];
-	ZeroMemory(pVertices, sizeof(VTX_POS) * m_iNumVertices);
+	VTX_POS* pVertices = new VTX_POS[numVertices];
+	ZeroMemory(pVertices, sizeof(VTX_POS) * numVertices);
 
 	pVertices[0].vPosition.x = 0.f; // 첫 번째 점의 X 좌표
 	pVertices[0].vPosition.y = 0.0f;  // 첫 번째 점의 Y 좌표
@@ -46,11 +46,11 @@ HRESULT CVIBufferLine::InitializePrototype()
 	pVertices[1].vPosition.y = 0.0f;  // 두 번째 점의 Y 좌표
 	pVertices[1].vPosition.z = 0.0f;  // 두 번째 점의 Z 좌표
 
-	ZeroMemory(&m_SubResourceDesc, sizeof m_SubResourceDesc);
-	m_SubResourceDesc.pSysMem = pVertices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = pVertices;
 
 
-	if (FAILED(__super::CreateBuffer(&m_pVB)))
+	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
 	SafeDeleteArray(pVertices);
@@ -61,25 +61,25 @@ HRESULT CVIBufferLine::InitializePrototype()
 
 #pragma region INDEX_BUFFER
 
-	ZeroMemory(&m_BufferDesc, sizeof m_BufferDesc);
+	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
-	m_BufferDesc.ByteWidth = m_iIndexStride * m_iNumIndices;
-	m_BufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-	m_BufferDesc.Usage = D3D11_USAGE_DEFAULT;
-	m_BufferDesc.StructureByteStride = sizeof(_ushort);
-	m_BufferDesc.CPUAccessFlags = 0;
-	m_BufferDesc.MiscFlags = 0;
+	bufferDesc.ByteWidth = indexStride * numIndices;
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+	bufferDesc.Usage = D3D11_USAGE_DEFAULT;
+	bufferDesc.StructureByteStride = sizeof(_ushort);
+	bufferDesc.CPUAccessFlags = 0;
+	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[m_iNumIndices];
-	ZeroMemory(pIndices, sizeof(_ushort) * m_iNumIndices);
+	_ushort* pIndices = new _ushort[numIndices];
+	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	pIndices[0] = 0;
 	pIndices[1] = 1;
 	
-	ZeroMemory(&m_SubResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	m_SubResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
+	subResourceDesc.pSysMem = pIndices;
 
-	if (FAILED(__super::CreateBuffer(&m_pIB)))
+	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
 	SafeDeleteArray(pIndices);
@@ -89,15 +89,15 @@ HRESULT CVIBufferLine::InitializePrototype()
 	return S_OK;
 }
 
-HRESULT CVIBufferLine::Initialize(void* pArg)
+HRESULT VIBufferLine::Initialize(void* pArg)
 {
 	return S_OK;
 }
 
-HRESULT CVIBufferLine::UpdateLineVertices(const _fvector& vStart, const _fvector& vEnd)
+HRESULT VIBufferLine::UpdateLineVertices(const _fvector& vStart, const _fvector& vEnd)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedResource;
-	if (FAILED(m_pContext->Map(m_pVB, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource)))
+	if (FAILED(deviceContext->Map(vb, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource)))
 		return E_FAIL;
 
 	_float3 vStartPos, vEndPos;
@@ -109,14 +109,14 @@ HRESULT CVIBufferLine::UpdateLineVertices(const _fvector& vStart, const _fvector
 	pVertices[0].vPosition = vStartPos;
 	pVertices[1].vPosition = vEndPos;
 
-	m_pContext->Unmap(m_pVB, 0);
+	deviceContext->Unmap(vb, 0);
 
 	return S_OK;
 }
 
-CVIBufferLine* CVIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+VIBufferLine* VIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CVIBufferLine* pInstance = new CVIBufferLine(pDevice, pContext);
+	VIBufferLine* pInstance = new VIBufferLine(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -127,9 +127,9 @@ CVIBufferLine* CVIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInstance;
 }
 
-CComponent* CVIBufferLine::Clone(void* pArg)
+Component* VIBufferLine::Clone(void* pArg)
 {
-	CVIBufferLine* pInstance = new CVIBufferLine(*this);
+	VIBufferLine* pInstance = new VIBufferLine(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -140,7 +140,7 @@ CComponent* CVIBufferLine::Clone(void* pArg)
 	return pInstance;
 }
 
-void CVIBufferLine::Free()
+void VIBufferLine::Free()
 {
 	__super::Free();
 }

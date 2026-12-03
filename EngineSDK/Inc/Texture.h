@@ -3,30 +3,30 @@
 
 BEGIN(Engine)
 
-class CShader;
+class Shader;
 
-class ENGINE_DLL CTexture final : public CComponent
+class ENGINE_DLL Texture final : public Component
 {
 private:
-	CTexture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTexture(const CTexture& Prototype);
-	virtual ~CTexture() override = default;
+	Texture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	Texture(const Texture& Prototype);
+	virtual ~Texture() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype(const _tchar* pTextureFilePath, _uint iNumTexture);
 	virtual HRESULT						Initialize(void* pArg) override;
 	
 public:
-	HRESULT								BindShaderResource(CShader* pShader, const _char* pConstantName, _uint iSRVIdx = 0);
-	HRESULT								BindShaderResources(CShader* pShader, const _char* pConstantName);
+	HRESULT								BindShaderResource(Shader* pShader, const _char* pConstantName, _uint iSRVIdx = 0);
+	HRESULT								BindShaderResources(Shader* pShader, const _char* pConstantName);
 
 private:
-	_uint								m_iNumSRVs = 0;
-	vector<ID3D11ShaderResourceView*>	m_SRVs;
+	_uint								numSRVs = 0;
+	vector<ID3D11ShaderResourceView*>	srVs;
 
 public:
-	static CTexture*					Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures = 1);
-	virtual CComponent*					Clone(void* pArg) override;
+	static Texture*					Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures = 1);
+	virtual Component*					Clone(void* pArg) override;
 	virtual void						Free() override;
 };
 

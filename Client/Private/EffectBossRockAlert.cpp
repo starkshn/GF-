@@ -2,24 +2,24 @@
 #include "EffectBossRockAlert.h"
 #include "GameInstance.h"
 
-CEffectBossRockAlert::CEffectBossRockAlert(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectBossRockAlert::EffectBossRockAlert(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CEffect(pDevice, pContext)
+    Effect(pDevice, pContext)
 {
 }
 
-CEffectBossRockAlert::CEffectBossRockAlert(const CEffectBossRockAlert& Prototype)
+EffectBossRockAlert::EffectBossRockAlert(const EffectBossRockAlert& Prototype)
     :
-    CEffect(Prototype)
+    Effect(Prototype)
 {
 }
 
-HRESULT CEffectBossRockAlert::InitializePrototype()
+HRESULT EffectBossRockAlert::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CEffectBossRockAlert::Initialize(void* pArg)
+HRESULT EffectBossRockAlert::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -27,110 +27,110 @@ HRESULT CEffectBossRockAlert::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_fMaxScale = 16.f;
-    m_fAccScale = 0.f;
-    m_fSP = 24.f;
+    maxScale = 16.f;
+    accScale = 0.f;
+    sp = 24.f;
 
     return S_OK;
 }
 
-void CEffectBossRockAlert::PriorityUpdate(_float fTimeDelta)
+void EffectBossRockAlert::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CEffectBossRockAlert::Update(_float fTimeDelta)
+void EffectBossRockAlert::Update(_float fTimeDelta)
 {
     __super::Update(fTimeDelta);
 
     if (IsActive())
     {
-        m_fAccScale += fTimeDelta * m_fSP;
-        m_fAccScale = min(m_fMaxScale, m_fAccScale);
-        m_pTransformCom->Scaling(m_fAccScale, m_fAccScale, m_fAccScale);
+        accScale += fTimeDelta * sp;
+        accScale = min(maxScale, accScale);
+        transformCom->Scaling(accScale, accScale, accScale);
     }
     else
     {
-        m_fAccScale = 0.f;
+        accScale = 0.f;
     }
 
 }
 
-void CEffectBossRockAlert::LateUpdate(_float fTimeDelta)
+void EffectBossRockAlert::LateUpdate(_float fTimeDelta)
 {
     if (IsActive())
-        m_pGameInst->AddRenderObject(CRenderer::RG_BLEND, this);
+        gameInstance->AddRenderObject(Renderer::RG_BLEND, this);
 }
 
-HRESULT CEffectBossRockAlert::Render()
+HRESULT EffectBossRockAlert::Render()
 {
     if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;
 
-        m_pShaderCom->Begin(8);
+        shaderCom->ApplyPass(SpriteEffectsPass::WarningBright);
 
-        m_pVIBufferCom->BindBufferDesc();
+        viBufferCom->BindBufferDesc();
 
-        m_pVIBufferCom->Render();
+        viBufferCom->Render();
     }
 
 
     return S_OK;
 }
 
-HRESULT CEffectBossRockAlert::ReadyComponents()
+HRESULT EffectBossRockAlert::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlert"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlert"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CEffectBossRockAlert::BindShaderResources()
+HRESULT EffectBossRockAlert::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", static_cast<_uint>(m_fFrame))))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", static_cast<_uint>(frame))))
         return E_FAIL;
 
-    if (FAILED(m_pGameInst->BindRTShaderResource(m_pShaderCom, "g_DepthTexture", TEXT("TargetDepth"))))
+    if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_MaxLifeTime", &m_fMaxLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_MaxLifeTime", &maxLifeTime, sizeof _float)))
         return E_FAIL;
 
-    if (FAILED(m_pShaderCom->BindRawValue("g_CurLifeTime", &m_fAccLifeTime, sizeof _float)))
+    if (FAILED(shaderCom->BindRawValue("g_CurLifeTime", &accLifeTime, sizeof _float)))
         return E_FAIL;
 
 
     return S_OK;
 }
 
-CEffectBossRockAlert* CEffectBossRockAlert::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+EffectBossRockAlert* EffectBossRockAlert::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CEffectBossRockAlert* pInstance = new CEffectBossRockAlert(pDevice, pContext);
+    EffectBossRockAlert* pInstance = new EffectBossRockAlert(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -141,9 +141,9 @@ CEffectBossRockAlert* CEffectBossRockAlert::Create(ID3D11Device* pDevice, ID3D11
     return pInstance;
 }
 
-CGameObject* CEffectBossRockAlert::Clone(void* pArg)
+GameObject* EffectBossRockAlert::Clone(void* pArg)
 {
-    CEffectBossRockAlert* pInstance = new CEffectBossRockAlert(*this);
+    EffectBossRockAlert* pInstance = new EffectBossRockAlert(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -154,7 +154,7 @@ CGameObject* CEffectBossRockAlert::Clone(void* pArg)
     return pInstance;
 }
 
-void CEffectBossRockAlert::Free()
+void EffectBossRockAlert::Free()
 {
     __super::Free();
 }

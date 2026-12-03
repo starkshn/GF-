@@ -173,29 +173,29 @@ user32.lib
     <ClInclude Include="..\Public\imgui\imstb_rectpack.h" />
     <ClInclude Include="..\Public\imgui\imstb_textedit.h" />
     <ClInclude Include="..\Public\imgui\imstb_truetype.h" />
-    <ClInclude Include="..\Public\Tool_Camera.h" />
-    <ClInclude Include="..\Public\Level_Loading.h" />
-    <ClInclude Include="..\Public\Level_Tool.h" />
+    <ClInclude Include="..\Public\ToolCamera.h" />
+    <ClInclude Include="..\Public\LevelLoading.h" />
+    <ClInclude Include="..\Public\LevelTool.h" />
     <ClInclude Include="..\Public\Loader.h" />
     <ClInclude Include="..\Public\MainApp.h" />
     <ClInclude Include="..\Public\TempWater.h" />
-    <ClInclude Include="..\Public\Tool_Defines.h" />
-    <ClInclude Include="..\Public\Tool_Main_Camera.h" />
-    <ClInclude Include="..\Public\Tool_Terrain.h" />
+    <ClInclude Include="..\Public\ToolDefines.h" />
+    <ClInclude Include="..\Public\ToolMainCamera.h" />
+    <ClInclude Include="..\Public\ToolTerrain.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Tool.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Private\Tool_Camera.cpp" />
-    <ClCompile Include="..\Private\Level_Loading.cpp" />
-    <ClCompile Include="..\Private\Level_Tool.cpp" />
+    <ClCompile Include="..\Private\ToolCamera.cpp" />
+    <ClCompile Include="..\Private\LevelLoading.cpp" />
+    <ClCompile Include="..\Private\LevelTool.cpp" />
     <ClCompile Include="..\Private\Loader.cpp" />
     <ClCompile Include="..\Private\MainApp.cpp" />
     <ClCompile Include="..\Private\TempWater.cpp" />
-    <ClCompile Include="..\Private\Tool_Main_Camera.cpp" />
-    <ClCompile Include="..\Private\Tool_Terrain.cpp" />
+    <ClCompile Include="..\Private\ToolMainCamera.cpp" />
+    <ClCompile Include="..\Private\ToolTerrain.cpp" />
     <ClCompile Include="Tool.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -206,9 +206,9 @@ user32.lib
     <Image Include="Tool.ico" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxNorTex_TempWater.hlsl" />
-    <FxCompile Include="..\Bin\ShaderFiles\Shader_VtxPosTex.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\TexturedSurface.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\ShaderVtxNorTexTempWater.hlsl" />
+    <FxCompile Include="..\Bin\ShaderFiles\SpriteEffects.hlsl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

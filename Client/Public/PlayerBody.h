@@ -1,23 +1,23 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "StateObjectBody.h"
 #include "Model.h"
 
 BEGIN(Engine)
-class CShader;
+class Shader;
 END
 
 BEGIN(Client)
 
-class CPlayer;
+class Player;
 
-class CPlayerBody final : public CStateObjectBody
+class PlayerBody final : public StateObjectBody
 {
 
 private:
-	CPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CPlayerBody(const CPlayerBody& Prototype);
-	virtual ~CPlayerBody() = default;
+	PlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	PlayerBody(const PlayerBody& Prototype);
+	virtual ~PlayerBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -34,12 +34,12 @@ private:
 	HRESULT						SetupPlayerModelFirstAnimationsState();
 
 private:
-	virtual void				SetPlayAnimation(_uint iState) override;	void						ResetCurrentEndAnimName() { m_strCurrentEndAnimName = "NONE"; }
+	virtual void				SetPlayAnimation(_uint iState) override;	void						ResetCurrentEndAnimName() { currentEndAnimName = "NONE"; }
 	virtual void				AnimationEnd(_uint iCurrentModelIndex) override;
 
 private:
 	virtual void				ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iModelIndex = 0) override;
-	virtual void				ChangeAnimationImmediatelyByAnimIndex(_uint iTo, _uint iCurrentModelIndex = 0) override { m_pModelComs[iCurrentModelIndex]->SetCurrentAnimationIndex(iTo); }
+	virtual void				ChangeAnimationImmediatelyByAnimIndex(_uint iTo, _uint iCurrentModelIndex = 0) override { modelComs[iCurrentModelIndex]->SetCurrentAnimationIndex(iTo); }
 	virtual void				ChangeAnimationInterpolationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex = 0) override;
 	void						ChangeAnimationWhenFireEnd(_uint iFrom, _uint iTo, _uint iModelIndex);
 	void						ChangeAnimationWhenPutEnd(_uint iFrom, _uint iTo, _uint iModelIndex);
@@ -49,7 +49,7 @@ private:
 	_uint						GetAnimIndex(string strAnimName, _uint iModelIndex);
 
 public:
-	_int						GetCurrentPlayingAnimIndex() { return m_pModelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex(); }
+	_int						GetCurrentPlayingAnimIndex() { return modelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex(); }
 	const _float4x4*			GetModelSocketMatrix(string strSocketBoneName, _uint iModelIndex);
 
 private:
@@ -62,25 +62,25 @@ private:
 	void						CheckAlertPointSoundName() override;
 	
 private:
-	CPlayer*					m_pPlayer = nullptr;
+	Player*					player = nullptr;
 
 private:
-	_uint						m_iPrevTickState = 1;
-	string						m_strCurrentEndAnimName = "NONE";
+	_uint						prevTickState = 1;
+	string						currentEndAnimName = "NONE";
 
 
-	_uint						m_iCurAnimIndex = 0;
-	_int						m_iInterpolationIndex = 0;
+	_uint						curAnimIndex = 0;
+	_int						interpolationIndex = 0;
 
-	_float						m_vTempAccTime = 0.f;
+	_float						tempAccTime = 0.f;
 
 private:
 	virtual HRESULT				ReadyComponents() override;
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static CPlayerBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*		Clone(void* pArg);
+	static PlayerBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*		Clone(void* pArg);
 	virtual void				Free() override;
 };
 

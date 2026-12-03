@@ -1,5 +1,5 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "Base.h"
 
 // 서브 스레드를 생성한다.
@@ -7,17 +7,17 @@
 
 BEGIN(Engine)
 
-class CGameInstance;
+class GameInstance;
 
 END
 
 BEGIN(Client)
 
-class CLoader final : public CBase
+class Loader final : public Base
 {
 private:
-	CLoader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CLoader() = default;
+	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual ~Loader() = default;
 
 public:
 	HRESULT					Initialize(LEVELID eNextLevelID);
@@ -32,7 +32,7 @@ public:
 #endif
 
 public:
-	_bool					IsFinished() const { return m_bIsFinished; }
+	_bool					IsFinished() const { return isFinished; }
 
 
 
@@ -82,19 +82,19 @@ private:
 
 	
 private:
-	ID3D11Device*			m_pDevice = { nullptr };
-	ID3D11DeviceContext*	m_pContext = { nullptr };
-	LEVELID					m_eNextLevelID = { LEVEL_END };
-	HANDLE					m_hThread = {};
-	CRITICAL_SECTION		m_Critical_Section = { nullptr };
-	CGameInstance*			m_pGameInst = nullptr;
+	ID3D11Device*			device = { nullptr };
+	ID3D11DeviceContext*	deviceContext = { nullptr };
+	LEVELID					nextLevelID = { LEVEL_END };
+	HANDLE					hThread = {};
+	CRITICAL_SECTION		criticalSection = { nullptr };
+	GameInstance*			gameInstance = nullptr;
 	
 private:
-	_bool					m_bIsFinished = { false };
-	_tchar					m_szLoadingText[MAX_PATH] = {};
+	_bool					isFinished = { false };
+	_tchar					loadingText[MAX_PATH] = {};
 
 public:
-	static CLoader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
+	static Loader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
 	virtual void			Free() override;
 };
 

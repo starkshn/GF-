@@ -3,24 +3,24 @@
 #include "Shader.h"
 #include "VIBufferParticleRect.h"
 
-CParticleExplosion::CParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleExplosion::ParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CParticleExplosion::CParticleExplosion(const CParticleExplosion& Prototype)
+ParticleExplosion::ParticleExplosion(const ParticleExplosion& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 }
 
-HRESULT CParticleExplosion::InitializePrototype()
+HRESULT ParticleExplosion::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CParticleExplosion::Initialize(void* pArg)
+HRESULT ParticleExplosion::Initialize(void* pArg)
 {
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -28,82 +28,82 @@ HRESULT CParticleExplosion::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
-    m_pVIBufferCom->Activate();
+    viBufferCom->Activate();
 
     return S_OK;
 }
 
-void CParticleExplosion::PriorityUpdate(_float fTimeDelta)
+void ParticleExplosion::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CParticleExplosion::Update(_float fTimeDelta)
+void ParticleExplosion::Update(_float fTimeDelta)
 {
-    m_pVIBufferCom->SpreadParticles(fTimeDelta);
+    viBufferCom->SpreadParticles(fTimeDelta);
 }
 
-void CParticleExplosion::LateUpdate(_float fTimeDelta)
+void ParticleExplosion::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONLIGHT, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONLIGHT, this);
 }
 
-HRESULT CParticleExplosion::Render()
+HRESULT ParticleExplosion::Render()
 {
     if (FAILED(BindShaderResources()))
         return E_FAIL;
 
-    m_pShaderCom->Begin(0); // 패스 설정
+    shaderCom->Begin(0); // 패스 설정
 
-    m_pVIBufferCom->BindBufferDesc();
+    viBufferCom->BindBufferDesc();
 
-    m_pVIBufferCom->Render();
+    viBufferCom->Render();
 
     return S_OK;
 }
 
-HRESULT CParticleExplosion::ReadyComponents()
+HRESULT ParticleExplosion::ReadyComponents()
 {
     /* Com_Shader */
-    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPointInstance"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
         return E_FAIL;
 
     /* Com_VIBuffer */
-    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
+    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
         return E_FAIL;
 
     /* Com_Texture */
-    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Explosion"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+    if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Explosion"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT CParticleExplosion::BindShaderResources()
+HRESULT ParticleExplosion::BindShaderResources()
 {
-    if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+    if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-    if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
-    if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+    if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
+    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
         return E_FAIL;
 
     
-    if (FAILED(m_pShaderCom->BindRawValue("g_vCamPosition", m_pGameInst->GetCameraPosition(), sizeof _float4)))
+    if (FAILED(shaderCom->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4)))
         return E_FAIL;
 
     return S_OK;
 }
 
-CParticleExplosion* CParticleExplosion::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+ParticleExplosion* ParticleExplosion::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CParticleExplosion* pInstance = new CParticleExplosion(pDevice, pContext);
+    ParticleExplosion* pInstance = new ParticleExplosion(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -114,9 +114,9 @@ CParticleExplosion* CParticleExplosion::Create(ID3D11Device* pDevice, ID3D11Devi
     return pInstance;
 }
 
-CGameObject* CParticleExplosion::Clone(void* pArg)
+GameObject* ParticleExplosion::Clone(void* pArg)
 {
-    CParticleExplosion* pInstance = new CParticleExplosion(*this);
+    ParticleExplosion* pInstance = new ParticleExplosion(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -127,11 +127,11 @@ CGameObject* CParticleExplosion::Clone(void* pArg)
     return pInstance;
 }
 
-void CParticleExplosion::Free()
+void ParticleExplosion::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pShaderCom);
-    SafeRelease(m_pTextureCom);
-    SafeRelease(m_pVIBufferCom);
+    SafeRelease(shaderCom);
+    SafeRelease(textureCom);
+    SafeRelease(viBufferCom);
 }

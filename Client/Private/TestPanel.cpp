@@ -6,24 +6,24 @@
 #include "Texture.h"
 #include "Transform.h"
 
-CTestPanel::CTestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+TestPanel::TestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CUIPanel(pDevice, pContext)
+	UIPanel(pDevice, pContext)
 {
 }
 
-CTestPanel::CTestPanel(const CTestPanel& Prototype)
+TestPanel::TestPanel(const TestPanel& Prototype)
 	:
-	CUIPanel(Prototype)
+	UIPanel(Prototype)
 {
 }
 
-HRESULT CTestPanel::InitializePrototype()
+HRESULT TestPanel::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CTestPanel::Initialize(void* pArg)
+HRESULT TestPanel::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -34,65 +34,65 @@ HRESULT CTestPanel::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CTestPanel::PriorityUpdate(_float fTimeDelta)
+void TestPanel::PriorityUpdate(_float fTimeDelta)
 {
 }
 
-void CTestPanel::Update(_float fTimeDelta)
+void TestPanel::Update(_float fTimeDelta)
 {
 }
 
-void CTestPanel::LateUpdate(_float fTimeDelta)
+void TestPanel::LateUpdate(_float fTimeDelta)
 {
-	m_pGameInst->AddRenderObject(CRenderer::RG_UI, this);
+	gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
-HRESULT CTestPanel::Render()
+HRESULT TestPanel::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
-	m_pShaderCom->Begin(0);
-	m_pVIBufferCom->BindBufferDesc();
-	m_pVIBufferCom->Render();
+	shaderCom->ApplyPass(SpriteEffectsPass::Textured);
+	viBufferCom->BindBufferDesc();
+	viBufferCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CTestPanel::BindShaderResources()
+HRESULT TestPanel::BindShaderResources()
 {
-	if (FAILED(m_pTransformCom->BindShaderResource(m_pShaderCom, "g_WorldMatrix")))
+	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pTextureCom->BindShaderResource(m_pShaderCom, "g_Texture", 0)))
-		return E_FAIL;
-
-	return S_OK;
-}
-
-HRESULT CTestPanel::ReadyComponents(void* pArg)
-{
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<CComponent**>(&m_pVIBufferCom))))
-		return E_FAIL;
-
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_TestPanel"), TEXT("Com_Texture"), reinterpret_cast<CComponent**>(&m_pTextureCom))))
+	if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture", 0)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-CTestPanel* CTestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+HRESULT TestPanel::ReadyComponents(void* pArg)
 {
-	CTestPanel* pInst = new CTestPanel(pDevice, pContext);
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), TEXT("Com_VIBuffer"), reinterpret_cast<Component**>(&viBufferCom))))
+		return E_FAIL;
+
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_TestPanel"), TEXT("Com_Texture"), reinterpret_cast<Component**>(&textureCom))))
+		return E_FAIL;
+
+	return S_OK;
+}
+
+TestPanel* TestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+{
+	TestPanel* pInst = new TestPanel(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
@@ -103,9 +103,9 @@ CTestPanel* CTestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
 	return pInst;
 }
 
-CTestPanel* CTestPanel::Clone(void* pArg)
+TestPanel* TestPanel::Clone(void* pArg)
 {
-	CTestPanel* pInst = new CTestPanel(*this);
+	TestPanel* pInst = new TestPanel(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
@@ -116,11 +116,11 @@ CTestPanel* CTestPanel::Clone(void* pArg)
 	return pInst;
 }
 
-void CTestPanel::Free()
+void TestPanel::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
-	SafeRelease(m_pVIBufferCom);
-	SafeRelease(m_pTextureCom);
+	SafeRelease(shaderCom);
+	SafeRelease(viBufferCom);
+	SafeRelease(textureCom);
 }

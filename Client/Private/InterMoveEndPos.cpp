@@ -3,30 +3,30 @@
 #include "BoundingAABB.h"
 #include "GameInstance.h"
 
-CInterMoveEndPos::CInterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMoveEndPos::InterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CInterMoveEndPos::CInterMoveEndPos(const CInterMoveEndPos& Prototype)
+InterMoveEndPos::InterMoveEndPos(const InterMoveEndPos& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CInterMoveEndPos::InitializePrototype()
+HRESULT InterMoveEndPos::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CInterMoveEndPos::Initialize(void* pArg)
+HRESULT InterMoveEndPos::Initialize(void* pArg)
 {
     if (nullptr != pArg)
     {
         SPAWNER_DESC*  pDesc = static_cast<SPAWNER_DESC*>(pArg);
-        m_iInitRotType = pDesc->iInitRotType;
+        initRotType = pDesc->iInitRotType;
     }
 
     if (__super::Initialize(pArg))
@@ -40,23 +40,23 @@ HRESULT CInterMoveEndPos::Initialize(void* pArg)
     return S_OK;
 }
 
-void CInterMoveEndPos::PriorityUpdate(_float fTimeDelta)
+void InterMoveEndPos::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CInterMoveEndPos::Update(_float fTimeDelta)
+void InterMoveEndPos::Update(_float fTimeDelta)
 {
-    if (m_pColliderCom)
-        m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    if (colliderCom)
+        colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CInterMoveEndPos::LateUpdate(_float fTimeDelta)
+void InterMoveEndPos::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CInterMoveEndPos::Render()
+HRESULT InterMoveEndPos::Render()
 {
     // m_pColliderCom->Render(_fvector{ 1.f, 0.f, 0.f, 1.f });
 
@@ -65,15 +65,15 @@ HRESULT CInterMoveEndPos::Render()
 
 #ifdef _DEBUG
 
-HRESULT CInterMoveEndPos::ReadyComponents()
+HRESULT InterMoveEndPos::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
         ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
@@ -83,9 +83,9 @@ HRESULT CInterMoveEndPos::ReadyComponents()
 
 
 
-CInterMoveEndPos* CInterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMoveEndPos* InterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CInterMoveEndPos* pInstance = new CInterMoveEndPos(pDevice, pContext);
+    InterMoveEndPos* pInstance = new InterMoveEndPos(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -96,9 +96,9 @@ CInterMoveEndPos* CInterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceCo
     return pInstance;
 }
 
-CGameObject* CInterMoveEndPos::Clone(void* pArg)
+GameObject* InterMoveEndPos::Clone(void* pArg)
 {
-    CInterMoveEndPos* pInstance = new CInterMoveEndPos(*this);
+    InterMoveEndPos* pInstance = new InterMoveEndPos(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -109,9 +109,9 @@ CGameObject* CInterMoveEndPos::Clone(void* pArg)
     return pInstance;
 }
 
-void CInterMoveEndPos::Free()
+void InterMoveEndPos::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }

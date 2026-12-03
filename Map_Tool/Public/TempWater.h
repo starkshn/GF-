@@ -1,23 +1,23 @@
 #pragma once
-#include "Tool_Defines.h"
+#include "ToolDefines.h"
 #include "GameObject.h"
 
 BEGIN(Engine)
 
-class CShader;
-class CVIBuffer_TempWater;
-class CTexture;
+class Shader;
+class VIBufferTempWater;
+class Texture;
 
 END
 
 BEGIN(Tool)
 
-class CTempWater final : public CGameObject
+class TempWater final : public GameObject
 {
 private:
-	CTempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CTempWater(const CTempWater& Prototype);
-	virtual ~CTempWater() override = default;
+	TempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	TempWater(const TempWater& Prototype);
+	virtual ~TempWater() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,34 +35,34 @@ public:
 	void					Reset_Vtx_Cnt(_int iCntX, _int iCntZ);
 
 	
-	void					Set_Light_Direction(_fvector vDir) { XMStoreFloat4(&m_vLightDir, vDir); }
-	void					Set_Light_Diffuse(_fvector vDiffuse) { XMStoreFloat4(&m_vLightDiffuse, vDiffuse); }
-	void					Set_Light_Ambient(_fvector vAmbient) { XMStoreFloat4(&m_vLightAmbient, vAmbient); }
-	void					Set_Light_Specular(_fvector vSpecular) { XMStoreFloat4(&m_vLightSpecular, vSpecular); }
-	void					Set_Light_Specular_P(_float fP) { m_fP = fP; }
+	void					Set_Light_Direction(_fvector vDir) { XMStoreFloat4(&lightDir, vDir); }
+	void					Set_Light_Diffuse(_fvector vDiffuse) { XMStoreFloat4(&lightDiffuse, vDiffuse); }
+	void					Set_Light_Ambient(_fvector vAmbient) { XMStoreFloat4(&lightAmbient, vAmbient); }
+	void					Set_Light_Specular(_fvector vSpecular) { XMStoreFloat4(&lightSpecular, vSpecular); }
+	void					Set_Light_Specular_P(_float fP) { p = fP; }
 
-	void					Set_TempWater_Ambient(_fvector vAmbient) { XMStoreFloat4(&m_vTempWaterAmbient, vAmbient); }
+	void					Set_TempWater_Ambient(_fvector vAmbient) { XMStoreFloat4(&tempWaterAmbient, vAmbient); }
 
-
-private:
-	CShader*				m_pShaderCom = nullptr;
-	CVIBuffer_TempWater*	m_pVIBufferCom = nullptr;
-	CTexture*				m_pTextureCom = nullptr;
 
 private:
-	_float4					m_vLightDir = { 0.f, 0.f, 0.f, 0.f };
-	_float4					m_vLightDiffuse = { 1.f, 1.f, 1.f, 1.f };
-	_float4					m_vLightAmbient = { 1.f, 1.f, 1.f, 1.f };
-	_float4					m_vLightSpecular = { 1.f, 1.f, 1.f, 1.f };
+	Shader*				shaderCom = nullptr;
+	VIBufferTempWater*	viBufferCom = nullptr;
+	Texture*				textureCom = nullptr;
 
-	_float4					m_vTempWaterAmbient = { 1.f, 1.f, 1.f, 1.f };
+private:
+	_float4					lightDir = { 0.f, 0.f, 0.f, 0.f };
+	_float4					lightDiffuse = { 1.f, 1.f, 1.f, 1.f };
+	_float4					lightAmbient = { 1.f, 1.f, 1.f, 1.f };
+	_float4					lightSpecular = { 1.f, 1.f, 1.f, 1.f };
 
-	_float					m_fP = 50.f;
+	_float4					tempWaterAmbient = { 1.f, 1.f, 1.f, 1.f };
+
+	_float					p = 50.f;
 
 
 public:
-	static CTempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CGameObject*	Clone(void* pArg);
+	static TempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual GameObject*	Clone(void* pArg);
 	virtual void			Free() override;
 };
 

@@ -2,28 +2,28 @@
 #include "BossWeapon.h"
 #include "GameInstance.h"
 #include "Bounding.h"
-#include "Camera_Free.h"
+#include "CameraFree.h"
 
-CBossWeapon::CBossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BossWeapon::BossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CMonsterWeaponBase(pDevice, pContext)
+	MonsterWeaponBase(pDevice, pContext)
 {
 
 }
 
-CBossWeapon::CBossWeapon(const CBossWeapon& Prototype)
+BossWeapon::BossWeapon(const BossWeapon& Prototype)
 	:
-	CMonsterWeaponBase(Prototype)
+	MonsterWeaponBase(Prototype)
 {
 
 }
 
-HRESULT CBossWeapon::InitializePrototype()
+HRESULT BossWeapon::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CBossWeapon::Initialize(void* pArg)
+HRESULT BossWeapon::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -34,54 +34,54 @@ HRESULT CBossWeapon::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CBossWeapon::PriorityUpdate(_float fTimeDelta)
+void BossWeapon::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CBossWeapon::Update(_float fTimeDelta)
+void BossWeapon::Update(_float fTimeDelta)
 {
-	_matrix     SocketMatrix = XMLoadFloat4x4(m_pSocketMatrix);
+	_matrix     SocketMatrix = XMLoadFloat4x4(socketMatrix);
 
 	for (_int i = 0; i < 3; ++i)
 		SocketMatrix.r[i] = XMVector3Normalize(SocketMatrix.r[i]);
 
-	m_pTransformCom->Scaling(0.3f, 0.3f, 0.3f);
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(0.0f, 0.f, 0.f, 1.f));
-	XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
-	m_pColliderCom->Update(XMLoadFloat4x4(&m_WorldMatrix));
+	transformCom->Scaling(0.3f, 0.3f, 0.3f);
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(0.0f, 0.f, 0.f, 1.f));
+	XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
+	colliderCom->Update(XMLoadFloat4x4(&worldMatrix));
 	
 	// Update Boss Rock World Pos
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(1.5f, 3.5f, 0.f, 1.f));
-	XMStoreFloat4x4(&m_BossHandMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(1.5f, 3.5f, 0.f, 1.f));
+	XMStoreFloat4x4(&bossHandMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
 
 	// Update Boss Smash World Pos
-	m_pTransformCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(1.5f, 3.5f, 0.f, 1.f));
-	XMStoreFloat4x4(&m_BossSmashMatrix, m_pTransformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(m_pParentMatrix));
+	transformCom->SetTransformState(Transform::STATE_POS, XMVectorSet(1.5f, 3.5f, 0.f, 1.f));
+	XMStoreFloat4x4(&bossSmashMatrix, transformCom->GetWorldMatrix() * SocketMatrix * XMLoadFloat4x4(parentMatrix));
 }
 
-void CBossWeapon::LateUpdate(_float fTimeDelta)
+void BossWeapon::LateUpdate(_float fTimeDelta)
 {
 	static _float fAcc = 0.f;
 	static _bool bCool = true;
 
-	auto pObj = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
+	auto pObj = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("A"));
 	if (pObj)
 	{
-		auto pCom = static_cast<CCollider*>(pObj->GetComponent(TEXT("Com_Collider")));
+		auto pCom = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
 
-		if (m_pColliderCom->Intersect(pCom))
+		if (colliderCom->Intersect(pCom))
 		{
-			CPlayer* pPlayer = static_cast<CPlayer*>(pCom->GetComOwner());
+			Player* pPlayer = static_cast<Player*>(pCom->GetComOwner());
 			if (pPlayer)
 			{
 				pPlayer->SetDamage(20);
 
 				if (bCool)
 				{
-					auto pCam = m_pGameInst->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B"));
+					auto pCam = gameInstance->GetGameObjctInLayerBack(LEVEL_GLOBAL, LEVEL_BOSS, TEXT("B"));
 					if (pCam)
-						static_cast<CCamera_Free*>(pCam)->SetCameraEffectType(CCamera_Free::EFFECT_SHAKE);
+						static_cast<CameraFree*>(pCam)->SetCameraEffectType(CameraFree::EFFECT_SHAKE);
 
 					bCool = false;
 				}
@@ -89,7 +89,7 @@ void CBossWeapon::LateUpdate(_float fTimeDelta)
 		}
 	}
 
-	m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 
 #ifdef _DEBUG
 	// m_pGameInst->AddDebugComponent(m_pColliderCom);
@@ -107,35 +107,35 @@ void CBossWeapon::LateUpdate(_float fTimeDelta)
 	}
 }
 
-HRESULT CBossWeapon::Render()
+HRESULT BossWeapon::Render()
 {
 	// m_pColliderCom->Render();
 
 	return S_OK;
 }
 
-HRESULT CBossWeapon::ReadyComponents()
+HRESULT BossWeapon::ReadyComponents()
 {
 	/* Com_Collider */
-	CBoundingSphere::BOUND_SPHERE_DESC		ColliderDesc{};
+	SphereBounds::BOUND_SPHERE_DESC		ColliderDesc{};
 
 	ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 	ColliderDesc.fRadius = 30.f;
 
-	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
 		return E_FAIL;
 
 	return S_OK;
 }
 
-HRESULT CBossWeapon::BindShaderResources()
+HRESULT BossWeapon::BindShaderResources()
 {
 	return S_OK;
 }
 
-CBossWeapon* CBossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BossWeapon* BossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CBossWeapon* pInstance = new CBossWeapon(pDevice, pContext);
+	BossWeapon* pInstance = new BossWeapon(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -146,9 +146,9 @@ CBossWeapon* CBossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
 	return pInstance;
 }
 
-CGameObject* CBossWeapon::Clone(void* pArg)
+GameObject* BossWeapon::Clone(void* pArg)
 {
-	CBossWeapon* pInstance = new CBossWeapon(*this);
+	BossWeapon* pInstance = new BossWeapon(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -159,7 +159,7 @@ CGameObject* CBossWeapon::Clone(void* pArg)
 	return pInstance;
 }
 
-void CBossWeapon::Free()
+void BossWeapon::Free()
 {
 	__super::Free();
 }

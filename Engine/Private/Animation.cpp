@@ -4,155 +4,155 @@
 #include "Channel.h"
 #include "GlobalFuncs.h"
 
-CAnimation::CAnimation()
+Animation::Animation()
     :
-    CBase()
+    Base()
 {
 }
 
-CAnimation::CAnimation(const CAnimation& Prototype)
+Animation::Animation(const Animation& Prototype)
     :
-    m_iNumChannels(Prototype.m_iNumChannels),
-    m_Channels(Prototype.m_Channels), // 채널 얕은 복사?
-    m_fDuration(Prototype.m_fDuration),
-    m_fTickPerSecond(Prototype.m_fTickPerSecond),
-    m_fCurrentTrackPosition(Prototype.m_fCurrentTrackPosition),
-    m_CurrentKeyFrameIndices(Prototype.m_CurrentKeyFrameIndices),
-    m_ePlayType(Prototype.m_ePlayType),
-    m_bIsAnimationPlaying(Prototype.m_bIsAnimationPlaying),
-    m_fReplayDuration(Prototype.m_fReplayDuration),
-    m_fReplayTickPerSecond(Prototype.m_fReplayTickPerSecond),
-    m_bUseless(Prototype.m_bUseless)
+    numChannels(Prototype.numChannels),
+    channels(Prototype.channels), // 채널 얕은 복사?
+    duration(Prototype.duration),
+    tickPerSecond(Prototype.tickPerSecond),
+    currentTrackPosition(Prototype.currentTrackPosition),
+    currentKeyFrameIndices(Prototype.currentKeyFrameIndices),
+    playType(Prototype.playType),
+    isAnimationPlaying(Prototype.isAnimationPlaying),
+    replayDuration(Prototype.replayDuration),
+    replayTickPerSecond(Prototype.replayTickPerSecond),
+    useless(Prototype.useless)
 {
-    for (auto& pChannel : m_Channels)
+    for (auto& pChannel : channels)
         SafeAddRef(pChannel);
 
-    strcpy_s(m_szName, Prototype.m_szName);
+    strcpy_s(name, Prototype.name);
 }
 
-HRESULT CAnimation::Initialize(const aiAnimation* pAIAnimation, const CModel* pModel)
+HRESULT Animation::Initialize(const aiAnimation* pAIAnimation, const Model* pModel)
 {
-    strcpy_s(m_szName, pAIAnimation->mName.data);
+    strcpy_s(name, pAIAnimation->mName.data);
 
-    m_fDuration = static_cast<_float>(pAIAnimation->mDuration);                     // 현재 이 애니매이션 재생 거리(시간)
-    m_fTickPerSecond = static_cast<_float>(pAIAnimation->mTicksPerSecond);          // 현재 이 애니매이션이 재생하는 속도(한 Tick당 속도를 의미한다)
-    m_iNumChannels = pAIAnimation->mNumChannels;                                    // 현재 이 애니매이션이 컨트롤 해야하는(가지고 있는) 뼈(Channel)들의 개수
+    duration = static_cast<_float>(pAIAnimation->mDuration);                     // 현재 이 애니매이션 재생 거리(시간)
+    tickPerSecond = static_cast<_float>(pAIAnimation->mTicksPerSecond);          // 현재 이 애니매이션이 재생하는 속도(한 Tick당 속도를 의미한다)
+    numChannels = pAIAnimation->mNumChannels;                                    // 현재 이 애니매이션이 컨트롤 해야하는(가지고 있는) 뼈(Channel)들의 개수
 
-    m_CurrentKeyFrameIndices.resize(m_iNumChannels);                                // 채널의 개수만큼 resize해준다.
+    currentKeyFrameIndices.resize(numChannels);                                // 채널의 개수만큼 resize해준다.
 
     // 채널의 개수만큼 CChannel(뼈)들을 만들어준다.
-    for (_uint i = 0; i < m_iNumChannels; i++)
+    for (_uint i = 0; i < numChannels; i++)
     {
-        CChannel* pChannel = CChannel::Create(pAIAnimation->mChannels[i], pModel);
+        Channel* pChannel = Channel::Create(pAIAnimation->mChannels[i], pModel);
         if (nullptr == pChannel)
             return E_FAIL;
 
-        m_Channels.push_back(pChannel);
+        channels.push_back(pChannel);
     }
     return S_OK;
 }
 
-HRESULT CAnimation::Initialize(AI_ANIMATION_INFO AnimInfo)
+HRESULT Animation::Initialize(AI_ANIMATION_INFO AnimInfo)
 {
-    strcpy_s(m_szName, AnimInfo.szAnimName);
+    strcpy_s(name, AnimInfo.szAnimName);
 
-    m_fDuration = AnimInfo.fDuration;
-    m_fTickPerSecond = AnimInfo.fTickPerSecond;
-    m_iNumChannels = AnimInfo.iNumChannels;
-    m_CurrentKeyFrameIndices.resize(m_iNumChannels);
+    duration = AnimInfo.fDuration;
+    tickPerSecond = AnimInfo.fTickPerSecond;
+    numChannels = AnimInfo.iNumChannels;
+    currentKeyFrameIndices.resize(numChannels);
 
     return S_OK;
 }
 
-_bool CAnimation::UpdateTransformationMatrices(const vector<CBone*>& Bones, _bool isLoop, _float fTimeDelta)
+_bool Animation::UpdateTransformationMatrices(const vector<Bone*>& Bones, _bool isLoop, _float fTimeDelta)
 {
-    switch (m_ePlayType)
+    switch (playType)
     {
-    case Engine::CAnimation::ONCE:
+    case Engine::Animation::ONCE:
     {
-        m_bIsAnimationPlaying = UpdateOnceAnimation(fTimeDelta);
+        isAnimationPlaying = UpdateOnceAnimation(fTimeDelta);
     }
         break;
-    case Engine::CAnimation::LOOP:
+    case Engine::Animation::LOOP:
     {
-        m_bIsAnimationPlaying = UpdateLoopAnimation(fTimeDelta);
+        isAnimationPlaying = UpdateLoopAnimation(fTimeDelta);
     }
         break;
-    case Engine::CAnimation::REPLAY_WHEN_PLAY:
+    case Engine::Animation::REPLAY_WHEN_PLAY:
     {
-        m_bIsAnimationPlaying = UpdateReplayAnimation(fTimeDelta);
+        isAnimationPlaying = UpdateReplayAnimation(fTimeDelta);
 
-        if (!m_bIsAnimationPlaying) // 재생이 끝났다면
-            m_ePlayType = CAnimation::ONCE;
+        if (!isAnimationPlaying) // 재생이 끝났다면
+            playType = Animation::ONCE;
     }
         break;
     default:
         break;
     }
 
-    m_strAlertPointName = UpdateAlertPoints();
-    m_strAlertPointSoundName = UpdateAlertPointSounds();
+    alertPointName = UpdateAlertPoints();
+    alertPointSoundName = UpdateAlertPointSounds();
     
-    for (_uint i = 0; i < m_iNumChannels; ++i)
-        m_Channels[i]->UpdateTransformationMatrix(m_fCurrentTrackPosition, &m_CurrentKeyFrameIndices[i], Bones);
+    for (_uint i = 0; i < numChannels; ++i)
+        channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
 
-    return m_bIsAnimationPlaying;
+    return isAnimationPlaying;
 }
 
 // 보간이 끝났다면 false, 보간중이라면 true를 반환
-_bool CAnimation::UpdateTransformationMatricesInterpolate(const vector<CBone*>& Bones, CAnimation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
+_bool Animation::UpdateTransformationMatricesInterpolate(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
-    m_fCurrentInterpolateTrackPosition += m_fTickPerSecond * fTimeDelta;
+    currentInterpolateTrackPosition += tickPerSecond * fTimeDelta;
 
-    m_strAlertPointName = UpdateAlertPoints();
-    m_strAlertPointSoundName = UpdateAlertPointSounds();
+    alertPointName = UpdateAlertPoints();
+    alertPointSoundName = UpdateAlertPointSounds();
 
 
 
-    if (m_fCurrentInterpolateTrackPosition >= m_fInterpolateTime)
+    if (currentInterpolateTrackPosition >= interpolateTime)
     {
         if (bIsPlayer)
         {
-            m_fCurrentInterpolateTrackPosition = m_fInterpolateTime;
+            currentInterpolateTrackPosition = interpolateTime;
 
             if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "IDLE"))
             {
                 _float fScondKeyPosition = pTergetAnim->GetChannelVector().front()->GetSecondKeyFrame().vKeyFramePosition;
-                _float fNextPlayTrackPosition = fScondKeyPosition - m_fCurrentInterpolateTrackPosition;
-                pTergetAnim->SetCurrentTrackPosition(fNextPlayTrackPosition + m_fCurrentInterpolateTrackPosition);
+                _float fNextPlayTrackPosition = fScondKeyPosition - currentInterpolateTrackPosition;
+                pTergetAnim->SetCurrentTrackPosition(fNextPlayTrackPosition + currentInterpolateTrackPosition);
                 ResetTrackPosition();
             }
             else if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "WALK"))
             {
                 _float fScondKeyPosition = pTergetAnim->GetChannelVector().front()->GetSecondKeyFrame().vKeyFramePosition;
-                _float fNextPlayTrackPosition = fScondKeyPosition - m_fCurrentInterpolateTrackPosition;
+                _float fNextPlayTrackPosition = fScondKeyPosition - currentInterpolateTrackPosition;
 
-                pTergetAnim->SetCurrentTrackPosition(m_fCurrentInterpolateTrackPosition + 0.15f);
+                pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition + 0.15f);
                 ResetTrackPosition();
             }
             else if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "PUT"))
             {
                 ResetTrackPosition();
-                pTergetAnim->SetCurrentTrackPosition(m_fCurrentInterpolateTrackPosition);
+                pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition);
             }
         }
         else
         {
             pTergetAnim->ResetKeyFrameIndices();
             pTergetAnim->ResetTrackPosition();
-            pTergetAnim->SetCurrentTrackPosition(m_fCurrentInterpolateTrackPosition);
+            pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition);
         }
 
-        m_fCurrentInterpolateTrackPosition = 0.f;
+        currentInterpolateTrackPosition = 0.f;
         return false;
     }
 
-    vector<CChannel*>& vecTargetChannels = pTergetAnim->GetChannelVector();
-    for (_uint i = 0; i < m_Channels.size(); ++i)
+    vector<Channel*>& vecTargetChannels = pTergetAnim->GetChannelVector();
+    for (_uint i = 0; i < channels.size(); ++i)
     {
-        _int iSrcBoneIndex = m_Channels[i]->GetBoneIndex();
+        _int iSrcBoneIndex = channels[i]->GetBoneIndex();
 
-        for (CChannel* pCH : vecTargetChannels)
+        for (Channel* pCH : vecTargetChannels)
         {
             if (pCH->GetBoneIndex() == iSrcBoneIndex)
             {
@@ -168,7 +168,7 @@ _bool CAnimation::UpdateTransformationMatricesInterpolate(const vector<CBone*>& 
                 else
                     TargetKeyFrame = pCH->GetFirstKeyFrame();
 
-                m_Channels[i]->UpdateTransformationMatrix(m_fCurrentInterpolateTrackPosition, m_fInterpolateTime, &m_CurrentKeyFrameIndices[i], TargetKeyFrame, Bones);
+                channels[i]->UpdateTransformationMatrix(currentInterpolateTrackPosition, interpolateTime, &currentKeyFrameIndices[i], TargetKeyFrame, Bones);
                 break;
             }
         }
@@ -179,28 +179,28 @@ _bool CAnimation::UpdateTransformationMatricesInterpolate(const vector<CBone*>& 
 }
 
 // 처음으로 되돌린다.
-_bool CAnimation::UpdateTransformationMatricesInterpolateWithSameAnim(const vector<CBone*>& Bones, CAnimation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
+_bool Animation::UpdateTransformationMatricesInterpolateWithSameAnim(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
-    m_fCurrentTrackPosition -= m_fTickPerSecond * fTimeDelta * m_fFireInterPolationSP;
+    currentTrackPosition -= tickPerSecond * fTimeDelta * fireInterPolationSP;
 
-    if (m_fCurrentTrackPosition >= 0.f)
+    if (currentTrackPosition >= 0.f)
     {
-        for (_uint i = 0; i < m_iNumChannels; ++i)
-            m_Channels[i]->UpdateTransformationMatrix(m_fCurrentTrackPosition, &m_CurrentKeyFrameIndices[i], Bones);
+        for (_uint i = 0; i < numChannels; ++i)
+            channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
 
         return true;
     }
     else
     {
-        m_fCurrentTrackPosition = 0.f;
+        currentTrackPosition = 0.f;
         return false;
     }
 }
 
 // Update가 끝났다면 false, Update중이라면 true를 반환
-_bool CAnimation::UpdateOnceAnimation(_float fTimeDelta)
+_bool Animation::UpdateOnceAnimation(_float fTimeDelta)
 {
-    m_fCurrentTrackPosition += m_fTickPerSecond * fTimeDelta;
+    currentTrackPosition += tickPerSecond * fTimeDelta;
 
     /*if (m_strAnimationName == "FIRE" && m_strFire == "1004")
     {
@@ -208,9 +208,9 @@ _bool CAnimation::UpdateOnceAnimation(_float fTimeDelta)
             return false;
     }*/
 
-    if (m_fCurrentTrackPosition >= m_fDuration)
+    if (currentTrackPosition >= duration)
     {
-        m_fCurrentTrackPosition = m_fDuration;
+        currentTrackPosition = duration;
         return false;
     }
 
@@ -218,11 +218,11 @@ _bool CAnimation::UpdateOnceAnimation(_float fTimeDelta)
 }
 
 // Update가 끝났다면 false, Update중이라면 true를 반환
-_bool CAnimation::UpdateLoopAnimation(_float fTimeDelta)
+_bool Animation::UpdateLoopAnimation(_float fTimeDelta)
 {
-    m_fCurrentTrackPosition += m_fTickPerSecond * fTimeDelta;
+    currentTrackPosition += tickPerSecond * fTimeDelta;
 
-    if (m_fCurrentTrackPosition >= m_fDuration)
+    if (currentTrackPosition >= duration)
     {
         // m_fCurrentTrackPosition = 0.f;
         ResetAnimation();
@@ -233,70 +233,70 @@ _bool CAnimation::UpdateLoopAnimation(_float fTimeDelta)
 }
 
 // Update가 끝났다면 false, Update중이라면 true를 반환
-_bool CAnimation::UpdateReplayAnimation(_float fTimeDelta)
+_bool Animation::UpdateReplayAnimation(_float fTimeDelta)
 {
-    m_fCurrentTrackPosition += m_fTickPerSecond * fTimeDelta * 3.f;
+    currentTrackPosition += tickPerSecond * fTimeDelta * 3.f;
 
-    if (m_fCurrentTrackPosition >= m_fDuration)
+    if (currentTrackPosition >= duration)
     {
-        m_fCurrentTrackPosition = 0.f;
+        currentTrackPosition = 0.f;
         return false;
     }
 
     return true;
 }
 
-string CAnimation::UpdateAlertPoints()
+string Animation::UpdateAlertPoints()
 {
-    if (0 == m_AlertPoints.size())
+    if (0 == alertPoints.size())
         return "NONE";
 
-    auto iter = find_if(m_AlertPoints.begin(), m_AlertPoints.end(), [&](const pair<string, _float>& pair)
+    auto iter = find_if(alertPoints.begin(), alertPoints.end(), [&](const pair<string, _float>& pair)
         {
-            if (AlmostEqual(m_fCurrentTrackPosition, pair.second))
+            if (AlmostEqual(currentTrackPosition, pair.second))
                 return true;
             return false;
         });
 
-    if (iter != m_AlertPoints.end())
+    if (iter != alertPoints.end())
         return iter->first;
     return "NONE";
 }
 
-string CAnimation::UpdateAlertPointSounds()
+string Animation::UpdateAlertPointSounds()
 {
-    if (0 == m_AlertPointSounds.size())
+    if (0 == alertPointSounds.size())
         return "NONE";
 
-    auto iter = find_if(m_AlertPointSounds.begin(), m_AlertPointSounds.end(), [&](const pair<string, _float>& pair)
+    auto iter = find_if(alertPointSounds.begin(), alertPointSounds.end(), [&](const pair<string, _float>& pair)
         {
-            if (AlmostEqual(m_fCurrentTrackPosition, pair.second))
+            if (AlmostEqual(currentTrackPosition, pair.second))
                 return true;
             return false;
         });
 
-    if (iter != m_AlertPointSounds.end())
+    if (iter != alertPointSounds.end())
         return iter->first;
     return "NONE";
 }
 
-void CAnimation::ResetKeyFrameIndices()
+void Animation::ResetKeyFrameIndices()
 {
-    for (_uint i = 0; i < m_iNumChannels; ++i)
-        m_CurrentKeyFrameIndices[i] = 0;
+    for (_uint i = 0; i < numChannels; ++i)
+        currentKeyFrameIndices[i] = 0;
 }
 
 
-void CAnimation::ResetAnimation()
+void Animation::ResetAnimation()
 {
-    m_fCurrentTrackPosition = 0.f;
+    currentTrackPosition = 0.f;
 
     ResetKeyFrameIndices();
 }
 
-CAnimation* CAnimation::Create(const aiAnimation* pAIAnimation, const CModel* pModel)
+Animation* Animation::Create(const aiAnimation* pAIAnimation, const Model* pModel)
 {
-    CAnimation* pInstance = new CAnimation();
+    Animation* pInstance = new Animation();
 
     if (FAILED(pInstance->Initialize(pAIAnimation, pModel)))
     {
@@ -306,9 +306,9 @@ CAnimation* CAnimation::Create(const aiAnimation* pAIAnimation, const CModel* pM
     return pInstance;
 }
 
-CAnimation* CAnimation::Create(AI_ANIMATION_INFO AnimInfo)
+Animation* Animation::Create(AI_ANIMATION_INFO AnimInfo)
 {
-    CAnimation* pInstance = new CAnimation();
+    Animation* pInstance = new Animation();
 
     if (FAILED(pInstance->Initialize(AnimInfo)))
     {
@@ -318,17 +318,17 @@ CAnimation* CAnimation::Create(AI_ANIMATION_INFO AnimInfo)
     return pInstance;
 }
 
-CAnimation* CAnimation::Clone()
+Animation* Animation::Clone()
 {
-    return new CAnimation(*this);
+    return new Animation(*this);
 }
 
-void CAnimation::Free()
+void Animation::Free()
 {
     __super::Free();
     
-    for (auto& pChannel : m_Channels)
+    for (auto& pChannel : channels)
         SafeRelease(pChannel);
 
-    m_Channels.clear();
+    channels.clear();
 }

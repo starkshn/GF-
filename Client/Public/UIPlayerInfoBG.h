@@ -1,15 +1,15 @@
 #pragma once
-#include "Client_Defines.h"
+#include "ClientDefines.h"
 #include "UIPanel.h"
 
 BEGIN(Client)
 
-class CUIPlayerInfoBG final : public CUIPanel
+class UIPlayerInfoBG final : public UIPanel
 {
 private:
-	CUIPlayerInfoBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	CUIPlayerInfoBG(const CUIPlayerInfoBG& Prototype);
-	virtual ~CUIPlayerInfoBG() override = default;
+	UIPlayerInfoBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	UIPlayerInfoBG(const UIPlayerInfoBG& Prototype);
+	virtual ~UIPlayerInfoBG() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -24,8 +24,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static CUIPlayerInfoBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual CUIPlayerInfoBG* Clone(void* pArg);
+	static UIPlayerInfoBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual UIPlayerInfoBG* Clone(void* pArg);
 	virtual void			Free() override;
 };
 

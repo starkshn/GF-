@@ -7,24 +7,24 @@
 #include "UITex.h"
 #include "GameInstance.h"
 
-CBossBody::CBossBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BossBody::BossBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
-	CMonsterBodyBase(pDevice, pContext)
+	MonsterBodyBase(pDevice, pContext)
 {
 }
 
-CBossBody::CBossBody(const CBossBody& Prototype)
+BossBody::BossBody(const BossBody& Prototype)
 	:
-	CMonsterBodyBase(Prototype)
+	MonsterBodyBase(Prototype)
 {
 }
 
-HRESULT CBossBody::InitializePrototype()
+HRESULT BossBody::InitializePrototype()
 {
 	return S_OK;
 }
 
-HRESULT CBossBody::Initialize(void* pArg)
+HRESULT BossBody::Initialize(void* pArg)
 {
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -34,19 +34,19 @@ HRESULT CBossBody::Initialize(void* pArg)
 
 	InitializeAnimNameAndIndex();
 
-	m_pModelComs[0]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("IDLE"));
+	modelComs[0]->SetTransformationMatriciesFirstTime(GetAnimationIndexByAnimationName("IDLE"));
 
 	_int iIndex = GetAnimationIndexByAnimationName("CHASE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
 
 	iIndex = GetAnimationIndexByAnimationName("IDLE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::LOOP);
-	m_pModelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
+	modelComs[0]->SetCurrentAnimationIndex(iIndex);
 
 	iIndex = GetAnimationIndexByAnimationName("ACTIVE");
-	m_pModelComs[0]->SetupAnimation(iIndex, CAnimation::ONCE);
+	modelComs[0]->SetupAnimation(iIndex, Animation::ONCE);
 
-	m_iPrevTickState = CMonsterBase::MONSTER_STATE::MS_DEACTIVE;
+	prevTickState = MonsterBase::MONSTER_STATE::MS_DEACTIVE;
 
 	// 
 	// m_pGameInst->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
@@ -55,125 +55,123 @@ HRESULT CBossBody::Initialize(void* pArg)
 	return S_OK;
 }
 
-void CBossBody::PriorityUpdate(_float fTimeDelta)
+void BossBody::PriorityUpdate(_float fTimeDelta)
 {
 	
 }
 
-void CBossBody::Update(_float fTimeDelta)
+void BossBody::Update(_float fTimeDelta)
 {
 	// 0.3초마다 갱신한다.
-	if (m_pOwnerMonster->GetUpdateState())
+	if (ownerMonster->GetUpdateState())
 	{
 		// CMonster01의 이전 틱 상태와 현재 상태가 다르다면 상태가 변경된 것이라 간주한다.
-		if (m_iPrevTickState != *m_pState)
+		if (prevTickState != *state)
 		{
-			if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & m_iPrevTickState)
+			if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & prevTickState)
 			{
-				m_iPrevPlayAnimIndex = GetAnimationIndexByState(*m_pState);
-				ChangeAnimationByAnimIndex(m_iPrevPlayAnimIndex, GetAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_ACTIVE));
-				m_iPrevTickState = *m_pState;
+				prevPlayAnimIndex = GetAnimationIndexByState(*state);
+				ChangeAnimationByAnimIndex(prevPlayAnimIndex, GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_ACTIVE));
+				prevTickState = *state;
 			}
 			else
 			{
-				m_iPrevPlayAnimIndex = GetAnimationIndexByState(*m_pState);
-				ChangeAnimation(*m_pState);
-				m_iPrevTickState = *m_pState;
+				prevPlayAnimIndex = GetAnimationIndexByState(*state);
+				ChangeAnimation(*state);
+				prevTickState = *state;
 			}
 		}
 		// 상태는 같은데 애니매이션 인덱스가 변경된 경우가 있는지 살펴본다.
 		// 같은 상태에서 애니매이션이 변경되어야 한다. ATTACK01 <-> ATTACK02
 		else
 		{
-			if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
+			if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 			{
 				// 상태는 같은데 공격 애니매이션 인덱스가 다른 경우
-				_int iCurrentAttackIndex = GetAnimationIndexByAnimationName(GetAnimationNameByState(*m_pState));
-				if (m_iPrevPlayAnimIndex != iCurrentAttackIndex)
+				_int iCurrentAttackIndex = GetAnimationIndexByAnimationName(GetAnimationNameByState(*state));
+				if (prevPlayAnimIndex != iCurrentAttackIndex)
 				{
-					m_iPrevPlayAnimIndex = iCurrentAttackIndex;
-					ChangeAnimation(m_iPrevPlayAnimIndex, iCurrentAttackIndex, 0);
+					prevPlayAnimIndex = iCurrentAttackIndex;
+					ChangeAnimation(prevPlayAnimIndex, iCurrentAttackIndex, 0);
 				}
 			}
 		}
 	}
 
-	m_bIsAnimationPlaying = m_pModelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta);
-	XMStoreFloat4x4(&m_WorldMatrix, m_pTransformCom->GetWorldMatrix() * XMLoadFloat4x4(m_pParentMatrix));
+	isAnimationPlaying = modelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta);
+	XMStoreFloat4x4(&worldMatrix, transformCom->GetWorldMatrix() * XMLoadFloat4x4(parentMatrix));
 
 
-	if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
+	if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 	{
-		if (0 == m_pOwnerMonster->GetAttackAnimIndex())
+		if (0 == ownerMonster->GetAttackAnimIndex())
 		{
-			FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK01", "ATTACK01");
-			FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK01", "SMASH");
+			FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK01", "ATTACK01");
+			FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK01", "SMASH");
 		}
-		else if (1 == m_pOwnerMonster->GetAttackAnimIndex())
-			FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK02", "ATTACK02");
-		else if (2 == m_pOwnerMonster->GetAttackAnimIndex())
-			FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK03", "ATTACK03");
-		else if (3 == m_pOwnerMonster->GetAttackAnimIndex())
-			FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ATTACK, *m_pState, "ATTACK04", "ATTACK04");
+		else if (1 == ownerMonster->GetAttackAnimIndex())
+			FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK02", "ATTACK02");
+		else if (2 == ownerMonster->GetAttackAnimIndex())
+			FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK03", "ATTACK03");
+		else if (3 == ownerMonster->GetAttackAnimIndex())
+			FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ATTACK, *state, "ATTACK04", "ATTACK04");
 	}
-	else if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & *m_pState)
+	else if (MonsterBase::MONSTER_STATE::MS_ACTIVE & *state)
 	{
-		FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE");
+		FindAlertPoint(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE");
 	}
 
 
-	if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & *m_pState)
+	if (MonsterBase::MONSTER_STATE::MS_ACTIVE & *state)
 	{
-		FindAlertPointSounds(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE_JUMP");
+		FindAlertPointSounds(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE_JUMP");
 
-		FindAlertPointSounds(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE_WEAPON1");
-		FindAlertPointSounds(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE_WEAPON2");
-		FindAlertPointSounds(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE_WEAPON3");
+		FindAlertPointSounds(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE_WEAPON1");
+		FindAlertPointSounds(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE_WEAPON2");
+		FindAlertPointSounds(MonsterBase::MONSTER_STATE::MS_ACTIVE, *state, "ACTIVE", "ACTIVE_WEAPON3");
 		// FindAlertPoint(CMonsterBase::MONSTER_STATE::MS_ACTIVE, *m_pState, "ACTIVE", "ACTIVE");
 	}
 
-	if (false == m_bIsAnimationPlaying)
+	if (false == isAnimationPlaying)
 		AnimationEnd();
 
 	static _bool bStart = false;
 
-	if (m_pOwnerMonster->IsDead() && !bStart)
+	if (ownerMonster->IsDead() && !bStart)
 	{
-		m_fDeadAccTime += fTimeDelta;
+		deadAccTime += fTimeDelta;
 
-		if (m_fDeadAccTime >= m_fDeadMaxTime)
+		if (deadAccTime >= deadMaxTime)
 		{
-			m_fDeadAccTime = 0.f;
+			deadAccTime = 0.f;
 			StartNoise();
 			bStart = true;
 		}
 
-		cout << "노이즈 시작 까지 남은 시간 비율 : " << m_fDeadAccTime / m_fDeadMaxTime << endl;
 	}
 
-	if (m_bNoiseStart)
+	if (noiseStart)
 	{
-		m_fNoiseAccTime += fTimeDelta * 1.f;
-		if (m_fNoiseAccTime >= m_fNoiseMaxTime)
+		noiseAccTime += fTimeDelta * 1.f;
+		if (noiseAccTime >= noiseMaxTime)
 		{
-			m_fNoiseAccTime = 0.f;
+			noiseAccTime = 0.f;
 			EndNoise();
 		}
 
-		cout << "노이즈 시간 비율 : " << m_fNoiseAccTime / m_fNoiseMaxTime << endl;
 
 		static _bool bOnce = false;
 		if (!bOnce)
 		{
 			bOnce = 1;
-			m_pGameInst->PlayEffect(TEXT("BossDeadFinal.mp3"), 1.f);
+			gameInstance->PlayEffect(TEXT("BossDeadFinal.mp3"), 1.f);
 		}
 	}
 
 	CheckAlertPointSoundName();
 }
 
-void CBossBody::LateUpdate(_float fTimeDelta)
+void BossBody::LateUpdate(_float fTimeDelta)
 {
 	//if (m_bRender)
 	//{
@@ -183,62 +181,62 @@ void CBossBody::LateUpdate(_float fTimeDelta)
 	//		m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
 	//	}
 	//}
-	if (m_bRender)
-		m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+	if (render)
+		gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CBossBody::Render()
+HRESULT BossBody::Render()
 {
 	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
 	// 현재 사용하고 있는 모델의 메쉬 개수를 가져온다.
-	_uint   iNumMeshes = m_pModelComs[GetCurrentModelIndex()]->GetNumMeshes();
+	_uint   iNumMeshes = modelComs[GetCurrentModelIndex()]->GetNumMeshes();
 
 	for (_uint i = 0; i < iNumMeshes; ++i)
 	{
-		if (m_bNoiseStart)
+		if (noiseStart)
 		{
-			if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
+			if (FAILED(modelComs[GetCurrentModelIndex()]->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
 				return E_FAIL;
 
-			if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+			if (FAILED(modelComs[GetCurrentModelIndex()]->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
 				return E_FAIL;
 
-			m_pShaderCom->Begin(3);
+			shaderCom->ApplyPass(SkinnedMeshPass::Dissolve);
 
-			m_pModelComs[GetCurrentModelIndex()]->Render(i);
+			modelComs[GetCurrentModelIndex()]->Render(i);
 		}
 		else
 		{
-			if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindMaterial(m_pShaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
+			if (FAILED(modelComs[GetCurrentModelIndex()]->BindMaterial(shaderCom, "g_DiffuseTexture", i, aiTextureType_DIFFUSE)))
 				return E_FAIL;
 
-			if (FAILED(m_pModelComs[GetCurrentModelIndex()]->BindBoneMatrices(m_pShaderCom, "g_BoneMatrices", i)))
+			if (FAILED(modelComs[GetCurrentModelIndex()]->BindBoneMatrices(shaderCom, "g_BoneMatrices", i)))
 				return E_FAIL;
 
-			m_pShaderCom->Begin(5);
-			m_pModelComs[GetCurrentModelIndex()]->Render(i);
+			shaderCom->ApplyPass(SkinnedMeshPass::GBufferWithOutlineMask);
+			modelComs[GetCurrentModelIndex()]->Render(i);
 		}
 	}
 
 	return S_OK;
 }
 
-void CBossBody::InitializeAnimNameAndIndex()
+void BossBody::InitializeAnimNameAndIndex()
 {
-	m_pModelComs[0]->SetAnimationName(0, "IDLE");
+	modelComs[0]->SetAnimationName(0, "IDLE");
 
-	m_pModelComs[0]->SetAnimationName(1, "WALKFRONT");
-	m_pModelComs[0]->SetAnimationName(2, "WALKRIGHT");
-	m_pModelComs[0]->SetAnimationName(3, "WALKBACK");
-	m_pModelComs[0]->SetAnimationName(4, "WALKLEFT");
-	m_pModelComs[0]->SetAnimationName(5, "CHASE");
+	modelComs[0]->SetAnimationName(1, "WALKFRONT");
+	modelComs[0]->SetAnimationName(2, "WALKRIGHT");
+	modelComs[0]->SetAnimationName(3, "WALKBACK");
+	modelComs[0]->SetAnimationName(4, "WALKLEFT");
+	modelComs[0]->SetAnimationName(5, "CHASE");
 
 	// 등장 애니매이션
-	m_pModelComs[0]->SetAnimationName(6, "ACTIVE");
+	modelComs[0]->SetAnimationName(6, "ACTIVE");
 	{
-		CAnimation* pActiveAnim = m_pModelComs[0]->GetAnimation(6);
+		Animation* pActiveAnim = modelComs[0]->GetAnimation(6);
 
 		pActiveAnim->InsertAlertPointSound("ACTIVE_JUMP", 1.0f);
 		pActiveAnim->InsertAlertPointSound("ACTIVE_WEAPON1", 2.5f);
@@ -249,22 +247,22 @@ void CBossBody::InitializeAnimNameAndIndex()
 		pActiveAnim->InsertAlertPoint("ACTIVE", 6.f);
 	}
 
-	m_pModelComs[0]->SetAnimationName(7, "DEAD");
+	modelComs[0]->SetAnimationName(7, "DEAD");
 	{
-		CAnimation* pAnimDead = m_pModelComs[0]->GetAnimation(7);
+		Animation* pAnimDead = modelComs[0]->GetAnimation(7);
 		pAnimDead->InsertAlertPointSound("DEAD_START", 0.2f);
 		pAnimDead->InsertAlertPointSound("DEAD_END", 3.8f);
 		// pAnimDead->InsertAlertPointSound("DEAD_FINAL", 9.f);
 
 	}
 
-	m_pModelComs[0]->SetAnimationName(8, "JUMPSTART");
-	m_pModelComs[0]->SetAnimationName(9, "JUMPEND");
-	m_pModelComs[0]->SetAnimationName(10, "GETHITRIGHT");
-	m_pModelComs[0]->SetAnimationName(11, "GETHITLEFT");
+	modelComs[0]->SetAnimationName(8, "JUMPSTART");
+	modelComs[0]->SetAnimationName(9, "JUMPEND");
+	modelComs[0]->SetAnimationName(10, "GETHITRIGHT");
+	modelComs[0]->SetAnimationName(11, "GETHITLEFT");
 	// m_pModelComs[0]->SetAnimationName(12, "CHARGEHP");			// <- HP 채우는 스킬
-	m_pModelComs[0]->SetAnimationName(12, "ATTACK04");				// <- HP 채우는 스킬
-	CAnimation* pAttack04 = m_pModelComs[0]->GetAnimation(12);
+	modelComs[0]->SetAnimationName(12, "ATTACK04");				// <- HP 채우는 스킬
+	Animation* pAttack04 = modelComs[0]->GetAnimation(12);
 	pAttack04->InsertAlertPoint("ATTACK04", 1.25f);
 
 	{
@@ -274,8 +272,8 @@ void CBossBody::InitializeAnimNameAndIndex()
 
 
 
-	m_pModelComs[0]->SetAnimationName(13, "ATTACK01");			//	즉사 판정, 점프 양손 내려찍기 공격, 범위 공격
-	CAnimation* pAttack01 = m_pModelComs[0]->GetAnimation(13);
+	modelComs[0]->SetAnimationName(13, "ATTACK01");			//	즉사 판정, 점프 양손 내려찍기 공격, 범위 공격
+	Animation* pAttack01 = modelComs[0]->GetAnimation(13);
 	pAttack01->InsertAlertPoint("ATTACK01", 0.7f);
 	pAttack01->InsertAlertPoint("SMASH", 1.8f);
 	{
@@ -288,8 +286,8 @@ void CBossBody::InitializeAnimNameAndIndex()
 	}
 
 
-	m_pModelComs[0]->SetAnimationName(14, "ATTACK02");			//	돌덩이 던지기 공격, 원기옥 모으듯이 공격함, 원거리 공격
-	CAnimation* pAttack02 = m_pModelComs[0]->GetAnimation(14);
+	modelComs[0]->SetAnimationName(14, "ATTACK02");			//	돌덩이 던지기 공격, 원기옥 모으듯이 공격함, 원거리 공격
+	Animation* pAttack02 = modelComs[0]->GetAnimation(14);
 	pAttack02->InsertAlertPoint("ATTACK02", 1.7f);
 	{
 		pAttack02->InsertAlertPointSound("BOSS_ROCK_S_ROAR", 0.2f);
@@ -297,8 +295,8 @@ void CBossBody::InitializeAnimNameAndIndex()
 		pAttack02->InsertAlertPointSound("BOSS_ROCK_E_ROAR", 1.5f);
 	}
 
-	m_pModelComs[0]->SetAnimationName(15, "ATTACK03");			//	한손으로 바닥 내려찍기 공격, 근거리
-	CAnimation* pAttack03 = m_pModelComs[0]->GetAnimation(15);
+	modelComs[0]->SetAnimationName(15, "ATTACK03");			//	한손으로 바닥 내려찍기 공격, 근거리
+	Animation* pAttack03 = modelComs[0]->GetAnimation(15);
 	pAttack03->InsertAlertPoint("ATTACK03", 1.f);
 	{
 		pAttack03->InsertAlertPointSound("ATTACK03_ROAR", 0.2f);
@@ -321,45 +319,45 @@ void CBossBody::InitializeAnimNameAndIndex()
 	//pAttack04End->InsertAlertPoint("ATTACK04END", 1.f);
 
 	
-	m_ModelsAnimationNames[0].insert({ "IDLE", 0 });
-	m_ModelsAnimationNames[0].insert({ "WALKFRONT", 1 });
-	m_ModelsAnimationNames[0].insert({ "WALKRIGHT", 2 });
-	m_ModelsAnimationNames[0].insert({ "WALKBACK", 3 });
-	m_ModelsAnimationNames[0].insert({ "WALKLEFT", 4 });
-	m_ModelsAnimationNames[0].insert({ "CHASE", 5 });
-	m_ModelsAnimationNames[0].insert({ "ACTIVE", 6 });
-	m_ModelsAnimationNames[0].insert({ "DEAD", 7 });
-	m_ModelsAnimationNames[0].insert({ "JUMPSTART", 8 });
-	m_ModelsAnimationNames[0].insert({ "JUMPEND", 9 });
-	m_ModelsAnimationNames[0].insert({ "GETHITRIGHT", 10 });
-	m_ModelsAnimationNames[0].insert({ "GETHITLEFT", 11 });
+	modelsAnimationNames[0].insert({ "IDLE", 0 });
+	modelsAnimationNames[0].insert({ "WALKFRONT", 1 });
+	modelsAnimationNames[0].insert({ "WALKRIGHT", 2 });
+	modelsAnimationNames[0].insert({ "WALKBACK", 3 });
+	modelsAnimationNames[0].insert({ "WALKLEFT", 4 });
+	modelsAnimationNames[0].insert({ "CHASE", 5 });
+	modelsAnimationNames[0].insert({ "ACTIVE", 6 });
+	modelsAnimationNames[0].insert({ "DEAD", 7 });
+	modelsAnimationNames[0].insert({ "JUMPSTART", 8 });
+	modelsAnimationNames[0].insert({ "JUMPEND", 9 });
+	modelsAnimationNames[0].insert({ "GETHITRIGHT", 10 });
+	modelsAnimationNames[0].insert({ "GETHITLEFT", 11 });
 	// m_ModelsAnimationNames[0].insert({ "CHARGEHP", 12 });
-	m_ModelsAnimationNames[0].insert({ "ATTACK04", 12 });
-	m_ModelsAnimationNames[0].insert({ "ATTACK01", 13 });
-	m_ModelsAnimationNames[0].insert({ "ATTACK02", 14 });
-	m_ModelsAnimationNames[0].insert({ "ATTACK03", 15 });
+	modelsAnimationNames[0].insert({ "ATTACK04", 12 });
+	modelsAnimationNames[0].insert({ "ATTACK01", 13 });
+	modelsAnimationNames[0].insert({ "ATTACK02", 14 });
+	modelsAnimationNames[0].insert({ "ATTACK03", 15 });
 	//m_ModelsAnimationNames[0].insert({ "ATTACK04READY", 16 });
 	//m_ModelsAnimationNames[0].insert({ "ATTACK04FIRE", 17 });
 	//m_ModelsAnimationNames[0].insert({ "ATTACK04END", 18 });
 
 
-	m_AttackAlertChecks.insert({ "ACTIVE", false });
-	m_AttackAlertChecks.insert({ "DEAD", false });
+	attackAlertChecks.insert({ "ACTIVE", false });
+	attackAlertChecks.insert({ "DEAD", false });
 
-	m_AttackAlertChecks.insert({ "ATTACK01", false });
-	m_AttackAlertChecks.insert({ "SMASH", false });
-	m_AttackAlertChecks.insert({ "ATTACK02", false });
-	m_AttackAlertChecks.insert({ "ATTACK03", false });
-	m_AttackAlertChecks.insert({ "ATTACK04", false });
+	attackAlertChecks.insert({ "ATTACK01", false });
+	attackAlertChecks.insert({ "SMASH", false });
+	attackAlertChecks.insert({ "ATTACK02", false });
+	attackAlertChecks.insert({ "ATTACK03", false });
+	attackAlertChecks.insert({ "ATTACK04", false });
 }
 
-void CBossBody::AnimationEnd(_uint iCurrentModelIndex)
+void BossBody::AnimationEnd(_uint iCurrentModelIndex)
 {
-	_int iCurrentEndAnimIndex = GetAnimationIndexByState(*m_pState);
+	_int iCurrentEndAnimIndex = GetAnimationIndexByState(*state);
 
-	if (false == m_bIsInterpolationing)
+	if (false == isInterpolationing)
 	{
-		if (CMonsterBase::MONSTER_STATE::MS_ATTACK & *m_pState)
+		if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 		{
 			string strName = GetAnimationNameByAnimationIndex(iCurrentEndAnimIndex);
 			if (strName == "ATTACK01")
@@ -370,56 +368,56 @@ void CBossBody::AnimationEnd(_uint iCurrentModelIndex)
 			else
 				ResetAttackAlert(strName);
 
-			m_pModelComs[0]->ResetCurrentAnimation();
-			m_pOwnerMonster->SubState(CMonsterBase::MONSTER_STATE::MS_ATTACK);
-			m_pOwnerMonster->AddState(CMonsterBase::MONSTER_STATE::MS_IDLE);
-			m_iPrevPlayAnimIndex = GetAnimationIndexByState(CMonsterBase::MONSTER_STATE::MS_IDLE);
+			modelComs[0]->ResetCurrentAnimation();
+			ownerMonster->SubState(MonsterBase::MONSTER_STATE::MS_ATTACK);
+			ownerMonster->AddState(MonsterBase::MONSTER_STATE::MS_IDLE);
+			prevPlayAnimIndex = GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_IDLE);
 		}
 	}
 
-	if (m_bIsInterpolationing)
+	if (isInterpolationing)
 	{
 		// m_pModelComs[0]->ResetCurrentAnimation(); // 이거 주석해제 하면 모든 애니매이션이 두번 재생된다.
-		m_bIsInterpolationing = false;
+		isInterpolationing = false;
 	}
 }
 
-string CBossBody::GetAnimationNameByState(_uint iState)
+string BossBody::GetAnimationNameByState(_uint iState)
 {
-	if (CMonsterBase::MONSTER_STATE::MS_IDLE & iState)
+	if (MonsterBase::MONSTER_STATE::MS_IDLE & iState)
 		return "IDLE";
-	else if (CMonsterBase::MONSTER_STATE::MS_CHASE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_CHASE & iState)
 		return "CHASE";
-	else if (CMonsterBase::MONSTER_STATE::MS_ATTACK & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ATTACK & iState)
 	{
-		_int iCurrentAttackAnimIndex = m_pOwnerMonster->GetAttackAnimIndex();
-		if (CBoss::ATTACK_INDEX::ATTACK01 == iCurrentAttackAnimIndex)
+		_int iCurrentAttackAnimIndex = ownerMonster->GetAttackAnimIndex();
+		if (Boss::ATTACK_INDEX::ATTACK01 == iCurrentAttackAnimIndex)
 			return "ATTACK01";
-		else if (CBoss::ATTACK_INDEX::ATTACK02 == iCurrentAttackAnimIndex)
+		else if (Boss::ATTACK_INDEX::ATTACK02 == iCurrentAttackAnimIndex)
 			return "ATTACK02";
-		else if (CBoss::ATTACK_INDEX::ATTACK03 == iCurrentAttackAnimIndex)
+		else if (Boss::ATTACK_INDEX::ATTACK03 == iCurrentAttackAnimIndex)
 			return "ATTACK03";
-		else if (CBoss::ATTACK_INDEX::ATTACK04 == iCurrentAttackAnimIndex)
+		else if (Boss::ATTACK_INDEX::ATTACK04 == iCurrentAttackAnimIndex)
 			return "ATTACK04";
 	}
-	else if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
 		return "SPAWN";
-	else if (CMonsterBase::MONSTER_STATE::MS_GETHIT & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_GETHIT & iState)
 		return "GETHIT";
-	else if (CMonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_ACTIVE & iState)
 		return "ACTIVE";
-	else if (CMonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_DEACTIVE & iState)
 		return "DEACTIVE";
-	else if (CMonsterBase::MONSTER_STATE::MS_BOSS_DEAD & iState)
+	else if (MonsterBase::MONSTER_STATE::MS_BOSS_DEAD & iState)
 		return "DEAD";
 
 	return "NONE";
 }
 
-_bool CBossBody::IsUsedAttackAlert(string strAlertName)
+_bool BossBody::IsUsedAttackAlert(string strAlertName)
 {
 	_bool bRet = false;
-	auto it = find_if(m_AttackAlertChecks.begin(), m_AttackAlertChecks.end(), [&](auto& pair)
+	auto it = find_if(attackAlertChecks.begin(), attackAlertChecks.end(), [&](auto& pair)
 		{
 			if (strAlertName == pair.first) // std::string의 == 연산자 사용
 			{
@@ -430,14 +428,14 @@ _bool CBossBody::IsUsedAttackAlert(string strAlertName)
 			return false;
 		});
 
-	if (it == m_AttackAlertChecks.end())
+	if (it == attackAlertChecks.end())
 		return true;
 	return bRet;
 }
 
-void CBossBody::ResetAttackAlert(string strAlertName)
+void BossBody::ResetAttackAlert(string strAlertName)
 {
-	auto it = find_if(m_AttackAlertChecks.begin(), m_AttackAlertChecks.end(), [&strAlertName](auto& pair)
+	auto it = find_if(attackAlertChecks.begin(), attackAlertChecks.end(), [&strAlertName](auto& pair)
 		{
 			if (strAlertName == pair.first) // std::string의 == 연산자 사용
 			{
@@ -448,9 +446,9 @@ void CBossBody::ResetAttackAlert(string strAlertName)
 		});
 }
 
-void CBossBody::UseAttackAlert(string strAlertName)
+void BossBody::UseAttackAlert(string strAlertName)
 {
-	auto it = find_if(m_AttackAlertChecks.begin(), m_AttackAlertChecks.end(), [&strAlertName](auto& pair)
+	auto it = find_if(attackAlertChecks.begin(), attackAlertChecks.end(), [&strAlertName](auto& pair)
 		{
 			if (strAlertName == pair.first) // std::string의 == 연산자 사용
 			{
@@ -461,31 +459,31 @@ void CBossBody::UseAttackAlert(string strAlertName)
 		});
 }
 
-void CBossBody::FindAlertPoint(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
+void BossBody::FindAlertPoint(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
 {
 	if (iMonsterState & iState)
 	{
 		_int iCurAttackAnimIndex = GetAnimationIndexByState(iState);
 		if (false == strcmp(strCompAnimName.c_str(), GetAnimationNameByAnimationIndex(iCurAttackAnimIndex).c_str()))
 		{
-			string strCurrentAlertName = m_pModelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
+			string strCurrentAlertName = modelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
 			if (false == strcmp(AlertPointName.c_str(), strCurrentAlertName.c_str()) && false == IsUsedAttackAlert(AlertPointName))
 			{
-				m_pOwnerMonster->SetAlertPointName(AlertPointName);
+				ownerMonster->SetAlertPointName(AlertPointName);
 				UseAttackAlert(AlertPointName);
 			}
 		}
 	}
 }
 
-void CBossBody::FindAlertPointSounds(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
+void BossBody::FindAlertPointSounds(_uint iMonsterState, _uint iState, string strCompAnimName, string AlertPointName)
 {
 	if (iMonsterState & iState)
 	{
 		_int iCurAttackAnimIndex = GetAnimationIndexByState(iState);
 		if (false == strcmp(strCompAnimName.c_str(), GetAnimationNameByAnimationIndex(iCurAttackAnimIndex).c_str()))
 		{
-			string strCurrentAlertName = m_pModelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
+			string strCurrentAlertName = modelComs[GetCurrentModelIndex()]->GetAnimation(iCurAttackAnimIndex)->GetAlertPointName();
 			if (false == strcmp(AlertPointName.c_str(), strCurrentAlertName.c_str()))
 			{
 				// m_pOwnerMonster->SetAlertPointName(AlertPointName);
@@ -516,15 +514,15 @@ void CBossBody::FindAlertPointSounds(_uint iMonsterState, _uint iState, string s
 	}
 }
 
-void CBossBody::CheckAlertPointSoundName()
+void BossBody::CheckAlertPointSoundName()
 {
-	string strCurName = m_pModelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
+	string strCurName = modelComs[GetCurrentModelIndex()]->GetAlertPointSoundName();
 
-	if (m_strPrevAlertName == strCurName)
+	if (prevAlertName == strCurName)
 		return;
 
 
-	_int iCurAttackAnimIndex = GetAnimationIndexByState(*m_pState);
+	_int iCurAttackAnimIndex = GetAnimationIndexByState(*state);
 	string str = GetAnimationNameByAnimationIndex(iCurAttackAnimIndex, GetCurrentModelIndex());
 
 	// Active
@@ -533,19 +531,19 @@ void CBossBody::CheckAlertPointSoundName()
 		if (str == "ACTIVE")
 		{
 			if (strCurName == "ACTIVE_JUMP")
-				m_pGameInst->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossCutSceneJump.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON1")
-				m_pGameInst->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON2")
-				m_pGameInst->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_WEAPON3")
-				m_pGameInst->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossCutSceneWeapon.mp3"), 1.f);
 
 			if (strCurName == "ACTIVE_ROAR")
-				m_pGameInst->PlayEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossCutSceneRoar.mp3"), 1.f);
 		}
 	}
 	
@@ -554,10 +552,10 @@ void CBossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK04")
 		{
 			if (strCurName == "SPAWN_STATR")
-				m_pGameInst->PlayEffect(TEXT("BossMonsterSpawnStart.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossMonsterSpawnStart.mp3"), 1.f);
 
 			if (strCurName == "SPAWN_END")
-				m_pGameInst->PlayEffect(TEXT("BossMonsterSpawnEnd.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossMonsterSpawnEnd.mp3"), 1.f);
 
 		}
 
@@ -570,13 +568,13 @@ void CBossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK02")
 		{
 			if (strCurName == "BOSS_ROCK_S_ROAR")
-				m_pGameInst->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
 
 			if (strCurName == "BOSS_ROCK_GATHER")
-				m_pGameInst->PlayEffect(TEXT("BossRockGather.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossRockGather.mp3"), 1.f);
 
 			if (strCurName == "BOSS_ROCK_E_ROAR")
-				m_pGameInst->PlayEffect(TEXT("BossRockEndRoar.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossRockEndRoar.mp3"), 1.f);
 		}
 	}
 
@@ -587,13 +585,13 @@ void CBossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK01")
 		{
 			if (strCurName == "ATTACK01_START_ROAR")
-				m_pGameInst->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossRockStartRoar.mp3"), 1.f);
 
 			if (strCurName == "ATTACK01_SMASH")
-				m_pGameInst->PlayEffect(TEXT("BossAttack01Smash.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossAttack01Smash.mp3"), 1.f);
 
 			if (strCurName == "ATTACK01_SMASH_END")
-				m_pGameInst->PlayEffect(TEXT("BossTwoHand.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossTwoHand.mp3"), 1.f);
 		}
 		// 
 	}
@@ -604,10 +602,10 @@ void CBossBody::CheckAlertPointSoundName()
 		if (str == "ATTACK03")
 		{
 			if (strCurName == "ATTACK03_ROAR")
-				m_pGameInst->PlayEffect(TEXT("BossOneHandRoar.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossOneHandRoar.mp3"), 1.f);
 
 			if (strCurName == "ATTACK03_SMASH")
-				m_pGameInst->PlayEffect(TEXT("BossOneHandSmash.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossOneHandSmash.mp3"), 1.f);
 		}
 	}
 	
@@ -618,32 +616,32 @@ void CBossBody::CheckAlertPointSoundName()
 		{
 			if (strCurName == "DEAD_START")
 			{
-				m_pGameInst->PlayEffect(TEXT("BossDead.mp3"), 1.f);
-				m_pGameInst->StopBGM();
+				gameInstance->PlayEffect(TEXT("BossDead.mp3"), 1.f);
+				gameInstance->StopBGM();
 			}
 
 			if (strCurName == "DEAD_END")
-				m_pGameInst->PlayEffect(TEXT("BossDeadEnd.mp3"), 1.f);
+				gameInstance->PlayEffect(TEXT("BossDeadEnd.mp3"), 1.f);
 
 
 		}
 	}
 
-	m_strPrevAlertName = strCurName;
+	prevAlertName = strCurName;
 
 }
 
-void CBossBody::EndNoise()
+void BossBody::EndNoise()
 {
-	m_bNoiseStart = false;
+	noiseStart = false;
 
-	CUITex* pUI = static_cast<CUITex*>(m_pGameInst->GetEleUI("UITexVictory"));
+	UITex* pUI = static_cast<UITex*>(gameInstance->GetEleUI("UITexVictory"));
 	if (pUI)
 	{
 		if (pUI->GetStartScaling())
 			return;
 
-		CUITex::UI_TEX_SCALE_DESC Desc;
+		UITex::UI_TEX_SCALE_DESC Desc;
 		Desc.fScalingMaxSizeX = 600.f;
 		Desc.fScalingMaxSizeY = 400.f;
 		Desc.fScalingMinSizeX = 0.f;
@@ -656,73 +654,73 @@ void CBossBody::EndNoise()
 		pUI->StartScaling();
 	}
 
-	m_bRender = false;
+	render = false;
 	
 }
 
-HRESULT CBossBody::ReadyComponents()
+HRESULT BossBody::ReadyComponents()
 {
-	m_pModelComs.assign(m_iNumModels, nullptr);
-	m_ModelsAnimationNames.resize(m_iNumModels);
+	modelComs.assign(numModels, nullptr);
+	modelsAnimationNames.resize(numModels);
 
 	// Com_Shader
 	{
-		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<CComponent**>(&m_pShaderCom))))
+		if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 			return E_FAIL;
 	}
 
 	// Com_Model
 	{
-		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Model_Boss"), TEXT("Com_Model"), reinterpret_cast<CComponent**>(&m_pModelComs[0]))))
+		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Model_Boss"), TEXT("Com_Model"), reinterpret_cast<Component**>(&modelComs[0]))))
 			return E_FAIL;
 	}
 
 	// Dead Noise Tex
 	{
 		/* Com_Texture */
-		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Texture_BossDeadNoise"), TEXT("Com_Texture_Noise"), reinterpret_cast<CComponent**>(&m_pTextureNoiseCom))))
+		if (FAILED(AddComponent(LEVEL_BOSS, TEXT("Prototype_Component_Texture_BossDeadNoise"), TEXT("Com_Texture_Noise"), reinterpret_cast<Component**>(&textureNoiseCom))))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT CBossBody::BindShaderResources()
+HRESULT BossBody::BindShaderResources()
 {
-	if (FAILED(m_pShaderCom->BindMatrix("g_WorldMatrix", &m_WorldMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix)))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = m_pGameInst->GetTransformMatrixFloat4x4(CPipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;
 
-	if (FAILED(m_pShaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
+	if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
 		return E_FAIL;
 
-	if (m_bNoiseStart)
+	if (noiseStart)
 	{
-		_bool bStartNoise = m_bNoiseStart;
-		if (FAILED(m_pShaderCom->BindRawValue("g_NoiseStart", &bStartNoise, sizeof _bool)))
+		_bool bStartNoise = noiseStart;
+		if (FAILED(shaderCom->BindRawValue("g_NoiseStart", &bStartNoise, sizeof _bool)))
 			return E_FAIL;
 
-		if (FAILED(m_pShaderCom->BindRawValue("g_NoiseMaxTime", &m_fNoiseMaxTime, sizeof _float)))
+		if (FAILED(shaderCom->BindRawValue("g_NoiseMaxTime", &noiseMaxTime, sizeof _float)))
 			return E_FAIL;
 
-		if (FAILED(m_pShaderCom->BindRawValue("g_NoiseCurTime", &m_fNoiseAccTime, sizeof _float)))
+		if (FAILED(shaderCom->BindRawValue("g_NoiseCurTime", &noiseAccTime, sizeof _float)))
 			return E_FAIL;
 
-		if (FAILED(m_pTextureNoiseCom->BindShaderResource(m_pShaderCom, "g_NoiseTexture")))
+		if (FAILED(textureNoiseCom->BindShaderResource(shaderCom, "g_NoiseTexture")))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-CBossBody* CBossBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+BossBody* BossBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CBossBody* pInstance = new CBossBody(pDevice, pContext);
+	BossBody* pInstance = new BossBody(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
@@ -733,9 +731,9 @@ CBossBody* CBossBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	return pInstance;
 }
 
-CGameObject* CBossBody::Clone(void* pArg)
+GameObject* BossBody::Clone(void* pArg)
 {
-	CBossBody* pInstance = new CBossBody(*this);
+	BossBody* pInstance = new BossBody(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
@@ -746,15 +744,15 @@ CGameObject* CBossBody::Clone(void* pArg)
 	return pInstance;
 }
 
-void CBossBody::Free()
+void BossBody::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pShaderCom);
+	SafeRelease(shaderCom);
 
-	for (auto& pModel : m_pModelComs)
+	for (auto& pModel : modelComs)
 		if (nullptr != pModel)
 			SafeRelease(pModel);
 
-	m_pModelComs.clear();
+	modelComs.clear();
 }

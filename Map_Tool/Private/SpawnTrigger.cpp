@@ -2,25 +2,25 @@
 #include "BoundingAABB.h"
 #include "GameInstance.h"
 
-CSpawnTrigger::CSpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SpawnTrigger::SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CSpawnTrigger::CSpawnTrigger(const CSpawnTrigger& Prototype)
+SpawnTrigger::SpawnTrigger(const SpawnTrigger& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CSpawnTrigger::InitializePrototype()
+HRESULT SpawnTrigger::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CSpawnTrigger::Initialize(void* pArg)
+HRESULT SpawnTrigger::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -31,46 +31,46 @@ HRESULT CSpawnTrigger::Initialize(void* pArg)
     return S_OK;
 }
 
-void CSpawnTrigger::PriorityUpdate(_float fTimeDelta)
+void SpawnTrigger::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CSpawnTrigger::Update(_float fTimeDelta)
+void SpawnTrigger::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CSpawnTrigger::LateUpdate(_float fTimeDelta)
+void SpawnTrigger::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CSpawnTrigger::Render()
+HRESULT SpawnTrigger::Render()
 {
-    m_pColliderCom->Render();
+    colliderCom->Render();
 
     return S_OK;
 }
 
-HRESULT CSpawnTrigger::ReadyComponents()
+HRESULT SpawnTrigger::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
         ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CSpawnTrigger* CSpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+SpawnTrigger* SpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CSpawnTrigger* pInstance = new CSpawnTrigger(pDevice, pContext);
+    SpawnTrigger* pInstance = new SpawnTrigger(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -81,9 +81,9 @@ CSpawnTrigger* CSpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInstance;
 }
 
-CGameObject* CSpawnTrigger::Clone(void* pArg)
+GameObject* SpawnTrigger::Clone(void* pArg)
 {
-    CSpawnTrigger* pInstance = new CSpawnTrigger(*this);
+    SpawnTrigger* pInstance = new SpawnTrigger(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -94,9 +94,9 @@ CGameObject* CSpawnTrigger::Clone(void* pArg)
     return pInstance;
 }
 
-void CSpawnTrigger::Free()
+void SpawnTrigger::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }

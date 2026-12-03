@@ -1,561 +1,599 @@
 #include "GameInstance.h"
 
-#include "Graphic_Device.h"
-#include "Timer_Manager.h"
+#include "GraphicDevice.h"
+#include "TimerManager.h"
 #include "Level.h"
-#include "Level_Manager.h"
-#include "Object_Manager.h"
-#include "Prototype_Manager.h"
-#include "Input_Device.h"
+#include "LevelManager.h"
+#include "ObjectManager.h"
+#include "PrototypeManager.h"
+#include "InputDevice.h"
 #include "LightManager.h"
 #include "FontManager.h"
 #include "Layer.h"
 #include "RenderTargetManager.h"
+#include "RenderTarget.h"
 #include "Picking.h"
 #include "Frustum.h"
 #include "UIManager.h"
 #include "SoundManager.h"
 
-IMPLEMENT_SINGLETON(CGameInstance)
+IMPLEMENT_SINGLETON(GameInstance)
 
-CGameInstance::CGameInstance()
+GameInstance::GameInstance()
 {
 }
 
-HRESULT CGameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext)
+HRESULT GameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext)
 {
-	m_pGraphicDevice = CGraphic_Device::Create(EngineDesc.hWnd, EngineDesc.isWindowed, EngineDesc.iViewportWidth, EngineDesc.iViewportHeight, ppDevice, ppContext);
-	if (nullptr == m_pGraphicDevice)
+	graphicDevice = GraphicDevice::Create(EngineDesc.hWnd, EngineDesc.isWindowed, EngineDesc.iViewportWidth, EngineDesc.iViewportHeight, ppDevice, ppContext);
+	if (nullptr == graphicDevice)
 		return E_FAIL;
 
-	m_pInputDevice = CInput_Device::Create(EngineDesc.hInstance, EngineDesc.hWnd);
-	if (nullptr == m_pInputDevice)
+	inputDevice = InputDevice::Create(EngineDesc.hInstance, EngineDesc.hWnd);
+	if (nullptr == inputDevice)
 		return E_FAIL;
 
-	m_pLightManager = CLightManager::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pLightManager)
+	lightManager = LightManager::Create(*ppDevice, *ppContext);
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	m_pPipeLine = CPipeLine::Create();
-	if (nullptr == m_pPipeLine)
+	pipeLine = PipeLine::Create();
+	if (nullptr == pipeLine)
 		return E_FAIL;
 
-	m_pRenderTargetManager = CRenderTargetManager::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pRenderTargetManager)
+	renderTargetManager = RenderTargetManager::Create(*ppDevice, *ppContext);
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 
-	m_pRenderer = CRenderer::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pRenderer)
+	renderer = Renderer::Create(*ppDevice, *ppContext);
+	if (nullptr == renderer)
 		return E_FAIL;
 
-	m_pPrototypeManager = CPrototype_Manager::Create(EngineDesc.iNumLevels);
-	if (nullptr == m_pPrototypeManager)
+	prototypeManager = PrototypeManager::Create(EngineDesc.iNumLevels);
+	if (nullptr == prototypeManager)
 		return E_FAIL;
 
-	m_pObjectManager = CObject_Manager::Create(EngineDesc.iNumLevels);
-	if (nullptr == m_pObjectManager)
+	objectManager = ObjectManager::Create(EngineDesc.iNumLevels);
+	if (nullptr == objectManager)
 		return E_FAIL;
 
-	m_pTimerManager = CTimer_Manager::Create();
-	if (nullptr == m_pTimerManager)
+	timerManager = TimerManager::Create();
+	if (nullptr == timerManager)
 		return E_FAIL;
 
-	m_pLevelManager = CLevel_Manager::Create();
-	if (nullptr == m_pLevelManager)
+	levelManager = LevelManager::Create();
+	if (nullptr == levelManager)
 		return E_FAIL;
 
-	m_pFontManager = CFontManager::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pFontManager)
+	fontManager = FontManager::Create(*ppDevice, *ppContext);
+	if (nullptr == fontManager)
 		return E_FAIL;
 
-	m_pPicking = CPicking::Create(*ppDevice, *ppContext, EngineDesc.hWnd);
-	if (nullptr == m_pPicking)
+	picking = Picking::Create(*ppDevice, *ppContext, EngineDesc.hWnd);
+	if (nullptr == picking)
 		return E_FAIL;
 
-	m_pHeight = CHeight::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pHeight)
+	height = Height::Create(*ppDevice, *ppContext);
+	if (nullptr == height)
 		return E_FAIL;
 
-	m_pShadow = CShadow::Create(*ppDevice, *ppContext);
-	if (nullptr == m_pShadow)
+	shadow = Shadow::Create(*ppDevice, *ppContext);
+	if (nullptr == shadow)
 		return E_FAIL;
 
-	m_pFrustum = CFrustum::Create();
-	if (nullptr == m_pFrustum)
+	frustum = Frustum::Create();
+	if (nullptr == frustum)
 		return E_FAIL;
 
-	m_pUIManager = CUIManager::Create();
-	if (nullptr == m_pUIManager)
+	uiManager = UIManager::Create();
+	if (nullptr == uiManager)
 		return E_FAIL;
 
-	m_pSoundManager = CSoundManager::Create();
-	if (!m_pSoundManager)
+	soundManager = SoundManager::Create();
+	if (!soundManager)
 		return E_FAIL;
 
 	return S_OK;
 }
 
-void CGameInstance::UpdateEngine(_float fTimeDelta)
+void GameInstance::UpdateEngine(_float fTimeDelta)
 {
-	m_pLevelManager->Update(fTimeDelta);
+	levelManager->Update(fTimeDelta);
 
-	m_pPicking->Update();
+	picking->Update();
 
 	static _bool bFirst = false;
 	if (!bFirst)
 	{
 		bFirst = true;
-		m_pHeight->Update();
+		height->Update();
 	}
 
-	m_pInputDevice->Update_InputDev();
+	inputDevice->Update_InputDev();
 
 
-	m_pObjectManager->PriorityUpdate(fTimeDelta);
+	objectManager->PriorityUpdate(fTimeDelta);
 
 	// 뷰, 투영이 완성된 시점이다.
-	m_pPipeLine->Update();
+	pipeLine->Update();
 
-	m_pFrustum->Update();
+	frustum->Update();
 
-	m_pObjectManager->Update(fTimeDelta);
+	objectManager->Update(fTimeDelta);
 
-	m_pObjectManager->LateUpdate(fTimeDelta);
+	objectManager->LateUpdate(fTimeDelta);
 
-	m_pUIManager->Update(fTimeDelta);
+	uiManager->Update(fTimeDelta);
 }
 
-HRESULT CGameInstance::RenderBegin(const _float4 & vClearColor)
+HRESULT GameInstance::RenderBegin(const _float4 & vClearColor)
 {
 	// 241003
 	// RTV를 ClearColor로 밀어준다.
-	m_pGraphicDevice->Clear_BackBuffer_View(vClearColor);
+	graphicDevice->Clear_BackBuffer_View(vClearColor);
 
 	// DSV를 1으로 초기화 해준다. 깊이값을 재설정 하기 위해 -> 비교해야하기 때문이다.
 	// VS 를 거치고 나면 카메라를 기준으로 한 Z값, NDC로 바뀌는데 0~1 사이의 값을 기록하기 때문이다.
 	// 0은 카메라랑 가장 가까이에 있는 값이고 1은 가장 멀리 있는 값이다.
-	m_pGraphicDevice->Clear_DepthStencil_View();
+	graphicDevice->Clear_DepthStencil_View();
 
 	return S_OK;
 }
 
 // Rendering과 똑같다.
-HRESULT CGameInstance::Draw()
+HRESULT GameInstance::Draw()
 {
-	m_pRenderer->DrawRenderObject();
+	renderer->DrawRenderObject();
 
-	m_pLevelManager->Render();
+	levelManager->Render();
 
 	return S_OK;
 }
 
-HRESULT CGameInstance::Render_End()
+HRESULT GameInstance::Render_End()
 {
-	return m_pGraphicDevice->Present();
+	return graphicDevice->Present();
 }
 
-void CGameInstance::Clear(const _int iLevelID)
+void GameInstance::Clear(const _int iLevelID)
 {
 	// 특정 레벨용 객체들을 지운다.
-	m_pObjectManager->Clear(iLevelID);
-	m_pPrototypeManager->Clear(iLevelID);
+	objectManager->Clear(iLevelID);
+	prototypeManager->Clear(iLevelID);
 	// m_pLightManager->Clear(iLevelID);
 }
 
 
 
-_float CGameInstance::ComputeRandomNormal()
+_float GameInstance::ComputeRandomNormal()
 {
 	return (_float)rand() / RAND_MAX;
 }
 
-_float CGameInstance::ComputeRandom(_float fMin, _float fMax)
+_float GameInstance::ComputeRandom(_float fMin, _float fMax)
 {
 	return fMin + (fMax - fMin) * ComputeRandomNormal();
 }
 
-_float CGameInstance::GetTimeDelta(const _wstring & strTimerTag)
+_float GameInstance::GetTimeDelta(const _wstring & strTimerTag)
 {
-	if (nullptr == m_pTimerManager)
+	if (nullptr == timerManager)
 		return 0.f;
 
-	return m_pTimerManager->GetTimeDelta(strTimerTag);
+	return timerManager->GetTimeDelta(strTimerTag);
 }
 
-HRESULT CGameInstance::AddTimer(const _wstring & strTimerTag)
+HRESULT GameInstance::AddTimer(const _wstring & strTimerTag)
 {
-	if (nullptr == m_pTimerManager)
+	if (nullptr == timerManager)
 		return E_FAIL;
 
-	return m_pTimerManager->AddTimer(strTimerTag);
+	return timerManager->AddTimer(strTimerTag);
 }
 
-void CGameInstance::UpdateTimeDelta(const _wstring & strTimerTag)
+void GameInstance::UpdateTimeDelta(const _wstring & strTimerTag)
 {
-	if (nullptr == m_pTimerManager)
+	if (nullptr == timerManager)
 		return;
 
-	return m_pTimerManager->UpdateTimeDelta(strTimerTag);
+	return timerManager->UpdateTimeDelta(strTimerTag);
 }
 
 
-HRESULT CGameInstance::AddRenderObject(CRenderer::RENDER_GROUP eRenderGroup, CGameObject* pRenderObject)
+void GameInstance::SetDistortionEnabled(_bool enabled)
 {
-	if (nullptr == m_pRenderer)
+	if (renderer)
+		renderer->SetDistortionEnabled(enabled);
+}
+
+_bool GameInstance::IsDistortionEnabled() const
+{
+	return renderer && renderer->IsDistortionEnabled();
+}
+
+void GameInstance::SetGlowEnabled(_bool enabled)
+{
+	if (renderer)
+		renderer->SetGlowEnabled(enabled);
+}
+
+_bool GameInstance::IsGlowEnabled() const
+{
+	return renderer && renderer->IsGlowEnabled();
+}
+
+HRESULT GameInstance::AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, GameObject* pRenderObject)
+{
+	if (nullptr == renderer)
 		return E_FAIL;
 	
-	return m_pRenderer->AddRenderObject(eRenderGroup, pRenderObject);
+	return renderer->AddRenderObject(eRenderGroup, pRenderObject);
 }
 
-HRESULT CGameInstance::OpenLevel(_int iLevelIndex, CLevel* pNewLevel)
+HRESULT GameInstance::OpenLevel(_int iLevelIndex, Level* pNewLevel)
 {
-	if (nullptr == m_pLevelManager)
+	if (nullptr == levelManager)
 		return E_FAIL;
 	
-	return m_pLevelManager->OpenLevel(iLevelIndex, pNewLevel);
+	return levelManager->OpenLevel(iLevelIndex, pNewLevel);
 }
 
-CLevel* CGameInstance::GetCurrentLevel()
+Level* GameInstance::GetCurrentLevel()
 {
-	if (nullptr == m_pLevelManager)
+	if (nullptr == levelManager)
 		return nullptr;
 
-	return m_pLevelManager->GetCurrentLevel();
+	return levelManager->GetCurrentLevel();
 }
 
-_uint CGameInstance::GetCurrentLevelIndex()
+_uint GameInstance::GetCurrentLevelIndex()
 {
-	return m_pLevelManager->GetCurrentLevelIndex();
+	return levelManager->GetCurrentLevelIndex();
 }
 
-HRESULT CGameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, CBase* pProtoType)
+HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, Base* pProtoType)
 {
-	if (nullptr == m_pPrototypeManager)
+	if (nullptr == prototypeManager)
 		return E_FAIL;
 
-	return m_pPrototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, pProtoType);
+	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, pProtoType);
 }
 
-CBase* CGameInstance::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg)
+Base* GameInstance::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg)
 {
-	if (nullptr == m_pPrototypeManager)
+	if (nullptr == prototypeManager)
 		return nullptr;
 
-	return m_pPrototypeManager->ClonePrototype(eType, iLevelIdx, strProtoTypeTag, pArg);
+	return prototypeManager->ClonePrototype(eType, iLevelIdx, strProtoTypeTag, pArg);
 }
 
-HRESULT CGameInstance::AddGameObjectToLayer(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
+HRESULT GameInstance::AddGameObjectToLayer(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return E_FAIL;
 
-	return m_pObjectManager->AddGameObjectToLayer(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, pArg);
+	return objectManager->AddGameObjectToLayer(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, pArg);
 }
 
-CLayer* CGameInstance::FindLayer(_uint iLevelIdx, const _wstring& strLayerTag)
+Layer* GameInstance::FindLayer(_uint iLevelIdx, const _wstring& strLayerTag)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->FindLayer(iLevelIdx, strLayerTag);
+	return objectManager->FindLayer(iLevelIdx, strLayerTag);
 }
 
-CGameObject* CGameInstance::GetPickedGameObject(_uint iLevelID, _fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
+GameObject* GameInstance::GetPickedGameObject(_uint iLevelID, _fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->GetPickedGameObject(iLevelID, vRayOrigin, vRayDir, fDist, vPickingPos);
+	return objectManager->GetPickedGameObject(iLevelID, vRayOrigin, vRayDir, fDist, vPickingPos);
 }
 
-_bool CGameInstance::RemoveObject(_uint iLevelID, CGameObject* pRemoveObject)
+_bool GameInstance::RemoveObject(_uint iLevelID, GameObject* pRemoveObject)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return false;
 
-	return m_pObjectManager->RemoveObject(iLevelID, pRemoveObject);
+	return objectManager->RemoveObject(iLevelID, pRemoveObject);
 }
 
-CComponent* CGameInstance::GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, const _wstring& strComponentTag, _uint iObjectIndex)
+Component* GameInstance::GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, const _wstring& strComponentTag, _uint iObjectIndex)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->GetComponent(iLevelIndex, strLayerTag, strComponentTag, iObjectIndex);
+	return objectManager->GetComponent(iLevelIndex, strLayerTag, strComponentTag, iObjectIndex);
 }
 
-CComponent* CGameInstance::GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, _uint iPartObjetIndex, const _wstring& strPartComponentTag, _uint iObjectIndex)
+Component* GameInstance::GetComponent(_uint iLevelIndex, const _wstring& strLayerTag, _uint iPartObjetIndex, const _wstring& strPartComponentTag, _uint iObjectIndex)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->GetComponent(iLevelIndex, strLayerTag, iPartObjetIndex, strPartComponentTag, iObjectIndex);
+	return objectManager->GetComponent(iLevelIndex, strLayerTag, iPartObjetIndex, strPartComponentTag, iObjectIndex);
 }
 
-void CGameInstance::ActiveMonsters(_uint iLevelIndex, const _wstring& strLayerTag, const _uint iTriggerID)
+void GameInstance::ActiveMonsters(_uint iLevelIndex, const _wstring& strLayerTag, const _uint iTriggerID)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return;
 
-	CLayer* pLayer = m_pObjectManager->FindLayer(iLevelIndex, strLayerTag);
+	Layer* pLayer = objectManager->FindLayer(iLevelIndex, strLayerTag);
 	if (nullptr != pLayer)
 		pLayer->ActiveMonsters();
 }
 
-_bool CGameInstance::CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const CCollider* pSrc)
+_bool GameInstance::CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const Collider* pSrc)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return false;
 
-	CLayer* pLayer = m_pObjectManager->FindLayer(iLevelIndex, strLayerTag);
+	Layer* pLayer = objectManager->FindLayer(iLevelIndex, strLayerTag);
 	if (nullptr != pLayer)
 		return pLayer->CheckIntersect(pSrc);
 	return false;
 }
 
-_bool CGameInstance::CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const CCollider* pSrcAABB, HIT_RESULT& HitResult)
+_bool GameInstance::CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const Collider* pSrcAABB, HIT_RESULT& HitResult)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return false;
 
-	CLayer* pLayer = m_pObjectManager->FindLayer(iLevelIndex, strLayerTag);
+	Layer* pLayer = objectManager->FindLayer(iLevelIndex, strLayerTag);
 	if (nullptr != pLayer)
 		return pLayer->CheckIntersect(pSrcAABB, HitResult);
 	return false;
 }
 
-_bool CGameInstance::CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const _wstring& strLayerTag, CCollider* pProjectileCol, HIT_RESULT& HitResult)
+_bool GameInstance::CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const _wstring& strLayerTag, Collider* pProjectileCol, HIT_RESULT& HitResult)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return false;
 
-	CLayer* pLayer = m_pObjectManager->FindLayer(iLevelIndex, strLayerTag);
+	Layer* pLayer = objectManager->FindLayer(iLevelIndex, strLayerTag);
 	if (nullptr != pLayer)
 		return pLayer->CheckIntersectOnlyProjectile(pProjectileCol, HitResult);
 	return false;
 }
 
-CGameObject* CGameInstance::GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag)
+GameObject* GameInstance::GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->GetGameObjectInLayer(iProtoTypeLevelIdx, iLevelIdx, strLayerTag, strObjectTag);
+	return objectManager->GetGameObjectInLayer(iProtoTypeLevelIdx, iLevelIdx, strLayerTag, strObjectTag);
 }
 
-CGameObject* CGameInstance::GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag)
+GameObject* GameInstance::GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == objectManager)
 		return nullptr;
 
-	return m_pObjectManager->GetGameObjectInLayerBack(iProtoTypeLevelIdx, iLevelIdx, strLayerTag);
+	return objectManager->GetGameObjectInLayerBack(iProtoTypeLevelIdx, iLevelIdx, strLayerTag);
 }
 
-void CGameInstance::SetTransformMatrix(CPipeLine::DTS eState, _fmatrix TransformMatrix)
+void GameInstance::SetTransformMatrix(PipeLine::DTS eState, _fmatrix TransformMatrix)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return;
 
-	return m_pPipeLine->SetTransformMatrix(eState, TransformMatrix);
+	return pipeLine->SetTransformMatrix(eState, TransformMatrix);
 }
 
-_matrix CGameInstance::GetTransformMatrix(CPipeLine::DTS eState)
+_matrix GameInstance::GetTransformMatrix(PipeLine::DTS eState)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return XMMatrixIdentity();
 
-	return m_pPipeLine->GetTransformMatrix(eState);
+	return pipeLine->GetTransformMatrix(eState);
 }
 
-_float4x4 CGameInstance::GetTransformMatrixFloat4x4(CPipeLine::DTS eState)
+_float4x4 GameInstance::GetTransformMatrixFloat4x4(PipeLine::DTS eState)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return _float4x4();
 
-	return m_pPipeLine->GetTransformMatrixFloat4x4(eState);
+	return pipeLine->GetTransformMatrixFloat4x4(eState);
 }
 
-const _float4* CGameInstance::GetCameraPosition() const
+const _float4* GameInstance::GetCameraPosition() const
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return nullptr;
 
-	return m_pPipeLine->GetCamPosition();
+	return pipeLine->GetCamPosition();
 }
 
-const _float4* CGameInstance::GetCameraState(CAMERA_STATE eState)
+const _float4* GameInstance::GetCameraState(CAMERA_STATE eState)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return nullptr;
 
-	return m_pPipeLine->GetCameraState(eState);
+	return pipeLine->GetCameraState(eState);
 }
 
-_matrix CGameInstance::GetTransformMatrixInverse(CPipeLine::DTS eState)
+_matrix GameInstance::GetTransformMatrixInverse(PipeLine::DTS eState)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return XMMatrixIdentity();
 
-	return m_pPipeLine->GetTransformMatrixInverse(eState);
+	return pipeLine->GetTransformMatrixInverse(eState);
 }
 
-_float4x4 CGameInstance::GetTransformMatrixFloat4x4Inverse(CPipeLine::DTS eState)
+_float4x4 GameInstance::GetTransformMatrixFloat4x4Inverse(PipeLine::DTS eState)
 {
-	if (nullptr == m_pPipeLine)
+	if (nullptr == pipeLine)
 		return _float4x4();
 	
-	return m_pPipeLine->GetTransformMatrixFloat4x4Inverse(eState);
+	return pipeLine->GetTransformMatrixFloat4x4Inverse(eState);
 }
 
-HRESULT CGameInstance::AddLight(const LIGHT_DESC& LightDesc)
+HRESULT GameInstance::AddLight(const LIGHT_DESC& LightDesc)
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	return m_pLightManager->AddLight(LightDesc);
+	return lightManager->AddLight(LightDesc);
 }
 
-const LIGHT_DESC* CGameInstance::GetLightDesc(_uint iIdx) const
+const LIGHT_DESC* GameInstance::GetLightDesc(_uint iIdx) const
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return nullptr;
 
-	return m_pLightManager->GetLightDesc(iIdx);
+	return lightManager->GetLightDesc(iIdx);
 }
 
-HRESULT CGameInstance::RenderLights(CShader* pShader, CVIBufferRect* pVIBuffer)
+HRESULT GameInstance::RenderLights(Shader* pShader, VIBufferRect* pVIBuffer)
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	return m_pLightManager->Render(pShader, pVIBuffer);
+	return lightManager->Render(pShader, pVIBuffer);
 }
 
-HRESULT CGameInstance::ActivePointLight(const string& strLightName)
+HRESULT GameInstance::ActivePointLight(const string& strLightName)
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	m_pLightManager->ActiveLight(strLightName);
+	lightManager->ActiveLight(strLightName);
 	return S_OK;
 }
 
-HRESULT CGameInstance::DeActivePointLight(const string& strLightName)
+HRESULT GameInstance::DeActivePointLight(const string& strLightName)
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	m_pLightManager->DeActiveLight(strLightName);
+	lightManager->DeActiveLight(strLightName);
 	return S_OK;
 }
 
-HRESULT CGameInstance::UpdatePointLightPos(const string& strLightName, _fvector vWorldPos)
+HRESULT GameInstance::UpdatePointLightPos(const string& strLightName, _fvector vWorldPos)
 {
-	if (nullptr == m_pLightManager)
+	if (nullptr == lightManager)
 		return E_FAIL;
 
-	m_pLightManager->UpdateLightPos(strLightName, vWorldPos);
+	lightManager->UpdateLightPos(strLightName, vWorldPos);
 	return S_OK;
 }
 
-HRESULT CGameInstance::AddRenderTarget(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
+HRESULT GameInstance::CreateTexture(const _wstring& strTargetTag, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
 {
-	if (nullptr == m_pRenderTargetManager)
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 
-	return m_pRenderTargetManager->AddRenderTarget(strTargetTag, iWidth, iHeight, ePixelFormat, vClearColor);
+	return renderTargetManager->CreateTexture(strTargetTag, iWidth, iHeight, ePixelFormat, vClearColor);
 }
 
-HRESULT CGameInstance::AddMRT(const _wstring& strMRTTag, const _wstring& strTargetTag)
+HRESULT GameInstance::AddRenderTargetToGroup(const _wstring& strMRTTag, const _wstring& strTargetTag)
 {
-	if (nullptr == m_pRenderTargetManager)
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 
-	return m_pRenderTargetManager->AddMRT(strMRTTag, strTargetTag);
+	return renderTargetManager->AddRenderTargetToGroup(strMRTTag, strTargetTag);
 }
 
-HRESULT CGameInstance::BeginMRT(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV, _bool bIsClear)
+HRESULT GameInstance::BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV, _bool bIsClear)
 {
-	if (nullptr == m_pRenderTargetManager)
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 	
-	return m_pRenderTargetManager->BeginMRT(strMRTTag, pDSV, bIsClear);
+	return renderTargetManager->BeginRenderTargetGroup(strMRTTag, pDSV, bIsClear);
 }
 
-HRESULT CGameInstance::EndMRT()
+HRESULT GameInstance::EndRenderTargetGroup()
 {
-	if (nullptr == m_pRenderTargetManager)
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
-	return m_pRenderTargetManager->EndMRT();
-}
-
-HRESULT CGameInstance::BindRTShaderResource(CShader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag)
-{
-	if (nullptr == m_pRenderTargetManager)
-		return E_FAIL;
-
-	return m_pRenderTargetManager->BindShaderResource(pShader, pConstantName, strRenderTargetTag);
-}
-
-HRESULT CGameInstance::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDest)
-{
-	if (nullptr == m_pRenderTargetManager)
-		return E_FAIL;
-	return m_pRenderTargetManager->CopyRTResource(strTargetTag, pDest);
+	return renderTargetManager->EndRenderTargetGroup();
 }
 
 #ifdef _DEBUG
-HRESULT CGameInstance::ReadyRTVDebug(const _wstring& strTargetTag, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
+ID3D11ShaderResourceView* GameInstance::GetRenderTargetShaderResourceView(const _wstring& textureName)
 {
-	if (nullptr == m_pRenderTargetManager)
-		return E_FAIL;
-
-	return 	m_pRenderTargetManager->ReadyRTVDebug(strTargetTag, fScreenX, fScreenY, fSizeX, fSizeY);
+    if (!renderTargetManager)
+        return nullptr;
+    RenderTarget* target = renderTargetManager->FindRenderTarget(textureName);
+    return target ? target->GetShaderResourceView() : nullptr;
 }
 
-HRESULT CGameInstance::RenderRTVDebug(const _wstring& strMRTTag, CShader* pShader, CVIBufferRect* pVIBuffer)
+_bool GameInstance::IsSceneBlurEnabled() const
 {
-	if (nullptr == m_pRenderTargetManager)
-		return E_FAIL;
-
-	return m_pRenderTargetManager->RenderRTVDebug(strMRTTag, pShader, pVIBuffer);
-}
-void CGameInstance::AdjustBlur()
-{
-	if (nullptr == m_pRenderer)
-		return;
-
-	return m_pRenderer->AdjustBlur();
+    return renderer && renderer->IsSceneBlurEnabled();
 }
 #endif
 
-HRESULT CGameInstance::SpawnObjectAtPickingPos(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, _float3 vSpawnPos, string strName, void* pArg)
+HRESULT GameInstance::BindTextureToShader(Shader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 
-	return m_pObjectManager->SpawnObjectAtPickingPos(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, vSpawnPos, strName, pArg);
+	return renderTargetManager->BindTextureToShader(pShader, pConstantName, strRenderTargetTag);
 }
 
-HRESULT CGameInstance::SpawnObject(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
+HRESULT GameInstance::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDest)
 {
-	if (nullptr == m_pObjectManager)
+	if (nullptr == renderTargetManager)
+		return E_FAIL;
+	return renderTargetManager->CopyRTResource(strTargetTag, pDest);
+}
+
+#ifdef _DEBUG
+HRESULT GameInstance::ReadyRTVDebug(const _wstring& strTargetTag, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
+{
+	if (nullptr == renderTargetManager)
 		return E_FAIL;
 
-	return m_pObjectManager->SpawnObject(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, pArg);
+	return 	renderTargetManager->ReadyRTVDebug(strTargetTag, fScreenX, fScreenY, fSizeX, fSizeY);
 }
 
-HRESULT CGameInstance::AddFont(const _wstring& strFontTag, const _tchar* pFontFilePath)
+HRESULT GameInstance::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBuffer)
 {
-	return m_pFontManager->AddFont(strFontTag, pFontFilePath);
-}
+	if (nullptr == renderTargetManager)
+		return E_FAIL;
 
-HRESULT CGameInstance::RenderFont(const _wstring& strFontTag, const _tchar* pText, const _float2& vPosition, _fvector vColor, _float fRotation, const _float2& vOrigin)
+	return renderTargetManager->RenderRTVDebug(strMRTTag, pShader, pVIBuffer);
+}
+void GameInstance::AdjustBlur()
 {
-	return m_pFontManager->RenderFont(strFontTag, pText, vPosition, vColor, fRotation, vOrigin);
+	if (nullptr == renderer)
+		return;
+
+	return renderer->AdjustBlur();
+}
+#endif
+
+HRESULT GameInstance::SpawnObjectAtPickingPos(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, _float3 vSpawnPos, string strName, void* pArg)
+{
+	if (nullptr == objectManager)
+		return E_FAIL;
+
+	return objectManager->SpawnObjectAtPickingPos(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, vSpawnPos, strName, pArg);
 }
 
-_vector CGameInstance::ConvertHitNormalToPivotPos(const _float3& vHitNormal)
+HRESULT GameInstance::SpawnObject(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
+{
+	if (nullptr == objectManager)
+		return E_FAIL;
+
+	return objectManager->SpawnObject(iProtoTypeLevelIdx, strProtoTypeTag, iLevelIdx, strLayerTag, pArg);
+}
+
+HRESULT GameInstance::AddFont(const _wstring& strFontTag, const _tchar* pFontFilePath)
+{
+	return fontManager->AddFont(strFontTag, pFontFilePath);
+}
+
+HRESULT GameInstance::RenderFont(const _wstring& strFontTag, const _tchar* pText, const _float2& vPosition, _fvector vColor, _float fRotation, const _float2& vOrigin)
+{
+	return fontManager->RenderFont(strFontTag, pText, vPosition, vColor, fRotation, vOrigin);
+}
+
+_vector GameInstance::ConvertHitNormalToPivotPos(const _float3& vHitNormal)
 {
 	// AABB 왼쪽 면 맞은 경우
 	if (XMVector3Equal(XMLoadFloat3(&vHitNormal), _vector{ -1.f, 0.f, 0.f }))
@@ -582,101 +620,101 @@ _vector CGameInstance::ConvertHitNormalToPivotPos(const _float3& vHitNormal)
 		return _fvector{ 0.f, 1.f, 0.f, 1.f };
 }
 
-_bool CGameInstance::IsPicked(_float4* pWorldPos)
+_bool GameInstance::IsPicked(_float4* pWorldPos)
 {
-	return m_pPicking->IsPicked(pWorldPos);
+	return picking->IsPicked(pWorldPos);
 }
 
-const _float4x4* CGameInstance::GetHeightTransform(CHeight::D3D_TRANSFORM_STATE eState)
+const _float4x4* GameInstance::GetHeightTransform(Height::D3D_TRANSFORM_STATE eState)
 {
-	if (nullptr == m_pHeight)
+	if (nullptr == height)
 		return nullptr;
 	
-	return m_pHeight->GetHeightTransform(eState);
+	return height->GetHeightTransform(eState);
 }
 
-void CGameInstance::SetUpHeightTransformMatrix(CHeight::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix)
+void GameInstance::SetUpHeightTransformMatrix(Height::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix)
 {
-	if (nullptr == m_pHeight)
+	if (nullptr == height)
 		return;
 
-	m_pHeight->SetUpTransformMatrix(eState, TransformMatrix);
+	height->SetUpTransformMatrix(eState, TransformMatrix);
 }
 
-_float CGameInstance::ComputeHeight(_fvector vWorldPos)
+_float GameInstance::ComputeHeight(_fvector vWorldPos)
 {
-	if (nullptr == m_pHeight)
+	if (nullptr == height)
 		return 0.f;
 
-	return m_pHeight->ComputeHeight(vWorldPos);
+	return height->ComputeHeight(vWorldPos);
 }
 
-const _float4x4* CGameInstance::GetShadowTransform(CShadow::D3D_TRANSFORM_STATE eState)
+const _float4x4* GameInstance::GetShadowTransform(Shadow::D3D_TRANSFORM_STATE eState)
 {
-	if (nullptr == m_pShadow)
+	if (nullptr == shadow)
 		return nullptr;
 
-	return m_pShadow->GetShadowTransform(eState);
+	return shadow->GetShadowTransform(eState);
 }
 
-void CGameInstance::SetUpShadowTransformMatrix(CShadow::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix)
+void GameInstance::SetUpShadowTransformMatrix(Shadow::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix)
 {
-	if (nullptr == m_pShadow)
+	if (nullptr == shadow)
 		return;
 
-	m_pShadow->SetUpTransformMatrix(eState, TransformMatrix);
+	shadow->SetUpTransformMatrix(eState, TransformMatrix);
 }
 
 #ifdef _DEBUG
-HRESULT CGameInstance::AddDebugComponent(CComponent* pDebugCom)
+HRESULT GameInstance::AddDebugComponent(Component* pDebugCom)
 {
-	if (nullptr == m_pRenderer)
+	if (nullptr == renderer)
 		return E_FAIL;
-	return m_pRenderer->AddDebugComponent(pDebugCom);
+	return renderer->AddDebugComponent(pDebugCom);
 }
 #endif
 
-HRESULT CGameInstance::AddPanelUIToManager(string strName, CUIPanel* pUI)
+HRESULT GameInstance::AddPanelUIToManager(string strName, UIPanel* pUI)
 {
-	if (m_pUIManager->GetPanelUI(strName))
+	if (uiManager->GetPanelUI(strName))
 		return E_FAIL;
 
-	if (FAILED(m_pUIManager->AddPanelUI(strName, pUI, pUI->GetShowType())))
-		return E_FAIL;
-	return S_OK;
-}
-
-HRESULT CGameInstance::AddElementUIToManager(string strName, CUIElement* pUI)
-{
-	if (m_pUIManager->GetElementUI(strName))
-		return E_FAIL;
-
-	if (FAILED(m_pUIManager->AddElementUI(strName, pUI)))
+	if (FAILED(uiManager->AddPanelUI(strName, pUI, pUI->GetShowType())))
 		return E_FAIL;
 	return S_OK;
 }
 
-HRESULT CGameInstance::AddElementUIToManagerVertical(string strName, CUIElement* pUI)
+HRESULT GameInstance::AddElementUIToManager(string strName, UIElement* pUI)
 {
-	m_pUIManager->AddElementVertical(strName, pUI);
+	if (uiManager->GetElementUI(strName))
+		return E_FAIL;
+
+	if (FAILED(uiManager->AddElementUI(strName, pUI)))
+		return E_FAIL;
 	return S_OK;
 }
 
-CUIElement* CGameInstance::GetVerticalUI()
+HRESULT GameInstance::AddElementUIToManagerVertical(string strName, UIElement* pUI)
 {
-	return m_pUIManager->GetElementVertical();
+	uiManager->AddElementVertical(strName, pUI);
+	return S_OK;
 }
 
-HRESULT CGameInstance::AddElementToPanel(string strPanelName, string strEleName, _float fSX, _float fSY)
+UIElement* GameInstance::GetVerticalUI()
 {
-	CUIPanel* pPanel = m_pUIManager->GetPanelUI(strPanelName);
+	return uiManager->GetElementVertical();
+}
+
+HRESULT GameInstance::AddElementToPanel(string strPanelName, string strEleName, _float fSX, _float fSY)
+{
+	UIPanel* pPanel = uiManager->GetPanelUI(strPanelName);
 	if (!pPanel)
 	{
 		MSG_BOX("pPanel not exist");
 		return E_FAIL;
 	}
 
-	CUIElement* pEle = m_pUIManager->GetElementUI(strEleName);
+	UIElement* pEle = uiManager->GetElementUI(strEleName);
 	if (!pEle)
 	{
 		MSG_BOX("pEle not exist");
@@ -688,155 +726,155 @@ HRESULT CGameInstance::AddElementToPanel(string strPanelName, string strEleName,
 	return S_OK;
 }
 
-CUIElement* CGameInstance::GetEleUIFromPanel(string strPanelName, string strEleName)
+UIElement* GameInstance::GetEleUIFromPanel(string strPanelName, string strEleName)
 {
-	if (!m_pUIManager->GetPanelUI(strPanelName))
+	if (!uiManager->GetPanelUI(strPanelName))
 		return nullptr;
-	return m_pUIManager->GetPanelUI(strPanelName)->GetChildUI(strEleName);
+	return uiManager->GetPanelUI(strPanelName)->GetChildUI(strEleName);
 }
 
-CUIElement* CGameInstance::GetEleUI(string strEleName)
+UIElement* GameInstance::GetEleUI(string strEleName)
 {
-	return m_pUIManager->GetElementUI(strEleName);
+	return uiManager->GetElementUI(strEleName);
 }
 
-CUIPanel* CGameInstance::GetPanelUI(string strPanel)
+UIPanel* GameInstance::GetPanelUI(string strPanel)
 {
-	if (m_pUIManager)
+	if (uiManager)
 	{
-		return m_pUIManager->GetPanelUI(strPanel);
+		return uiManager->GetPanelUI(strPanel);
 	}
 	return nullptr;
 }
 
-void CGameInstance::SetDamageFont(_int iDamage, _int iColor, _float fSX, _float fSY)
+void GameInstance::SetDamageFont(_int iDamage, _int iColor, _float fSX, _float fSY)
 {
-	if (!m_pUIManager)
+	if (!uiManager)
 		return;
 
-	m_pUIManager->SetDamageFont(iDamage, iColor, fSX, fSY);
+	uiManager->SetDamageFont(iDamage, iColor, fSX, fSY);
 }
 
-void CGameInstance::AddPlayerUI(CUIParent* pUI)
+void GameInstance::AddPlayerUI(UIParent* pUI)
 {
-	if (!m_pUIManager)
+	if (!uiManager)
 		return;
-	m_pUIManager->AddPlayerUI(pUI);
+	uiManager->AddPlayerUI(pUI);
 }
 
-void CGameInstance::RenderOffPlayerUI()
+void GameInstance::RenderOffPlayerUI()
 {
-	if (nullptr == m_pUIManager)
+	if (nullptr == uiManager)
 		return;
 
-	m_pUIManager->RenderOffPlayerUI();
+	uiManager->RenderOffPlayerUI();
 }
 
-void CGameInstance::RenderOnPlayerUI()
+void GameInstance::RenderOnPlayerUI()
 {
-	if (!m_pUIManager)
+	if (!uiManager)
 		return;
-	m_pUIManager->RenderOnPlayerUI();
+	uiManager->RenderOnPlayerUI();
 }
 
-_bool CGameInstance::IsInFrustumWorldSpace(_fvector vWorldPos, _float fRange)
+_bool GameInstance::IsInFrustumWorldSpace(_fvector vWorldPos, _float fRange)
 {
-	if (nullptr == m_pFrustum)
+	if (nullptr == frustum)
 		return false;
-	return m_pFrustum->IsInWorldSpace(vWorldPos, fRange);
+	return frustum->IsInWorldSpace(vWorldPos, fRange);
 }
 
-_bool CGameInstance::IsInFrustumLocalSpace(_fvector vLocalPos, _float fRange)
+_bool GameInstance::IsInFrustumLocalSpace(_fvector vLocalPos, _float fRange)
 {
-	if (nullptr == m_pFrustum)
+	if (nullptr == frustum)
 		return false;
-	return m_pFrustum->IsInLocalSpace(vLocalPos, fRange);
+	return frustum->IsInLocalSpace(vLocalPos, fRange);
 }
 
-void CGameInstance::TransformFrustumToLocalSpace(_fmatrix WorldMatrix)
+void GameInstance::TransformFrustumToLocalSpace(_fmatrix WorldMatrix)
 {
-	if (nullptr == m_pFrustum)
+	if (nullptr == frustum)
 		return;
 
-	m_pFrustum->TransformToLocalSpace(WorldMatrix);
+	frustum->TransformToLocalSpace(WorldMatrix);
 }
 
-D3D11_VIEWPORT CGameInstance::GetViewPortDesc()
+D3D11_VIEWPORT GameInstance::GetViewPortDesc()
 {
-	return m_pPicking->GetViewPortDesc();
+	return picking->GetViewPortDesc();
 }
 
 
-void CGameInstance::ReleaseEngine()
+void GameInstance::ReleaseEngine()
 {
-	CGameInstance::GetInstance()->Free();
-	CGameInstance::GetInstance()->DestroyInstance();
+	GameInstance::GetInstance()->Free();
+	GameInstance::GetInstance()->DestroyInstance();
 }
 
 
-void CGameInstance::PlayEffect(const TCHAR* pSoundKey, float fVolume)
+void GameInstance::PlayEffect(const TCHAR* pSoundKey, float fVolume)
 {
-	m_pSoundManager->PlayEffect(pSoundKey, fVolume);
+	soundManager->PlayEffect(pSoundKey, fVolume);
 }
 
-void CGameInstance::PlayBGM(const TCHAR* pSoundKey, float fVolume)
+void GameInstance::PlayBGM(const TCHAR* pSoundKey, float fVolume)
 {
-	m_pSoundManager->PlayBGM(pSoundKey, fVolume);
+	soundManager->PlayBGM(pSoundKey, fVolume);
 }
 
-void CGameInstance::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
+void GameInstance::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
 {
-	m_pSoundManager->PlayBGM(pSoundKey, fVolume, iUpdate);
+	soundManager->PlayBGM(pSoundKey, fVolume, iUpdate);
 }
 
-void CGameInstance::Resume()
+void GameInstance::Resume()
 {
-	m_pSoundManager->Resume();
+	soundManager->Resume();
 }
 
-void CGameInstance::Pause()
+void GameInstance::Pause()
 {
-	m_pSoundManager->Pause();
+	soundManager->Pause();
 }
 
-void CGameInstance::StopBGM()
+void GameInstance::StopBGM()
 {
-	m_pSoundManager->StopBGM();
+	soundManager->StopBGM();
 }
 
-void CGameInstance::StopAll()
+void GameInstance::StopAll()
 {
-	m_pSoundManager->StopAll();
+	soundManager->StopAll();
 }
 
-void CGameInstance::SetBGMVolume(float fVolume)
+void GameInstance::SetBGMVolume(float fVolume)
 {
-	m_pSoundManager->SetBGMVolume(fVolume);
+	soundManager->SetBGMVolume(fVolume);
 }
 
-void CGameInstance::SetBGMPitch(float fPitch)
+void GameInstance::SetBGMPitch(float fPitch)
 {
-	m_pSoundManager->SetBGMPitch(fPitch);
+	soundManager->SetBGMPitch(fPitch);
 }
 
-void CGameInstance::UpdateBGM(const _float& fTimeDelta, const _float& fSpeed)
+void GameInstance::UpdateBGM(const _float& fTimeDelta, const _float& fSpeed)
 {
-	m_pSoundManager->UpdateBGM(fTimeDelta, fSpeed);
+	soundManager->UpdateBGM(fTimeDelta, fSpeed);
 }
 
-void CGameInstance::SetBGM(int iUpdate)
+void GameInstance::SetBGM(int iUpdate)
 {
-	m_pSoundManager->SetBGM(iUpdate);
+	soundManager->SetBGM(iUpdate);
 }
 
-void CGameInstance::StopSound(_uint eID)
+void GameInstance::StopSound(_uint eID)
 {
-	m_pSoundManager->StopSound(eID);
+	soundManager->StopSound(eID);
 }
 
-_uint CGameInstance::GetNowEffectID()
+_uint GameInstance::GetNowEffectID()
 {
-	return m_pSoundManager->Get_NowEffectID();
+	return soundManager->Get_NowEffectID();
 }
 
 
@@ -846,23 +884,23 @@ _uint CGameInstance::GetNowEffectID()
 
 
 
-void CGameInstance::Free()
+void GameInstance::Free()
 {
 	__super::Free();
 
-	SafeRelease(m_pRenderer);
-	SafeRelease(m_pInputDevice);
-	SafeRelease(m_pObjectManager);
-	SafeRelease(m_pPrototypeManager);
-	SafeRelease(m_pLevelManager);
-	SafeRelease(m_pTimerManager);
-	SafeRelease(m_pGraphicDevice);
-	SafeRelease(m_pPipeLine);
-	SafeRelease(m_pLightManager);
-	SafeRelease(m_pFontManager);
-	SafeRelease(m_pPicking);
-	SafeRelease(m_pHeight);
-	SafeRelease(m_pShadow);
-	SafeRelease(m_pFrustum);
-	SafeRelease(m_pSoundManager);
+	SafeRelease(renderer);
+	SafeRelease(inputDevice);
+	SafeRelease(objectManager);
+	SafeRelease(prototypeManager);
+	SafeRelease(levelManager);
+	SafeRelease(timerManager);
+	SafeRelease(graphicDevice);
+	SafeRelease(pipeLine);
+	SafeRelease(lightManager);
+	SafeRelease(fontManager);
+	SafeRelease(picking);
+	SafeRelease(height);
+	SafeRelease(shadow);
+	SafeRelease(frustum);
+	SafeRelease(soundManager);
 }

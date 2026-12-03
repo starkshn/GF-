@@ -2,25 +2,25 @@
 #include "BoundingAABB.h"
 #include "GameInstance.h"
 
-CInterMoveTool::CInterMoveTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMoveTool::InterMoveTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
-    CGameObject(pDevice, pContext)
+    GameObject(pDevice, pContext)
 {
 }
 
-CInterMoveTool::CInterMoveTool(const CInterMoveTool& Prototype)
+InterMoveTool::InterMoveTool(const InterMoveTool& Prototype)
     :
-    CGameObject(Prototype)
+    GameObject(Prototype)
 {
 
 }
 
-HRESULT CInterMoveTool::InitializePrototype()
+HRESULT InterMoveTool::InitializePrototype()
 {
     return S_OK;
 }
 
-HRESULT CInterMoveTool::Initialize(void* pArg)
+HRESULT InterMoveTool::Initialize(void* pArg)
 {
     if (__super::Initialize(pArg))
         return E_FAIL;
@@ -31,46 +31,46 @@ HRESULT CInterMoveTool::Initialize(void* pArg)
     return S_OK;
 }
 
-void CInterMoveTool::PriorityUpdate(_float fTimeDelta)
+void InterMoveTool::PriorityUpdate(_float fTimeDelta)
 {
 
 }
 
-void CInterMoveTool::Update(_float fTimeDelta)
+void InterMoveTool::Update(_float fTimeDelta)
 {
-    m_pColliderCom->Update(m_pTransformCom->GetWorldMatrix());
+    colliderCom->Update(transformCom->GetWorldMatrix());
 }
 
-void CInterMoveTool::LateUpdate(_float fTimeDelta)
+void InterMoveTool::LateUpdate(_float fTimeDelta)
 {
-    m_pGameInst->AddRenderObject(CRenderer::RG_NONBLEND, this);
+    gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
 }
 
-HRESULT CInterMoveTool::Render()
+HRESULT InterMoveTool::Render()
 {
-    m_pColliderCom->Render();
+    colliderCom->Render();
 
     return S_OK;
 }
 
-HRESULT CInterMoveTool::ReadyComponents()
+HRESULT InterMoveTool::ReadyComponents()
 {
     // Com_Collider
     {
-        CBoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
+        BoundingAABB::BOUND_AABB_DESC		ColliderDesc{};
         ColliderDesc.vExtents = _float3(0.5f, 0.5f, 0.5f);
         ColliderDesc.vCenter = _float3(0.f, 0.f, 0.f);
 
-        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<CComponent**>(&m_pColliderCom), &ColliderDesc)))
+        if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
     }
 
     return S_OK;
 }
 
-CInterMoveTool* CInterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+InterMoveTool* InterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CInterMoveTool* pInstance = new CInterMoveTool(pDevice, pContext);
+    InterMoveTool* pInstance = new InterMoveTool(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
@@ -81,9 +81,9 @@ CInterMoveTool* CInterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContex
     return pInstance;
 }
 
-CGameObject* CInterMoveTool::Clone(void* pArg)
+GameObject* InterMoveTool::Clone(void* pArg)
 {
-    CInterMoveTool* pInstance = new CInterMoveTool(*this);
+    InterMoveTool* pInstance = new InterMoveTool(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
@@ -94,9 +94,9 @@ CGameObject* CInterMoveTool::Clone(void* pArg)
     return pInstance;
 }
 
-void CInterMoveTool::Free()
+void InterMoveTool::Free()
 {
     __super::Free();
 
-    SafeRelease(m_pColliderCom);
+    SafeRelease(colliderCom);
 }
