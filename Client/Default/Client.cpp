@@ -7,6 +7,8 @@
 #include "Client.h"
 #include "MainApp.h"
 #include "GameInstance.h"
+#include <chrono>
+#include <thread>
 
 #ifdef _DEBUG
 #include "imgui.h"
@@ -60,44 +62,38 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
 
     SafeAddRef(pGameInst);
 
-    if (FAILED(pGameInst->AddTimer(TEXT("Timer_Default"))))
-        return E_FAIL;
-    if (FAILED(pGameInst->AddTimer(TEXT("Timer_60"))))
+    if (FAILED(pGameInst->AddTimer(TEXT("FrameTimer"))))
         return E_FAIL;
 
     HACCEL hAccelTable = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDC_CLIENT));
+    MSG msg = {};
+    using FrameClock = std::chrono::steady_clock;
+    const auto frameInterval = std::chrono::duration_cast<FrameClock::duration>(std::chrono::duration<double>(1.0 / 60.0));
+    auto nextFrameTime = FrameClock::now() + frameInterval;
 
-    MSG msg;
-
-    _float fTimeAcc = 0.f;
-
-    while (1)
+    while (msg.message != WM_QUIT)
     {
-        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
         {
-            if (WM_QUIT == msg.message)
+            if (msg.message == WM_QUIT)
                 break;
-
             if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg))
             {
                 TranslateMessage(&msg);
                 DispatchMessage(&msg);
             }
         }
-
+        if (msg.message == WM_QUIT)
+            break;
         if (!IsWindow(g_hWnd))
             continue;
 
-        pGameInst->UpdateTimeDelta(TEXT("Timer_Default"));
-        fTimeAcc += pGameInst->GetTimeDelta(TEXT("Timer_Default"));
-
-        if (/*fTimeAcc > 1.f / 60.f*/1)
-        {
-            fTimeAcc = 0.f;
-            pGameInst->UpdateTimeDelta(TEXT("Timer_60"));
-            pMainApp->Update(pGameInst->GetTimeDelta(TEXT("Timer_60")));
-            pMainApp->Render();
-        }
+        std::this_thread::sleep_until(nextFrameTime);
+        const auto frameStartTime = FrameClock::now();
+        nextFrameTime = frameStartTime + frameInterval;
+        pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
+        pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
+        pMainApp->Render();
     }
 
     SafeRelease(pGameInst);

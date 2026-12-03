@@ -1,4 +1,4 @@
-#include "BoundingSphere.h"
+#include "SphereBounds.h"
 #include "BoundingAABB.h"
 #include "BoundingOBB.h"
 #include <algorithm>

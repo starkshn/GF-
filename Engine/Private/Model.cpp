@@ -273,7 +273,7 @@ HRESULT Model::Render(_uint iMeshIndex)
     return S_OK;
 }
 
-_bool Model::PlayAnimation(_float fTimeDelta, _bool bIsPlayer)
+_bool Model::UpdateAnimation(_float fTimeDelta, _bool bIsPlayer)
 {
     if (InterpolationwithSameAnim)
     {

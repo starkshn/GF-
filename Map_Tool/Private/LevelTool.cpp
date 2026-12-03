@@ -1757,8 +1757,8 @@ void LevelTool::DetachPlayerFromCamera()
 void LevelTool::Cal_RayDirAndRayOriginPos(_int iScreenX, _int iScreenY, _vector& vRayDirection, _vector& vRayOriginPos)
 {
 	// 뷰, 투영(원근) 행렬을 얻어온다.
-	_matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
-	_matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
+	_matrix     viewMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
+	_matrix     projMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ);
 
 	// 마우스 클릭 위치를 NDC로 변환
 	_float      mouseNDCX = (_float(iScreenX) / _float(g_iWinSizeX)) * 2.f - 1.f; // -1.0 ~ 1.0

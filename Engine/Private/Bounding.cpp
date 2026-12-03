@@ -1,7 +1,7 @@
 #include "Bounding.h"
 #include "BoundingAABB.h"
 #include "BoundingOBB.h"
-#include "BoundingSphere.h"
+#include "SphereBounds.h"
 
 #undef min
 #undef max

@@ -1,3 +1,4 @@
+#include "RenderResourceNames.h"
 #include "Renderer.h"
 #include "GameObject.h"
 #include "GameInstance.h"
@@ -47,38 +48,7 @@ HRESULT Renderer::Initialize()
     XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewPortDesc.Width, ViewPortDesc.Height, 0.f, 1.f));
 
 
-#ifdef _DEBUG
 
-    _float Y = ViewPortDesc.Height;
-    // m_pGameInst->ReadyRTVDebug(TEXT("DiffuseTexture"), 50.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("NormalTexture"), 150.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("DiffuseLightTexture"), 250.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("SpecularLightTexture"), 350.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("WorldPositionTexture"), 450.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("TargetHeight"), 550.f, Y, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("ShadowDepthTexture"), 650.f, Y, 100.f, 100.f);
-
-    // m_pGameInst->ReadyRTVDebug(TEXT("GlowSourceTexture"), 150.f, Y -150.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("GlowResultTexture"), 150.f, Y - 450.f, 300.f, 300.f);
-
-
-    // m_pGameInst->ReadyRTVDebug(TEXT("GlowDownsampleTexture"), 350.f, Y - 50.f, 100.f, 100.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("GlowBlurHorizontalTexture"), 450.f, Y - 150.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("GlowBlurVerticalTexture"), 550.f, Y - 50.f, 100.f, 100.f);
-
-
-    // m_pGameInst->ReadyRTVDebug(TEXT("DistortionTexture"), 150.f, Y - 150.f, 300.f, 300.f);
-
-    // m_pGameInst->ReadyRTVDebug(TEXT("DistortionTexture"), 150.f, Y - 150.f, 300.f, 300.f);
-
-    // 외곽선
-    // m_pGameInst->ReadyRTVDebug(TEXT("OutlineTexture"), 150.f, Y - 100.f, 300.f, 300.f);
-    // m_pGameInst->ReadyRTVDebug(TEXT("OutlineMaskTexture"), 450.f, Y - 100.f, 300.f, 300.f);
-
-   /* m_pGameInst->ReadyRTVDebug(TEXT("SceneColorTexture"), 150.f, Y - 150.f, 300.f, 300.f);
-    m_pGameInst->ReadyRTVDebug(TEXT("DiffuseLightTexture"), 150.f, Y - 450.f, 300.f, 300.f);*/
-
-#endif
 
     return S_OK;
 }
@@ -114,19 +84,19 @@ HRESULT Renderer::CreateTextures()
 
 HRESULT Renderer::CreateSurfaceDataTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("DiffuseTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_B8G8R8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::Diffuse, viewportWidth, viewportHeight, DXGI_FORMAT_B8G8R8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("NormalTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::Normal, viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("SceneDepthTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 1.f, 0.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::SceneDepth, viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 1.f, 0.f, 1.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("WorldPositionTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::WorldPosition, viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("OutlineMaskTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::OutlineMask, viewportWidth, viewportHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
     return S_OK;
@@ -134,10 +104,10 @@ HRESULT Renderer::CreateSurfaceDataTextures()
 
 HRESULT Renderer::CreateLightingTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("DiffuseLightTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::DiffuseLight, viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("SpecularLightTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::SpecularLight, viewportWidth, viewportHeight, DXGI_FORMAT_R16G16B16A16_UNORM, _float4(0.f, 0.f, 0.f, 1.f))))
         return E_FAIL;
 
     return S_OK;
@@ -145,7 +115,7 @@ HRESULT Renderer::CreateLightingTextures()
 
 HRESULT Renderer::CreateShadowTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("ShadowDepthTexture"), g_iMaxWidth, g_iMaxHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::ShadowDepth, g_iMaxWidth, g_iMaxHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
         return E_FAIL;
 
     return S_OK;
@@ -153,7 +123,7 @@ HRESULT Renderer::CreateShadowTextures()
 
 HRESULT Renderer::CreateOutlineTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("OutlineTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::Outline, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
     return S_OK;
@@ -161,19 +131,19 @@ HRESULT Renderer::CreateOutlineTextures()
 
 HRESULT Renderer::CreateGlowTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("GlowSourceTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::GlowSource, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("GlowDownsampleTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::GlowDownsample, (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("GlowBlurHorizontalTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::GlowBlurHorizontal, (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("GlowBlurVerticalTexture"), (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::GlowBlurVertical, (viewportWidth / 2), (viewportHeight / 2), DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("GlowResultTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::GlowResult, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
     return S_OK;
@@ -181,7 +151,7 @@ HRESULT Renderer::CreateGlowTextures()
 
 HRESULT Renderer::CreateDistortionTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("DistortionTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::Distortion, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(0.f, 0.f, 0.f, 0.f))))
         return E_FAIL;
 
     return S_OK;
@@ -189,10 +159,10 @@ HRESULT Renderer::CreateDistortionTextures()
 
 HRESULT Renderer::CreateSceneBlurTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(TEXT("SceneColorTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::SceneColor, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->CreateTexture(TEXT("SceneBlurHorizontalTexture"), viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::SceneBlurHorizontal, viewportWidth, viewportHeight, DXGI_FORMAT_R8G8B8A8_UNORM, _float4(1.f, 1.f, 1.f, 1.f))))
         return E_FAIL;
 
     return S_OK;
@@ -200,55 +170,55 @@ HRESULT Renderer::CreateSceneBlurTextures()
 
 HRESULT Renderer::ConfigureRenderTargetGroups()
 {
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("DiffuseTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SurfaceData, Engine::RenderTextureNames::Diffuse)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("NormalTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SurfaceData, Engine::RenderTextureNames::Normal)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("SceneDepthTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SurfaceData, Engine::RenderTextureNames::SceneDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("WorldPositionTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SurfaceData, Engine::RenderTextureNames::WorldPosition)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SurfaceDataTargets"), TEXT("OutlineMaskTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SurfaceData, Engine::RenderTextureNames::OutlineMask)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("LightingTargets"), TEXT("DiffuseLightTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::Lighting, Engine::RenderTextureNames::DiffuseLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("LightingTargets"), TEXT("SpecularLightTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::Lighting, Engine::RenderTextureNames::SpecularLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("ShadowTargets"), TEXT("ShadowDepthTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::Shadow, Engine::RenderTextureNames::ShadowDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SceneColorTargets"), TEXT("SceneColorTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SceneColor, Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("SceneBlurHorizontalTargets"), TEXT("SceneBlurHorizontalTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::SceneBlurHorizontal, Engine::RenderTextureNames::SceneBlurHorizontal)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowSourceTargets"), TEXT("GlowSourceTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::GlowSource, Engine::RenderTextureNames::GlowSource)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowDownsampleTargets"), TEXT("GlowDownsampleTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::GlowDownsample, Engine::RenderTextureNames::GlowDownsample)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowHorizontalTargets"), TEXT("GlowBlurHorizontalTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::GlowHorizontal, Engine::RenderTextureNames::GlowBlurHorizontal)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowVerticalTargets"), TEXT("GlowBlurVerticalTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::GlowVertical, Engine::RenderTextureNames::GlowBlurVertical)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("GlowResultTargets"), TEXT("GlowResultTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::GlowResult, Engine::RenderTextureNames::GlowResult)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("DistortionTargets"), TEXT("DistortionTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::Distortion, Engine::RenderTextureNames::Distortion)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddRenderTargetToGroup(TEXT("OutlineTargets"), TEXT("OutlineTexture"))))
+    if (FAILED(gameInstance->AddRenderTargetToGroup(Engine::RenderTargetGroupNames::Outline, Engine::RenderTextureNames::Outline)))
         return E_FAIL;
 
     return S_OK;
@@ -277,7 +247,7 @@ HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRender
     return S_OK;
 }
 
-HRESULT Renderer::DrawRenderObject()
+HRESULT Renderer::RenderFrame()
 {
     ID3D11ShaderResourceView* emptyResources[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     deviceContext->PSSetShaderResources(0, D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT, emptyResources);
@@ -340,7 +310,7 @@ HRESULT Renderer::RenderPriority()
 {
     // 241206
     // - 스카이 박스도 Blur 대상이기 때문에 SceneColorTexture에 그리도록 한다.
-   /* if (FAILED(m_pGameInst->BeginMRT(TEXT("SceneColorTargets"))))
+   /* if (FAILED(m_pGameInst->BeginMRT(Engine::RenderTargetGroupNames::SceneColor)))
         return E_FAIL;*/
 
     for (auto& pRenderObj : renderObjects[RG_PRIORITY])
@@ -388,7 +358,7 @@ HRESULT Renderer::RenderHeight()
 
 HRESULT Renderer::RenderShadow()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("ShadowTargets"), shadowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Shadow, shadowDepthStencilView)))
         return E_FAIL;
 
     if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
@@ -425,7 +395,7 @@ HRESULT Renderer::RenderSurfaceData()
     /* 명암만 계산한다라과 가정한다면 Normal정보가 필요하다.(후처리로 명암연산이 가능) */
     /* 색상을 입혀서 그려주기위해 Diffuse정보도 필요했다. */
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SurfaceDataTargets")))) 
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::SurfaceData))) 
         return E_FAIL;
 
     for (auto& pRenderObj : renderObjects[RG_NONBLEND])
@@ -454,32 +424,31 @@ HRESULT Renderer::RenderSurfaceData()
 
 HRESULT Renderer::RenderLights()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("LightingTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Lighting)))
         return E_FAIL;
 
     // 행렬들을 바인딩한다.
-    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
-    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
-    shader->BindMatrix("g_ProjMatrix", &projMatrix);
+    if (FAILED(BindFullscreenMatrices()))
+        return E_FAIL;
     
 
     // 뷰스페이스 변환 행렬의 역행렬, 원근 투영 변환 행렬의 역행렬을 바인딩한다. (241128)
     {
-        _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_VIEW);
+        _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(CameraMatrices::D3DTS_VIEW);
         shader->BindMatrix("g_ViewMatrixInv", &ViewInv);
 
-        _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_PROJ);
+        _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(CameraMatrices::D3DTS_PROJ);
         shader->BindMatrix("g_ProjMatrixInv", &ProjInv);
     }
 
 
     shader->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4);
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", TEXT("NormalTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", Engine::RenderTextureNames::Normal)))
         return E_FAIL;
 
     // 깊이기록을 한 DepthTexture 바인딩
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
         return E_FAIL;
 
     viBuffer->BindBufferDesc();
@@ -520,50 +489,49 @@ HRESULT Renderer::CombineScene()
 
     if (adjustBlur)
     {
-        if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SceneColorTargets"), nullptr, false)))
+        if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::SceneColor, nullptr, false)))
             return E_FAIL;
     }
 
-    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
-    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
-    shader->BindMatrix("g_ProjMatrix", &projMatrix);
+    if (FAILED(BindFullscreenMatrices()))
+        return E_FAIL;
 
-    _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_VIEW);
-    _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(PipeLine::D3DTS_PROJ);
+    _float4x4 ViewInv = gameInstance->GetTransformMatrixFloat4x4Inverse(CameraMatrices::D3DTS_VIEW);
+    _float4x4 ProjInv = gameInstance->GetTransformMatrixFloat4x4Inverse(CameraMatrices::D3DTS_PROJ);
     shader->BindMatrix("g_ViewMatrixInv", &ViewInv);
     shader->BindMatrix("g_ProjMatrixInv", &ProjInv);
 
     shader->BindMatrix("g_LightViewMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_VIEW));
     shader->BindMatrix("g_LightProjMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_PROJ));
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseTexture", TEXT("DiffuseTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseTexture", Engine::RenderTextureNames::Diffuse)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseLightTexture", TEXT("DiffuseLightTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseLightTexture", Engine::RenderTextureNames::DiffuseLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SpecularLightTexture", TEXT("SpecularLightTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SpecularLightTexture", Engine::RenderTextureNames::SpecularLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_ShadowDepthTexture", TEXT("ShadowDepthTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_ShadowDepthTexture", Engine::RenderTextureNames::ShadowDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineTexture", TEXT("OutlineTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineTexture", Engine::RenderTextureNames::Outline)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowResultTexture", glowEnabled ? TEXT("GlowResultTexture") : TEXT("GlowSourceTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowResultTexture", glowEnabled ? Engine::RenderTextureNames::GlowResult : Engine::RenderTextureNames::GlowSource)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DistortionTexture", TEXT("DistortionTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DistortionTexture", Engine::RenderTextureNames::Distortion)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", TEXT("NormalTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", Engine::RenderTextureNames::Normal)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneSourceTexture", TEXT("SceneColorTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneSourceTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::CombineScene);
@@ -587,14 +555,13 @@ HRESULT Renderer::CombineScene()
 
 HRESULT Renderer::BlurSceneHorizontal()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("SceneBlurHorizontalTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::SceneBlurHorizontal)))
         return E_FAIL;
 
-    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
-    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
-    shader->BindMatrix("g_ProjMatrix", &projMatrix);
+    if (FAILED(BindFullscreenMatrices()))
+        return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", TEXT("SceneColorTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::SceneBlurHorizontal);
@@ -608,13 +575,12 @@ HRESULT Renderer::BlurSceneHorizontal()
 
 HRESULT Renderer::BlurSceneVertical()
 {
-    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
-    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
-    shader->BindMatrix("g_ProjMatrix", &projMatrix);
-
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneBlurHorizontalTexture", TEXT("SceneBlurHorizontalTexture"))))
+    if (FAILED(BindFullscreenMatrices()))
         return E_FAIL;
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", TEXT("SceneColorTexture"))))
+
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneBlurHorizontalTexture", Engine::RenderTextureNames::SceneBlurHorizontal)))
+        return E_FAIL;
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::SceneBlurVertical);
@@ -626,7 +592,7 @@ HRESULT Renderer::BlurSceneVertical()
 
 HRESULT Renderer::RenderOutline()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("OutlineTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Outline)))
         return E_FAIL;
 
     if (FAILED(RenderOutlineObjects()))
@@ -658,11 +624,10 @@ HRESULT Renderer::RenderOutlineObjects()
 
 HRESULT Renderer::RenderOutlineEdges()
 {
-    shader->BindMatrix("g_WorldMatrix", &worldMatrix);
-    shader->BindMatrix("g_ViewMatrix", &viewMatrix);
-    shader->BindMatrix("g_ProjMatrix", &projMatrix);
+    if (FAILED(BindFullscreenMatrices()))
+        return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineMaskTexture", TEXT("OutlineMaskTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineMaskTexture", Engine::RenderTextureNames::OutlineMask)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::OutlineEdges);
@@ -697,7 +662,7 @@ HRESULT Renderer::RenderGlow()
 
 HRESULT Renderer::RenderGlowObjects()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowSourceTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowSource)))
         return E_FAIL;
 
     for (auto& pRenderObj : renderObjects[RG_GLOW])
@@ -726,10 +691,10 @@ HRESULT Renderer::DownsampleGlow()
     deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
     SetUpViewPort((_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowDownsampleTargets"), glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowDownsample, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowSourceTexture", TEXT("GlowSourceTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowSourceTexture", Engine::RenderTextureNames::GlowSource)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowDownsample);
@@ -752,10 +717,10 @@ HRESULT Renderer::BlurGlowHorizontal()
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowHorizontalTargets"), glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowHorizontal, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowDownsampleTexture", TEXT("GlowDownsampleTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowDownsampleTexture", Engine::RenderTextureNames::GlowDownsample)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowBlurHorizontal);
@@ -778,10 +743,10 @@ HRESULT Renderer::BlurGlowVertical()
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowVerticalTargets"), glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowVertical, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurHorizontalTexture", TEXT("GlowBlurHorizontalTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurHorizontalTexture", Engine::RenderTextureNames::GlowBlurHorizontal)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowBlurVertical);
@@ -798,10 +763,10 @@ HRESULT Renderer::BlurGlowVertical()
 
 HRESULT Renderer::UpsampleGlow()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("GlowResultTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowResult)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurVerticalTexture", TEXT("GlowBlurVerticalTexture"))))
+    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurVerticalTexture", Engine::RenderTextureNames::GlowBlurVertical)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowUpsample);
@@ -832,7 +797,7 @@ HRESULT Renderer::RenderDistortion()
 
 HRESULT Renderer::RenderDistortionObjects()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("DistortionTargets"))))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Distortion)))
         return E_FAIL;
 
     for (auto& pRenderObject : renderObjects[RG_DISTORTION])
@@ -917,39 +882,39 @@ HRESULT Renderer::RenderRTVDebug()
     if (FAILED(m_pVIBuffer->BindBufferDesc()))
         return E_FAIL;*/
 
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("SurfaceDataTargets"), m_pShader, m_pVIBuffer)))
+   /* if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::SurfaceData, m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("LightingTargets"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Lighting, m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
     //// if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTHeight"), m_pShader, m_pVIBuffer)))
     //    // return E_FAIL;
 
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("ShadowTargets"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Shadow, m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     // Outer
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("OutlineTargets"), m_pShader, m_pVIBuffer)))
+   /* if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Outline, m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
     // Glow 디버그 렌더 타겟
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowSourceTargets"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowSource, m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     // 아래 주석을 해제하면 단계적으로 디버그 렌더 타겟을 볼 수 있다.
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowDownsampleTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowHorizontalTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowVerticalTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("GlowResultTargets"), m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowDownsample, m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowHorizontal, m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowVertical, m_pShader, m_pVIBuffer))) return E_FAIL;
+    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowResult, m_pShader, m_pVIBuffer))) return E_FAIL;
 
-    /*if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("DistortionTargets"), m_pShader, m_pVIBuffer)))
+    /*if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Distortion, m_pShader, m_pVIBuffer)))
         return E_FAIL;*/
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("SceneColorTargets"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::SceneColor, m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
-    //if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("LightingTargets"), m_pShader, m_pVIBuffer)))
+    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Lighting, m_pShader, m_pVIBuffer)))
     //    return E_FAIL;
 
     return S_OK;
@@ -1072,4 +1037,12 @@ void Renderer::Free()
     SafeRelease(viBuffer);
     SafeRelease(shadowDepthStencilView);
     SafeRelease(glowDepthStencilView);
+}
+HRESULT Renderer::BindFullscreenMatrices()
+{
+    if (FAILED(shader->BindMatrix("g_WorldMatrix", &worldMatrix)))
+        return E_FAIL;
+    if (FAILED(shader->BindMatrix("g_ViewMatrix", &viewMatrix)))
+        return E_FAIL;
+    return shader->BindMatrix("g_ProjMatrix", &projMatrix);
 }

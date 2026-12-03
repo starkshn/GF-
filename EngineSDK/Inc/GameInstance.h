@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Renderer.h"
-#include "PipeLine.h"
+#include "CameraMatrices.h"
 #include "PrototypeManager.h"
 #include "InputDevice.h"
 #include "Height.h"
@@ -109,15 +109,15 @@ public:
 	GameObject*				GetGameObjctInLayer(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag, const string& strObjectTag);
 	GameObject*				GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uint iLevelIdx, const _wstring& strLayerTag);
 
-	// For PipeLine
+	// For CameraMatrices
 public:
-	void						SetTransformMatrix(PipeLine::DTS eState, _fmatrix TransformMatrix);
-	_matrix						GetTransformMatrix(PipeLine::DTS eState);
-	_float4x4					GetTransformMatrixFloat4x4(PipeLine::DTS eState);
-	_float4x4					GetTransformMatrixFloat4x4Inverse(PipeLine::DTS eState);
+	void						SetTransformMatrix(CameraMatrices::DTS eState, _fmatrix TransformMatrix);
+	_matrix						GetTransformMatrix(CameraMatrices::DTS eState);
+	_float4x4					GetTransformMatrixFloat4x4(CameraMatrices::DTS eState);
+	_float4x4					GetTransformMatrixFloat4x4Inverse(CameraMatrices::DTS eState);
 	const _float4*				GetCameraPosition() const;
 	const _float4*				GetCameraState(CAMERA_STATE eState);
-	_matrix						GetTransformMatrixInverse(PipeLine::DTS eState);
+	_matrix						GetTransformMatrixInverse(CameraMatrices::DTS eState);
 
 	// For Light Manager
 public:
@@ -263,7 +263,7 @@ private:
 	PrototypeManager*			prototypeManager = nullptr;
 	ObjectManager*			objectManager = nullptr;
 	Renderer*					renderer = nullptr;
-	PipeLine*					pipeLine = nullptr;
+	CameraMatrices*					cameraMatrices = nullptr;
 	LightManager*				lightManager = nullptr;
 	FontManager*				fontManager = nullptr;
 	RenderTargetManager*		renderTargetManager = nullptr;

@@ -361,8 +361,8 @@ HRESULT Navigation::Render()
     if (FAILED(shader->BindMatrix("g_WorldMatrix", &worldMatrix)))
         return E_FAIL;
 
-    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
     if (FAILED(shader->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;

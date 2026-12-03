@@ -186,8 +186,8 @@ void PlayerWeapon::Fire()
 _vector PlayerWeapon::CalWorldEndPos()
 {
     // 뷰, 투영(원근) 행렬을 얻어온다.
-    _matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
-    _matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
+    _matrix     viewMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
+    _matrix     projMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ);
 
     // 화면 정 가운데의 스크린 좌표를 NDC로 변환 한다.
     _float fNdcX = G_CalNDCX(g_iWinSizeX / 2.f, g_iWinSizeX);
@@ -208,8 +208,8 @@ _vector PlayerWeapon::CalWorldEndPos()
 
 _vector PlayerWeapon::CalWorldEndPos(_float fSX, _float fSY)
 {
-    _matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
-    _matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
+    _matrix     viewMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
+    _matrix     projMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ);
 
     _float      fNdcX = G_CalNDCX(fSX, g_iWinSizeX); // 스크린 -> NDC 변환
     _float      fNdcY = G_CalNDCY(fSY, g_iWinSizeY);

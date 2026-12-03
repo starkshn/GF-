@@ -518,7 +518,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
     {
         if (cameraAttach)
         {
-            gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
+            gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
         }
 
         if (playerAttach)

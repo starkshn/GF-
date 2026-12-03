@@ -2,6 +2,7 @@
 #ifdef _DEBUG
 #include "RenderTargetPreview.h"
 #include "GameInstance.h"
+#include "RenderResourceNames.h"
 #include "imgui.h"
 #include <d3dcompiler.h>
 #pragma comment(lib, "d3dcompiler.lib")
@@ -57,25 +58,25 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
         int mode;
         int condition;
     };
-    // Order follows Renderer::DrawRenderObject. These are borrowed views.
+    // Order follows Renderer::RenderFrame. These are borrowed views.
     static const Target targets[] = {
-        { "1. Shadow", "Light depth", L"ShadowDepthTexture", "Light-view depth | black: near, white: 50+ units", 1, 0 },
-        { "2. Surface data", "Base color", L"DiffuseTexture", "Material color before lighting", 0, 0 },
-        { "2. Surface data", "Normals", L"NormalTexture", "Encoded surface normal RGB", 0, 0 },
-        { "2. Surface data", "Camera depth", L"SceneDepthTexture", "Green channel | black: near, white: 50+ units", 2, 0 },
-        { "2. Surface data", "World position", L"WorldPositionTexture", "Position visualized as repeating XYZ colors", 3, 0 },
-        { "2. Surface data", "Outline mask", L"OutlineMaskTexture", "Input mask for the outline pass", 0, 0 },
-        { "3. Lighting", "Diffuse light", L"DiffuseLightTexture", "Light contribution before combining with base color", 0, 0 },
-        { "3. Lighting", "Specular light", L"SpecularLightTexture", "Specular contribution", 0, 0 },
-        { "4. Outline", "Outline result", L"OutlineTexture", "Outline objects and detected edges", 0, 0 },
-        { "5. Glow", "Source", L"GlowSourceTexture", "Glow objects before blur", 0, 0 },
-        { "5. Glow", "Downsample", L"GlowDownsampleTexture", "Source reduced to half width and height", 0, 1 },
-        { "5. Glow", "Horizontal blur", L"GlowBlurHorizontalTexture", "Downsample -> horizontal blur", 0, 1 },
-        { "5. Glow", "Vertical blur", L"GlowBlurVerticalTexture", "Horizontal blur -> vertical blur", 0, 1 },
-        { "5. Glow", "Result", L"GlowResultTexture", "Upsampled glow used by scene composition", 0, 1 },
-        { "6. Distortion", "Distortion data", L"DistortionTexture", "Distortion input for scene composition", 0, 2 },
-        { "7. Scene blur", "Combined scene", L"SceneColorTexture", "Intermediate scene only when scene blur is active", 0, 3 },
-        { "7. Scene blur", "Horizontal blur", L"SceneBlurHorizontalTexture", "Vertical blur writes directly to the screen", 0, 3 }
+        { "1. Shadow", "Light depth", Engine::RenderTextureNames::ShadowDepth, "Light-view depth | black: near, white: 50+ units", 1, 0 },
+        { "2. Surface data", "Base color", Engine::RenderTextureNames::Diffuse, "Material color before lighting", 0, 0 },
+        { "2. Surface data", "Normals", Engine::RenderTextureNames::Normal, "Encoded surface normal RGB", 0, 0 },
+        { "2. Surface data", "Camera depth", Engine::RenderTextureNames::SceneDepth, "Green channel | black: near, white: 50+ units", 2, 0 },
+        { "2. Surface data", "World position", Engine::RenderTextureNames::WorldPosition, "Position visualized as repeating XYZ colors", 3, 0 },
+        { "2. Surface data", "Outline mask", Engine::RenderTextureNames::OutlineMask, "Input mask for the outline pass", 0, 0 },
+        { "3. Lighting", "Diffuse light", Engine::RenderTextureNames::DiffuseLight, "Light contribution before combining with base color", 0, 0 },
+        { "3. Lighting", "Specular light", Engine::RenderTextureNames::SpecularLight, "Specular contribution", 0, 0 },
+        { "4. Outline", "Outline result", Engine::RenderTextureNames::Outline, "Outline objects and detected edges", 0, 0 },
+        { "5. Glow", "Source", Engine::RenderTextureNames::GlowSource, "Glow objects before blur", 0, 0 },
+        { "5. Glow", "Downsample", Engine::RenderTextureNames::GlowDownsample, "Source reduced to half width and height", 0, 1 },
+        { "5. Glow", "Horizontal blur", Engine::RenderTextureNames::GlowBlurHorizontal, "Downsample -> horizontal blur", 0, 1 },
+        { "5. Glow", "Vertical blur", Engine::RenderTextureNames::GlowBlurVertical, "Horizontal blur -> vertical blur", 0, 1 },
+        { "5. Glow", "Result", Engine::RenderTextureNames::GlowResult, "Upsampled glow used by scene composition", 0, 1 },
+        { "6. Distortion", "Distortion data", Engine::RenderTextureNames::Distortion, "Distortion input for scene composition", 0, 2 },
+        { "7. Scene blur", "Combined scene", Engine::RenderTextureNames::SceneColor, "Intermediate scene only when scene blur is active", 0, 3 },
+        { "7. Scene blur", "Horizontal blur", Engine::RenderTextureNames::SceneBlurHorizontal, "Vertical blur writes directly to the screen", 0, 3 }
     };
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     const float availableWidth = display.x > 700.f ? display.x - 320.f : display.x - 24.f;

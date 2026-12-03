@@ -1,6 +1,6 @@
 #include "BoundingOBB.h"
 #include "BoundingAABB.h"
-#include "BoundingSphere.h"
+#include "SphereBounds.h"
 
 
 BoundingOBB::BoundingOBB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)

@@ -52,7 +52,7 @@ void AlphaObject::ComputeViewZ()
 
     // 현재 월드 위치에 뷰 행렬을 곱하여 Z성분을 가져온다. 
     // - 뷰 스페이스상에서 카메라 기준 Z값을 담게 된다.
-    vPos = XMVector3TransformCoord(vPos, gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
+    vPos = XMVector3TransformCoord(vPos, gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW));
     viewZ = XMVectorGetZ(vPos);
 }
 

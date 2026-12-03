@@ -1,6 +1,6 @@
 #include "BoundingAABB.h"
 #include "BoundingOBB.h"
-#include "BoundingSphere.h"
+#include "SphereBounds.h"
 
 #include <DirectXCollision.h> // BoundingBox 정의
 #include <DirectXMath.h>      // FXMVECTOR 및 XMVector 관련 함수

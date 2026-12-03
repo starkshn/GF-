@@ -791,8 +791,8 @@ void MonsterBase::ForceDead()
 _vector MonsterBase::CalScreenPosFromWorldPos(_fvector vWorldPos)
 {
 	auto ViewDesc = gameInstance->GetViewPortDesc();
-	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
-	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
+	_matrix View = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ);
 
 	_vector vViewPos = XMVector4Transform(vWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);

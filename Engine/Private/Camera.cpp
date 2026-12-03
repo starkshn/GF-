@@ -65,8 +65,8 @@ void Camera::Compute_PipeLine_Matrices()
 {
 	// 뷰 스페이스 변환 행렬을 넘겨준다.
 	// 현재 카메라의 월드 변환 행렬의 '역행렬'이 뷰스페이스 변환 행렬이다.
-	gameInstance->SetTransformMatrix(PipeLine::DTS::D3DTS_VIEW, transformCom->GetWorldMatrixInv());
-	gameInstance->SetTransformMatrix(PipeLine::DTS::D3DTS_PROJ, XMMatrixPerspectiveFovLH(fovy, aspect, nearPlane, farPlane));
+	gameInstance->SetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW, transformCom->GetWorldMatrixInv());
+	gameInstance->SetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ, XMMatrixPerspectiveFovLH(fovy, aspect, nearPlane, farPlane));
 }
 
 void Camera::Free()

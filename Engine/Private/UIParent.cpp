@@ -139,8 +139,8 @@ void UIParent::UpdatePerspectiveMatrix()
 
 	// Owner의 World * View * Proj : 월드 * 뷰 * 투영을 직접 계산하여 NDC를 얻어 스크린 좌표를 계산한다.
 	_vector vOwnerWorldPos = pCom->GetTransformState(Transform::STATE_POS) + vUP * 2.f;
-	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
-	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
+	_matrix View = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ);
 	
 	_vector vViewPos = XMVector4Transform(vOwnerWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);
@@ -232,8 +232,8 @@ _vector UIParent::CalScreenPosFromWorldPos(_fvector vWorldPos)
 	deviceContext->RSGetViewports(&iNumViewPorts, &ViewportDesc);
 
 	// Owner의 World * View * Proj : 월드 * 뷰 * 투영을 직접 계산하여 NDC를 얻어 스크린 좌표를 계산한다.
-	_matrix View = gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW);
-	_matrix Proj = gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ);
+	_matrix View = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW);
+	_matrix Proj = gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ);
 
 	_vector vViewPos = XMVector4Transform(vWorldPos, View);
 	_vector vClipSpace = XMVector4Transform(vViewPos, Proj);

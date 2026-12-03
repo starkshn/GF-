@@ -101,8 +101,8 @@ HRESULT Collider::Render()
     deviceContext->GSSetShader(nullptr, nullptr, 0);
 
     effect->SetWorld(XMMatrixIdentity());
-    effect->SetView(gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
-    effect->SetProjection(gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ));
+    effect->SetView(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW));
+    effect->SetProjection(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ));
 
     effect->Apply(deviceContext);
     deviceContext->IASetInputLayout(inputLayout);
@@ -121,8 +121,8 @@ HRESULT Collider::Render(_fvector vColor)
     deviceContext->GSSetShader(nullptr, nullptr, 0);
 
     effect->SetWorld(XMMatrixIdentity());
-    effect->SetView(gameInstance->GetTransformMatrix(PipeLine::D3DTS_VIEW));
-    effect->SetProjection(gameInstance->GetTransformMatrix(PipeLine::D3DTS_PROJ));
+    effect->SetView(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW));
+    effect->SetProjection(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ));
     effect->SetEmissiveColor(vColor);
 
     effect->Apply(deviceContext);

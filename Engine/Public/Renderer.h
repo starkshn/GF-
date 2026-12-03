@@ -21,7 +21,7 @@ private:
 public:
 	HRESULT					Initialize();
 	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject);
-	HRESULT					DrawRenderObject();
+	HRESULT					RenderFrame();
 
 
 #ifdef _DEBUG
@@ -46,6 +46,7 @@ public:
 	void					AdjustBlur() { adjustBlur = true; }
 
 private:
+	HRESULT BindFullscreenMatrices();
 	HRESULT CreateTextures();
 	HRESULT CreateDepthStencilTextures();
 	HRESULT ConfigureRenderTargetGroups();

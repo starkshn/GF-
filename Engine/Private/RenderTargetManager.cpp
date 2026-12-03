@@ -52,7 +52,7 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
 {
     // 모아놓은 RTV들을 장치에 바인딩한다.
     list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
-    if (nullptr == pMRTList)
+    if (nullptr == pMRTList || pMRTList->empty() || pMRTList->size() > D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
         return E_FAIL;
 
     // 현재 1번의 RTV, DSV를 가져온다.
@@ -124,7 +124,7 @@ HRESULT RenderTargetManager::ReadyRTVDebug(const _wstring& strTargetTags, _float
 HRESULT RenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect)
 {
     list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
-    if (nullptr == pMRTList)
+    if (nullptr == pMRTList || pMRTList->empty() || pMRTList->size() > D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
         return E_FAIL;
 
     for (auto& pRT : *pMRTList)

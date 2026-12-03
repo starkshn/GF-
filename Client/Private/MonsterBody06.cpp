@@ -96,7 +96,7 @@ void MonsterBody06::Update(_float fTimeDelta)
 	}
 
 	
-	isAnimationPlaying = modelComs[GetCurrentModelIndex()]->PlayAnimation(fTimeDelta);
+	isAnimationPlaying = modelComs[GetCurrentModelIndex()]->UpdateAnimation(fTimeDelta);
 
 
 	// 현재 공격 상태인 경우 애니매이션 인덱스를 가져와서 ATTACK02와 일치하는지 비교하고 일치한다면 AlertPoint의 Name을 가져온다.
@@ -309,8 +309,8 @@ HRESULT MonsterBody06::BindShaderResources()
 	if (FAILED(shaderCom->BindMatrix("g_WorldMatrix", &worldMatrix)))
 		return E_FAIL;
 
-	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
-	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
+	_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
+	_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
 	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;

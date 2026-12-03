@@ -37,8 +37,8 @@ HRESULT GameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Devi
 	if (nullptr == lightManager)
 		return E_FAIL;
 
-	pipeLine = PipeLine::Create();
-	if (nullptr == pipeLine)
+	cameraMatrices = CameraMatrices::Create();
+	if (nullptr == cameraMatrices)
 		return E_FAIL;
 
 	renderTargetManager = RenderTargetManager::Create(*ppDevice, *ppContext);
@@ -115,7 +115,7 @@ void GameInstance::UpdateEngine(_float fTimeDelta)
 	objectManager->PriorityUpdate(fTimeDelta);
 
 	// 뷰, 투영이 완성된 시점이다.
-	pipeLine->Update();
+	cameraMatrices->Update();
 
 	frustum->Update();
 
@@ -143,7 +143,7 @@ HRESULT GameInstance::RenderBegin(const _float4 & vClearColor)
 // Rendering과 똑같다.
 HRESULT GameInstance::Draw()
 {
-	renderer->DrawRenderObject();
+	renderer->RenderFrame();
 
 	levelManager->Render();
 
@@ -374,60 +374,60 @@ GameObject* GameInstance::GetGameObjctInLayerBack(_uint iProtoTypeLevelIdx, _uin
 	return objectManager->GetGameObjectInLayerBack(iProtoTypeLevelIdx, iLevelIdx, strLayerTag);
 }
 
-void GameInstance::SetTransformMatrix(PipeLine::DTS eState, _fmatrix TransformMatrix)
+void GameInstance::SetTransformMatrix(CameraMatrices::DTS eState, _fmatrix TransformMatrix)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return;
 
-	return pipeLine->SetTransformMatrix(eState, TransformMatrix);
+	return cameraMatrices->SetTransformMatrix(eState, TransformMatrix);
 }
 
-_matrix GameInstance::GetTransformMatrix(PipeLine::DTS eState)
+_matrix GameInstance::GetTransformMatrix(CameraMatrices::DTS eState)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return XMMatrixIdentity();
 
-	return pipeLine->GetTransformMatrix(eState);
+	return cameraMatrices->GetTransformMatrix(eState);
 }
 
-_float4x4 GameInstance::GetTransformMatrixFloat4x4(PipeLine::DTS eState)
+_float4x4 GameInstance::GetTransformMatrixFloat4x4(CameraMatrices::DTS eState)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return _float4x4();
 
-	return pipeLine->GetTransformMatrixFloat4x4(eState);
+	return cameraMatrices->GetTransformMatrixFloat4x4(eState);
 }
 
 const _float4* GameInstance::GetCameraPosition() const
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return nullptr;
 
-	return pipeLine->GetCamPosition();
+	return cameraMatrices->GetCamPosition();
 }
 
 const _float4* GameInstance::GetCameraState(CAMERA_STATE eState)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return nullptr;
 
-	return pipeLine->GetCameraState(eState);
+	return cameraMatrices->GetCameraState(eState);
 }
 
-_matrix GameInstance::GetTransformMatrixInverse(PipeLine::DTS eState)
+_matrix GameInstance::GetTransformMatrixInverse(CameraMatrices::DTS eState)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return XMMatrixIdentity();
 
-	return pipeLine->GetTransformMatrixInverse(eState);
+	return cameraMatrices->GetTransformMatrixInverse(eState);
 }
 
-_float4x4 GameInstance::GetTransformMatrixFloat4x4Inverse(PipeLine::DTS eState)
+_float4x4 GameInstance::GetTransformMatrixFloat4x4Inverse(CameraMatrices::DTS eState)
 {
-	if (nullptr == pipeLine)
+	if (nullptr == cameraMatrices)
 		return _float4x4();
 	
-	return pipeLine->GetTransformMatrixFloat4x4Inverse(eState);
+	return cameraMatrices->GetTransformMatrixFloat4x4Inverse(eState);
 }
 
 HRESULT GameInstance::AddLight(const LIGHT_DESC& LightDesc)
@@ -895,7 +895,7 @@ void GameInstance::Free()
 	SafeRelease(levelManager);
 	SafeRelease(timerManager);
 	SafeRelease(graphicDevice);
-	SafeRelease(pipeLine);
+	SafeRelease(cameraMatrices);
 	SafeRelease(lightManager);
 	SafeRelease(fontManager);
 	SafeRelease(picking);

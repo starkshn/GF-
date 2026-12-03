@@ -1,7 +1,7 @@
 #pragma once
 #include "Base.h"
 
-// PipeLine클래스의 목적, 용도
+// CameraMatrices클래스의 목적, 용도
 // - 자주 사용되는 투영(원근), 뷰 변환 행렬을 보관한다.
 // - DX9과 다르게 DX11은 고정 렌더링 파이프라인을 지원하지 않는다. (장치에 행렬을 보관하는 개념이 사라짐)
 // - 때문에 카메라가 뷰, 투영 행렬을 관리하긴 하지만 이에대한 결과물은 파이프라인에 저장해 줄 것이다.
@@ -10,7 +10,7 @@
 
 BEGIN(Engine)
 
-class PipeLine final : public Base
+class CameraMatrices final : public Base
 {
 public:
 	enum D3D_TRANSFORM_STATE
@@ -21,8 +21,8 @@ public:
 	typedef D3D_TRANSFORM_STATE DTS;
 
 private:
-	PipeLine();
-	virtual ~PipeLine() override = default;
+	CameraMatrices();
+	virtual ~CameraMatrices() override = default;
 
 public:
 	void				SetTransformMatrix(DTS eState, _fmatrix TransformMatrix) { XMStoreFloat4x4(&transformMatrices[eState], TransformMatrix); }
@@ -48,7 +48,7 @@ private:
 	_float4				camPos = {};		// 카메라 위치는 얻어오는 경우가 굉장히 빈번하다.
 
 public:
-	static PipeLine*	Create();
+	static CameraMatrices*	Create();
 	virtual void		Free() override;
 };
 

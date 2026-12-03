@@ -13,7 +13,7 @@
 
 #include "BoundingAABB.h"
 #include "BoundingOBB.h"
-#include "BoundingSphere.h"
+#include "SphereBounds.h"
 
 /* 원형객체들을 레벨별로 관리하겠다.*/
 /* 특정 레벨에서 복제할 필요가 없는 원형들은 삭제하겠다. */

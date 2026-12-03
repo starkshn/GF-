@@ -104,9 +104,6 @@ void MainApp::Update(_float fTimeDelta)
         ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
 #endif
 
-    if (fTimeDelta > 1.f / 60.0f)
-        fTimeDelta = 1.f / 60.0f;
-
     if (nullptr != gameInstance)
         gameInstance->UpdateEngine(fTimeDelta);
 

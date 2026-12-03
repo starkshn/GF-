@@ -1,16 +1,16 @@
-#include "PipeLine.h"
+#include "CameraMatrices.h"
 
-PipeLine::PipeLine()
+CameraMatrices::CameraMatrices()
 {
 }
 
 
-HRESULT PipeLine::Initialize()
+HRESULT CameraMatrices::Initialize()
 {
     return S_OK;
 }
 
-void PipeLine::Update()
+void CameraMatrices::Update()
 {
 	// Update를 돌면서 모든 행렬에 대해 역행렬을 구해 저장한다.
 	for (_uint i = 0; i < DTS::D3DTS_END; ++i)
@@ -23,9 +23,9 @@ void PipeLine::Update()
 	XMStoreFloat4(&camPos, XMLoadFloat4(reinterpret_cast<_float4*>(&transformInverseMatrices[DTS::D3DTS_VIEW].m[3])));
 }
 
-PipeLine* PipeLine::Create()
+CameraMatrices* CameraMatrices::Create()
 {
-	PipeLine* pInstance = new PipeLine();
+	CameraMatrices* pInstance = new CameraMatrices();
 
 	if (FAILED(pInstance->Initialize()))
 	{
@@ -36,7 +36,7 @@ PipeLine* PipeLine::Create()
 	return pInstance;
 }
 
-void PipeLine::Free()
+void CameraMatrices::Free()
 {
 	__super::Free();
 }

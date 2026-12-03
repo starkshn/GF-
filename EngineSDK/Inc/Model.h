@@ -24,7 +24,7 @@ public:
 	virtual	HRESULT			InitializePrototype(TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bisPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
 	virtual HRESULT			Initialize(void* pArg) override;
 	HRESULT					Render(_uint iMeshIndex);
-	_bool					PlayAnimation(_float fTimeDelta, _bool bIsPlayer = false); // 현재 재생중인지 아닌지를 반환한다.
+	_bool					UpdateAnimation(_float fTimeDelta, _bool bIsPlayer = false); // 현재 재생중인지 아닌지를 반환한다.
 
 private:
 	_bool					InterpolateAnimation(_float fTimeDelta, _bool bIsPlayer = false); // 애니매이션 선형보간 함수

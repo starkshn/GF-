@@ -30,8 +30,8 @@ void Frustum::Update()
 	// 8개의 점을 월드까지 변환 시킨 후, 평면을 구성한다.
 	// 모든 오브젝트들으 공통의 영역은 월드이기때문이다.
 
-	_matrix ViewInv = gameInstance->GetTransformMatrixInverse(PipeLine::D3DTS_VIEW);
-	_matrix ProjInv = gameInstance->GetTransformMatrixInverse(PipeLine::D3DTS_PROJ);
+	_matrix ViewInv = gameInstance->GetTransformMatrixInverse(CameraMatrices::D3DTS_VIEW);
+	_matrix ProjInv = gameInstance->GetTransformMatrixInverse(CameraMatrices::D3DTS_PROJ);
 
 	for (_int i = 0; i < 8; ++i)
 	{

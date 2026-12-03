@@ -1,6 +1,6 @@
 #include "ToolTerrain.h"
 #include "GameInstance.h"
-#include "PipeLine.h"
+#include "CameraMatrices.h"
 #include "Transform.h"
 #include <DirectXCollision.h>
 #include <DirectXMath.h>
@@ -111,8 +111,8 @@ HRESULT ToolTerrain::BindShaderResources()
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
 
-    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_VIEW);
-    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(PipeLine::DTS::D3DTS_PROJ);
+    _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
+    _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
     if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
         return E_FAIL;
@@ -128,8 +128,8 @@ HRESULT ToolTerrain::BindShaderResources()
 _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _float& fDistance)
 {
     // 뷰, 투영(원근) 행렬을 얻어온다.
-    _matrix     viewMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_VIEW);
-    _matrix     projMatrix = gameInstance->GetTransformMatrix(PipeLine::DTS::D3DTS_PROJ);
+    _matrix     viewMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
+    _matrix     projMatrix = gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ);
 
     // 마우스 클릭 위치를 NDC로 변환
     _float      mouseNDCX = (_float(iScreenX) / _float(g_iWinSizeX)) * 2.f - 1.f; // -1.0 ~ 1.0
