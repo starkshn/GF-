@@ -22,7 +22,7 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 
 HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, Base* pPrototype)
 {
-	if (iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag))
+	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag))
 		return E_FAIL;
 
 	// 왜 insert를 안 쓰고 emplace를 썻나?
@@ -43,11 +43,21 @@ Base* PrototypeManager::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelInde
 	switch (eType)
 	{
 	case Engine::PROTOTYPE::PROTO_GAMEOBJ:
-		pCopyObj = dynamic_cast<GameObject*>(pProtoType)->Clone(pArg);
+	{
+		auto prototype = dynamic_cast<GameObject*>(pProtoType);
+		if (nullptr == prototype)
+			return nullptr;
+		pCopyObj = prototype->Clone(pArg);
 		break;
+	}
 	case Engine::PROTOTYPE::PROTO_COMPONENT:
-		pCopyObj = dynamic_cast<Component*>(pProtoType)->Clone(pArg);
+	{
+		auto prototype = dynamic_cast<Component*>(pProtoType);
+		if (nullptr == prototype)
+			return nullptr;
+		pCopyObj = prototype->Clone(pArg);
 		break;
+	}
 	default:
 		break;
 	}
