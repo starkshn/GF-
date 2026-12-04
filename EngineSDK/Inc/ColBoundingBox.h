@@ -18,7 +18,7 @@ private:
 
 
 public:
-	virtual HRESULT						InitializePrototype(Base* pShader, Base* pVIBuffer);
+	virtual HRESULT						InitializePrototype(BaseObject* pShader, BaseObject* pVIBuffer);
 	virtual HRESULT						Initialize(void* pArg) override;
 
 public:
@@ -46,7 +46,7 @@ private:
 
 
 public:
-	static ColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Base* pShader, Base* pVIBuffer);
+	static ColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, BaseObject* pShader, BaseObject* pVIBuffer);
 	virtual Component*					Clone(void* pArg) override;
 	virtual void						Free() override;
 };

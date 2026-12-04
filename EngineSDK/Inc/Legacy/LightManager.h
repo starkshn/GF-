@@ -1,12 +1,12 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 BEGIN(Engine)
 
 class Light;
 
 
-class LightManager final : public Base
+class LightManager final : public BaseObject
 {
 private:
 	LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

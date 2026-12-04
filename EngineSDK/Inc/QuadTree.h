@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 
 namespace Engine
@@ -7,7 +7,7 @@ namespace Engine
 
 class GameInstance;
 
-class QuadTree final : public Base
+class QuadTree final : public BaseObject
 {
 public:
 	enum CORNER { COR_LT, COR_RT, COR_RB, COR_LB, COR_END};

@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 #include "GameInstance.h"
 #include "UIObject.h"
 #include "UIParent.h"
@@ -8,7 +8,7 @@
 namespace Engine
 {
 
-class ENGINE_API UIManager : public Base
+class ENGINE_API UIManager : public BaseObject
 {
 public:
 	UIManager();

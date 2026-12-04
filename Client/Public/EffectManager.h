@@ -1,6 +1,6 @@
 #pragma once
 #include "ClientDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 #include "Effect.h"
 
 
@@ -13,7 +13,7 @@ class Transform;
 namespace Client
 {
 
-class EffectManager : public Base
+class EffectManager : public BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(EffectManager)
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 
 namespace Engine
@@ -9,11 +9,11 @@ class RenderTarget;
 class Shader;
 class VIBufferRect;
 
-class RenderTargetManager final : public Base
+class RenderTargetManager final : public BaseObject
 {
-private:
+public:
 	RenderTargetManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~RenderTargetManager() = default;
+	virtual ~RenderTargetManager() override = default;
 
 public:
 	HRESULT										Initialize();
@@ -33,21 +33,25 @@ public:
 #endif 
 
 private:
-	ID3D11Device*								device = nullptr;
-	ID3D11DeviceContext*						deviceContext = nullptr;
-	ID3D11RenderTargetView*						previousRenderTargetView = nullptr; // 백버퍼는 하나로 유지하는게 좋다.
-	ID3D11DepthStencilView*						previousDepthStencilView = nullptr;
-	map<const _wstring, RenderTarget*>			renderTargets;
-	map<const _wstring, list<RenderTarget*>>	renderTargetGroups;
+	ComPtr<ID3D11Device>								device;
+	ComPtr<ID3D11DeviceContext>						deviceContext;
+	ComPtr<ID3D11RenderTargetView>						previousRenderTargetView; // 백버퍼는 하나로 유지하는게 좋다.
+	ComPtr<ID3D11DepthStencilView>						previousDepthStencilView;
+	map<const _wstring, shared_ptr<RenderTarget>>			renderTargets;
+	map<const _wstring, list<shared_ptr<RenderTarget>>>	renderTargetGroups;
 	
 
 public:
 	RenderTarget*								FindRenderTarget(const _wstring& strTargetTag);
-	list<RenderTarget*>*						FindRenderTargetGroup(const _wstring& strMRTTag);
+	list<shared_ptr<RenderTarget>>*						FindRenderTargetGroup(const _wstring& strMRTTag);
 
 public:
-	static RenderTargetManager*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void								Free() override;
+	static unique_ptr<RenderTargetManager>				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	// Lifetime is managed only by unique_ptr.
+private:
+	using BaseObject::AddRef;
+	using BaseObject::Release;
+	using BaseObject::Free;
 };
 
 }

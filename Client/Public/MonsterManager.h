@@ -1,6 +1,6 @@
 #pragma once
 #include "ClientDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 
 
 namespace Engine
@@ -13,7 +13,7 @@ class Layer;
 namespace Client
 {
 
-class MonsterManager : public Base
+class MonsterManager : public BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(MonsterManager)
 

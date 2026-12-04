@@ -53,7 +53,7 @@ void LevelTool::Update(const _float& fTimeDelta)
 
 int value1 = 0;  // 첫 번째 정수 변수
 int value2 = 0;  // 두 번째 정수 변수
-Base* pObj = nullptr;
+BaseObject* pObj = nullptr;
 TempWater* pTempWater = nullptr;
 ToolCamera* pCam = nullptr;
 

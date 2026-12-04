@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ClientDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 #include "GameObject.h"
 
 namespace Engine
@@ -15,7 +15,7 @@ class RenderTargetPreview;
 namespace Client
 {
 
-class MainApp final : public Base
+class MainApp final : public BaseObject
 {
 private:
 	MainApp();

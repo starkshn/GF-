@@ -27,7 +27,7 @@ class TimerManager;
 class LevelManager;
 class PrototypeManager;
 class ObjectManager;
-class Base;
+class BaseObject;
 class LightManager;
 class Layer;
 class FontManager;
@@ -37,13 +37,13 @@ class Frustum;
 class UIManager;
 class SoundManager;
 
-class ENGINE_API GameInstance final : public Base
+class ENGINE_API GameInstance final : public BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(GameInstance)
 
 private:
 	GameInstance();
-	virtual ~GameInstance() = default;
+	virtual ~GameInstance();
 
 public: /* For.GameInstance */
 	HRESULT						InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext);
@@ -81,8 +81,8 @@ public:
 
 	// For Proto MGR
 public:
-	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, Base* pProtoType);
-	Base*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
+	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, BaseObject* pProtoType);
+	BaseObject*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
 
 
 	// For Obj MGR
@@ -266,7 +266,7 @@ private:
 	CameraMatrices*					cameraMatrices = nullptr;
 	LightManager*				lightManager = nullptr;
 	FontManager*				fontManager = nullptr;
-	RenderTargetManager*		renderTargetManager = nullptr;
+	unique_ptr<RenderTargetManager>		renderTargetManager;
 	Picking*					picking = nullptr;
 	Height*					height = nullptr;
 	Shadow*					shadow = nullptr;

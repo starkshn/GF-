@@ -21,7 +21,7 @@
   <ItemGroup>
     <ClInclude Include="..\Public\AlphaObject.h" />
     <ClInclude Include="..\Public\Animation.h" />
-    <ClInclude Include="..\Public\Base.h" />
+    <ClInclude Include="..\Public\BaseObject.h" />
     <ClInclude Include="..\Public\Bone.h" />
     <ClInclude Include="..\Public\Bounding.h" />
     <ClInclude Include="..\Public\BoundingAABB.h" />
@@ -105,7 +105,7 @@
   <ItemGroup>
     <ClCompile Include="..\Private\AlphaObject.cpp" />
     <ClCompile Include="..\Private\Animation.cpp" />
-    <ClCompile Include="..\Private\Base.cpp" />
+    <ClCompile Include="..\Private\BaseObject.cpp" />
     <ClCompile Include="..\Private\Bone.cpp" />
     <ClCompile Include="..\Private\Bounding.cpp" />
     <ClCompile Include="..\Private\BoundingAABB.cpp" />

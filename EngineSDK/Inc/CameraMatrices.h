@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 // CameraMatrices클래스의 목적, 용도
 // - 자주 사용되는 투영(원근), 뷰 변환 행렬을 보관한다.
@@ -11,7 +11,7 @@
 namespace Engine
 {
 
-class CameraMatrices final : public Base
+class CameraMatrices final : public BaseObject
 {
 public:
 	enum D3D_TRANSFORM_STATE

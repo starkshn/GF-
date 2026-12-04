@@ -61,7 +61,7 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
     // Order follows Renderer::RenderFrame. These are borrowed views.
     static const Target targets[] = {
         { "1. Shadow", "Light depth", Engine::RenderTextureNames::ShadowDepth, "Light-view depth | black: near, white: 50+ units", 1, 0 },
-        { "2. Surface data", "Base color", Engine::RenderTextureNames::Diffuse, "Material color before lighting", 0, 0 },
+        { "2. Surface data", "BaseObject color", Engine::RenderTextureNames::Diffuse, "Material color before lighting", 0, 0 },
         { "2. Surface data", "Normals", Engine::RenderTextureNames::Normal, "Encoded surface normal RGB", 0, 0 },
         { "2. Surface data", "Camera depth", Engine::RenderTextureNames::SceneDepth, "Green channel | black: near, white: 50+ units", 2, 0 },
         { "2. Surface data", "World position", Engine::RenderTextureNames::WorldPosition, "Position visualized as repeating XYZ colors", 3, 0 },

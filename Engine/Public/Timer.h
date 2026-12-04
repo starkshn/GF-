@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
-class Timer final : public Base
+class Timer final : public BaseObject
 {
 private:
 	Timer(void);

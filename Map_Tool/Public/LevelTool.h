@@ -14,7 +14,7 @@ namespace Tool
 {
 
 class TempWater;
-class Base;
+class BaseObject;
 class ToolTerrain;
 class ColFloor;
 

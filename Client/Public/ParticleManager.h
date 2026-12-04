@@ -1,6 +1,6 @@
 #pragma once
 #include "ClientDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 #include "Particle.h"
 
 namespace Engine
@@ -12,7 +12,7 @@ class GameInstance;
 namespace Client
 {
 
-class ParticleManager : public Base
+class ParticleManager : public BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(ParticleManager)
 

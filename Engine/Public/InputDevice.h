@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -98,7 +98,7 @@ struct tKeyInfo
 
 #define GET_MOUSE_DELTA(key)			Engine::Get_DIMouseMove(key)
 
-class InputDevice : public Base
+class InputDevice : public BaseObject
 {
 private:
 	InputDevice(void);

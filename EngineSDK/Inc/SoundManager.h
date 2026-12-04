@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 #include <io.h>
 #include "fmod.h"
 #include "fmod.hpp"
@@ -7,7 +7,7 @@
 
 namespace Engine
 {
-class ENGINE_API SoundManager : public Base
+class ENGINE_API SoundManager : public BaseObject
 {
 	
 public:

@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 #include "Model.h"
 #include "AsTypes.h"
 #include <array>
@@ -8,7 +8,7 @@
 #include "ToolDefines.h"
 
 
-class Converter final : public Engine::Base
+class Converter final : public Engine::BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(Converter);
 

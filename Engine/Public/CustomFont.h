@@ -1,10 +1,10 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
-class CustomFont final : public Base
+class CustomFont final : public BaseObject
 {
 private:
 	CustomFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

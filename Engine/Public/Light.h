@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -7,7 +7,7 @@ namespace Engine
 class Shader;
 class VIBufferRect;
 
-class Light final : public Base
+class Light final : public BaseObject
 {
 private:
 	Light(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

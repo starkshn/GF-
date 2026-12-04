@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 
 // 1. 이 애니매이션은(IDLE, ATT etc..)이 컨트롤 해야하는 뼈(Channel)의 정보를 가진다.
@@ -11,7 +11,7 @@ class Model;
 class Bone;
 class Channel;
 
-class Animation final : public Base
+class Animation final : public BaseObject
 {
 public:
 	enum PLAY_TYPE { ONCE, LOOP, REPLAY_WHEN_PLAY, REPLAY};

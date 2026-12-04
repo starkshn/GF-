@@ -1,10 +1,10 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
-class Shadow final : public Base
+class Shadow final : public BaseObject
 {
 public:
 	enum D3D_TRANSFORM_STATE { D3DTS_VIEW, D3DTS_PROJ, D3DTS_END, };

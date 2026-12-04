@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 
 // 1. 이 뼈가 소속된 애니매이션을 표현하기 위해서는 뼈는 어떤 상태(Key Frame)(행렬)들을 가지는가? 에 대한 정보를 가진다.
@@ -12,7 +12,7 @@ namespace Engine
 class Model;
 class Bone;
 
-class Channel final : public Base
+class Channel final : public BaseObject
 {
 private:
 	Channel();

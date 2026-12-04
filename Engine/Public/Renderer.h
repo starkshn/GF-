@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -10,7 +10,7 @@ class GameInstance;
 class Shader;
 class VIBufferRect;
 
-class Renderer final : public Base
+class Renderer final : public BaseObject
 {
 public:
 	enum RENDER_GROUP { RG_PRIORITY, RG_HEIGHT, RG_SHADOW, RG_NONBLEND, RG_NONPICKING, RG_NONLIGHT, RG_BLEND, RG_UI, RG_GLOW, RG_OUTER, RG_DISTORTION, RG_END, };

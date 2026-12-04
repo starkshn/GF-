@@ -1,10 +1,10 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
-class FontManager final : public Base
+class FontManager final : public BaseObject
 {
 private:
 	FontManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

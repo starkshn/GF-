@@ -222,7 +222,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Public\Base.h">
+    <ClInclude Include="..\Public\BaseObject.h">
       <Filter>01.Utility\99.SuperClass</Filter>
     </ClInclude>
     <ClInclude Include="..\Public\EngineDefines.h">
@@ -468,7 +468,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Private\Base.cpp">
+    <ClCompile Include="..\Private\BaseObject.cpp">
       <Filter>01.Utility\99.SuperClass</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Timer.cpp">

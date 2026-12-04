@@ -1,18 +1,18 @@
-#include "Base.h"
+#include "BaseObject.h"
 
-Engine::Base::Base()
+Engine::BaseObject::BaseObject()
 {
 
 }
 
 /* _uint  : 증가한 결과물을 리턴한다. */
-_uint Base::AddRef()
+_uint BaseObject::AddRef()
 {
 	return ++refCnt;
 }
 
 /* _uint  : 감소하기 전의 결과물을 리턴한다. */
-_uint Base::Release()
+_uint BaseObject::Release()
 {
 	/* 삭제한다. */
 	if (0 == refCnt)
@@ -26,7 +26,7 @@ _uint Base::Release()
 		return refCnt--;
 }
 
-void Base::Free()
+void BaseObject::Free()
 {
 }
 

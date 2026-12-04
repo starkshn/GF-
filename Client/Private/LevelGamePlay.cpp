@@ -3765,7 +3765,7 @@ HRESULT LevelGamePlay::LoadAABB()
 
 
     // S3
-    ReadAABB("../Bin/DataFiles/Runtime/Stage03/Collision/Base.dat");
+    ReadAABB("../Bin/DataFiles/Runtime/Stage03/Collision/BaseObject.dat");
     ReadAABB("../Bin/DataFiles/Runtime/Stage03/Collision/Detail.dat");
 
     return S_OK;

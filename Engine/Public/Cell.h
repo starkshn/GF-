@@ -1,12 +1,12 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
 class VIBufferCell;
 
-class Cell final : public Base
+class Cell final : public BaseObject
 {
 public:
 	enum POINT { POINT_A, POINT_B, POINT_C, POINT_END };

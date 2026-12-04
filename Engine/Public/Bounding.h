@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 #include "DebugDraw.h"
 #include "Collider.h"
 
@@ -9,7 +9,7 @@
 namespace Engine
 {
 
-class Bounding abstract : public Base
+class Bounding abstract : public BaseObject
 {
 public:
 	typedef struct bound_desc

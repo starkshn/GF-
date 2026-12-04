@@ -23,6 +23,8 @@ GameInstance::GameInstance()
 {
 }
 
+GameInstance::~GameInstance() = default;
+
 HRESULT GameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext)
 {
 	graphicDevice = GraphicDevice::Create(EngineDesc.hWnd, EngineDesc.isWindowed, EngineDesc.iViewportWidth, EngineDesc.iViewportHeight, ppDevice, ppContext);
@@ -251,7 +253,7 @@ _uint GameInstance::GetCurrentLevelIndex()
 	return levelManager->GetCurrentLevelIndex();
 }
 
-HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, Base* pProtoType)
+HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, BaseObject* pProtoType)
 {
 	if (nullptr == prototypeManager)
 		return E_FAIL;
@@ -259,7 +261,7 @@ HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoType
 	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, pProtoType);
 }
 
-Base* GameInstance::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg)
+BaseObject* GameInstance::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg)
 {
 	if (nullptr == prototypeManager)
 		return nullptr;
@@ -882,6 +884,7 @@ void GameInstance::Free()
 	__super::Free();
 
 	SafeRelease(renderer);
+	ResetRef(renderTargetManager);
 	SafeRelease(inputDevice);
 	SafeRelease(objectManager);
 	SafeRelease(prototypeManager);

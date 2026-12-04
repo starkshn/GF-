@@ -1,12 +1,12 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
 class GameInstance;
 
-class Picking final : public Base
+class Picking final : public BaseObject
 {
 private:
 	Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

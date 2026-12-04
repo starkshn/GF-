@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ToolDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -12,7 +12,7 @@ class GameInstance;
 namespace Tool
 {
 
-class MainApp final : public Base
+class MainApp final : public BaseObject
 {
 private:
 	MainApp();

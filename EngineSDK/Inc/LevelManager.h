@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 /* 1. 현재 화면에 보여줘야할 레벨객체를 들고 있는다. */
 /* 2. 새로운 레벨로 교체하고 기존레벨을 삭제한다. */
@@ -12,7 +12,7 @@ namespace Engine
 class Level;
 class GameInstance;
 
-class LevelManager : public Base
+class LevelManager : public BaseObject
 {
 private:
 							LevelManager();

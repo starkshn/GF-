@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 /* 사본 객체들을 보관한다. */
 
@@ -13,7 +13,7 @@ class Component;
 typedef map<const _wstring, Layer*> LAYERS;
 
 
-class ENGINE_API ObjectManager : public Base
+class ENGINE_API ObjectManager : public BaseObject
 {
 public:
 	ObjectManager();

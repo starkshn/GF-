@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObject.h"
 #include "Shader.h"
 #include "Texture.h"
 #include "VIBufferRect.h"
@@ -22,9 +22,9 @@
 namespace Engine
 {
 
-class Base;
+class BaseObject;
 
-class PrototypeManager final : public Base
+class PrototypeManager final : public BaseObject
 {
 private:
 	PrototypeManager();
@@ -32,19 +32,19 @@ private:
 
 public:
 	HRESULT								Initialize(_uint iNumLevels);
-	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, Base* pPrototype);
-	Base*								ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg);
+	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype);
+	BaseObject*								ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg);
 	void								Clear(_uint iLevelIdx);
 
 private:
 	_uint								numLevels = { 0 };
 
 	// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.
-	map<const _wstring, class Base*>*	prototypes = { nullptr };
-	typedef map<const _wstring, class Base*>	PROTOTYPE;
+	map<const _wstring, class BaseObject*>*	prototypes = { nullptr };
+	typedef map<const _wstring, class BaseObject*>	PROTOTYPE;
 
 private:
-	Base*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
+	BaseObject*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
 
 public:
 	static PrototypeManager*			Create(_uint iNumLevels);

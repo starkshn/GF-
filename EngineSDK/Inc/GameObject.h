@@ -6,7 +6,7 @@ namespace Engine
 
 class GameInstance;
 
-class ENGINE_API GameObject abstract : public Base
+class ENGINE_API GameObject abstract : public BaseObject
 {
 public:
 	typedef struct GameObjDesc : public Transform::TRANSFORM_DESC

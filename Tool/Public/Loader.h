@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ToolDefines.h"
-#include "Base.h"
+#include "BaseObject.h"
 
 
 // 서브 스레드를 생성한다.
@@ -16,7 +16,7 @@ class GameInstance;
 namespace Tool
 {
 
-class Loader final : public Base
+class Loader final : public BaseObject
 {
 private:
 	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

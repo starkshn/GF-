@@ -4,7 +4,7 @@
 
 Channel::Channel()
 	:
-	Base()
+	BaseObject()
 {
 }
 

@@ -1,12 +1,12 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
 class GameInstance;
 
-class Height final : public Base
+class Height final : public BaseObject
 {
 public:
 	// ºä, Á÷±³

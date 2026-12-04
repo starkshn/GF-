@@ -20,7 +20,7 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 	return S_OK;
 }
 
-HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, Base* pPrototype)
+HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype)
 {
 	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag))
 		return E_FAIL;
@@ -32,13 +32,13 @@ HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPro
 	return S_OK;
 }
 
-Base* PrototypeManager::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg)
+BaseObject* PrototypeManager::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg)
 {
-	Base* pProtoType = FindPrototype(iLevelIndex, strPrototypeTag);
+	BaseObject* pProtoType = FindPrototype(iLevelIndex, strPrototypeTag);
 	if (!pProtoType) 
 		return nullptr;
 
-	Base* pCopyObj = nullptr;
+	BaseObject* pCopyObj = nullptr;
 	
 	switch (eType)
 	{
@@ -79,7 +79,7 @@ void PrototypeManager::Clear(_uint iLevelIdx)
 	prototypes[iLevelIdx].clear();
 }
 
-Base* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag)
+BaseObject* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag)
 {
 	if (iLevelIndex >= numLevels)
 		return nullptr;

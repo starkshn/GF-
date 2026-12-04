@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -7,11 +7,11 @@ namespace Engine
 class Shader;
 class VIBufferRect;
 
-class RenderTarget final : public Base
+class RenderTarget final : public BaseObject
 {
-private:
+public:
 	RenderTarget(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~RenderTarget() = default;
+	virtual ~RenderTarget() override = default;
 
 private:
 	HRESULT CreateTexture(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat);
@@ -23,8 +23,8 @@ public:
 	HRESULT						Clear();
 
 public:
-	ID3D11ShaderResourceView* GetShaderResourceView() const { return shaderResourceView; }
-	ID3D11RenderTargetView*		GetRTV() const { return renderTargetView; }
+	ID3D11ShaderResourceView* GetShaderResourceView() const { return shaderResourceView.Get(); }
+	ID3D11RenderTargetView*		GetRTV() const { return renderTargetView.Get(); }
 	HRESULT						BindTextureToShader(Shader* pShader, const _char* pConstantName);
 	HRESULT						CopyResource(ID3D11Texture2D* pDst);
 
@@ -39,11 +39,11 @@ public:
 #endif
 
 private:
-	ID3D11Device*				device = nullptr;
-	ID3D11DeviceContext*		deviceContext = nullptr;
-	ID3D11Texture2D*			texture = nullptr;
-	ID3D11RenderTargetView*		renderTargetView = nullptr;
-	ID3D11ShaderResourceView*	shaderResourceView = nullptr;
+	ComPtr<ID3D11Device>				device;
+	ComPtr<ID3D11DeviceContext>		deviceContext;
+	ComPtr<ID3D11Texture2D>			texture;
+	ComPtr<ID3D11RenderTargetView>		renderTargetView;
+	ComPtr<ID3D11ShaderResourceView>	shaderResourceView;
 	_float4						clearColor = {};
 
 #ifdef _DEBUG
@@ -54,8 +54,12 @@ private:
 
 
 public:
-	static RenderTarget*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);
-	virtual void				Free() override;
+	static shared_ptr<RenderTarget>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);
+	// Lifetime is managed only by shared_ptr.
+private:
+	using BaseObject::AddRef;
+	using BaseObject::Release;
+	using BaseObject::Free;
 	
 };
 

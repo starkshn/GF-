@@ -7,8 +7,6 @@ RenderTarget::RenderTarget(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	device(pDevice),
 	deviceContext(pContext)
 {
-	SafeAddRef(device);
-	SafeAddRef(deviceContext);
 }
 
 HRESULT RenderTarget::Initialize(_uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
@@ -46,7 +44,7 @@ HRESULT RenderTarget::CreateTexture(_uint iWidth, _uint iHeight, DXGI_FORMAT ePi
 	TexDesc.CPUAccessFlags = 0;
 	TexDesc.MiscFlags = 0;
 
-	if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &texture)))
+	if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, texture.ReleaseAndGetAddressOf())))
 		return E_FAIL;
 
 	return S_OK;
@@ -54,17 +52,17 @@ HRESULT RenderTarget::CreateTexture(_uint iWidth, _uint iHeight, DXGI_FORMAT ePi
 
 HRESULT RenderTarget::CreateRenderTargetView()
 {
-	return device->CreateRenderTargetView(texture, nullptr, &renderTargetView);
+	return device->CreateRenderTargetView(texture.Get(), nullptr, renderTargetView.ReleaseAndGetAddressOf());
 }
 
 HRESULT RenderTarget::CreateShaderResourceView()
 {
-	return device->CreateShaderResourceView(texture, nullptr, &shaderResourceView);
+	return device->CreateShaderResourceView(texture.Get(), nullptr, shaderResourceView.ReleaseAndGetAddressOf());
 }
 
 HRESULT RenderTarget::Clear()
 {
-	deviceContext->ClearRenderTargetView(renderTargetView, (_float*)&clearColor);
+	deviceContext->ClearRenderTargetView(renderTargetView.Get(), (_float*)&clearColor);
 
 	return S_OK;
 }
@@ -94,7 +92,7 @@ HRESULT RenderTarget::RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer)
 	if (FAILED(pShader->BindMatrix("g_WorldMatrix", &worldMatrix)))
 		return E_FAIL;
 
-	if (FAILED(pShader->BindSRV("g_Texture", shaderResourceView)))
+	if (FAILED(pShader->BindSRV("g_Texture", shaderResourceView.Get())))
 		return E_FAIL;
 
 	pShader->ApplyPass(DeferredRenderingPass::DebugTexture);
@@ -109,7 +107,7 @@ HRESULT RenderTarget::RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer)
 
 HRESULT RenderTarget::BindTextureToShader(Shader* pShader, const _char* pConstantName)
 {
-	return pShader->BindSRV(pConstantName, shaderResourceView);
+	return pShader->BindSRV(pConstantName, shaderResourceView.Get());
 }
 
 HRESULT RenderTarget::CopyResource(ID3D11Texture2D* pDst)
@@ -117,30 +115,19 @@ HRESULT RenderTarget::CopyResource(ID3D11Texture2D* pDst)
 	if (nullptr == texture)
 		return E_FAIL;
 	
-	deviceContext->CopyResource(pDst, texture);
+	if (nullptr == pDst)
+		return E_INVALIDARG;
+	deviceContext->CopyResource(pDst, texture.Get());
+	return S_OK;
 }
 
-RenderTarget* RenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
+shared_ptr<RenderTarget> RenderTarget::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor)
 {
-	RenderTarget* pInstance = new RenderTarget(pDevice, pContext);
-
-	if (FAILED(pInstance->Initialize(iWidth, iHeight, ePixelFormat, vClearColor)))
-	{
-		SHOW_ERROR_MESSAGE("Failed to Created : CRenderTarget");
-		SafeRelease(pInstance);
-	}
-
-	return pInstance;
-}
-
-void RenderTarget::Free()
-{
-	__super::Free();
-
-	SafeRelease(texture);
-	SafeRelease(renderTargetView);
-	SafeRelease(shaderResourceView);
-
-	SafeRelease(device);
-	SafeRelease(deviceContext);
+    auto target = make_shared<RenderTarget>(pDevice, pContext);
+    if (FAILED(target->Initialize(iWidth, iHeight, ePixelFormat, vClearColor)))
+    {
+        SHOW_ERROR_MESSAGE("Failed to create RenderTarget");
+        return nullptr;
+    }
+    return target;
 }

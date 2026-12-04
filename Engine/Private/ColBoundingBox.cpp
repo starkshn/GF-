@@ -36,7 +36,7 @@ ColBoundingBox::ColBoundingBox(const ColBoundingBox& Prototype)
     SafeAddRef(defaultRasterizerState);
 }
 
-HRESULT ColBoundingBox::InitializePrototype(Base* pShader, Base* pVIBuffer)
+HRESULT ColBoundingBox::InitializePrototype(BaseObject* pShader, BaseObject* pVIBuffer)
 {
     shaderCom = dynamic_cast<Shader*>(pShader);
     viBufferCom = dynamic_cast<VIBufferColCube*>(pVIBuffer);
@@ -113,7 +113,7 @@ _bool ColBoundingBox::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _floa
     return false;
 }
 
-ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Base* pShader, Base* pVIBuffer)
+ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, BaseObject* pShader, BaseObject* pVIBuffer)
 {
     ColBoundingBox* pInst = new ColBoundingBox(pDevice, pContext);
 

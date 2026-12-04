@@ -9,11 +9,11 @@
 namespace Engine
 {
 
-class ENGINE_API Base abstract
+class ENGINE_API BaseObject abstract
 {
 protected:
-	Base();
-	virtual ~Base() = default;
+	BaseObject();
+	virtual ~BaseObject() = default;
 
 public:
 	_uint			AddRef();

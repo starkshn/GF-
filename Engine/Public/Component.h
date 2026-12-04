@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -7,7 +7,7 @@ namespace Engine
 class GameInstance;
 class GameObject;
 
-class ENGINE_API Component abstract : public Base
+class ENGINE_API Component abstract : public BaseObject
 {
 protected:
 	Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

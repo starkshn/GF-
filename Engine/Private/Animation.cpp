@@ -6,7 +6,7 @@
 
 Animation::Animation()
     :
-    Base()
+    BaseObject()
 {
 }
 

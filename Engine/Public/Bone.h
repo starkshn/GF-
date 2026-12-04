@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 // assimp에서는 뼈의 정보를 세가지 타입으로 제공한다.
 // aiNode, aiBone, aiAnimLoad
@@ -7,7 +7,7 @@
 namespace Engine
 {
 
-class Bone final : public Base
+class Bone final : public BaseObject
 {
 private:
 	Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext);

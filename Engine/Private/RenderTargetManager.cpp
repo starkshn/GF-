@@ -6,8 +6,6 @@ RenderTargetManager::RenderTargetManager(ID3D11Device* pDevice, ID3D11DeviceCont
     device(pDevice),
     deviceContext(pContext)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 HRESULT RenderTargetManager::Initialize()
@@ -20,30 +18,22 @@ HRESULT RenderTargetManager::CreateTexture(const _wstring& strTargetTag, _uint i
     if (nullptr != FindRenderTarget(strTargetTag))
         return E_FAIL;
 
-    RenderTarget* pRenderTarget = RenderTarget::Create(device, deviceContext, iWidth, iHeight, ePixelFormat, vClearColor);
+    auto pRenderTarget = RenderTarget::Create(device.Get(), deviceContext.Get(), iWidth, iHeight, ePixelFormat, vClearColor);
     if (nullptr == pRenderTarget)
         return E_FAIL;
 
-    renderTargets.emplace(strTargetTag, pRenderTarget);
+    renderTargets.emplace(strTargetTag, move(pRenderTarget));
     return S_OK;
 }
 
 HRESULT RenderTargetManager::AddRenderTargetToGroup(const _wstring& strMRTTag, const _wstring& strTargetTag)
 {
-    RenderTarget* pRenderTarget = FindRenderTarget(strTargetTag);
-    if (nullptr == pRenderTarget)
+    auto target = renderTargets.find(strTargetTag);
+    if (target == renderTargets.end())
         return E_FAIL;
-    
-    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
-    if (nullptr == pMRTList)
-    {
-        list<RenderTarget*> MRTList = { pRenderTarget };
-        renderTargetGroups.emplace(strMRTTag, MRTList);
-    }
-    else
-        pMRTList->push_back(pRenderTarget);
 
-    SafeAddRef(pRenderTarget);
+    // Copy the existing shared owner, never construct a new one from Get().
+    renderTargetGroups[strMRTTag].push_back(target->second);
 
     return S_OK;
 }
@@ -51,12 +41,12 @@ HRESULT RenderTargetManager::AddRenderTargetToGroup(const _wstring& strMRTTag, c
 HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV, _bool bIsClear)
 {
     // 모아놓은 RTV들을 장치에 바인딩한다.
-    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
+    list<shared_ptr<RenderTarget>>* pMRTList = FindRenderTargetGroup(strMRTTag);
     if (nullptr == pMRTList || pMRTList->empty() || pMRTList->size() > D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
         return E_FAIL;
 
     // 현재 1번의 RTV, DSV를 가져온다.
-    deviceContext->OMGetRenderTargets(1, &previousRenderTargetView, &previousDepthStencilView);
+    deviceContext->OMGetRenderTargets(1, previousRenderTargetView.ReleaseAndGetAddressOf(), previousDepthStencilView.ReleaseAndGetAddressOf());
 
     ID3D11RenderTargetView* pRenderTargets[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
     
@@ -73,7 +63,7 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
     if (nullptr != pDSV)
         deviceContext->ClearDepthStencilView(pDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
     
-    deviceContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? previousDepthStencilView : pDSV);
+    deviceContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? previousDepthStencilView.Get() : pDSV);
 
     return S_OK;
 }
@@ -81,12 +71,12 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
 HRESULT RenderTargetManager::EndRenderTargetGroup()
 {
     // 그리는게 끝났으면 원래대로 되돌려준다.
-    deviceContext->OMSetRenderTargets(1, &previousRenderTargetView, previousDepthStencilView);
+    deviceContext->OMSetRenderTargets(1, previousRenderTargetView.GetAddressOf(), previousDepthStencilView.Get());
 
     // BeginMRT를 호출하면 자동적으로 Ref 카운트가 증가 하기 때문에 EndMRT에서 내려준다.
     // - 내려주지 않으면 무한히 증가한다.
-    SafeRelease(previousDepthStencilView);
-    SafeRelease(previousRenderTargetView);
+    ResetRef(previousDepthStencilView);
+    ResetRef(previousRenderTargetView);
 
     return S_OK;
 }
@@ -123,7 +113,7 @@ HRESULT RenderTargetManager::ReadyRTVDebug(const _wstring& strTargetTags, _float
 
 HRESULT RenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect)
 {
-    list<RenderTarget*>* pMRTList = FindRenderTargetGroup(strMRTTag);
+    list<shared_ptr<RenderTarget>>* pMRTList = FindRenderTargetGroup(strMRTTag);
     if (nullptr == pMRTList || pMRTList->empty() || pMRTList->size() > D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
         return E_FAIL;
 
@@ -139,10 +129,10 @@ RenderTarget* RenderTargetManager::FindRenderTarget(const _wstring& strTargetTag
     auto iter = renderTargets.find(strTargetTag);
     if (iter == renderTargets.end())
         return nullptr;
-    return iter->second;
+    return iter->second.get();
 }
 
-list<RenderTarget*>* RenderTargetManager::FindRenderTargetGroup(const _wstring& strMRTTag)
+list<shared_ptr<RenderTarget>>* RenderTargetManager::FindRenderTargetGroup(const _wstring& strMRTTag)
 {
     auto	iter = renderTargetGroups.find(strMRTTag);
 
@@ -152,37 +142,10 @@ list<RenderTarget*>* RenderTargetManager::FindRenderTargetGroup(const _wstring& 
     return &iter->second;
 }
 
-RenderTargetManager* RenderTargetManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<RenderTargetManager> RenderTargetManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    RenderTargetManager* pInstance = new RenderTargetManager(pDevice, pContext);
-
-    if (FAILED(pInstance->Initialize()))
-    {
-        SHOW_ERROR_MESSAGE("Failed to Created : CRenderTargetManager");
-        SafeRelease(pInstance);
-    }
-
-    return pInstance;
-}
-
-void RenderTargetManager::Free()
-{
-    __super::Free();
-
-    SafeRelease(deviceContext);
-    SafeRelease(device);
-
-    for (auto& Pair : renderTargets)
-        SafeRelease(Pair.second);
-
-    for (auto& Pair : renderTargetGroups)
-    {
-        for (auto& pRenderTarget : Pair.second)
-            SafeRelease(pRenderTarget);
-
-        Pair.second.clear();
-    }
-    renderTargetGroups.clear();
-
-    renderTargets.clear();
+    auto manager = make_unique<RenderTargetManager>(pDevice, pContext);
+    if (FAILED(manager->Initialize()))
+        return nullptr;
+    return manager;
 }

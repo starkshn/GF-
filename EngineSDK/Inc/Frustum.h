@@ -1,12 +1,12 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
 
 class GameInstance;
 
-class Frustum final : public Base
+class Frustum final : public BaseObject
 {
 private:
 	Frustum();

@@ -83,6 +83,12 @@ namespace Engine
 }
 
 
+#include <memory>
+#include <utility>
+#include <type_traits>
+#include <wrl/client.h>
+using Microsoft::WRL::ComPtr;
+
 #include <string>
 #include <vector>
 #include <list>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObject.h"
 
 namespace Engine
 {
@@ -10,7 +10,7 @@ namespace Engine
 /* 3. 백버퍼뷰를 생성한다. */
 /* 4. 깊이버퍼 텍스쳐를 생성하고 깊이버퍼 뷰를 생성한다. */
 
-class GraphicDevice final : public Base
+class GraphicDevice final : public BaseObject
 {
 private:
 	GraphicDevice();

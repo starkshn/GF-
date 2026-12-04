@@ -1,5 +1,5 @@
 #pragma once
-#include "Base.h"
+#include "BaseObject.h"
 
 // 객체들을 Layer 별로 묶어서 다수 보관한다.
 // CLayer는 Object Manager가 들고 있는다.
@@ -12,7 +12,7 @@ class GameObject;
 class Component;
 class Collider;
 
-class Layer final : public Base
+class Layer final : public BaseObject
 {
 private:
 	Layer();
