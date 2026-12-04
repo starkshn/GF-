@@ -118,7 +118,7 @@ HRESULT Spawner::SpawnMonster()
         Desc.fRotSpeedPerSec = XMConvertToRadians(180.f);
         Desc.strObjectTag = "Monster";
         Desc.bUseSpawnPos = true;
-        Desc.iNumAttackRanges = 2;
+        Desc.iNumAttackRanges = 1;
         Desc.iNavMeshIdx = GetspawnNavMeshIdx();
         Desc.iHP = 150;
 

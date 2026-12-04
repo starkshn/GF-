@@ -31,8 +31,8 @@ private:
 	_bool						UpdateOnceAnimation(_float fTimeDelta);
 	_bool						UpdateLoopAnimation(_float fTimeDelta);
 	_bool						UpdateReplayAnimation(_float fTimeDelta);
-	string						UpdateAlertPoints();
-	string						UpdateAlertPointSounds();
+	string						UpdateAlertPoints(_float previousTrackPosition, _float eventTrackPosition);
+	string						UpdateAlertPointSounds(_float previousTrackPosition, _float eventTrackPosition);
 
 private:
 	void						ResetKeyFrameIndices();

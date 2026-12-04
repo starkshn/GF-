@@ -64,6 +64,10 @@ HRESULT Animation::Initialize(AI_ANIMATION_INFO AnimInfo)
 
 _bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bones, _bool isLoop, _float fTimeDelta)
 {
+    const _float previousTrackPosition = currentTrackPosition;
+    const _float playbackSpeed = playType == REPLAY_WHEN_PLAY ? 3.f : 1.f;
+    const _float eventTrackPosition = min(duration, previousTrackPosition + tickPerSecond * fTimeDelta * playbackSpeed);
+
     switch (playType)
     {
     case Engine::Animation::ONCE:
@@ -88,8 +92,8 @@ _bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bo
         break;
     }
 
-    alertPointName = UpdateAlertPoints();
-    alertPointSoundName = UpdateAlertPointSounds();
+    alertPointName = UpdateAlertPoints(previousTrackPosition, eventTrackPosition);
+    alertPointSoundName = UpdateAlertPointSounds(previousTrackPosition, eventTrackPosition);
 
     for (_uint i = 0; i < numChannels; ++i)
         channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
@@ -102,8 +106,8 @@ _bool Animation::UpdateTransformationMatricesInterpolate(const vector<unique_ptr
 {
     currentInterpolateTrackPosition += tickPerSecond * fTimeDelta;
 
-    alertPointName = UpdateAlertPoints();
-    alertPointSoundName = UpdateAlertPointSounds();
+    alertPointName = "NONE";
+    alertPointSoundName = "NONE";
 
 
 
@@ -244,14 +248,14 @@ _bool Animation::UpdateReplayAnimation(_float fTimeDelta)
     return true;
 }
 
-string Animation::UpdateAlertPoints()
+string Animation::UpdateAlertPoints(_float previousTrackPosition, _float eventTrackPosition)
 {
     if (0 == alertPoints.size())
         return "NONE";
 
     auto iter = find_if(alertPoints.begin(), alertPoints.end(), [&](const pair<string, _float>& pair)
         {
-            if (AlmostEqual(currentTrackPosition, pair.second))
+            if (eventTrackPosition > previousTrackPosition && pair.second <= eventTrackPosition && (pair.second > previousTrackPosition || (previousTrackPosition == 0.f && pair.second == 0.f)))
                 return true;
             return false;
         });
@@ -261,14 +265,14 @@ string Animation::UpdateAlertPoints()
     return "NONE";
 }
 
-string Animation::UpdateAlertPointSounds()
+string Animation::UpdateAlertPointSounds(_float previousTrackPosition, _float eventTrackPosition)
 {
     if (0 == alertPointSounds.size())
         return "NONE";
 
     auto iter = find_if(alertPointSounds.begin(), alertPointSounds.end(), [&](const pair<string, _float>& pair)
         {
-            if (AlmostEqual(currentTrackPosition, pair.second))
+            if (eventTrackPosition > previousTrackPosition && pair.second <= eventTrackPosition && (pair.second > previousTrackPosition || (previousTrackPosition == 0.f && pair.second == 0.f)))
                 return true;
             return false;
         });

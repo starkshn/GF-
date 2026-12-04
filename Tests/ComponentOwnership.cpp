@@ -225,6 +225,37 @@ int main()
         secondModel->UpdateAnimation(0.5f);
         if (fabs(secondModel->GetBoneCombinedMatrix("Root")->_41 - 5.f) > 0.001f) return 39;
         if (fabs(firstModel->GetBoneCombinedMatrix("Root")->_41 - 2.5f) > 0.001f) return 40;
+
+        // A frame may cross an event without ever sampling its exact timestamp.
+        auto animation = firstModel->GetAnimation(0);
+        animation->InsertAlertPoint("ACTIVE", 0.5f);
+        animation->InsertAlertPointSound("ACTIVE_SOUND", 0.5f);
+        firstModel->UpdateAnimation(0.22f);
+        if (animation->GetAlertPointName() != "NONE") return 60;
+        firstModel->UpdateAnimation(0.05f);
+        if (animation->GetAlertPointName() != "ACTIVE") return 61;
+        if (animation->GetAlertPointSoundName() != "ACTIVE_SOUND") return 62;
+        firstModel->UpdateAnimation(0.f);
+        if (animation->GetAlertPointName() != "NONE") return 63;
+        firstModel->UpdateAnimation(0.01f);
+        if (animation->GetAlertPointName() != "NONE") return 64;
+
+        animation->InsertAlertPoint("END", 1.f);
+        firstModel->UpdateAnimation(1.f);
+        if (animation->GetAlertPointName() != "END") return 65;
+        firstModel->UpdateAnimation(1.f);
+        if (animation->GetAlertPointName() != "NONE") return 66;
+        if (secondModel->GetAnimation(0)->GetAlertPointName() != "NONE") return 67;
+
+        firstModel->ResetCurrentAnimation();
+        firstModel->SetupAnimation(0, Animation::LOOP);
+        firstModel->UpdateAnimation(0.52f);
+        if (animation->GetAlertPointName() != "ACTIVE") return 68;
+        firstModel->UpdateAnimation(0.6f);
+        if (animation->GetAlertPointName() != "END") return 69;
+        firstModel->UpdateAnimation(0.52f);
+        if (animation->GetAlertPointName() != "ACTIVE") return 70;
+        puts("PASS: skipped animation timestamps, sounds, no duplicate events, end clamp, loop boundary and independent instances");
     }
 
     for (int i = 0; i < 8; ++i)
