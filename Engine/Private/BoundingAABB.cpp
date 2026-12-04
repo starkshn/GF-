@@ -6,7 +6,7 @@
 #include <DirectXMath.h>      // FXMVECTOR 및 XMVector 관련 함수
 
 BoundingAABB::BoundingAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-	: 
+	:
 	Bounding(pDevice, pContext)
 {
 }
@@ -15,8 +15,8 @@ HRESULT BoundingAABB::Initialize(const BOUND_DESC* pBoundDesc)
 {
 	const BOUND_AABB_DESC* pDesc = static_cast<const BOUND_AABB_DESC*>(pBoundDesc);
 
-	originBoundingBox = new BoundingBox(pDesc->vCenter, pDesc->vExtents);
-	boundingBox = new BoundingBox(*originBoundingBox);
+	originBoundingBox = make_unique<BoundingBox>(pDesc->vCenter, pDesc->vExtents);
+	boundingBox = make_unique<BoundingBox>(*originBoundingBox);
 
     return S_OK;
 }
@@ -86,7 +86,7 @@ _bool BoundingAABB::Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBou
 _bool BoundingAABB::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
 {
 	// 방향 벡터 정규화 (필수)
-	_vector vRayNorDir = XMVector3Normalize(vRayDir);	
+	_vector vRayNorDir = XMVector3Normalize(vRayDir);
 
 	// Ray ray;
 	if (boundingBox->Intersects(vRayOrigin, vRayNorDir, fDist))
@@ -119,21 +119,16 @@ _bool BoundingAABB::IntersectToAABB(BoundingAABB* pOther)
 	return true;
 }
 
-BoundingAABB* BoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
+unique_ptr<BoundingAABB> BoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
 {
-	BoundingAABB* pInstance = new BoundingAABB(pDevice, pContext);
+	auto pInstance = make_unique<BoundingAABB>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBoundingAABB");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-BoundingAABB::~BoundingAABB()
-{
-
-    SafeDelete(originBoundingBox);
-    SafeDelete(boundingBox);
-}
+BoundingAABB::~BoundingAABB() = default;

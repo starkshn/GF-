@@ -47,7 +47,8 @@ HRESULT VIBufferTempWater::InitializePrototype()
 	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;		// CPU의 접근 방식, 쓰기 가능.
 	bufferDesc.MiscFlags = 0;									// 아직 안 씀
 
-	VTX_NORTEX* pVertices = new VTX_NORTEX[numVertices];
+	auto pVerticesStorage = make_unique<VTX_NORTEX[]>(numVertices);
+	VTX_NORTEX* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_NORTEX) * numVertices);
 
 	_uint idx = 0;
@@ -69,7 +70,6 @@ HRESULT VIBufferTempWater::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -84,7 +84,8 @@ HRESULT VIBufferTempWater::InitializePrototype()
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	idx = 0;
@@ -113,7 +114,6 @@ HRESULT VIBufferTempWater::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -127,8 +127,8 @@ HRESULT VIBufferTempWater::Initialize(void* pArg)
 
 HRESULT VIBufferTempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 {
-	vb->Release();
-	ib->Release();
+	ResetRef(vb);
+	ResetRef(ib);
 
 	// D3D11_MAPPED_SUBRESOURCE mappedData;
 	// HRESULT hr = m_pContext->Map(m_pVB, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedData);
@@ -165,7 +165,8 @@ HRESULT VIBufferTempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;		// CPU의 접근 방식, 쓰기 가능.
 	bufferDesc.MiscFlags = 0;									// 아직 안 씀
 
-	VTX_NORTEX* pVertices = new VTX_NORTEX[numVertices];
+	auto pVerticesStorage = make_unique<VTX_NORTEX[]>(numVertices);
+	VTX_NORTEX* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_NORTEX) * numVertices);
 
 	_uint idx = 0;
@@ -187,7 +188,6 @@ HRESULT VIBufferTempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -202,7 +202,8 @@ HRESULT VIBufferTempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	idx = 0;
@@ -232,7 +233,6 @@ HRESULT VIBufferTempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -244,7 +244,7 @@ void VIBufferTempWater::UpdateYPos(_float fDT, _float fSP)
 {
 	// 1. 정점 버퍼를 맵핑 (CPU에서 접근 가능하게 만듬)
 	D3D11_MAPPED_SUBRESOURCE mappedResource;
-	HRESULT hr = deviceContext->Map(vb, 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &mappedResource);
+	HRESULT hr = deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &mappedResource);
 	if (FAILED(hr))
 	{
 		// 에러 처리
@@ -344,17 +344,17 @@ void VIBufferTempWater::UpdateYPos(_float fDT, _float fSP)
 		XMStoreFloat3(&vertices[i].vNormal, XMVector3Normalize(XMLoadFloat3(&vertices[i].vNormal)));
 	}
 
-	deviceContext->Unmap(vb, 0);
+	deviceContext->Unmap(vb.Get(), 0);
 }
 
-VIBufferTempWater* VIBufferTempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferTempWater> VIBufferTempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferTempWater* pInstance = new VIBufferTempWater(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferTempWater>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_TempWater");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
@@ -376,5 +376,5 @@ unique_ptr<Component> VIBufferTempWater::Clone(void* pArg)
 VIBufferTempWater::~VIBufferTempWater()
 {
 
-	
+
 }

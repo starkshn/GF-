@@ -33,13 +33,13 @@ public:
 
 private:
 	Light*					FindLight(const string& strLightName);
-	
+
 public:
 	void					Clear(_uint iLevelID);
 
 private:
-	ID3D11Device*			device = nullptr;
-	ID3D11DeviceContext*	deviceContext = nullptr;
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	list<unique_ptr<Light>>			lights;
 
 public:

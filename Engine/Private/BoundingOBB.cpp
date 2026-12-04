@@ -15,8 +15,8 @@ HRESULT BoundingOBB::Initialize(const BOUND_DESC* pBoundDesc)
 	_float4		vRotation;
 	XMStoreFloat4(&vRotation, XMQuaternionRotationRollPitchYaw(pDesc->vRotation.x, pDesc->vRotation.y, pDesc->vRotation.z));
 
-	originBoundingBox = new BoundingOrientedBox(pDesc->vCenter, pDesc->vExtents, vRotation);
-	boundingBox = new BoundingOrientedBox(*originBoundingBox);
+	originBoundingBox = make_unique<BoundingOrientedBox>(pDesc->vCenter, pDesc->vExtents, vRotation);
+	boundingBox = make_unique<BoundingOrientedBox>(*originBoundingBox);
 
 	return S_OK;
 }
@@ -140,21 +140,16 @@ BoundingOBB::OBBDESC BoundingOBB::ComputeOBB()
 	return OBBDesc;
 }
 
-BoundingOBB* BoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
+unique_ptr<BoundingOBB> BoundingOBB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc)
 {
-	BoundingOBB* pInstance = new BoundingOBB(pDevice, pContext);
+	auto pInstance = make_unique<BoundingOBB>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pBoundDesc)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBoundingOBB");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-BoundingOBB::~BoundingOBB()
-{
-
-	SafeDelete(originBoundingBox);
-	SafeDelete(boundingBox);
-}
+BoundingOBB::~BoundingOBB() = default;

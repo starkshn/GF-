@@ -22,27 +22,28 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
 
     vertexStride = sizeof(VTX_POSTEX);            // 정점 하나당의 사이즈
     numVertices = 4;                             // 버퍼의 정점 개수
-    
+
     indexStride = sizeof(_ushort);               // 인덱스 버퍼 원소 하나의 사이즈
     numIndices = 6 * numInstances;            // 인덱스 버퍼의 개수
-    // 사각형의 원래 인덱스 버퍼의 원소의 개수는 원래 6개이다 012 023 
+    // 사각형의 원래 인덱스 버퍼의 원소의 개수는 원래 6개이다 012 023
     // 여기에 인스턴스 개수를 곱해주면 인덱스 버퍼의 총 원소의 개수가 나온다.
 
     indexFormat = DXGI_FORMAT_R16_UINT;
     primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 #pragma region VERTEX_BUFFER
-    
+
     ZeroMemory(&bufferDesc, sizeof bufferDesc);
-    
+
     bufferDesc.ByteWidth = vertexStride * numVertices;      // 정점 버퍼 사이즈
-    bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;              
+    bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     bufferDesc.Usage = D3D11_USAGE_DEFAULT;
     bufferDesc.StructureByteStride = vertexStride;             // 정점 하나당 사이즈
     bufferDesc.CPUAccessFlags = 0;
     bufferDesc.MiscFlags = 0;
 
-    VTX_POSTEX* pVertices = new VTX_POSTEX[numVertices];
+    auto pVerticesStorage = make_unique<VTX_POSTEX[]>(numVertices);
+    VTX_POSTEX* pVertices = pVerticesStorage.get();
     ZeroMemory(pVertices, sizeof(VTX_POSTEX) * numVertices);
 
     pVertices[0].vPosition = XMFLOAT3(-0.5f, 0.5f, 0.f);
@@ -63,7 +64,6 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     if (FAILED(__super::CreateBuffer(&vb)))
         return E_FAIL;
 
-    SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -79,7 +79,8 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     bufferDesc.CPUAccessFlags = 0;
     bufferDesc.MiscFlags = 0;
 
-    _ushort* pIndices = new _ushort[numIndices];
+    auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+    _ushort* pIndices = pIndicesStorage.get();
     ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
     _uint iNumIndices = 0;
@@ -102,7 +103,6 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     if (FAILED(__super::CreateBuffer(&ib)))
         return E_FAIL;
 
-    SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -112,7 +112,7 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     numIndexPerInstance = 6;                         // 인스턴스당 인덱스 개수
 
     ZeroMemory(&bufferDesc, sizeof bufferDesc);
-    
+
     instanceBufferDesc.ByteWidth = instanceStride * numInstances;   // 인스턴싱 버퍼 전체 사이즈
     instanceBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     instanceBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
@@ -120,11 +120,11 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     instanceBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
     instanceBufferDesc.MiscFlags = 0;
 
-    instanceVertices = new VTX_INSTANCE[numInstances];
-    ZeroMemory(instanceVertices, instanceStride * numInstances);
+    instanceVertices.resize(numInstances);
+    ZeroMemory(instanceVertices.data(), instanceStride * numInstances);
 
     isLoopParticle = ParticleDesc.bIsLoop;
-    speeds = new _float[numInstances];
+    speeds.resize(numInstances);
     pivot = ParticleDesc.vPivot;
 
     for (_uint i = 0; i < numInstances; ++i)
@@ -137,7 +137,7 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
         instanceVertices[i].vUp = _float4(0.f, fSize, 0.f, 0.f);
         instanceVertices[i].vLook = _float4(0.f, 0.f, fSize, 0.f);
 
-        instanceVertices[i].vTranslation = 
+        instanceVertices[i].vTranslation =
         _float4
         (
             gameInstance->ComputeRandom(ParticleDesc.vCenter.x - ParticleDesc.vRange.x * 0.5f, ParticleDesc.vCenter.x + ParticleDesc.vRange.x * 0.5f),
@@ -150,7 +150,7 @@ HRESULT VIBufferParticleRect::InitializePrototype(const PARTICLE_DESC& ParticleD
     }
 
     ZeroMemory(&instanceInitialDesc, sizeof instanceInitialDesc);
-    instanceInitialDesc.pSysMem = instanceVertices;
+    instanceInitialDesc.pSysMem = instanceVertices.data();
 
 #pragma endregion
 
@@ -165,14 +165,14 @@ HRESULT VIBufferParticleRect::Initialize(void* pArg)
     return S_OK;
 }
 
-VIBufferParticleRect* VIBufferParticleRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
+unique_ptr<VIBufferParticleRect> VIBufferParticleRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
 {
-    VIBufferParticleRect* pInstance = new VIBufferParticleRect(pDevice, pContext);
+    auto pInstance = make_unique<VIBufferParticleRect>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(ParticleDesc)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferParticleRect");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

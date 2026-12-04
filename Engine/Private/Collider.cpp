@@ -23,7 +23,6 @@ Collider::Collider(const Collider& Prototype)
 #endif
 {
 #ifdef _DEBUG
-    SafeAddRef(inputLayout);
 #endif
 }
 
@@ -34,8 +33,8 @@ HRESULT Collider::InitializePrototype(COLLIDER_TYPE eType)
 #ifdef _DEBUG
 
     // 박스, 구를 그려내기 위한 객체들을 선언해 놓는다.
-    batch = new PrimitiveBatch<VertexPositionColor>(deviceContext.Get());     // VB, IB를 대체하는 객체
-    effect = new BasicEffect(device.Get());                             // Shader를 대체하는 객체
+    batch = make_shared<PrimitiveBatch<VertexPositionColor>>(deviceContext.Get());     // VB, IB를 대체하는 객체
+    effect = make_shared<BasicEffect>(device.Get());                             // Shader를 대체하는 객체
 
     const void* pShaderByteCode = nullptr;
     size_t      iShaderBytecodeLength = 0;
@@ -58,7 +57,7 @@ HRESULT Collider::Initialize(void* pArg)
     if (nullptr != pArg)
     {
         Bounding::BOUND_DESC* pDesc = static_cast<Bounding::BOUND_DESC*>(pArg);
-        
+
         switch (type)
         {
         case Engine::Collider::TYPE_SPHERE:
@@ -105,11 +104,11 @@ HRESULT Collider::Render()
     effect->SetProjection(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ));
 
     effect->Apply(deviceContext.Get());
-    deviceContext->IASetInputLayout(inputLayout);
+    deviceContext->IASetInputLayout(inputLayout.Get());
 
     batch->Begin();
 
-    bounding->Render(batch);
+    bounding->Render(batch.get());
 
     batch->End();
 
@@ -126,11 +125,11 @@ HRESULT Collider::Render(_fvector vColor)
     effect->SetEmissiveColor(vColor);
 
     effect->Apply(deviceContext.Get());
-    deviceContext->IASetInputLayout(inputLayout);
+    deviceContext->IASetInputLayout(inputLayout.Get());
 
     batch->Begin();
 
-    bounding->Render(batch);
+    bounding->Render(batch.get());
 
     batch->End();
 
@@ -143,13 +142,13 @@ HRESULT Collider::Render(_fvector vColor)
 
 _bool Collider::Intersect(const Collider* pOtherColiider)
 {
-    return bounding->Intersect(pOtherColiider->type, pOtherColiider->bounding);
+    return bounding->Intersect(pOtherColiider->type, pOtherColiider->bounding.get());
 }
 
 // Bullet이 해당함수 호출시 pSrc는 상대방(Wall)이 된다. this = CBullet
 _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
 {
-    if (bounding->Intersect(pSrc->type, pSrc->bounding, HitResult))
+    if (bounding->Intersect(pSrc->type, pSrc->bounding.get(), HitResult))
     {
         if (this->owner && pSrc->owner)
         {
@@ -199,7 +198,7 @@ _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
 
 _bool Collider::IntersectOnlyProjectile(Collider* pProjectileColiider, HIT_RESULT& HitResult)
 {
-    if (bounding->Intersect(pProjectileColiider->type, pProjectileColiider->bounding, HitResult))
+    if (bounding->Intersect(pProjectileColiider->type, pProjectileColiider->bounding.get(), HitResult))
     {
         if (pProjectileColiider->IsEndCollision())
             return false;
@@ -216,14 +215,14 @@ _bool Collider::Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, 
     return bounding->Intersect(vRayOrigin, vRayDir, fDist, vPickingPos);
 }
 
-Collider* Collider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType)
+unique_ptr<Collider> Collider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType)
 {
-    Collider* pInstance = new Collider(pDevice, pContext);
+    auto pInstance = make_unique<Collider>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(eType)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CCollider");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
@@ -241,20 +240,4 @@ unique_ptr<Component> Collider::Clone(void* pArg)
     return pInstance;
 }
 
-Collider::~Collider()
-{
-
-    SafeRelease(bounding);
-
-    if (false == isCloned)
-    {
-#ifdef _DEBUG
-        SafeDelete(batch);
-        SafeDelete(effect);
-#endif
-    }
-
-#ifdef _DEBUG
-    SafeRelease(inputLayout);
-#endif
-}
+Collider::~Collider() = default;

@@ -1,6 +1,7 @@
 #pragma once
 #include "Component.h"
 #include "Animation.h"
+#include "Bone.h"
 
 namespace Engine
 {
@@ -14,11 +15,12 @@ class ENGINE_API Model final : public Component
 public:
 	enum TYPE { TYPE_NONANIM, TYPE_ANIM, TYPE_END, };
 
-	
+
 
 public:
 	Model(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Model(const Model& Prototype);
+	Model& operator=(const Model&) = delete;
 
 public:
 	virtual	HRESULT			InitializePrototype(TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bisPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
@@ -50,7 +52,7 @@ public:
 	_uint					GetBoneIndex(const _char* pBoneName) const;
 	const _float4x4*		GetBoneCombinedMatrix(const _char* pTargetBoneName) const;
 	Bone*					GetBone(const _char* pTargetBoneName);
-	
+
 
 	// Meshes
 public:
@@ -77,11 +79,11 @@ public:
 	_int					GetCurrentAnimationIndex() { return currentAnimIndex; }
 	_int					GetNextValidAnimationIndex();	// 유효한 다음 애니매이션 인덱스 반환
 	_int					GetPrevValidAnimationIndex();	// 유요한 이전 애니매이션 인덱스 반환
-	const vector<Bone*>&	GetBoneVector() { return bones; }
+	const vector<unique_ptr<Bone>>&	GetBoneVector() { return bones; }
 
-	_bool					IsAnimationPlaying() 
-	{ 
-		return animations[currentAnimIndex]->IsAnimationPlaying(); 
+	_bool					IsAnimationPlaying()
+	{
+		return animations[currentAnimIndex]->IsAnimationPlaying();
 	}
 
 public:
@@ -98,7 +100,7 @@ public:
 public:
 	void					SetInterpolationWithSameAnim();
 	_bool					InterpolationwithSameAnim = false;
-	
+
 private:
 	Assimp::Importer		importer;
 	const aiScene*			aiScene = nullptr;
@@ -106,21 +108,21 @@ private:
 	string					modelName;
 
 private:
-	vector<Bone*>			bones;
-	vector<Bone*>			tempOriginBones;
+	vector<unique_ptr<Bone>>			bones;
+	vector<unique_ptr<Bone>>			tempOriginBones;
 
 private:
 	_uint					numMeshes = 0;
-	vector<Mesh*>			meshes;
+	vector<shared_ptr<Mesh>>			meshes;
 
 private:
 	_uint												numMaterials = {};
-	vector<vector<vector<ID3D11ShaderResourceView*>>>	materials;
+	vector<vector<vector<ComPtr<ID3D11ShaderResourceView>>>>	materials;
 
 private:
 	_int					currentAnimIndex = {};
 	_int					numAnimations = {};
-	vector<Animation*>		animations;
+	vector<unique_ptr<Animation>>		animations;
 	_bool					isLoop = false;
 	_bool					isFinisedAnim = false;
 
@@ -145,7 +147,7 @@ private:
 	HRESULT					ReadyAnimations();
 
 public:
-	static Model*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bIsPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
+	static unique_ptr<Model> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bIsPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
 	virtual unique_ptr<Component>		Clone(void* pArg) override;
 	~Model() override;
 };

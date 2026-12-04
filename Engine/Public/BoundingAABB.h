@@ -12,7 +12,7 @@ public:
 		_float3 vExtents;
 	} BOUND_AABB_DESC;
 
-private:
+public:
 	BoundingAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -25,7 +25,7 @@ public:
 
 
 public:
-	const BoundingBox*		GetBounding() const { return boundingBox; }
+	const BoundingBox*		GetBounding() const { return boundingBox.get(); }
 
 public:
 	_float3 GetMin()  {  return _float3(boundingBox->Center.x - boundingBox->Extents.x, boundingBox->Center.y - boundingBox->Extents.y, boundingBox->Center.z - boundingBox->Extents.z );  }
@@ -35,11 +35,11 @@ private:
 	_bool					IntersectToAABB(BoundingAABB* pOther);
 
 private:
-	BoundingBox*			originBoundingBox = nullptr;
-	BoundingBox*			boundingBox = nullptr;
+	unique_ptr<BoundingBox> originBoundingBox;
+	unique_ptr<BoundingBox> boundingBox;
 
 public:
-	static BoundingAABB*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
+	static unique_ptr<BoundingAABB> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
 	~BoundingAABB() override;
 };
 

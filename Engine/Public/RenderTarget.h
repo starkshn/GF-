@@ -29,7 +29,7 @@ public:
 	HRESULT						CopyResource(ID3D11Texture2D* pDst);
 
 #ifdef _DEBUG
-	
+
 public:
 	HRESULT						ReadyRTVDebug(_float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
 	HRESULT						RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer);
@@ -49,7 +49,7 @@ private:
 #ifdef _DEBUG
 
 	_float4x4					worldMatrix = {};
-	
+
 #endif
 
 
@@ -57,9 +57,7 @@ public:
 	static shared_ptr<RenderTarget>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);
 	// Lifetime is managed only by shared_ptr.
 private:
-	using BaseObject::AddRef;
-	using BaseObject::Release;
-	
+
 };
 
 }

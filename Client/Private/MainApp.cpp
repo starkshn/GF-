@@ -58,10 +58,10 @@ HRESULT MainApp::Initialize()
     ImGui::StyleColorsDark();
     ImGui::GetStyle().WindowRounding = 0.f;
     ImGui::GetStyle().Colors[ImGuiCol_WindowBg].w = 1.f;
-    if (!ImGui_ImplWin32_Init(g_hWnd) || !ImGui_ImplDX11_Init(device, deviceContext))
+    if (!ImGui_ImplWin32_Init(g_hWnd) || !ImGui_ImplDX11_Init(device.Get(), deviceContext.Get()))
         return E_FAIL;
-    renderTargetPreview = new RenderTargetPreview();
-    if (FAILED(renderTargetPreview->Initialize(device, deviceContext)))
+    renderTargetPreview = make_unique<RenderTargetPreview>();
+    if (FAILED(renderTargetPreview->Initialize(device.Get(), deviceContext.Get())))
         return E_FAIL;
 #endif
 
@@ -148,8 +148,8 @@ HRESULT MainApp::Render()
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
     {
-        ID3D11RenderTargetView* gameRenderTarget = nullptr;
-        ID3D11DepthStencilView* gameDepthStencil = nullptr;
+        ComPtr<ID3D11RenderTargetView> gameRenderTarget;
+        ComPtr<ID3D11DepthStencilView> gameDepthStencil;
         D3D11_VIEWPORT gameViewports[D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE] = {};
         UINT viewportCount = D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE;
         deviceContext->OMGetRenderTargets(1, &gameRenderTarget, &gameDepthStencil);
@@ -158,10 +158,10 @@ HRESULT MainApp::Render()
         ImGui::UpdatePlatformWindows();
         ImGui::RenderPlatformWindowsDefault();
 
-        deviceContext->OMSetRenderTargets(1, &gameRenderTarget, gameDepthStencil);
+        deviceContext->OMSetRenderTargets(1, &gameRenderTarget, gameDepthStencil.Get());
         deviceContext->RSSetViewports(viewportCount, gameViewports);
-        SafeRelease(gameRenderTarget);
-        SafeRelease(gameDepthStencil);
+        ResetRef(gameRenderTarget);
+        ResetRef(gameDepthStencil);
     }
 #endif
 
@@ -191,7 +191,7 @@ HRESULT MainApp::Render()
 
 HRESULT MainApp::SetUpStartLevel(const LEVELID eLevelID)
 {
-    if (FAILED(gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device, deviceContext, eLevelID))))
+    if (FAILED(gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device.Get(), deviceContext.Get(), eLevelID))))
         return E_FAIL;
     return S_OK;
 }
@@ -199,16 +199,16 @@ HRESULT MainApp::SetUpStartLevel(const LEVELID eLevelID)
 HRESULT MainApp::ReadyLoadUI()
 {
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), BackGround::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), BackGround::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Default_BG.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Default_BG.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
 
@@ -218,7 +218,7 @@ HRESULT MainApp::ReadyLoadUI()
             return E_FAIL;
 
         auto pUI = static_cast<UIObject*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI")));
-        
+
         pUI->SetActive(true);
         pUI->SetDepth(2);
     }
@@ -226,17 +226,17 @@ HRESULT MainApp::ReadyLoadUI()
 
     // LoadingBar
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/LoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/LoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LoadingBar::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LoadingBar::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingBar");
@@ -251,7 +251,7 @@ HRESULT MainApp::ReadyLoadUI()
 
 
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LoadingColor::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LoadingColor::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingColor");
@@ -329,7 +329,7 @@ HRESULT MainApp::LoadFonts()
 unique_ptr<MainApp> MainApp::Create()
 {
     auto pInst = make_unique<MainApp>();
-    
+
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
@@ -346,7 +346,7 @@ MainApp::~MainApp()
 #ifdef _DEBUG
     if (ImGui::GetCurrentContext())
         ImGui::DestroyPlatformWindows();
-    delete renderTargetPreview;
+    ResetRef(renderTargetPreview);
     renderTargetPreview = nullptr;
     if (ImGui::GetCurrentContext())
     {
@@ -362,9 +362,9 @@ MainApp::~MainApp()
 
     // 내 맴버를 정리한다.
     gameInstance = nullptr;
-    SafeRelease(device);
-    SafeRelease(deviceContext);
-    
+    ResetRef(device);
+    ResetRef(deviceContext);
+
     GameInstance::ReleaseEngine();
     EffectManager::DestroyInstance();
     ParticleManager::DestroyInstance();

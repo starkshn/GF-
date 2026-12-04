@@ -48,7 +48,7 @@ private:
 	_float								lifeTime = 0.f;
 
 public:
-	static			VIBufferTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static			unique_ptr<VIBufferTrail> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual			unique_ptr<Component>			Clone(void* pArg) override;
 	~VIBufferTrail() override;
 };

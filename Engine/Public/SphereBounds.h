@@ -12,7 +12,7 @@ public:
 		_float		fRadius;
 	}BOUND_SPHERE_DESC;
 
-private:
+public:
 	SphereBounds(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -26,14 +26,14 @@ public:
 
 
 public:
-	const BoundingSphere*	GetBounding() const { return boundingBox; }
+	const BoundingSphere*	GetBounding() const { return boundingBox.get(); }
 
 private:
-	BoundingSphere* originBoundingBox = {};
-	BoundingSphere* boundingBox = {};
+	unique_ptr<BoundingSphere> originBoundingBox;
+	unique_ptr<BoundingSphere> boundingBox;
 
 public:
-	static SphereBounds* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
+	static unique_ptr<SphereBounds> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
 	~SphereBounds() override;
 };
 

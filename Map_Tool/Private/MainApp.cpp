@@ -51,7 +51,7 @@ HRESULT MainApp::Render()
 
 HRESULT MainApp::SetUp_StartLevel(const LEVELID eLevelID)
 {
-    if (FAILED(gameInstance->OpenLevel(Tool::LEVEL_LOADING, LevelLoading::Create(device, deviceContext, eLevelID))))
+    if (FAILED(gameInstance->OpenLevel(Tool::LEVEL_LOADING, LevelLoading::Create(device.Get(), deviceContext.Get(), eLevelID))))
         return E_FAIL;
     return S_OK;
 }
@@ -59,7 +59,7 @@ HRESULT MainApp::SetUp_StartLevel(const LEVELID eLevelID)
 unique_ptr<MainApp> MainApp::Create()
 {
     auto pInst = make_unique<MainApp>();
-    
+
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
@@ -76,8 +76,8 @@ MainApp::~MainApp()
 
     // 내 맴버를 정리한다.
     gameInstance = nullptr;
-    SafeRelease(device);
-    SafeRelease(deviceContext);
-    
+    ResetRef(device);
+    ResetRef(deviceContext);
+
     GameInstance::ReleaseEngine();
 }

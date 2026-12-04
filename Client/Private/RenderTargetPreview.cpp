@@ -9,32 +9,31 @@
 
 RenderTargetPreview::~RenderTargetPreview()
 {
-    if (pixelShader)
-        pixelShader->Release();
+
 }
 
 HRESULT RenderTargetPreview::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceContext)
 {
     context = deviceContext;
-    ID3DBlob* code = nullptr;
-    ID3DBlob* errors = nullptr;
+    ComPtr<ID3DBlob> code;
+    ComPtr<ID3DBlob> errors;
     HRESULT result = D3DCompileFromFile(L"../Bin/ShaderFiles/DebugTexturePreview.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE, "PS_MAIN", "ps_5_0", D3DCOMPILE_ENABLE_STRICTNESS, 0, &code, &errors);
-    if (errors)
+    if (errors.Get())
     {
         OutputDebugStringA(static_cast<const char*>(errors->GetBufferPointer()));
-        errors->Release();
+        ResetRef(errors);
     }
     if (FAILED(result))
         return result;
     result = device->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &pixelShader);
-    code->Release();
+    ResetRef(code);
     return result;
 }
 
 void RenderTargetPreview::BindPreviewShader(const ImDrawList*, const ImDrawCmd* command)
 {
     auto* preview = static_cast<RenderTargetPreview*>(command->UserCallbackData);
-    preview->context->PSSetShader(preview->pixelShader, nullptr, 0);
+    preview->context->PSSetShader(preview->pixelShader.Get(), nullptr, 0);
 }
 
 void RenderTargetPreview::DrawImage(ID3D11ShaderResourceView* view, float width, float height, int mode)
@@ -120,17 +119,17 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
                 ID3D11ShaderResourceView* view = active ? gameInstance->GetRenderTargetShaderResourceView(target.name) : nullptr;
                 if (view)
                 {
-                    ID3D11Resource* resource = nullptr;
-                    ID3D11Texture2D* texture = nullptr;
+                    ComPtr<ID3D11Resource> resource;
+                    ComPtr<ID3D11Texture2D> texture;
                     D3D11_TEXTURE2D_DESC desc = {};
                     view->GetResource(&resource);
-                    if (resource && SUCCEEDED(resource->QueryInterface(__uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&texture))))
+                    if (resource && SUCCEEDED(resource.As(&texture)))
                     {
                         texture->GetDesc(&desc);
-                        texture->Release();
+                        ResetRef(texture);
                     }
-                    if (resource)
-                        resource->Release();
+                    if (resource.Get())
+                        ResetRef(resource);
                     const float aspect = desc.Width ? static_cast<float>(desc.Height) / desc.Width : 9.f / 16.f;
                     const float imageHeight = (std::min)(height, width * aspect);
                     DrawImage(view, imageHeight / aspect, imageHeight, target.mode);

@@ -29,10 +29,11 @@ class ENGINE_API PrototypeManager final : public BaseObject
 {
 public:
 	PrototypeManager();
+	DISABLE_COPY(PrototypeManager)
 
 public:
 	HRESULT								Initialize(_uint iNumLevels);
-	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype);
+	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype);
 	shared_ptr<GameObject> CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg);
     HRESULT AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype);
 	unique_ptr<Component> CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
@@ -43,8 +44,7 @@ private:
 	_uint								numLevels = { 0 };
 
 	// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.
-	map<const _wstring, class BaseObject*>*	prototypes = { nullptr };
-	typedef map<const _wstring, class BaseObject*>	PROTOTYPE;
+	vector<map<_wstring, unique_ptr<Component>>> prototypes;
 
 private:
 	BaseObject*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);

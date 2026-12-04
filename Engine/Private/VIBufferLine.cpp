@@ -24,7 +24,7 @@ HRESULT VIBufferLine::InitializePrototype()
 	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_LINELIST;
 
 
-#pragma region VERTEX_BUFFER	
+#pragma region VERTEX_BUFFER
 
 	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
@@ -35,7 +35,8 @@ HRESULT VIBufferLine::InitializePrototype()
 	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_POS* pVertices = new VTX_POS[numVertices];
+	auto pVerticesStorage = make_unique<VTX_POS[]>(numVertices);
+	VTX_POS* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_POS) * numVertices);
 
 	pVertices[0].vPosition.x = 0.f; // 첫 번째 점의 X 좌표
@@ -53,7 +54,6 @@ HRESULT VIBufferLine::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -70,19 +70,19 @@ HRESULT VIBufferLine::InitializePrototype()
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[numIndices];
+	auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+	_ushort* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	pIndices[0] = 0;
 	pIndices[1] = 1;
-	
+
 	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
 	subResourceDesc.pSysMem = pIndices;
 
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -97,7 +97,7 @@ HRESULT VIBufferLine::Initialize(void* pArg)
 HRESULT VIBufferLine::UpdateLineVertices(const _fvector& vStart, const _fvector& vEnd)
 {
 	D3D11_MAPPED_SUBRESOURCE mappedResource;
-	if (FAILED(deviceContext->Map(vb, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource)))
+	if (FAILED(deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource)))
 		return E_FAIL;
 
 	_float3 vStartPos, vEndPos;
@@ -109,19 +109,19 @@ HRESULT VIBufferLine::UpdateLineVertices(const _fvector& vStart, const _fvector&
 	pVertices[0].vPosition = vStartPos;
 	pVertices[1].vPosition = vEndPos;
 
-	deviceContext->Unmap(vb, 0);
+	deviceContext->Unmap(vb.Get(), 0);
 
 	return S_OK;
 }
 
-VIBufferLine* VIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferLine> VIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferLine* pInstance = new VIBufferLine(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferLine>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferLine");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

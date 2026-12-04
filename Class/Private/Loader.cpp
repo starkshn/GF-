@@ -76,8 +76,6 @@ Loader::Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     , deviceContext{ pContext }
     , gameInstance{ GameInstance::GetInstance() }
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 
@@ -142,15 +140,15 @@ HRESULT Loader::Loading()
 HRESULT Loader::ReadyModelPlayer()
 {
     _matrix PreTransformMatrix = XMMatrixIdentity();
-    
-   
+
+
 
     return S_OK;
 }
 
 HRESULT Loader::ReadyModelMonsters()
 {
-    
+
     return S_OK;
 }
 
@@ -159,29 +157,29 @@ HRESULT Loader::ReadyTerrain()
     // Terrain Textures
     {
         // 241025 Mask를 위해 dds파일 두장을 로드해준다.
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Terrain/Tile%d.dds"), 2)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Tile%d.dds"), 2)))) return E_FAIL;
 
         // Terrain Mask Texture
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain_Mask"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"), 1)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain_Mask"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"), 1)))) return E_FAIL;
 
         /* For.Prototype_Component_Texture_Terrain_Brush */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain_Brush"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Terrain/Brush.png"), 1)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain_Brush"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Brush.png"), 1)))) return E_FAIL;
 
         // Terrain 높이맵 로드
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Terrain/Height.bmp"))))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Height.bmp"))))) return E_FAIL;
     }
 
     // Terrain Shader
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/Terrain.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/Terrain.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements)))) return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/02TerrainBrush.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/02TerrainBrush.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements)))) return E_FAIL;
     }
-    
+
 
     // Terrain Proto
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), ToolTerrain::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), ToolTerrain::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
     }
 
     return S_OK;
@@ -194,7 +192,7 @@ HRESULT Loader::ReadyTestModel()
     // Fiona
     vector<_int> Useless = { -1 };
     PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Fiona"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/Fiona/Fiona.dat", PreTransformMatrix, Useless, false, true, "Fiona")))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Fiona"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/Fiona/Fiona.dat", PreTransformMatrix, Useless, false, true, "Fiona")))) return E_FAIL;
 
 
     PreTransformMatrix = XMMatrixIdentity();
@@ -202,24 +200,24 @@ HRESULT Loader::ReadyTestModel()
     // Weapon
     vector<_int> vec = { -1 };
     PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_ForkLift"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix, vec, false, false))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_ForkLift"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix, vec, false, false))))
         return E_FAIL;
 
 
     // Test Model 로드
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModel"), TestModel::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModel"), TestModel::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
     // Test Model 로드
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), TestModelBody::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), TestModelBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
     // Test Model 로드
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), TestModelWeapon::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), TestModelWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerBody"), ToolPlayerBody::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerBody"), ToolPlayerBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
     // Test Model 로드
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerWeapon"), ToolPlayerWeapon::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerWeapon"), ToolPlayerWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
 
     return S_OK;
@@ -228,17 +226,17 @@ HRESULT Loader::ReadyTestModel()
 HRESULT Loader::ReadyBuffers()
 {
     // For. Prototype_Component_VIBuffer_TempWater
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), VIBufferTempWater::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), VIBufferTempWater::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
 
     // For. Prototype_Component_VIBuffer_TempCube
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempCube"), VIBufferTempCube::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempCube"), VIBufferTempCube::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
 
     // For. Prototype_Component_VIBuffer_ColCube
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_ColCube"), VIBufferColCube::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_ColCube"), VIBufferColCube::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -249,7 +247,7 @@ HRESULT Loader::ReadyCompBoundingBox()
     // 컴포넌트 바운딩 박스 로드
     {
         // For. Prototype_Component_BoundingBox
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), ColBoundingBox::Create(device, deviceContext, Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/VertexColor.hlsl"), VTX_POSCOLOR::Elements, VTX_POSCOLOR::iNumElements), VIBufferColCube::Create(device, deviceContext)))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_BoundingBox"), ColBoundingBox::Create(device.Get(), deviceContext.Get(), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/VertexColor.hlsl"), VTX_POSCOLOR::Elements, VTX_POSCOLOR::iNumElements), VIBufferColCube::Create(device.Get(), deviceContext.Get())))))
             return E_FAIL;
     }
 
@@ -260,27 +258,27 @@ HRESULT Loader::ReadyCollider()
 {
     /* For.Prototype_Component_Collider_AABB */
     if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Collider_AABB"),
-        Collider::Create(device, deviceContext, Collider::TYPE_AABB))))
+        Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_AABB))))
         return E_FAIL;
 
     /* For.Prototype_Component_Collider_OBB */
     if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Collider_OBB"),
-        Collider::Create(device, deviceContext, Collider::TYPE_OBB))))
+        Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_OBB))))
         return E_FAIL;
 
     /* For.Prototype_Component_Collider_Sphere */
     if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Collider_Sphere"),
-        Collider::Create(device, deviceContext, Collider::TYPE_SPHERE))))
+        Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_SPHERE))))
         return E_FAIL;
-    
+
     return S_OK;
 }
 
 HRESULT Loader::ReadyCellLine()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_CellLine"), CellLine::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_CellLine"), CellLine::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
-    
+
     return S_OK;
 }
 
@@ -288,10 +286,10 @@ HRESULT Loader::ReadyParticles()
 {
     // Snow
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Snow"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Snow/Snow.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Snow"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Snow/Snow.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxRectInstance"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/InstancedQuads.hlsl") , VTX_RECT_INSTANCE::Elements, VTX_RECT_INSTANCE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxRectInstance"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/InstancedQuads.hlsl") , VTX_RECT_INSTANCE::Elements, VTX_RECT_INSTANCE::iNumElements))))
             return E_FAIL;
 
         VIBufferParticleInstance::PARTICLE_DESC			SnowDesc{};
@@ -304,10 +302,10 @@ HRESULT Loader::ReadyParticles()
         SnowDesc.vSize = _float2(0.1f, 0.5f);
         SnowDesc.bIsLoop = true;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Snow"), VIBufferParticleRect::Create(device, deviceContext, SnowDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Snow"), VIBufferParticleRect::Create(device.Get(), deviceContext.Get(), SnowDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Particle_Snow"), ParticleSnow::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Particle_Snow"), ParticleSnow::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -317,7 +315,7 @@ HRESULT Loader::ReadyParticles()
        /* if (FAILED(m_pGameInst->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Explosion"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/ParticleExplosion.png"), 1))))
             return E_FAIL;
 
-        
+
         CVIBufferParticleInstance::PARTICLE_DESC			ExplosionDesc{};
 
         ExplosionDesc.iNumInstances = 200;
@@ -339,10 +337,10 @@ HRESULT Loader::ReadyParticles()
 
     // Explosion Point
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Explosion"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/ParticleExplosion.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Explosion"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/ParticleExplosion.png"), 1))))
             return E_FAIL;
 
-         if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPointInstance"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/InstancedParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+         if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPointInstance"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/InstancedParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
             return E_FAIL;
 
 
@@ -357,10 +355,10 @@ HRESULT Loader::ReadyParticles()
         ExplosionDesc.vPivot = _float3(0.f, -1.0f, 0.f);
         ExplosionDesc.bIsLoop = true;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), VIBufferParticlePoint::Create(device, deviceContext, ExplosionDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ExplosionDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Particle_Explosion"), ParticleExplosion::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Particle_Explosion"), ParticleExplosion::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -369,16 +367,16 @@ HRESULT Loader::ReadyParticles()
 }
 
 HRESULT Loader::ReadyEffect()
-{	
+{
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     /* For.Prototype_GameObject_Effect */
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Effect"), Effect::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Effect"), Effect::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Effect"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Explosion/Explosion%d.png"), 90))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Effect"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Explosion/Explosion%d.png"), 90))))
         return E_FAIL;
 
     return S_OK;
@@ -386,17 +384,17 @@ HRESULT Loader::ReadyEffect()
 
 HRESULT Loader::ReadySkyBox()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxCube_SkyBox"), Shader::Create(device, deviceContext, TEXT("../Bin/shaderFiles/Skybox.hlsl"), VTXCUBE::Elements, VTXCUBE::iNumElements))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxCube_SkyBox"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/shaderFiles/Skybox.hlsl"), VTXCUBE::Elements, VTXCUBE::iNumElements))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_SkyBox"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_SkyBox"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_SkyBox"), VIBufferSkyBox::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_SkyBox"), VIBufferSkyBox::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     /* For.Prototype_GameObject_SkyBox */
-    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_SkyBox"), SkyBox::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_SkyBox"), SkyBox::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
 
@@ -408,12 +406,12 @@ HRESULT Loader::LoadingLevelTool()
     lstrcpy(loadingText, TEXT("Loading Textures..."));
     {
         // TempWater Tex
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/water.dds")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/water.dds")))))
             return E_FAIL;
 
 
         // 로고 텍스쳐 로드
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Collider/Collider.png")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Collider/Collider.png")))))
             return E_FAIL;
     }
 
@@ -425,35 +423,35 @@ HRESULT Loader::LoadingLevelTool()
         // 실제 Shader 로드 코드
         {
             // TempWater
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/00TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/00TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_01_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/01TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_01_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/01TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_02_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/02TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_02_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/02TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
             // 모델 테스트용 쉐이더 파일(241010 직접 만든 쉐이더 파일)
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxMesh"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/00StaticMesh.hlsl"), VTX_MESH::Elements, VTX_MESH::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxMesh"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/00StaticMesh.hlsl"), VTX_MESH::Elements, VTX_MESH::iNumElements))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxNorTex_Cube"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/00TexturedCube.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_00_Shader_VtxNorTex_Cube"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/00TexturedCube.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
             // ColCube 전용 쉐이더
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPosColor"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/VertexColor.hlsl"), VTX_POSCOLOR::Elements, VTX_POSCOLOR::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPosColor"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/VertexColor.hlsl"), VTX_POSCOLOR::Elements, VTX_POSCOLOR::iNumElements))))
                 return E_FAIL;
 
             // AnimMesh 쉐이더
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/00SkinnedMesh.hlsl"), VTX_ANIMMESH::Elements, VTX_ANIMMESH::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/00SkinnedMesh.hlsl"), VTX_ANIMMESH::Elements, VTX_ANIMMESH::iNumElements))))
                 return E_FAIL;
 
             // AnimMesh 쉐이더
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
                 return E_FAIL;
         }
     }
@@ -479,13 +477,13 @@ HRESULT Loader::LoadingLevelTool()
 
     if (FAILED(ReadyCompBoundingBox()))
         return E_FAIL;
-    
+
     if (FAILED(ReadyCollider()))
         return E_FAIL;
 
     if (FAILED(ReadyCellLine()))
         return E_FAIL;
-    
+
     if (FAILED(ReadyParticles()))
         return E_FAIL;
 
@@ -495,8 +493,8 @@ HRESULT Loader::LoadingLevelTool()
     if (FAILED(ReadySkyBox()))
         return E_FAIL;
 
-    
-    
+
+
 
 
     lstrcpy(loadingText, TEXT("Loading Buffer"));
@@ -510,63 +508,63 @@ HRESULT Loader::LoadingLevelTool()
     // 실제 객체 원형 로드
     {
         // Camera
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Camera"), ToolMainCamera::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Camera"), ToolMainCamera::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         // Water
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), TempWater::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), TempWater::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        
+
 
 
         // BoundingBox를 가지고 있는 객체들 로드
         {
             // CColFloor
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ColFloor"), ColFloor::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ColFloor"), ColFloor::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
 
             // CColCube
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ColCube"), ColCube::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_ColCube"), ColCube::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
 
             // TempCube
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempCube"), TempCube::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempCube"), TempCube::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
 
 
             // Tool_Player
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Tool_Player"), ToolPlayer::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Tool_Player"), ToolPlayer::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
 
 
             // Prototype_GameObject_Monster01
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster01"), ToolDefaultMonster01::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster01"), ToolDefaultMonster01::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             // Prototype_GameObject_Monster02
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster02"), Monster02::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster02"), Monster02::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             // Prototype_GameObject_Monster03
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster03"), Monster03::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster03"), Monster03::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             // Prototype_GameObject_Monster04
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster04"), Monster04::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster04"), Monster04::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             //// Prototype_GameObject_Monster05
             // 말 몬스터
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster05"), Monster05::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster05"), Monster05::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             //// Prototype_GameObject_Monster06
             // 딱정 벌레
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster06"), Monster06::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster06"), Monster06::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
             //// Prototype_GameObject_Monster07
             // 폭탄 던지는 몬스터
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster07"), Monster07::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster07"), Monster07::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster08"), Monster08::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster08"), Monster08::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster09"), Monster08::Create(device, deviceContext)))) return E_FAIL;
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Monster09"), Monster08::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
 
         }
@@ -644,7 +642,7 @@ Loader::~Loader()
     // 끝으로 초기화 함수가 호출 되는 과정에서 할당된 리소스들이 존재하는데, 다음 함수를 사용해서 이를 반환 해야한다.
     DeleteCriticalSection(&criticalSection);
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
+    ResetRef(device);
+    ResetRef(deviceContext);
     gameInstance = nullptr;
 }

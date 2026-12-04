@@ -41,9 +41,9 @@ public:
 	_bool									Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
 
 public:
-	const Bounding*						GetBounding() { return bounding; };
-	Bounding*								GetBoundingRaw() { return bounding; };
-	
+	const Bounding*						GetBounding() { return bounding.get(); };
+	Bounding*								GetBoundingRaw() { return bounding.get(); };
+
 public:
 	_bool									IsEndCollision() { return endCollision; }
 	void									SetEndCollision() { endCollision = true; }
@@ -59,13 +59,13 @@ public:
 
 private:
 	COLLIDER_TYPE							type = TYPE_END;
-	Bounding*								bounding = nullptr;
+	unique_ptr<Bounding> bounding;
 
 	// 디버그용 멤버 변수
 #ifdef _DEBUG
-	PrimitiveBatch<VertexPositionColor>*	batch = nullptr;
-	BasicEffect*							effect = nullptr;
-	ID3D11InputLayout*						inputLayout = nullptr;
+	shared_ptr<PrimitiveBatch<VertexPositionColor>> batch;
+	shared_ptr<BasicEffect> effect;
+	ComPtr<ID3D11InputLayout> inputLayout;
 #endif
 
 private:
@@ -76,7 +76,7 @@ private:
 	_bool									isCanCol = false;
 
 public:
-	static Collider*						Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType);
+	static unique_ptr<Collider> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType);
 	virtual unique_ptr<Component>						Clone(void* pArg) override;
 	~Collider() override;
 };

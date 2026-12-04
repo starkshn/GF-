@@ -25,7 +25,7 @@ HRESULT VIBufferRect::InitializePrototype()
 	numIndices = 6;
 	indexFormat = DXGI_FORMAT_R16_UINT;
 	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-	
+
 #pragma region VERTEX_BUFFER
 	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
@@ -43,7 +43,7 @@ HRESULT VIBufferRect::InitializePrototype()
 	// - 자원을 파이프 라인의 어디에 연결할 수 있을지를 나타낸다. (OR 비트 플래그 사용가능)
 	// - VERTEX_BUFFER, INDEX_BUFFER는 파이프라인에 기하구조 자료를 공급하기 위한 입력 조립기 단계(Input Assemble)에 부착할 자원에 쓰인다.
 	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	
+
 	// 자원 용도 플래그
 	// - 해당 필드는 응용 프로그램이 자원을 어떤 용도로 쓸 것인지를 나타낸다.
 	// - 여기서 자원은 컴퓨터안의 어딘가의 메모리 블록이다. 그런데 자원이 존재하는 메모리는 비디오 카드의 메모리일 수도 있고(GPU), 시스템 메모리(메인 메모리)일 수도 있다. 또한 비디오 -> 시스템, 시스템 -> 비디오 방향 이 있을 수 있다.
@@ -53,8 +53,9 @@ HRESULT VIBufferRect::InitializePrototype()
 	bufferDesc.StructureByteStride = vertexStride;
 	bufferDesc.CPUAccessFlags = 0;					// CPU의 접근 방식, 기본 용도는 CPU의 접근을 막는다(0으로 설정)
 	bufferDesc.MiscFlags = 0;							// 아직 안 씀
-	
-	VTX_POSTEX* pVertices = new VTX_POSTEX[numVertices];
+
+	auto pVerticesStorage = make_unique<VTX_POSTEX[]>(numVertices);
+	VTX_POSTEX* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_POSTEX) * numVertices);
 
 	// 0 1
@@ -76,7 +77,7 @@ HRESULT VIBufferRect::InitializePrototype()
 	// D3D11_SUBRESOURCE_DATA
 	// GPU로 데이터를 전송할 때 쓰이는 구조체이다.
 	// GPU가 화면에 그래픽을 그리기 위해 필요한 데이터를 어떻게 보내야 할지 설명하는 역할을 한다.
-	// 
+	//
 	// 왜 필요한가?
 	// GPU는 메모리에 저장된 데이터를 사용해 화면에 그래픽을 표시한다. 이때 CPU가 이 데이터를 준비해주고 GPU가 그 데이터를 읽어서 처리하는 방식이다. GPU가 데이터를 잘 이해할 수 있게 데이터의 위치와 형태를 알려줘야 하는데 이때 D3D11_SUBRESOURCE_DATA가 필요하다.
 	// 용도가 뭔가?
@@ -89,7 +90,6 @@ HRESULT VIBufferRect::InitializePrototype()
 		return E_FAIL;
 
 	// GPU에게 데이터는 넘겨주었으니 pVertices는 필요없다. 동적할당한 메모리를 해제해주자.
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -106,7 +106,8 @@ HRESULT VIBufferRect::InitializePrototype()
 	bufferDesc.CPUAccessFlags = 0; // 접근 X
 	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[numIndices];
+	auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+	_ushort* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	pIndices[0] = 0;
@@ -123,7 +124,6 @@ HRESULT VIBufferRect::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -135,14 +135,14 @@ HRESULT VIBufferRect::Initialize(void* pArg)
 	return S_OK;
 }
 
-VIBufferRect* VIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferRect> VIBufferRect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferRect* pInstance = new VIBufferRect(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferRect>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferRect");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

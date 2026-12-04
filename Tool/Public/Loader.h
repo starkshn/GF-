@@ -38,8 +38,8 @@ private:
 	HRESULT					Loading_Level_Tool();
 
 private:
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	LEVELID					nextLevelID = { LEVEL_END };
 	HANDLE					hThread = {};
 	CRITICAL_SECTION		criticalSection = { nullptr };

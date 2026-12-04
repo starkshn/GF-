@@ -13,23 +13,20 @@ Shader::Shader(const Shader& Prototype)
     inputLayouts(Prototype.inputLayouts),
     numLayouts(Prototype.numLayouts)
 {
-    for (auto& pInputLayout : inputLayouts)
-        SafeAddRef(pInputLayout);
 
-    SafeAddRef(effect);
 }
 
 HRESULT Shader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
 {
     _uint iHLSLFlag = 0;
-    
+
 #ifdef _DEBUG
     iHLSLFlag = D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION;
 #else
     iHLSLFlag = D3DCOMPILE_OPTIMIZATION_LEVEL1;
 #endif
 
-    ID3DBlob* pBlob = nullptr;
+    ComPtr<ID3DBlob> pBlob;
 
     // D3DX11CompileEffectFromFile로 pshaerFilePath에 해당하는 쉐이더 프로그램 컴파일 진행한다.
     // 쉐이더를 컴파일할 때, ID3DX11Effect 라는 객체를 만들어야한다.(Effects11.lib 외부 정적 라이브러리로 컴파일 한다)
@@ -65,14 +62,14 @@ HRESULT Shader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_I
         D3DX11_PASS_DESC PassDesc = {};
         pPass->GetDesc(&PassDesc);
 
-        ID3D11InputLayout* pInputLayout = nullptr;
-        
+        ComPtr<ID3D11InputLayout> pInputLayout;
+
         if (FAILED(device->CreateInputLayout(pElements, iNumElements, PassDesc.pIAInputSignature, PassDesc.IAInputSignatureSize, &pInputLayout)))
             return E_FAIL;
 
-        inputLayouts.push_back(pInputLayout);
+        inputLayouts.push_back(pInputLayout.Get());
     }
-    
+
     return S_OK;
 }
 
@@ -93,7 +90,7 @@ HRESULT Shader::Begin(_uint iPassIdx)
     pPass->Apply(0, deviceContext.Get());
 
     // 버퍼를 Draw하기 전에 반드시 호출되어야 하는 함수이다.
-    deviceContext->IASetInputLayout(inputLayouts[iPassIdx]);
+    deviceContext->IASetInputLayout(inputLayouts[iPassIdx].Get());
 
     return S_OK;
 }
@@ -141,7 +138,7 @@ HRESULT Shader::BindSRV(const _char* pConstantName, ID3D11ShaderResourceView* pS
 HRESULT Shader::BindSRVs(const _char* pConstantName, ID3D11ShaderResourceView** ppSRV, _uint iNumSRVs)
 {
     ID3DX11EffectVariable* pVariable = effect->GetVariableByName(pConstantName);
-    if (nullptr == pVariable) 
+    if (nullptr == pVariable)
         return E_FAIL;
 
     ID3DX11EffectShaderResourceVariable* pSRVVariable = pVariable->AsShaderResource();
@@ -189,19 +186,19 @@ HRESULT Shader::Bind_Val_Test(const _char* pConstantName, _fvector vDir)
 
     _float3 float3Val;
     XMStoreFloat3(&float3Val, vDir);
-    
+
     return pScalarVariable->SetFloatVector(reinterpret_cast<const float*>(&float3Val));
 }
 
 
-Shader* Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
+unique_ptr<Shader> Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
 {
-    Shader* pInstance = new Shader(pDevice, pContext);
+    auto pInstance = make_unique<Shader>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(pShaderFilePath, pElements, iNumElements)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CShader");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
@@ -219,13 +216,4 @@ unique_ptr<Component> Shader::Clone(void* pArg)
     return pInstance;
 }
 
-Shader::~Shader()
-{
-
-    for (auto& pInputLayout : inputLayouts)
-        SafeRelease(pInputLayout);
-
-    inputLayouts.clear();
-
-    SafeRelease(effect);
-}
+Shader::~Shader() = default;

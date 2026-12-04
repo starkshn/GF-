@@ -11,8 +11,6 @@ Bounding::Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     device(pDevice),
     deviceContext(pContext)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 HRESULT Bounding::Initialize()
@@ -65,9 +63,9 @@ void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RES
     _float3 vAABBExtents = pAABB->Extents;
 
     // AABB의 최소/최대 좌표 계산
-    _float3 aabbMin = 
+    _float3 aabbMin =
     { vAABBCenter.x - vAABBExtents.x, vAABBCenter.y - vAABBExtents.y, vAABBCenter.z - vAABBExtents.z };
-    _float3 aabbMax = 
+    _float3 aabbMax =
     { vAABBCenter.x + vAABBExtents.x, vAABBCenter.y + vAABBExtents.y, vAABBCenter.z + vAABBExtents.z };
 
     // 충돌 지점 계산 (클램핑)
@@ -94,17 +92,17 @@ void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RES
     // 가장 가까운 표면 찾기
     _float minDist = std::min({ distXMin, distXMax, distYMin, distYMax, distZMin, distZMax });
 
-    if (minDist == distXMin) 
+    if (minDist == distXMin)
         vNormal = { -1.0f, 0.0f, 0.0f };
-    else if (minDist == distXMax) 
+    else if (minDist == distXMax)
         vNormal = { 1.0f, 0.0f, 0.0f };
-    else if (minDist == distYMin) 
+    else if (minDist == distYMin)
         vNormal = { 0.0f, -1.0f, 0.0f };
-    else if (minDist == distYMax) 
+    else if (minDist == distYMax)
         vNormal = { 0.0f, 1.0f, 0.0f };
-    else if (minDist == distZMin) 
+    else if (minDist == distZMin)
         vNormal = { 0.0f, 0.0f, 1.0f };
-    else if (minDist == distZMax) 
+    else if (minDist == distZMax)
         vNormal = { 0.0f, 0.0f, -1.0f };
     else
     {
@@ -115,9 +113,4 @@ void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RES
 }
 
 
-Bounding::~Bounding()
-{
-
-    SafeRelease(device);
-    SafeRelease(deviceContext);
-}
+Bounding::~Bounding() = default;

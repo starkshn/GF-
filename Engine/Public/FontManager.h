@@ -15,8 +15,8 @@ public:
 	HRESULT				RenderFont(const _wstring& strFontTag, const _tchar* pText, const _float2& vPosition, _fvector vColor, _float fRotation = 0.f, const _float2& vOrigin = _float2(0.f, 0.f));
 
 private:
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 	map<const _wstring, unique_ptr<CustomFont>>			fonts;
 

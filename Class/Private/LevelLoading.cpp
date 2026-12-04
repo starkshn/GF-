@@ -13,7 +13,7 @@ HRESULT LevelLoading::Initialize(const LEVELID eNextLevelID)
 {
 	nextLevelID = eNextLevelID;
 
-	loader = Loader::Create(device, deviceContext, nextLevelID);
+	loader = Loader::Create(device.Get(), deviceContext.Get(), nextLevelID);
 	if (nullptr == loader)
 		return E_FAIL;
 
@@ -29,7 +29,7 @@ void LevelLoading::Update(const _float& fTimeDelta)
 		switch (nextLevelID)
 		{
 		case LEVEL_TOOL:
-			pNewLevel = LevelTool::Create(device, deviceContext);
+			pNewLevel = LevelTool::Create(device.Get(), deviceContext.Get());
 			break;
 		}
 

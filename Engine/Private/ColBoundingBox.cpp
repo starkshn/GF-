@@ -31,15 +31,12 @@ ColBoundingBox::ColBoundingBox(const ColBoundingBox& Prototype)
     defaultRasterizerState(Prototype.defaultRasterizerState)
 
 {
-    SafeAddRef(shaderCom);
-    SafeAddRef(viBufferCom);
-    SafeAddRef(defaultRasterizerState);
 }
 
-HRESULT ColBoundingBox::InitializePrototype(BaseObject* pShader, BaseObject* pVIBuffer)
+HRESULT ColBoundingBox::InitializePrototype(unique_ptr<Shader> pShader, unique_ptr<VIBufferColCube> pVIBuffer)
 {
-    shaderCom = dynamic_cast<Shader*>(pShader);
-    viBufferCom = dynamic_cast<VIBufferColCube*>(pVIBuffer);
+    shaderCom = move(pShader);
+    viBufferCom = move(pVIBuffer);
 
     if (nullptr == shaderCom || nullptr == viBufferCom)
         return E_FAIL;
@@ -64,7 +61,7 @@ void ColBoundingBox::Update_Bouding_Box(Transform* pTransform)
 
 HRESULT ColBoundingBox::Render_Bounding_Box(Transform* pTransform, _matrix viewMat, _matrix projMat)
 {
-    if (FAILED(pTransform->BindShaderResource(shaderCom, "g_WorldMatrix")))
+    if (FAILED(pTransform->BindShaderResource(shaderCom.get(), "g_WorldMatrix")))
         return E_FAIL;
 
     _float4x4 viewMatrix;
@@ -93,7 +90,7 @@ HRESULT ColBoundingBox::Render_Bounding_Box(Transform* pTransform, _matrix viewM
 
     viBufferCom->Render();
 
-    deviceContext->RSSetState(defaultRasterizerState);
+    deviceContext->RSSetState(defaultRasterizerState.Get());
 
     return S_OK;
 }
@@ -113,14 +110,14 @@ _bool ColBoundingBox::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _floa
     return false;
 }
 
-ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, BaseObject* pShader, BaseObject* pVIBuffer)
+unique_ptr<ColBoundingBox> ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, unique_ptr<Shader> pShader, unique_ptr<VIBufferColCube> pVIBuffer)
 {
-    ColBoundingBox* pInst = new ColBoundingBox(pDevice, pContext);
+    auto pInst = make_unique<ColBoundingBox>(pDevice, pContext);
 
-    if (FAILED(pInst->InitializePrototype(pShader, pVIBuffer)))
+    if (FAILED(pInst->InitializePrototype(move(pShader), move(pVIBuffer))))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CColBoudingBox");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
@@ -139,10 +136,4 @@ unique_ptr<Component> ColBoundingBox::Clone(void* pArg)
     return pInst;
 }
 
-ColBoundingBox::~ColBoundingBox()
-{
-
-    SafeRelease(shaderCom);
-    SafeRelease(viBufferCom);
-    SafeRelease(defaultRasterizerState);
-}
+ColBoundingBox::~ColBoundingBox() = default;

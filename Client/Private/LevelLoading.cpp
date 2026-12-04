@@ -9,14 +9,14 @@
 LevelLoading::LevelLoading(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : Level{ pDevice, pContext }
 {
-    
+
 }
 
 HRESULT LevelLoading::Initialize(const LEVELID eNextLevelID)
 {
     nextLevelID = eNextLevelID;
 
-    loader = Loader::Create(device, deviceContext, nextLevelID);
+    loader = Loader::Create(device.Get(), deviceContext.Get(), nextLevelID);
     if (nullptr == loader)
         return E_FAIL;
 
@@ -40,13 +40,13 @@ void LevelLoading::Update(const _float& fTimeDelta)
 		switch (nextLevelID)
 		{
 		case LEVEL_LOGO:
-			pNewLevel = LevelLogo::Create(device, deviceContext);
+			pNewLevel = LevelLogo::Create(device.Get(), deviceContext.Get());
 			break;
 		case LEVEL_GAMEPLAY:
-			pNewLevel = LevelGamePlay::Create(device, deviceContext);
+			pNewLevel = LevelGamePlay::Create(device.Get(), deviceContext.Get());
 			break;
 		case LEVEL_BOSS:
-			pNewLevel = LevelBoss::Create(device, deviceContext);
+			pNewLevel = LevelBoss::Create(device.Get(), deviceContext.Get());
 			break;
 		}
 

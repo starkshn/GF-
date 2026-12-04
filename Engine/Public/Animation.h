@@ -16,16 +16,16 @@ class Animation final : public BaseObject
 public:
 	enum PLAY_TYPE { ONCE, LOOP, REPLAY_WHEN_PLAY, REPLAY};
 
-private:
+public:
 	Animation();
 	Animation(const Animation& Prototype);
 
 public:
 	HRESULT						Initialize(const aiAnimation* pAIAnimation, const Model* pModel);
 	HRESULT						Initialize(AI_ANIMATION_INFO AnimInfo);
-	_bool						UpdateTransformationMatrices(const vector<Bone*>& Bones, _bool isLoop, _float fTimeDelta);
-	_bool						UpdateTransformationMatricesInterpolate(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer = false);
-	_bool						UpdateTransformationMatricesInterpolateWithSameAnim(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer = false);
+	_bool						UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bones, _bool isLoop, _float fTimeDelta);
+	_bool						UpdateTransformationMatricesInterpolate(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer = false);
+	_bool						UpdateTransformationMatricesInterpolateWithSameAnim(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer = false);
 
 private:
 	_bool						UpdateOnceAnimation(_float fTimeDelta);
@@ -38,16 +38,16 @@ private:
 	void						ResetKeyFrameIndices();
 
 public:
-	void						InsertAlertPoint(string strAlertKey, _float fAlertTime) 
-	{ 
-		alertPoints.insert({ strAlertKey, fAlertTime }); 
+	void						InsertAlertPoint(string strAlertKey, _float fAlertTime)
+	{
+		alertPoints.insert({ strAlertKey, fAlertTime });
 	}
 
 	void						InsertAlertPointSound(string strAlertKey, _float fAlertTime)
 	{
 		alertPointSounds.insert({ strAlertKey, fAlertTime });
 	}
-	
+
 public:
 	// TrackPositon을 0으로, 모든 채널들의 KeyFrameIndex들을 0으로 설정. (리셋한다)
 	void						ResetAnimation();
@@ -58,7 +58,7 @@ public:
 
 public:
 	string						GetAnimationName() { return animationName; }
-	vector<Channel*>&			GetChannelVector() { return channels; }
+	vector<shared_ptr<Channel>>&			GetChannelVector() { return channels; }
 	vector<_uint>&				GetKeyframeIndices() { return currentKeyFrameIndices; }
 	string						GetAlertPointName()  { return alertPointName; }
 
@@ -70,9 +70,9 @@ public:
 
 public:
 	_bool						IsUseless() { return useless; }
-	_bool						IsAnimationPlaying() 
-	{ 
-		return isAnimationPlaying; 
+	_bool						IsAnimationPlaying()
+	{
+		return isAnimationPlaying;
 	}
 
 public:
@@ -86,7 +86,7 @@ public:
 private:
 	_char						name[MAX_PATH] = {};
 	_uint						numChannels = {};
-	vector<Channel*>			channels;
+	vector<shared_ptr<Channel>>			channels;
 
 	_float						duration = {};
 	_float						tickPerSecond = {};
@@ -116,9 +116,9 @@ private:
 	_float						fireInterPolationSP = 1.f;
 
 public:
-	static Animation*		Create(const aiAnimation* pAIAnimations, const Model* pModel);
-	static Animation*		Create(AI_ANIMATION_INFO AnimInfo);
-	virtual Animation*		Clone();
+	static unique_ptr<Animation> Create(const aiAnimation* pAIAnimations, const Model* pModel);
+	static unique_ptr<Animation> Create(AI_ANIMATION_INFO AnimInfo);
+	virtual unique_ptr<Animation> Clone();
 	~Animation() override;
 };
 

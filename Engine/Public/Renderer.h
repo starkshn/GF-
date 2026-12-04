@@ -14,10 +14,10 @@ class ENGINE_API Renderer final : public BaseObject
 {
 public:
 	enum RENDER_GROUP { RG_PRIORITY, RG_HEIGHT, RG_SHADOW, RG_NONBLEND, RG_NONPICKING, RG_NONLIGHT, RG_BLEND, RG_UI, RG_GLOW, RG_OUTER, RG_DISTORTION, RG_END, };
-	
+
 public:
 	Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	
+
 public:
 	HRESULT					Initialize();
 	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject);
@@ -88,15 +88,15 @@ private:
 	HRESULT					RenderNonLight();
 	HRESULT					RenderBlend();
 	HRESULT					RenderUI();
-	
+
 private:
-	ID3D11Device*			device = nullptr;
-	ID3D11DeviceContext*	deviceContext = nullptr;
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	GameInstance*			gameInstance = nullptr;
 
 private:
-	Shader*				shader = nullptr;
-	VIBufferRect*			viBuffer = nullptr;
+	unique_ptr<Shader> shader;
+	unique_ptr<VIBufferRect> viBuffer;
 
 private:
 	vector<shared_ptr<GameObject>> renderOwners;
@@ -106,12 +106,12 @@ private:
 	_float4x4				projMatrix = {};
 	_uint					viewportWidth;
 	_uint					viewportHeight;
-	ID3D11DepthStencilView* shadowDepthStencilView = nullptr;
+	ComPtr<ID3D11DepthStencilView> shadowDepthStencilView;
 	_bool					adjustBlur = false;
 	_bool distortionEnabled = true;
 	_bool glowEnabled = true;
 
-	ID3D11DepthStencilView* glowDepthStencilView = nullptr;
+	ComPtr<ID3D11DepthStencilView> glowDepthStencilView;
 
 
 
@@ -121,14 +121,14 @@ private:
 	list<shared_ptr<Component>>		debugComponents;
 	HRESULT					RenderRTVDebug();
 
-#endif 
+#endif
 
 private:
 	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight);
-	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11DepthStencilView*& pDSV);
+	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV);
 	HRESULT					SetUpViewPort(_uint iWidth, _uint iHeight);
 
-	
+
 public:
 	static unique_ptr<Renderer> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~Renderer() override;

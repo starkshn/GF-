@@ -73,13 +73,13 @@ HRESULT LevelTool::Initialize()
 			return E_FAIL;
 	}
 
-	// Terrain 
+	// Terrain
 	{
 		if (FAILED(ReadyLayerTerrain(TEXT("Layer_Terrain"))))
 			return E_FAIL;
 	}
 
-	// 오브젝트 
+	// 오브젝트
 	{
 		if (FAILED(ReadyLayerTestModel(TEXT("Layer_TestModel")))) return E_FAIL;
 		if (FAILED(ReadyLayerToolPlayer(TEXT("Layer_Tool_Player")))) return E_FAIL;
@@ -95,7 +95,7 @@ HRESULT LevelTool::Initialize()
 
 	// CellLine 디버그용
 	{
-		if (FAILED(ReadyLayerCellLine(TEXT("Layer_CellLine")))) 
+		if (FAILED(ReadyLayerCellLine(TEXT("Layer_CellLine"))))
 			return E_FAIL;
 	}
 
@@ -107,17 +107,17 @@ HRESULT LevelTool::Initialize()
     if (!colFloor) return E_FAIL;
 	colFloorTransform = dynamic_cast<Transform*>(colFloor->GetComponent(TEXT("Com_Transform")));
 	colFloorBoundingBox = dynamic_cast<ColBoundingBox*>(colFloor->GetComponent(TEXT("Com_BoundingBox")));
-	
+
 	if (nullptr == colFloor || nullptr == colFloorTransform)
 		return E_FAIL;
 
 	colFloorBoundingBox->SetUsePicking(true);
-	
+
 	Initialize_IMGUI();
 
 	// 콘솔 창 할당
 	// AllocConsole();
-	// 
+	//
 	// // 콘솔 출력을 위한 스트림 연결
 	// FILE* stream;
 	// freopen_s(&stream, "CONOUT$", "w", stdout);  // 표준 출력을 콘솔로 리디렉션
@@ -179,7 +179,7 @@ void LevelTool::Update(const _float& fTimeDelta)
 					Picking(pickingType, spawnType, ptMousePos.x, ptMousePos.y, vPickedPos, fDist);
 			}
 		}
-		
+
 	}
 
 	// Get Picking Object Pos
@@ -222,7 +222,7 @@ HRESULT LevelTool::Render()
 
 HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 {
-	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempWater"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) 
+	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempWater"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 		return E_FAIL;
 
 	obj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
@@ -236,7 +236,7 @@ HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 }
 
 string LevelTool::ReadBoneHierachyFromXML(const _char* pFilePath, BONE& pRootBone)
-{	
+{
 	// 상대 경로를 절대 경로로 변환
 	std::filesystem::path relativePath(pFilePath);
 	std::filesystem::path absolutePath = std::filesystem::absolute(relativePath);
@@ -248,17 +248,17 @@ string LevelTool::ReadBoneHierachyFromXML(const _char* pFilePath, BONE& pRootBon
 
 	// 2. 확장자 제거: "1201_Right_Bones"
 	std::string stem = pFilePathNow.stem().string();
-	
+
 	std::string result;
 	// 3. 언더바 위치 찾기
 	size_t pos = stem.find('_');
-	if (pos != std::string::npos) 
+	if (pos != std::string::npos)
 	{
 		// 언더바 앞부분만 추출: "1201_Right"
 		result = stem.substr(0, pos);
 		std::cout << "Parsed string: " << result << std::endl;
 	}
-	else 
+	else
 	{
 		std::cout << "No underscore found." << std::endl;
 	}
@@ -321,7 +321,7 @@ HRESULT LevelTool::ReadyLights()
 		if (FAILED(gameInstance->AddLight(LightDesc)))
 			return E_FAIL;
 	}
-	
+
 	// TempWater Light Desc
 	{
 		ZeroMemory(&LightDesc, sizeof LightDesc);
@@ -342,7 +342,7 @@ HRESULT LevelTool::ReadyLights()
 
 HRESULT LevelTool::Ready_Layer_Test_Camera(const _wstring& strLayerTag)
 {
-	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Camera"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) 
+	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Camera"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 		return E_FAIL;
 	return S_OK;
 }
@@ -372,9 +372,9 @@ HRESULT LevelTool::ReadyLayerTerrain(const _wstring& strLayerTag)
 {
 	// if (FAILED(m_pGameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Terrain"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 	// 	return E_FAIL;
-	// 
+	//
 	// m_pObj = m_pGameInstance->FindLastObjectInLayer(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), LEVEL_TOOL, TEXT("Layer_Terrain"));
-	// 
+	//
 	// if (m_pObj != nullptr)
 	// {
 	// 	m_pTerrain = dynamic_cast<CTool_Terrain*>(m_pObj);
@@ -425,7 +425,7 @@ HRESULT LevelTool::ReadyLayerStages(const _wstring& strLayerTag)
 			stage01 = pStage01;
 		}
 	}
-	
+
 	// 보스 스테이지 LEVEL_TOOL에 추가
 	{
 		 // if (FAILED(m_pGameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Boss_Stage"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) return E_FAIL;
@@ -440,7 +440,7 @@ HRESULT LevelTool::ReadyLayerToolPlayer(const _wstring& strLayerTag)
 	GameObject::GAMEOBJECT_DESC pDesc;
 	pDesc.strObjectTag = "PLAYER";
 	pDesc.vSpawnPos = _float3{0.f, 0.f, 0.f};
-	
+
 	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Tool_Player"), _uint(LEVEL_TOOL), strLayerTag, (void*)&pDesc))) return E_FAIL;
 
 	return S_OK;
@@ -505,7 +505,7 @@ void LevelTool::Initialize_IMGUI()
 	ImGui_ImplWin32_Init(g_hWnd);
 
 	// ImGui DirectX 11 백엔드 초기화
-	ImGui_ImplDX11_Init(device, deviceContext);
+	ImGui_ImplDX11_Init(device.Get(), deviceContext.Get());
 }
 
 void LevelTool::Render_IMGUI()
@@ -515,7 +515,7 @@ void LevelTool::Render_IMGUI()
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 
-	
+
 	Render_Camera_Pos();
 	Render_TempWater();
 
@@ -900,7 +900,7 @@ void LevelTool::Render_Picking_Info()
 
 		if (ImGui::Button("Save Spawner Spawn Monster Type"))
 		{
-			
+
 			selectedSpawner = false;
 		}
 	}
@@ -1002,7 +1002,7 @@ void LevelTool::RenderPlayerAnimInfo()
 			}
 		}
 
-		const vector<Bone*>& vecBones = playerModel->GetBoneVector();
+		const vector<unique_ptr<Bone>>& vecBones = playerModel->GetBoneVector();
 	}
 
 	ImGui::End();
@@ -1021,9 +1021,9 @@ void LevelTool::ShowBoneHierarchy()
 	RenderBones(rootBone1008, str1008);
 	RenderBones(rootBone1503, str1503);
 	RenderBones(rootBone1508, str1508);
-	
+
 	ImGui::End();
-	
+
 }
 
 void LevelTool::RenderBones(const BONE& bone, string strRootBoneName)
@@ -1188,7 +1188,7 @@ void LevelTool::RenderAnimTool()
 							{
 								_float4x4* pMat = (*iterMatrix).second;
 								_matrix mat = XMLoadFloat4x4(pMat);
-								
+
 								_float3 vRight, vUp, vLook, vPos;
 								SetRightUpLookPosFromTransformationMatrix(vRight, vUp, vLook, vPos, mat);
 
@@ -1238,11 +1238,11 @@ void LevelTool::RenderAnimTool()
 			ImGui::SameLine();
 
 			// 키프레임 기록 종료
-			if (ImGui::Button("End Record KeyFrame"))			
+			if (ImGui::Button("End Record KeyFrame"))
 				startKeyframe = false;
-			
+
 			if (ImGui::RadioButton("IDLE ", saveAnimNameType == 0))
-				saveAnimNameType = ANIM_IDLE;	
+				saveAnimNameType = ANIM_IDLE;
 			if (ImGui::RadioButton("WALK", saveAnimNameType == 1))
 				saveAnimNameType = ANIM_WALK;
 			if (ImGui::RadioButton("PUT", saveAnimNameType == 2))
@@ -1268,7 +1268,7 @@ void LevelTool::RenderAnimTool()
 					else
 						SHOW_ERROR_MESSAGE(".Anim저장 굿");
 				}
-					
+
 			}
 		}
 
@@ -1312,7 +1312,7 @@ void LevelTool::RenderAnimTool()
 					XMStoreFloat4((_float4*)(*TransformPtrIter).second->m[1], matRotation.r[1]);
 					XMStoreFloat4((_float4*)(*TransformPtrIter).second->m[2], matRotation.r[2]);
 				}
-			}			
+			}
 		}
 		else
 		{
@@ -1462,7 +1462,7 @@ HRESULT LevelTool::SaveAnimationKeyFrame(const _char* pFilePath, string strSavef
 	OutFile.write((_char*)&AnimInfo, sizeof(AI_ANIMATION_INFO));				// 쓴다.
 
 	const _float fTotalTime = 1.f;
-	
+
 	if (selectedBonesName.size() != selectedBones.size())
 		return E_FAIL;
 
@@ -1492,7 +1492,7 @@ HRESULT LevelTool::SaveAnimationKeyFrame(const _char* pFilePath, string strSavef
 		{
 			OutFile.write((_char*)&keyframe, sizeof(KEYFRAME));
 		}
-	}	
+	}
 
 	OutFile.close();
 
@@ -1597,7 +1597,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 				m_pModel->ResetCurrentAnimation();
 				_int iValidIndex = m_pModel->GetNextValidAnimationIndex();
 				m_pModel->SetCurrentAnimationIndex(m_pModel->GetNextValidAnimationIndex());
-				
+
 			}
 			ImGui::SameLine();
 
@@ -1669,7 +1669,7 @@ void LevelTool::RenderSpawnTriggerInfo()
 
 		if (bUsingPicking)
 		{
-			
+
 
 		}
 
@@ -2002,7 +2002,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 				auto pModel = currentPickedObject->GetComponent(TEXT("Com_Model"));
 				if (nullptr == pModel) numModelAnimations = 0;
 			}
-			
+
 
 
 			currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
@@ -2054,10 +2054,10 @@ void LevelTool::Set_Current_Picking_Object(GameObject* pObj)
 
 
 		_vector vPos = currentPickedObjectTransform->GetTransformState(Transform::STATE_POS);
-		
+
 		_float4 vtmpPos;
 		XMStoreFloat4(&vtmpPos, vPos);
-		
+
 		currentPickedObjectPos.x = vtmpPos.x;
 		currentPickedObjectPos.y = vtmpPos.y;
 		currentPickedObjectPos.z = vtmpPos.z;
@@ -2156,7 +2156,7 @@ void LevelTool::PickCellLines()
 			// true라면 내가 제대로 찍었고
 			if (IsLeftHandedCross())
 			{
-				// 문제 없다.							
+				// 문제 없다.
 			}
 			// false라면 제대로 안찍어서 좌표가 변경되었다. <- 알아서 변경해주었기 때문에 큰 문제는 없다.
 			else
@@ -2219,7 +2219,7 @@ _bool LevelTool::IsLeftHandedCross()
 	XMStoreFloat4(&vPB, vPointB);
 	XMStoreFloat4(&vPC, vPointC);
 
-	// (A) . 
+	// (A) .
 	//	   |\
 	// (B) .ㅡ. (C)
 
@@ -2241,7 +2241,7 @@ _bool LevelTool::IsLeftHandedCross()
 		// B C 두 좌표를 스왑만 해준다.
 		swap(cellPositions[cellClickCount - 2], cellPositions[cellClickCount - 1]);
 		return false;
-	}	
+	}
 
 	return true;
 }
@@ -2333,13 +2333,13 @@ void LevelTool::SaveAABBInfo()
 			XMStoreFloat3(&vAABBEx, vEx);
 			AABBs.push_back({ vAABBPos, vAABBEx });
 		}
-		
+
 		// TODO
 
 		ofstream OutFile("../Bin/DataFiles/AABB.dat", ios::out | ios_base::binary);
 		if (!OutFile.is_open())
 			return;
-		
+
 		_int iSize = (_int)AABBs.size();
 		OutFile.write((_char*)&iSize, sizeof(_int));
 		for (_int i = 0; i < AABBs.size(); ++i)
@@ -2414,7 +2414,7 @@ void LevelTool::SaveCurrentSpawnTriggerInfo()
 
 				OutFile.write((_char*)&vPos, sizeof _vector);
 				OutFile.write((_char*)&iSpawnType, sizeof _int);
-				
+
 				pSpawner->SetUse();
 			}
 		}

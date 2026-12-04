@@ -1,7 +1,7 @@
 #include "VIBufferCell.h"
 
 VIBufferCell::VIBufferCell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-    : 
+    :
     VIBuffer(pDevice, pContext)
 {
 }
@@ -24,7 +24,7 @@ HRESULT VIBufferCell::InitializePrototype(const _float3* pPoints)
     primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_LINESTRIP;
 
 
-#pragma region VERTEX_BUFFER	
+#pragma region VERTEX_BUFFER
 
 	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
@@ -35,7 +35,8 @@ HRESULT VIBufferCell::InitializePrototype(const _float3* pPoints)
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_POS* pVertices = new VTX_POS[numVertices];
+	auto pVerticesStorage = make_unique<VTX_POS[]>(numVertices);
+	VTX_POS* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_POS) * numVertices);
 
 	for (size_t i = 0; i < numVertices; i++)
@@ -48,7 +49,6 @@ HRESULT VIBufferCell::InitializePrototype(const _float3* pPoints)
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -65,7 +65,8 @@ HRESULT VIBufferCell::InitializePrototype(const _float3* pPoints)
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[numIndices];
+	auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+	_ushort* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	pIndices[0] = 0;
@@ -79,7 +80,6 @@ HRESULT VIBufferCell::InitializePrototype(const _float3* pPoints)
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -91,14 +91,14 @@ HRESULT VIBufferCell::Initialize(void* pArg)
     return S_OK;
 }
 
-VIBufferCell* VIBufferCell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints)
+unique_ptr<VIBufferCell> VIBufferCell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints)
 {
-	VIBufferCell* pInstance = new VIBufferCell(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferCell>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(pPoints)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferCell");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

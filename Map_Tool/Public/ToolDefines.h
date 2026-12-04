@@ -33,39 +33,3 @@ extern HINSTANCE	g_hInst;
 extern HWND			g_hWnd;
 
 using namespace		Tool;
-
-
-
-
-
-
-
-
-#define DISABLE_COPY(CLASSNAME)										\
-			private:											\
-			CLASSNAME(const CLASSNAME&) = delete;				\
-			CLASSNAME& operator = (const CLASSNAME&) = delete;	\
-																
-#define DECLARE_SINGLETON_TOOL(CLASSNAME)						\
-			DISABLE_COPY(CLASSNAME)									\
-			private:											\
-			static CLASSNAME*	instance;					\
-			public:												\
-			static CLASSNAME*	GetInstance( void );			\
-			static void DestroyInstance( void );				\
-
-#define IMPLEMENT_SINGLETON_TOOL(CLASSNAME)						\
-			CLASSNAME*	CLASSNAME::instance = NULL;			\
-			CLASSNAME*	CLASSNAME::GetInstance( void )	{		\
-				if(NULL == instance) {						\
-					instance = new CLASSNAME;				\
-				}												\
-				return instance;								\
-			}													\
-			void CLASSNAME::DestroyInstance( void ) {			\
-				if(NULL != instance)	{						\
-					delete instance;							\
-					instance = NULL;							\
-				}												\
-			}													\
-

@@ -15,7 +15,6 @@ Model::Model(const Model& Prototype)
     :
     Component(Prototype),
     modelType(Prototype.modelType),
-    aiScene(Prototype.aiScene),
     numMeshes(Prototype.numMeshes),
     meshes(Prototype.meshes),
     numMaterials(Prototype.numMaterials),
@@ -25,10 +24,6 @@ Model::Model(const Model& Prototype)
     numAnimations(Prototype.numAnimations)
     // m_Animations(Prototype.m_Animations) 얕은 복사의 문제 때문에 깊은 복사를 진행해주기 위해서 주석처리
 {
-    for (auto& Textures : materials)
-        for (auto& SRVs : Textures)
-            for (auto& pSRV : SRVs)
-                SafeAddRef(pSRV);
 
     // 원형 객체로 부터의 복사 생성자를 호출하여 깊은 복사를 진행해준다.
     // - CBone의 경우 포인터 멤버 변수를 들고있지 않으므로 Default 복사 생성자를 호출하여 멤버 변수들을 얕은 복사 해준다.
@@ -38,8 +33,6 @@ Model::Model(const Model& Prototype)
     for (auto& pPrototypeBone : Prototype.tempOriginBones)
         tempOriginBones.push_back(pPrototypeBone->Clone());
 
-    for (auto& pMesh : meshes)
-        SafeAddRef(pMesh);
 
     // 원형 객체로 부터의 복사 생성자를 호출하여 깊은 복사를 진행해준다.
     // - CAnimation의 경우 모델마다 다른 CAnimation 객체 자체를 가지게 하기 위해서 깊은 복사를 해준다.
@@ -55,7 +48,7 @@ _uint Model::GetBoneIndex(const _char* pBoneName) const
 {
     _uint iBoneIndex = 0;
 
-    auto	iter = find_if(bones.begin(), bones.end(), [&](Bone* pBone)->_bool
+    auto	iter = find_if(bones.begin(), bones.end(), [&](const unique_ptr<Bone>& pBone)->_bool
     {
         if (false == strcmp(pBone->GetName(), pBoneName))
             return true;
@@ -76,7 +69,7 @@ _uint Model::GetBoneIndex(const _char* pBoneName) const
 
 const _float4x4* Model::GetBoneCombinedMatrix(const _char* pTargetBoneName) const
 {
-    auto iter = find_if(bones.begin(), bones.end(), [&](Bone* pBone)->_bool
+    auto iter = find_if(bones.begin(), bones.end(), [&](const unique_ptr<Bone>& pBone)->_bool
         {
             if (false == strcmp(pBone->GetName(), pTargetBoneName))
                 return true;
@@ -87,13 +80,13 @@ const _float4x4* Model::GetBoneCombinedMatrix(const _char* pTargetBoneName) cons
 
     if (iter == bones.end())
         return nullptr;
-    
+
     return (*iter)->GetCombinedTransformMatrixFloat4x4();
 }
 
 Bone* Model::GetBone(const _char* pTargetBoneName)
 {
-    auto iter = find_if(bones.begin(), bones.end(), [&](Bone* pBone)->_bool
+    auto iter = find_if(bones.begin(), bones.end(), [&](const unique_ptr<Bone>& pBone)->_bool
         {
             if (false == strcmp(pBone->GetName(), pTargetBoneName))
                 return true;
@@ -105,7 +98,7 @@ Bone* Model::GetBone(const _char* pTargetBoneName)
     if (iter == bones.end())
         return nullptr;
 
-    return *iter;
+    return iter->get();
 }
 
 void Model::SetTransformationMatriciesFirstTime(_uint iTargetAnimationIndex, _float fTimeDelta)
@@ -148,7 +141,7 @@ Animation* Model::GetAnimation(_int iAnimIndex)
     if (iAnimIndex >= animations.size())
         return nullptr;
 
-    return animations[iAnimIndex];
+    return animations[iAnimIndex].get();
 }
 
 _int Model::GetNextValidAnimationIndex()
@@ -158,7 +151,7 @@ _int Model::GetNextValidAnimationIndex()
 
     while (iNextValidAnimIndex < animations.size())
     {
-        if (!animations[iNextValidAnimIndex]->IsUseless()) 
+        if (!animations[iNextValidAnimIndex]->IsUseless())
             return iNextValidAnimIndex;
         else ++iNextValidAnimIndex;
     }
@@ -173,7 +166,7 @@ _int Model::GetPrevValidAnimationIndex()
 
     while (iNextValidAnimIndex >= 0)
     {
-        if (!animations[iNextValidAnimIndex]->IsUseless()) 
+        if (!animations[iNextValidAnimIndex]->IsUseless())
             return iNextValidAnimIndex;
         else --iNextValidAnimIndex;
     }
@@ -277,7 +270,7 @@ _bool Model::UpdateAnimation(_float fTimeDelta, _bool bIsPlayer)
 {
     if (InterpolationwithSameAnim)
     {
-        Animation* pTargetAnim = animations[currentAnimIndex];
+        Animation* pTargetAnim = animations[currentAnimIndex].get();
         _bool bRet = animations[currentAnimIndex]->UpdateTransformationMatricesInterpolateWithSameAnim(bones, pTargetAnim, fTimeDelta, bIsPlayer);
 
         if (!bRet)
@@ -367,7 +360,7 @@ HRESULT Model::LoadAnimFile(LOADANIMTYPE eType, string strModelNameFrom)
         std::cerr << "Error: File does not exist at given path." << std::endl;
         return E_FAIL;
     }
-    
+
     ifstream InFile(path.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
         return E_FAIL;
@@ -375,18 +368,18 @@ HRESULT Model::LoadAnimFile(LOADANIMTYPE eType, string strModelNameFrom)
     AI_ANIMATION_INFO AnimInfo = {};
     InFile.read((_char*)&AnimInfo, sizeof(AI_ANIMATION_INFO));
 
-    Animation* pAnimation = Animation::Create(AnimInfo);
-    animations.push_back(pAnimation);
+    auto pAnimation = Animation::Create(AnimInfo);
+    animations.push_back(move(pAnimation));
     numAnimations++;
 
-    vector<Channel*>& Channels = pAnimation->GetChannelVector();
+    vector<shared_ptr<Channel>>& Channels = animations.back()->GetChannelVector();
     vector<KEYFRAME>* pCurKeyframes = nullptr;
 
     for (_int i = 0; i < AnimInfo.iNumChannels; ++i)
     {
         AI_CHANNEL_INFO CHInfo = {};
         InFile.read((_char*)&CHInfo, sizeof(AI_CHANNEL_INFO));
-        Channel* pCH = Channel::Create(CHInfo);
+        auto pCH = Channel::Create(CHInfo);
         Channels.push_back(pCH);
 
         vector<KEYFRAME>& KeyFrames = pCH->GetKeyFrameVector();
@@ -404,7 +397,7 @@ HRESULT Model::LoadAnimFile(LOADANIMTYPE eType, string strModelNameFrom)
 
 _bool Model::InterpolateAnimation(_float fTimeDelta, _bool bIsPlayer)
 {
-    Animation* pTargetAnim = animations[interpolateToIndex];
+    Animation* pTargetAnim = animations[interpolateToIndex].get();
     return animations[currentAnimIndex]->UpdateTransformationMatricesInterpolate(bones, pTargetAnim, fTimeDelta, bIsPlayer);
 }
 
@@ -420,7 +413,7 @@ HRESULT Model::BindMaterial(Shader* pShader, const _char* pConstantName, _uint i
 
     // SRV를 바인딩한다. 어떤 ConstantName인지, m_Material의 [m_Meshes[iMeshIndex]가 쓰고있는 material 번호] : 텍스쳐를 뜻함 A라 하자.
     // - A텍스쳐들 중에 eType에 해당하는 텍스쳐들 중에 iTextureIndex번째 텍스쳐를 바인딩한다.
-    return pShader->BindSRV(pConstantName, materials[meshes[iMeshIndex]->GetMaterialIndex()][_uint(eType)][iTextureIndex]);
+    return pShader->BindSRV(pConstantName, materials[meshes[iMeshIndex]->GetMaterialIndex()][_uint(eType)][iTextureIndex].Get());
 }
 
 
@@ -430,10 +423,10 @@ HRESULT Model::ReadyMeshes()
 
     for (_uint i = 0; i < numMeshes; ++i)
     {
-        // 장치들, aiMesh*를 넘겨준다. 
+        // 장치들, aiMesh*를 넘겨준다.
         // 하나의 모델은 여러개의 메쉬를 가질 수 있기 때문이다.
         // (m_PreTransformMatrix도 같이 전달해준다. -> 양의 Z축을 바라 보는게 로컬이 되도록 241014)
-        Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), modelType, this, aiScene->mMeshes[i], XMLoadFloat4x4(&preTransformMatrix));
+        auto pMesh = Mesh::Create(device.Get(), deviceContext.Get(), modelType, this, aiScene->mMeshes[i], XMLoadFloat4x4(&preTransformMatrix));
         if (nullptr == pMesh)
             return E_FAIL;
 
@@ -467,20 +460,20 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 AI_BONE_INFO    vInfo;
                 InFile.read((_char*)&vInfo, sizeof(AI_BONE_INFO));
 
-                Bone* pBone = Bone::Create(vInfo.szBoneName, vInfo.iParentIndex, XMLoadFloat4x4(&vInfo.TransformMatrix), XMLoadFloat4x4(&vInfo.CombinedMatrix));
+                auto pBone = Bone::Create(vInfo.szBoneName, vInfo.iParentIndex, XMLoadFloat4x4(&vInfo.TransformMatrix), XMLoadFloat4x4(&vInfo.CombinedMatrix));
 
                 if (nullptr == pBone)
                     return E_FAIL;
 
                 // iLenBone개 만큼 m_Bones에 추가해준다.
-                bones.push_back(pBone);
+                bones.push_back(move(pBone));
             }
 
 
 
 
             for (auto& Bone : bones)
-                tempOriginBones.push_back(Bone);
+                tempOriginBones.push_back(Bone->Clone());
         }
 
         // 2. 애니매이션 읽기
@@ -493,18 +486,18 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 // 2-2. i번 애니매이션 정보 읽기
                 AI_ANIMATION_INFO vAnimInfo;
                 InFile.read((_char*)&vAnimInfo, sizeof(AI_ANIMATION_INFO));
-                
-                Animation* pAnimation = Animation::Create(vAnimInfo);
-                animations.push_back(pAnimation);
 
-                vector<Channel*>& Channels = pAnimation->GetChannelVector();
+                auto pAnimation = Animation::Create(vAnimInfo);
+                animations.push_back(move(pAnimation));
+
+                vector<shared_ptr<Channel>>& Channels = animations.back()->GetChannelVector();
                 for (_int j = 0; j < vAnimInfo.iNumChannels; ++j)
                 {
                     // 2-3. i번째 애니매이션의 j번째 채널 정보 읽기
                     AI_CHANNEL_INFO ChannelInfo;
                     InFile.read((_char*)&ChannelInfo, sizeof(AI_CHANNEL_INFO));
 
-                    Channel* pCH = Channel::Create(ChannelInfo);
+                    auto pCH = Channel::Create(ChannelInfo);
                     Channels.push_back(pCH);
 
                     vector<KEYFRAME>& KeyFrames = pCH->GetKeyFrameVector();
@@ -525,7 +518,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 animations[UselessIndex[i]]->SetUselessAnim();
             }
         }
-        
+
 
         // 3. 메쉬 정보 읽기.
         {
@@ -562,7 +555,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                     vecMeshBoneIndexOffsetMatrix.push_back(MeshBoneIndexOffsetMatrix);
                 }
 
-                Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), PreTransformMatrix, AnimMeshnfo, vecVtxAnimMesh, vecMeshIndexInfo, vecMeshBoneIndexOffsetMatrix);
+                auto pMesh = Mesh::Create(device.Get(), deviceContext.Get(), PreTransformMatrix, AnimMeshnfo, vecVtxAnimMesh, vecMeshIndexInfo, vecMeshBoneIndexOffsetMatrix);
 
                 meshes.push_back(pMesh);
             }
@@ -610,12 +603,11 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 vecFaceIndicesNoneAnim.push_back(vInfo);                       // 8-1. 메쉬의 인덱스 벡터에 추가
             }
 
-            Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), szMeshName, iMeshMaterialIndex, vecVtxNonAnimInfos, vecFaceIndicesNoneAnim);
+            auto pMesh = Mesh::Create(device.Get(), deviceContext.Get(), szMeshName, iMeshMaterialIndex, vecVtxNonAnimInfos, vecFaceIndicesNoneAnim);
             if (nullptr == pMesh)
                 return E_FAIL;
 
             meshes.push_back(pMesh);
-            SafeAddRef(pMesh);
         }
     }
 
@@ -638,7 +630,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 pMesh->SetMaterialIndex(1);
         }
     }
-    
+
     // 플레이인 경우 예외적으로 읽어준다.
     if (bIsPlayer)
     {
@@ -662,21 +654,21 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
             //DRIVE경로+ 디렉토리 경로 + 텍스처 이름 + 텍스처 확장자 (텍스처도 메시랑 같이 있어야됨)
             _tchar		szPerfectPath[MAX_PATH] = TEXT("");
             MultiByteToWideChar(CP_ACP, 0, szFullPath, _int(strlen(szFullPath)), szPerfectPath, MAX_PATH);
-            ID3D11ShaderResourceView* pSRV = { nullptr };
+            ComPtr<ID3D11ShaderResourceView> pSRV;
 
             if (false == strcmp(szExt, ".dds"))
             {
                 if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                    materials[0][1].push_back(pSRV);
+                    materials[0][1].push_back(pSRV.Get());
             }
             else if (false == strcmp(szExt, ".tga"))
                 int a = 10;
             else
             {
                 if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                    materials[0][1].push_back(pSRV);
+                    materials[0][1].push_back(pSRV.Get());
             }
-            
+
             for (_int i = 1; i < iNumMaterials; ++i)
             {
                 materials[i].resize(AI_TEXTURE_TYPE_MAX);
@@ -709,12 +701,12 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                             MultiByteToWideChar(CP_ACP, 0, szTexturePath, iTexturePathLen, szFinalFullPath, MAX_PATH);
 
 
-                            ID3D11ShaderResourceView* pSRV = nullptr;
+                            ComPtr<ID3D11ShaderResourceView> pSRV;
 
                             if (false == strcmp(ext.c_str(), ".dds"))
                             {
                                 if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                                    materials[i][j].push_back(pSRV);
+                                    materials[i][j].push_back(pSRV.Get());
                             }
                             else if (false == strcmp(ext.c_str(), ".tag"))
                             {
@@ -723,7 +715,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                             else
                             {
                                 if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                                    materials[i][j].push_back(pSRV);
+                                    materials[i][j].push_back(pSRV.Get());
                             }
                         }
                     }
@@ -750,18 +742,18 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
             //DRIVE경로+ 디렉토리 경로 + 텍스처 이름 + 텍스처 확장자 (텍스처도 메시랑 같이 있어야됨)
             _tchar		szPerfectPath[MAX_PATH] = TEXT("");
             MultiByteToWideChar(CP_ACP, 0, szFullPath, _int(strlen(szFullPath)), szPerfectPath, MAX_PATH);
-            ID3D11ShaderResourceView* pSRV = { nullptr };
+            ComPtr<ID3D11ShaderResourceView> pSRV;
             if (false == strcmp(szExt, ".dds"))
             {
                 if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                    materials[0][1].push_back(pSRV);
+                    materials[0][1].push_back(pSRV.Get());
             }
             else if (false == strcmp(szExt, ".tga"))
                 int a = 10;
             else
             {
                 if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                    materials[0][1].push_back(pSRV);
+                    materials[0][1].push_back(pSRV.Get());
             }
 
             for (_int i = 0; i < iNumMaterials; ++i)
@@ -792,12 +784,12 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                         MultiByteToWideChar(CP_ACP, 0, szTexturePath, iTexturePathLen, szFinalFullPath, MAX_PATH);
 
 
-                        ID3D11ShaderResourceView* pSRV = nullptr;
+                        ComPtr<ID3D11ShaderResourceView> pSRV;
 
                         if (false == strcmp(ext.c_str(), ".dds"))
                         {
                             if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                                materials[i][j].push_back(pSRV);
+                                materials[i][j].push_back(pSRV.Get());
                         }
                         else if (false == strcmp(ext.c_str(), ".tag"))
                         {
@@ -806,12 +798,12 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                         else
                         {
                             if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                                materials[i][j].push_back(pSRV);
+                                materials[i][j].push_back(pSRV.Get());
                         }
                     }
                 }
             }
-        }       
+        }
     }
     else
     {
@@ -843,12 +835,12 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                     MultiByteToWideChar(CP_ACP, 0, szTexturePath, iTexturePathLen, szFinalFullPath, MAX_PATH);
 
 
-                    ID3D11ShaderResourceView* pSRV = nullptr;
+                    ComPtr<ID3D11ShaderResourceView> pSRV;
 
                     if (false == strcmp(ext.c_str(), ".dds"))
                     {
                         if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                            materials[i][j].push_back(pSRV);
+                            materials[i][j].push_back(pSRV.Get());
                     }
                     else if (false == strcmp(ext.c_str(), ".tag"))
                     {
@@ -857,13 +849,13 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                     else
                     {
                         if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                            materials[i][j].push_back(pSRV);
+                            materials[i][j].push_back(pSRV.Get());
                     }
                 }
             }
         }
     }
-    
+
 
     InFile.close();
 
@@ -871,7 +863,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
 }
 
 
-// vector<vector<vector<ID3D11ShaderResourceView*>>>	m_Materials;
+// vector<vector<vector<ComPtr<ID3D11ShaderResourceView>>>>	m_Materials;
 // - Material이라는 벡터가 Texture들을 들고 있다 0 ~ 18 번째 종류까지
 // - 이 Texture(정확히는 Diffuse Map(Texture))들을 그리기 위한(쉐이딩 하기 위한) ShaderSRV를 Texture 벡터가 가지고 있는 형태이다.
 // - (가독성이 많이 떨어지니 따로 클래스 분기 처리하는게 좋다.)
@@ -902,21 +894,21 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
         //DRIVE경로+ 디렉토리 경로 + 텍스처 이름 + 텍스처 확장자 (텍스처도 메시랑 같이 있어야됨)
         _tchar		szPerfectPath[MAX_PATH] = TEXT("");
         MultiByteToWideChar(CP_ACP, 0, szFullPath, _int(strlen(szFullPath)), szPerfectPath, MAX_PATH);
-        ID3D11ShaderResourceView* pSRV = { nullptr };
+        ComPtr<ID3D11ShaderResourceView> pSRV;
         if (false == strcmp(szExt, ".dds"))
         {
             if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                materials[0][1].push_back(pSRV);
+                materials[0][1].push_back(pSRV.Get());
         }
         else if (false == strcmp(szExt, ".tga"))
             int a = 10;
         else
         {
             if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
-                materials[0][1].push_back(pSRV);
+                materials[0][1].push_back(pSRV.Get());
         }
     }
-   
+
 
     for (_uint i = 0; i < numMaterials; ++i)
     {
@@ -937,7 +929,7 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
             // - (웬만하면 1개인데 지인짜 가끔 2개 이상씩 나오는 경우가 있다.)
             _uint   iNumTextures = pAIMaterial->GetTextureCount(aiTextureType(j));
 
-           
+
 
             // j가 1이라 가정하면 '현재 Diffuse 텍스쳐에 해당하는 개수 만큼 가져온다' 는 뜻이 된다.
             for (_uint k = 0; k < iNumTextures; ++k)
@@ -968,12 +960,12 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
 
                 MultiByteToWideChar(CP_ACP, 0, szFullPath, _uint(strlen(szFullPath)), szFinalFullPath, MAX_PATH);
 
-                ID3D11ShaderResourceView* pSRV = nullptr;
+                ComPtr<ID3D11ShaderResourceView> pSRV;
 
                 if (false == strcmp(szExt, ".dds"))
                 {
                     if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                        materials[i][j].push_back(pSRV);
+                        materials[i][j].push_back(pSRV.Get());
                 }
                 else if (false == strcmp(szExt, ".tag"))
                 {
@@ -982,7 +974,7 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
                 else
                 {
                     if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
-                        materials[i][j].push_back(pSRV);
+                        materials[i][j].push_back(pSRV.Get());
                 }
             }
         }
@@ -993,14 +985,14 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
 
 HRESULT Model::ReadyBones(const aiNode* pAINode, _int iParentBoneIndex)
 {
-    Bone* pBone = Bone::Create(device.Get(), deviceContext.Get(), pAINode, iParentBoneIndex);
+    auto pBone = Bone::Create(device.Get(), deviceContext.Get(), pAINode, iParentBoneIndex);
 
     if (nullptr == pBone)
         return E_FAIL;
 
     // pBone을 추가한다.
     // 현재 CModel의 m_Bones에 모든 자식 본들을 다 추가해준다.
-    bones.push_back(pBone);
+    bones.push_back(move(pBone));
 
     iParentBoneIndex = static_cast<_int>(bones.size() - 1);
 
@@ -1019,24 +1011,24 @@ HRESULT Model::ReadyAnimations()
 
     for (_int i = 0; i < numAnimations; ++i)
     {
-        Animation* pAnimation = Animation::Create(aiScene->mAnimations[i], this);
+        auto pAnimation = Animation::Create(aiScene->mAnimations[i], this);
         if (nullptr == pAnimation)
             return E_FAIL;
 
-        animations.push_back(pAnimation);
+        animations.push_back(move(pAnimation));
     }
 
     return S_OK;
 }
 
-Model* Model::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bIsPlayer, _bool bReadFromFile, _bool bReverseLoad, string strName)
+unique_ptr<Model> Model::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bIsPlayer, _bool bReadFromFile, _bool bReverseLoad, string strName)
 {
-    Model* pInstance = new Model(pDevice, pContext);
+    auto pInstance = make_unique<Model>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(eModelType, pModelFilePath, PreTransformMatrix, UselessAnimIndex, bIsPlayer, bReadFromFile, bReverseLoad, strName)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CModel");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
@@ -1055,43 +1047,4 @@ unique_ptr<Component> Model::Clone(void* pArg)
     return pInstance;
 }
 
-Model::~Model()
-{
-
-    for (auto& Textures : materials)
-    {
-        for (auto& SRVs : Textures)
-        {
-            for (auto& pSRV : SRVs)
-                SafeRelease(pSRV);
-
-            SRVs.clear();
-        }
-
-        Textures.clear();
-    }
-    materials.clear();
-
-
-    for (auto& pMesh : meshes)
-        SafeRelease(pMesh);
-    meshes.clear();
-
-
-    for (auto& pAnimation : animations)
-        SafeRelease(pAnimation);
-    animations.clear();
-
-
-    for (auto& pBone : bones)
-        SafeRelease(pBone);
-    bones.clear();
-
-    if (false == tempOriginBones.empty())
-    {
-        for (auto& pBone : tempOriginBones)
-            SafeRelease(pBone);
-    }
-
-    importer.FreeScene();
-}
+Model::~Model() = default;

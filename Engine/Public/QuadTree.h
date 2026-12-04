@@ -13,7 +13,7 @@ public:
 	enum CORNER { COR_LT, COR_RT, COR_RB, COR_LB, COR_END};
 	enum NEIGHBOR { NEIGHBOR_LEFT, NEIGHBOR_TOP, NEIGHBOR_RIGHT, NEIGHBOR_BOTTOM, NEIGHBOR_END };
 
-private:
+public:
 	QuadTree();
 
 public:
@@ -24,7 +24,7 @@ public:
 private:
 	_uint							corners[COR_END] = {};
 	_uint							center = {};
-	QuadTree*						children[COR_END] = { nullptr };
+	shared_ptr<QuadTree> children[COR_END];
 	GameInstance*					gameInstance = nullptr;
 
 	QuadTree*						neighbors[NEIGHBOR_END];
@@ -33,7 +33,7 @@ private:
 	_bool							IsDraw(const _float3* pVertexPos, _fmatrix WorldMatrixInv);
 
 public:
-	static QuadTree* Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
+	static shared_ptr<QuadTree> Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
 	~QuadTree() override;
 };
 

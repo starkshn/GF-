@@ -23,7 +23,7 @@ private:
 	_bool							up = true;
 
 public:
-	static VIBufferTempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<VIBufferTempWater> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual unique_ptr<Component>				Clone(void* pArg) override;
 	~VIBufferTempWater() override;
 };

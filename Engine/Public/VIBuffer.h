@@ -24,8 +24,8 @@ public:
 	HRESULT						BindBufferDesc();
 
 protected:
-	ID3D11Buffer*				vb = nullptr;			// 정점 버퍼
-	ID3D11Buffer*				ib = nullptr;			// 인덱스 버퍼
+	ComPtr<ID3D11Buffer> vb;			// 정점 버퍼
+	ComPtr<ID3D11Buffer> ib;			// 인덱스 버퍼
 
 protected:
 	D3D11_BUFFER_DESC			bufferDesc;				// 버퍼 디스크립션
@@ -37,13 +37,14 @@ protected:
 	_uint						numVertexBuffers = 0;	// 정점 버퍼 개수
 
 	_uint						indexStride = 0;			// 인덱스 버퍼 크기
-	_uint						numIndices = 0;			// 인덱스 버퍼 개수 
+	_uint						numIndices = 0;			// 인덱스 버퍼 개수
 	DXGI_FORMAT					indexFormat = {};		// 인덱스 버퍼 포맷
 	D3D11_PRIMITIVE_TOPOLOGY	primitiveTopology = {};	// 인덱스 버퍼 그릴 포맷?
 
 	// 쿼드 트리 수업하면서 추가함 241211
 protected:
-	_float3*					vertexPos = nullptr;;
+	shared_ptr<vector<_float3>> vertexPositions;
+    _float3* vertexPos = nullptr;;
 
 protected:
 	// 결과물로 ppOut에 받아주도록 하겠다.

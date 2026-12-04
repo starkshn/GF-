@@ -38,7 +38,7 @@ HRESULT ToolPlayer::Initialize(void* pArg)
 
 void ToolPlayer::PriorityUpdate(_float fTimeDelta)
 {
-    
+
 }
 
 void ToolPlayer::Update(_float fTimeDelta)
@@ -229,8 +229,7 @@ shared_ptr<GameObject> ToolPlayer::Clone(void* pArg)
 ToolPlayer::~ToolPlayer()
 {
 
-    for (auto pModel : modelComs)
-        SafeRelease(pModel);
+
     modelComs.clear();
 
     shaderCom = nullptr;

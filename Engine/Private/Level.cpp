@@ -5,8 +5,6 @@ Level::Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	, deviceContext{ pContext }
 	, gameInstance{ GameInstance::GetInstance() }
 {
-	SafeAddRef(deviceContext);
-	SafeAddRef(device);
 }
 
 HRESULT Level::Initialize()
@@ -25,7 +23,7 @@ HRESULT Level::Render()
 
 HRESULT Level::ReadyGaraMaskTexture()
 {
-	ID3D11Texture2D* pTexture2D = { nullptr };
+	ComPtr<ID3D11Texture2D> pTexture2D;
 	D3D11_TEXTURE2D_DESC    TexDesc = {};
 
 	// Texture의 가로 세로는 항상 2^N 으로 크기를 잡아주어야한다. 장치가 최적화 하기 때문ㅇ..?
@@ -47,7 +45,8 @@ HRESULT Level::ReadyGaraMaskTexture()
 	TexDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ | D3D11_CPU_ACCESS_WRITE;
 	TexDesc.MiscFlags = 0;
 
-	_uint* pPixel = new _uint[256 * 256];
+	auto pPixelStorage = make_unique<_uint[]>(256 * 256);
+	_uint* pPixel = pPixelStorage.get();
 	ZeroMemory(pPixel, sizeof(_uint) * 256 * 256);
 
 	for (_uint i = 0; i < 256; i++)
@@ -73,7 +72,7 @@ HRESULT Level::ReadyGaraMaskTexture()
 
 	D3D11_MAPPED_SUBRESOURCE		Subresource{};
 
-	deviceContext->Map(pTexture2D, 0, D3D11_MAP_READ_WRITE, 0, &Subresource);
+	deviceContext->Map(pTexture2D.Get(), 0, D3D11_MAP_READ_WRITE, 0, &Subresource);
 
 	for (_uint i = 0; i < 256; i++)
 	{
@@ -89,14 +88,13 @@ HRESULT Level::ReadyGaraMaskTexture()
 		}
 	}
 
-	deviceContext->Unmap(pTexture2D, 0);
+	deviceContext->Unmap(pTexture2D.Get(), 0);
 
-	if (FAILED(SaveDDSTextureToFile(deviceContext, pTexture2D, TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"))))
+	if (FAILED(SaveDDSTextureToFile(deviceContext.Get(), pTexture2D.Get(), TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"))))
 		return E_FAIL;
 
-	SafeRelease(pTexture2D);
+	ResetRef(pTexture2D);
 
-	SafeDeleteArray(pPixel);
 
 
 	return S_OK;
@@ -106,6 +104,6 @@ Level::~Level()
 {
 
 	gameInstance = nullptr;
-	SafeRelease(deviceContext);
-	SafeRelease(device);
+	ResetRef(deviceContext);
+	ResetRef(device);
 }

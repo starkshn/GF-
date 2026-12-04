@@ -22,7 +22,8 @@ HRESULT VIBufferColCube::InitializePrototype()
 
 	}
 
-	VTX_POSCOLOR* pVertices = new VTX_POSCOLOR[numVertices];
+	auto pVerticesStorage = make_unique<VTX_POSCOLOR[]>(numVertices);
+	VTX_POSCOLOR* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_POSCOLOR) * numVertices);
 
 
@@ -35,7 +36,8 @@ HRESULT VIBufferColCube::InitializePrototype()
 
 	}
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 
@@ -44,7 +46,7 @@ HRESULT VIBufferColCube::InitializePrototype()
 	{
 		pVertices[0].vPosition = XMFLOAT3(-0.5f, 0.5f, -0.5f);
 		pVertices[0].vColor = XMFLOAT3(0.0f, 1.f, 0.f);
-		
+
 		pVertices[1].vPosition = XMFLOAT3(0.5f, 0.5f, -0.5f);
 		pVertices[1].vColor = XMFLOAT3(0.0f, 1.f, 0.f);
 
@@ -259,8 +261,6 @@ HRESULT VIBufferColCube::InitializePrototype()
 			return E_FAIL;
 	}
 
-	SafeDeleteArray(pVertices);
-	SafeDeleteArray(pIndices);
 
 
 	return S_OK;
@@ -271,14 +271,14 @@ HRESULT VIBufferColCube::Initialize(void* pArg)
 	return S_OK;
 }
 
-VIBufferColCube* VIBufferColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferColCube> VIBufferColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferColCube* pInstance = new VIBufferColCube(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferColCube>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_ColCube");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

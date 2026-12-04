@@ -27,8 +27,8 @@ private:
 
 private:
 	GameInstance*			gameInstance = { nullptr };
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 public:
 	static unique_ptr<MainApp> Create();

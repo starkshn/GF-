@@ -28,7 +28,7 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
 #pragma region VERTEX_BUFFER »ý¼º
 
     ZeroMemory(&bufferDesc, sizeof bufferDesc);
-    
+
     bufferDesc.ByteWidth = vertexStride * numVertices;
     bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
     bufferDesc.Usage = D3D11_USAGE_DEFAULT;
@@ -36,7 +36,8 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     bufferDesc.CPUAccessFlags = 0;
     bufferDesc.MiscFlags = 0;
 
-    VTX_POINT* pVertices = new VTX_POINT[numVertices];
+    auto pVerticesStorage = make_unique<VTX_POINT[]>(numVertices);
+    VTX_POINT* pVertices = pVerticesStorage.get();
     ZeroMemory(pVertices, sizeof(VTX_POINT) * numVertices);
 
     pVertices->vPosition = XMFLOAT3(0.f, 0.f, 0.f);
@@ -48,7 +49,6 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     if (FAILED(__super::CreateBuffer(&vb)))
         return E_FAIL;
 
-    SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -61,7 +61,8 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     bufferDesc.CPUAccessFlags = 0;
     bufferDesc.MiscFlags = 0;
 
-    _ushort* pIndices = new _ushort[numIndices];
+    auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+    _ushort* pIndices = pIndicesStorage.get();
     ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
     ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
@@ -70,7 +71,6 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     if (FAILED(__super::CreateBuffer(&ib)))
         return E_FAIL;
 
-    SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -86,11 +86,11 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     instanceBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
     instanceBufferDesc.MiscFlags = 0;
 
-    instanceVertices = new VTX_INSTANCE[numInstances];
-    ZeroMemory(instanceVertices, instanceStride * numInstances);
+    instanceVertices.resize(numInstances);
+    ZeroMemory(instanceVertices.data(), instanceStride * numInstances);
 
     isLoopParticle = ParticleDesc.bIsLoop;
-    speeds = new _float[numInstances];
+    speeds.resize(numInstances);
 
     pivot = ParticleDesc.vPivot;
 
@@ -123,8 +123,8 @@ HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& Particle
     }
 
     ZeroMemory(&instanceInitialDesc, sizeof instanceInitialDesc);
-    instanceInitialDesc.pSysMem = instanceVertices;
-    
+    instanceInitialDesc.pSysMem = instanceVertices.data();
+
 #pragma endregion
 
     return S_OK;
@@ -138,14 +138,14 @@ HRESULT VIBufferParticlePoint::Initialize(void* pArg)
     return S_OK;
 }
 
-VIBufferParticlePoint* VIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
+unique_ptr<VIBufferParticlePoint> VIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc)
 {
-    VIBufferParticlePoint* pInstance = new VIBufferParticlePoint(pDevice, pContext);
+    auto pInstance = make_unique<VIBufferParticlePoint>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype(ParticleDesc)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferParticlePoint");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

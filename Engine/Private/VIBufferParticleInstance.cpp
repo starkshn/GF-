@@ -24,7 +24,6 @@ VIBufferParticleInstance::VIBufferParticleInstance(const VIBufferParticleInstanc
     maxLifeTime(Prototype.maxLifeTime),
     activate(Prototype.activate)
 {
-    SafeAddRef(vbInstance);
 }
 
 HRESULT VIBufferParticleInstance::InitializePrototype()
@@ -34,6 +33,7 @@ HRESULT VIBufferParticleInstance::InitializePrototype()
 
 HRESULT VIBufferParticleInstance::Initialize(void* pArg)
 {
+    instanceInitialDesc.pSysMem = instanceVertices.data();
     return device->CreateBuffer(&instanceBufferDesc, &instanceInitialDesc, &vbInstance);
 }
 
@@ -45,12 +45,12 @@ HRESULT VIBufferParticleInstance::Render()
 
 HRESULT VIBufferParticleInstance::BindBufferDesc()
 {
-    ID3D11Buffer* pVertexBuffers[] = { vb, vbInstance };
+    ID3D11Buffer* pVertexBuffers[] = { vb.Get(), vbInstance.Get() };
     _uint iVertexStrides[] = { vertexStride, instanceStride };
     _uint iOffsets[] = { 0, 0 };
-    
+
     deviceContext->IASetVertexBuffers(0, numVertexBuffers, pVertexBuffers, iVertexStrides, iOffsets);
-    deviceContext->IASetIndexBuffer(ib, indexFormat, 0);
+    deviceContext->IASetIndexBuffer(ib.Get(), indexFormat, 0);
     deviceContext->IASetPrimitiveTopology(primitiveTopology);
 
     return S_OK;
@@ -59,8 +59,8 @@ HRESULT VIBufferParticleInstance::BindBufferDesc()
 void VIBufferParticleInstance::DropParticles(_float fTimeDelta)
 {
     D3D11_MAPPED_SUBRESOURCE SubResource;
-    
-    deviceContext->Map(vbInstance, 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
+
+    deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
 
     VTX_INSTANCE* pVertices = static_cast<VTX_INSTANCE*>(SubResource.pData);
 
@@ -68,7 +68,7 @@ void VIBufferParticleInstance::DropParticles(_float fTimeDelta)
     {
         pVertices[i].vTranslation.y -= speeds[i] * fTimeDelta;
         pVertices[i].vLifeTime.y += fTimeDelta;
-        
+
         if (pVertices[i].vLifeTime.y >= pVertices[i].vLifeTime.x)
         {
             if (isLoopParticle)
@@ -80,7 +80,7 @@ void VIBufferParticleInstance::DropParticles(_float fTimeDelta)
         }
     }
 
-    deviceContext->Unmap(vbInstance, 0);
+    deviceContext->Unmap(vbInstance.Get(), 0);
 }
 
 void VIBufferParticleInstance::SpreadParticles(_float fTimeDelta)
@@ -90,7 +90,7 @@ void VIBufferParticleInstance::SpreadParticles(_float fTimeDelta)
 
     D3D11_MAPPED_SUBRESOURCE		SubResource{};
 
-    deviceContext->Map(vbInstance, 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
+    deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
 
     VTX_INSTANCE* pVertices = static_cast<VTX_INSTANCE*>(SubResource.pData);
 
@@ -118,7 +118,7 @@ void VIBufferParticleInstance::SpreadParticles(_float fTimeDelta)
         }
     }
 
-    deviceContext->Unmap(vbInstance, 0);
+    deviceContext->Unmap(vbInstance.Get(), 0);
 }
 
 void VIBufferParticleInstance::ReverseSpreadParticles(_float fTimeDelta)
@@ -128,7 +128,7 @@ void VIBufferParticleInstance::ReverseSpreadParticles(_float fTimeDelta)
 
     D3D11_MAPPED_SUBRESOURCE		SubResource{};
 
-    deviceContext->Map(vbInstance, 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
+    deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
 
     VTX_INSTANCE* pVertices = static_cast<VTX_INSTANCE*>(SubResource.pData);
 
@@ -158,7 +158,7 @@ void VIBufferParticleInstance::ReverseSpreadParticles(_float fTimeDelta)
         }
     }
 
-    deviceContext->Unmap(vbInstance, 0);
+    deviceContext->Unmap(vbInstance.Get(), 0);
 }
 
 void VIBufferParticleInstance::ResetParticles()
@@ -172,7 +172,7 @@ void VIBufferParticleInstance::ResetParticles()
 
     D3D11_MAPPED_SUBRESOURCE		SubResource{};
 
-    deviceContext->Map(vbInstance, 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
+    deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
 
     VTX_INSTANCE* pVertices = static_cast<VTX_INSTANCE*>(SubResource.pData);
 
@@ -182,18 +182,7 @@ void VIBufferParticleInstance::ResetParticles()
         pVertices[i].vLifeTime.y = 0.f;
     }
 
-    deviceContext->Unmap(vbInstance, 0);
+    deviceContext->Unmap(vbInstance.Get(), 0);
 }
 
-VIBufferParticleInstance::~VIBufferParticleInstance()
-{
-
-    // 원본일 때만 삭제한다.
-    if (false == isCloned)
-    {
-        SafeDeleteArray(instanceVertices);
-        SafeDeleteArray(speeds);
-    }
-
-    SafeRelease(vbInstance);
-}
+VIBufferParticleInstance::~VIBufferParticleInstance() = default;

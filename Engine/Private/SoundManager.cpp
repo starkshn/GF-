@@ -14,7 +14,7 @@ HRESULT SoundManager::Ready_SoundMgr()
 	// 사운드를 담당하는 대표객체를 생성하는 함수
 	FMOD_System_Create(&system);
 
-	// 1. 시스템 포인터, 2. 사용할 가상채널 수 , 초기화 방식) 
+	// 1. 시스템 포인터, 2. 사용할 가상채널 수 , 초기화 방식)
 	FMOD_System_Init(system, 64, FMOD_INIT_NORMAL, NULL);
 
 	FMOD_System_CreateChannelGroup(system, "Master", &masterGroup);
@@ -34,13 +34,13 @@ HRESULT SoundManager::Ready_SoundMgr()
 
 void SoundManager::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 {
-	map<TCHAR*, FMOD_SOUND*>::iterator iter;
+	map<wstring, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
 	iter = find_if(mapSound.begin(), mapSound.end(),
 		[&](auto& iter)->bool
 		{
-			return !lstrcmp(pSoundKey, iter.first);
+			return !lstrcmp(pSoundKey, iter.first.c_str());
 		});
 
 	if (iter == mapSound.end())
@@ -65,12 +65,12 @@ void SoundManager::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 
 void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume)
 {
-	map<TCHAR*, FMOD_SOUND*>::iterator iter;
+	map<wstring, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
 	iter = find_if(mapSound.begin(), mapSound.end(), [&](auto& iter)->bool
 		{
-			return !lstrcmp(pSoundKey, iter.first);
+			return !lstrcmp(pSoundKey, iter.first.c_str());
 		});
 
 	if (iter == mapSound.end())
@@ -86,12 +86,12 @@ void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume)
 
 void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
 {
-	map<TCHAR*, FMOD_SOUND*>::iterator iter;
+	map<wstring, FMOD_SOUND*>::iterator iter;
 
 	// iter = find_if(m_mapSound.begin(), m_mapSound.end(), CTag_Finder(pSoundKey));
 	iter = find_if(mapSound.begin(), mapSound.end(), [&](auto& iter)->bool
 		{
-			return !lstrcmp(pSoundKey, iter.first);
+			return !lstrcmp(pSoundKey, iter.first.c_str());
 		});
 
 	if (iter == mapSound.end())
@@ -234,7 +234,8 @@ HRESULT SoundManager::LoadSoundFile()
 		{
 			int iLength = strlen(fd.name) + 1;
 
-			TCHAR* pSoundKey = new TCHAR[iLength];
+			auto pSoundKeyStorage = make_unique<TCHAR[]>(iLength);
+			TCHAR* pSoundKey = pSoundKeyStorage.get();
 			ZeroMemory(pSoundKey, sizeof(TCHAR) * iLength);
 
 			// 아스키 코드 문자열을 유니코드 문자열로 변환시켜주는 함수
@@ -269,11 +270,13 @@ SoundManager::~SoundManager()
 {
 	for (auto& Mypair : mapSound)
 	{
-		delete[] Mypair.first;
 		FMOD_Sound_Release(Mypair.second);
 	}
 	mapSound.clear();
 
-	FMOD_System_Release(system);
-	FMOD_System_Close(system);
+	if (system)
+	{
+		FMOD_System_Close(system);
+		FMOD_System_Release(system);
+	}
 }

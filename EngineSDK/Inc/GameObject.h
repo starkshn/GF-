@@ -9,8 +9,6 @@ class GameInstance;
 class ENGINE_API GameObject abstract : public BaseObject, public enable_shared_from_this<GameObject>
 {
 public:
-    void AddRef() = delete;
-    void Release() = delete;
     void SetLifetimeOwner(const shared_ptr<GameObject>& owner) { lifetimeOwner = owner; hasLifetimeOwner = true; }
     shared_ptr<GameObject> GetLifetimeOwner() const { return lifetimeOwner.lock(); }
     bool HasLifetimeOwner() const { return hasLifetimeOwner; }
@@ -39,15 +37,15 @@ public:
 	virtual void						Update(_float fTimeDelta);
 	virtual void						LateUpdate(_float fTimeDelta);
 	virtual HRESULT						Render();
-	
+
 	// 필요한 애들만 override해준다.
 	virtual HRESULT						RenderHeight() { return S_OK; }
 	virtual HRESULT						RenderShadow() { return S_OK; }
 
 public:
 	void								SetActive(_bool bActive)
-	{ 
-		active = bActive; 
+	{
+		active = bActive;
 	}
 
 	_bool								GetActive() { return active; }
@@ -81,7 +79,7 @@ public:
 
 private:
 	_bool								active = false;
-	
+
 protected:
 	ComPtr<ID3D11Device>						device = { nullptr };
 	ComPtr<ID3D11DeviceContext>				deviceContext = { nullptr };
@@ -103,7 +101,7 @@ private:
 
 private:
 	_bool								isInFrustum = false;
-	
+
 
 public:
 	virtual shared_ptr<GameObject>				Clone(void* pArg) abstract;

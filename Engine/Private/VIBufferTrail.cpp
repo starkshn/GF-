@@ -27,7 +27,7 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 	numMaxVertices = pDesc->iNumMaxVertices; // 트래일 버퍼의 최대 정점 개수
 	offset = pDesc->fOffset; // 정점간 간격(위 아래로의 간격을 의미합니다.
 	lifeTime = pDesc->fLifeTime; // 트레일 버퍼의 정점 지속 시간
-	
+
 	if (0.f == pDesc->vLocalHigh.x && 0.f == pDesc->vLocalHigh.y && 0.f == pDesc->vLocalHigh.z)
 		localTrailHigh = localTrailHigh;
 
@@ -43,9 +43,9 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 	// (m_iNumVertices / 2 - 1) : 한 줄에 있는 사각형 개수
 	// * 2 : 각 사각형은 두개의 삼각형으로 구성되기 때문에 곱하기 2
 	// * 3 : 삼각형 하나당 3개의 인덱스가 필요하기 때문에 곱하기 3
-	// 
-	// ex) 최대 정점의 개수가 10개인 경우 3 * 2 * (10 / 2 - 1) => 24 
-	// . . . . . 
+	//
+	// ex) 최대 정점의 개수가 10개인 경우 3 * 2 * (10 / 2 - 1) => 24
+	// . . . . .
 	// . . . . .
 	numIndices = 3 * 2 * (numVertices / 2 - 1);
 	indexFormat = DXGI_FORMAT_R16_UINT;
@@ -62,7 +62,8 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 	bufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_POSTEX_TIME* pVertices = new VTX_POSTEX_TIME[numVertices];
+	auto pVerticesStorage = make_unique<VTX_POSTEX_TIME[]>(numVertices);
+	VTX_POSTEX_TIME* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_POSTEX_TIME) * numVertices);
 	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
 	subResourceDesc.pSysMem = pVertices;
@@ -79,7 +80,8 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[numIndices];
+	auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+	_ushort* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	_uint iNowVertexIndex = 0;
@@ -106,8 +108,6 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 		return E_FAIL;
 #pragma endregion
 
-	SafeDeleteArray(pVertices);
-	SafeDeleteArray(pIndices);
 
 	trailVertices.resize(numMaxVertices);
 	return S_OK;
@@ -124,7 +124,7 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 		trailVertices.pop_back();
 		trailVertices.pop_back();
 	}
-	
+
 	// { 0.0f,  0.5f, 0.f };
 	// { 0.0f, -0.5f, 0.f };
 	// 로컬 좌표계
@@ -136,7 +136,7 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 	// 새로운 정점 생성.
 	VTX_POSTEX_TIME VtxTrailHigh = {}, VtxTrailLow = {};
 	_vector vVtxTrailHighPos = {}, vVtxTrailLowPos = {};
-	
+
 	// 로컬 좌표계에서 월드 좌표계로 변환한다.
 	vVtxTrailHighPos = XMVector3TransformCoord(vLocalTrailHigh, WorldMatrix);
 	vVtxTrailLowPos = XMVector3TransformCoord(vLocalTrailLow, WorldMatrix);
@@ -160,7 +160,7 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 	usingCnt = min(usingCnt, numMaxVertices);
 
 	D3D11_MAPPED_SUBRESOURCE SubResource;
-	deviceContext->Map(vb, 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource);
+	deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource);
 
 	// Map, UnMap을 통해 정점의 위치를 변경한다.
 	_float fAccDist = 0.f;
@@ -192,7 +192,7 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 		pVertices[i + 1].vTexcoord = { fRatio, 1.0f }; // 하단 (U, V)
 	}
 
-	deviceContext->Unmap(vb, 0);
+	deviceContext->Unmap(vb.Get(), 0);
 
 	// m_TrailVertices의 정점이 4개라면 Indices는 6개이다.
 	// m_iNumIndices = 3 * 2 * (m_TrailVertices.size() / 2 - 1);
@@ -212,14 +212,14 @@ void VIBufferTrail::ResetTrailBuffers()
 }
 
 
-VIBufferTrail* VIBufferTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferTrail> VIBufferTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferTrail* pInstance = new VIBufferTrail(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferTrail>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferTrail");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

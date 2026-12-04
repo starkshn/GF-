@@ -8,7 +8,7 @@
 // 다음 레벨에 필요한 자원을 로드하는 역할
 
 
-// 
+//
 
 namespace Engine
 {
@@ -45,12 +45,12 @@ private:
 	HRESULT					ReadyCollider();
 	HRESULT					ReadyCellLine();
 	HRESULT					ReadyParticles();
-	
+
 	HRESULT					ReadySpawnTrigger();
 	HRESULT					ReadyInterMove();
 
 	HRESULT					ReadyNavMesh();
-	
+
 
 #ifdef _DEBUG
 public:
@@ -62,8 +62,8 @@ public:
 
 
 private:
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	LEVELID					nextLevelID = { LEVEL_END };
 	HANDLE					hThread = {};
 	CRITICAL_SECTION		criticalSection = { nullptr };

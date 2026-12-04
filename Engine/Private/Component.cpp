@@ -5,8 +5,7 @@ Component::Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
     device(pDevice),
     deviceContext(pContext),
-    gameInstance(GameInstance::GetInstance()),
-    isCloned(false)
+    gameInstance(GameInstance::GetInstance())
 {
 }
 
@@ -14,8 +13,7 @@ Component::Component(const Component& Prototype)
     :
     device(Prototype.device.Get()),
     deviceContext(Prototype.deviceContext.Get()),
-    gameInstance(GameInstance::GetInstance()),
-    isCloned(true)
+    gameInstance(GameInstance::GetInstance())
 {
 }
 

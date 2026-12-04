@@ -6,8 +6,6 @@ LightManager::LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     device{ pDevice },
     deviceContext{ pContext }
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 
 }
 
@@ -27,7 +25,7 @@ HRESULT LightManager::Initialize()
 
 HRESULT LightManager::AddLight(const LIGHT_DESC& LightDesc)
 {
-    auto pLight = Light::Create(device, deviceContext, LightDesc);
+    auto pLight = Light::Create(device.Get(), deviceContext.Get(), LightDesc);
 
     if (nullptr == pLight)
         return E_FAIL;
@@ -44,7 +42,7 @@ HRESULT LightManager::Render(Shader* pShader, VIBufferRect* pVIBuffer)
         if (pLight->IsActive())
             pLight->Render(pShader, pVIBuffer);
     }
-    
+
     return S_OK;
 }
 
@@ -116,7 +114,7 @@ Light* LightManager::FindLight(const string& strLightName)
             return false;
         }
     );
-    
+
     if (iter == lights.end())
         return nullptr;
     return iter->get();
@@ -151,6 +149,6 @@ LightManager::~LightManager()
 
     lights.clear();
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
+    ResetRef(device);
+    ResetRef(deviceContext);
 }

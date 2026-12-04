@@ -8,17 +8,15 @@ Picking::Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     deviceContext(pContext),
     gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 HRESULT Picking::Initialize(HWND hWnd)
 {
     windowHandle = hWnd;
-    
+
     _uint           inumViewPort = 1;
     D3D11_VIEWPORT  ViewPortDesc = {};
-    
+
     deviceContext->RSGetViewports(&inumViewPort, &ViewPortDesc);
 
     D3D11_TEXTURE2D_DESC TexDesc = {};
@@ -45,7 +43,7 @@ HRESULT Picking::Initialize(HWND hWnd)
 
 void Picking::Update()
 {
-    if (FAILED(gameInstance->CopyRTResource(TEXT("WorldPositionTexture"), pickingTexture)))
+    if (FAILED(gameInstance->CopyRTResource(TEXT("WorldPositionTexture"), pickingTexture.Get())))
         return;
 }
 
@@ -59,12 +57,12 @@ _bool Picking::IsPicked(_float4* pWorldPos)
     // 픽셀의 인덱스를 구해준다.
     // 마우스 Y 좌표 * 화면의 가로 너비(픽셀 개수) + 마우스 X 좌표
     _uint iPixelIndex = MousePos.y * width + MousePos.x;
-    
+
     D3D11_MAPPED_SUBRESOURCE    SubResource = {};
-    
-    deviceContext->Map(pickingTexture, 0, D3D11_MAP_READ_WRITE, 0, &SubResource);
+
+    deviceContext->Map(pickingTexture.Get(), 0, D3D11_MAP_READ_WRITE, 0, &SubResource);
     _float4* pPixels = static_cast<_float4*>(SubResource.pData);
-    
+
     // 원래 PickingTarget의 w값을 0으로 채워두었는데 0 초과라면 뭔가 값이 기록된 것이라 간주가 가능하다.
     // - 수업에서는 0보다 크다고 했는데 나는 1과 거의 같은지 아닌지 함수를 통해서 비교한다.
     //if (AlmostEqual(1.f, pPixels[iPixelIndex].w))
@@ -79,8 +77,8 @@ _bool Picking::IsPicked(_float4* pWorldPos)
         *pWorldPos = pPixels[iPixelIndex];
     }
 
-    deviceContext->Unmap(pickingTexture, 0);
-    
+    deviceContext->Unmap(pickingTexture.Get(), 0);
+
     return bIsPicked;
 }
 
@@ -109,8 +107,8 @@ unique_ptr<Picking> Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* 
 Picking::~Picking()
 {
 
-    SafeRelease(pickingTexture);
-    SafeRelease(device);
-    SafeRelease(deviceContext);
+    ResetRef(pickingTexture);
+    ResetRef(device);
+    ResetRef(deviceContext);
     gameInstance = nullptr;
 }

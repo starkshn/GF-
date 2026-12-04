@@ -23,9 +23,10 @@ HRESULT VIBufferTempCube::InitializePrototype()
 
 	}
 
-	VTX_NORTEX* pVertices = new VTX_NORTEX[numVertices];
+	auto pVerticesStorage = make_unique<VTX_NORTEX[]>(numVertices);
+	VTX_NORTEX* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_NORTEX) * numVertices);
-	
+
 
 	// 인덱스 버퍼 초기화
 	{
@@ -35,12 +36,13 @@ HRESULT VIBufferTempCube::InitializePrototype()
 		primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 
-		
+
 	}
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
-	
+
 
 
 	// 앞면 정점
@@ -60,9 +62,9 @@ HRESULT VIBufferTempCube::InitializePrototype()
 		pVertices[3].vPosition = XMFLOAT3(-0.5f, -0.5f, -0.5f);
 		pVertices[3].vTexcoord = XMFLOAT2(0.f, 1.f);
 		pVertices[3].vNormal = XMFLOAT3(0.f, 0.f, -1.f);
-		
+
 	}
-	
+
 	// 오른쪽 면 정점
 	{
 		pVertices[4].vPosition = XMFLOAT3(0.5f, 0.5f, -0.5f);
@@ -195,7 +197,7 @@ HRESULT VIBufferTempCube::InitializePrototype()
 		if (FAILED(__super::CreateBuffer(&vb)))
 			return E_FAIL;
 	}
-	
+
 	// 정면
 	pIndices[0] = 0;
 	pIndices[1] = 1;
@@ -267,8 +269,6 @@ HRESULT VIBufferTempCube::InitializePrototype()
 
 
 
-	SafeDeleteArray(pVertices);
-	SafeDeleteArray(pIndices);
 
 
 	return S_OK;
@@ -284,14 +284,14 @@ vector<VTX_NORTEX>& VIBufferTempCube::GetVerticesVector()
 	return vecVertices;
 }
 
-VIBufferTempCube* VIBufferTempCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferTempCube> VIBufferTempCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	VIBufferTempCube* pInstance = new VIBufferTempCube(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferTempCube>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_TempCube");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

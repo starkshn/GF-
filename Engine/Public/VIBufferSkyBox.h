@@ -15,10 +15,10 @@ public:
 	virtual HRESULT				Initialize(void* pArg);
 
 public:
-	static VIBufferSkyBox*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<VIBufferSkyBox> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual unique_ptr<Component>			Clone(void* pArg) override;
 	~VIBufferSkyBox() override;
-	
+
 };
 
 }

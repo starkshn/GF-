@@ -5,15 +5,13 @@ CustomFont::CustomFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     device(pDevice),
     deviceContext(pContext)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 HRESULT CustomFont::Initialize(const _tchar* pFontFilePath)
 {
-    font = new SpriteFont(device, pFontFilePath);
+    font = make_unique<SpriteFont>(device.Get(), pFontFilePath);
 
-    batch = new SpriteBatch(deviceContext);
+    batch = make_unique<SpriteBatch>(deviceContext.Get());
 
     return S_OK;
 }
@@ -25,7 +23,7 @@ HRESULT CustomFont::Render(const _tchar* pText, const _float2& vPosition, _fvect
 
     batch->Begin();
 
-    font->DrawString(batch, pText, vPosition, vColor, fRotation, vOrigin);
+    font->DrawString(batch.get(), pText, vPosition, vColor, fRotation, vOrigin);
 
     batch->End();
 
@@ -45,12 +43,4 @@ unique_ptr<CustomFont> CustomFont::Create(ID3D11Device* pDevice, ID3D11DeviceCon
     return pInstance;
 }
 
-CustomFont::~CustomFont()
-{
-
-    SafeRelease(deviceContext);
-    SafeRelease(device);
-
-    SafeDelete(font);
-    SafeDelete(batch);
-}
+CustomFont::~CustomFont() = default;

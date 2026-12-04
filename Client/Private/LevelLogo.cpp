@@ -8,7 +8,7 @@
 LevelLogo::LevelLogo(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : Level{ pDevice, pContext }
 {
-    
+
 }
 
 HRESULT LevelLogo::Initialize()
@@ -33,7 +33,7 @@ void LevelLogo::Update(const _float& fTimeDelta)
             pObj->SetActive(true);
         }
 
-        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device, deviceContext, LEVEL_GAMEPLAY));
+        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device.Get(), deviceContext.Get(), LEVEL_GAMEPLAY));
     }
 }
 
@@ -55,7 +55,7 @@ HRESULT LevelLogo::ReadyLayerBackGround(const _wstring& strLayerTag)
     // 넣을게 있다면 DESC같은거 넣어준다.
     //if (FAILED(m_pGameInstance->AddGameObjectToLayer(_uint(LEVEL_GLOBAL), TEXT("Prototype_GameObject_BackGround"), _uint(LEVEL_LOGO), strLayerTag, &Desc)))
     //    return E_FAIL;S
-    
+
     return S_OK;
 }
 

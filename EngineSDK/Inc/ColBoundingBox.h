@@ -1,5 +1,7 @@
 #pragma once
 #include "Component.h"
+#include "Shader.h"
+#include "VIBufferColCube.h"
 
 
 namespace Engine
@@ -17,7 +19,7 @@ public:
 
 
 public:
-	virtual HRESULT						InitializePrototype(BaseObject* pShader, BaseObject* pVIBuffer);
+	virtual HRESULT						InitializePrototype(unique_ptr<Shader> pShader, unique_ptr<VIBufferColCube> pVIBuffer);
 	virtual HRESULT						Initialize(void* pArg) override;
 
 public:
@@ -32,9 +34,9 @@ public:
 	void								SetCurrentPick(_bool bPicked) { curPicked = bPicked; }
 
 private:
-	Shader*							shaderCom = nullptr;
-	VIBufferColCube*					viBufferCom = nullptr;
-	ID3D11RasterizerState*				defaultRasterizerState = nullptr;
+	shared_ptr<Shader>							shaderCom;
+	shared_ptr<VIBufferColCube>					viBufferCom;
+	ComPtr<ID3D11RasterizerState> defaultRasterizerState;
 
 private:
 	DirectX::BoundingBox				boundingBox;
@@ -45,7 +47,7 @@ private:
 
 
 public:
-	static ColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, BaseObject* pShader, BaseObject* pVIBuffer);
+	static unique_ptr<ColBoundingBox> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, unique_ptr<Shader> pShader, unique_ptr<VIBufferColCube> pVIBuffer);
 	virtual unique_ptr<Component>					Clone(void* pArg) override;
 	~ColBoundingBox() override;
 };

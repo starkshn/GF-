@@ -23,7 +23,7 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
     ofstream OutFile(pModelExportPath, ios::out | ios_base::binary);
     if (!OutFile.is_open())
         return;
-    
+
     // 뼈 부터 정보를 써준다.
     if (eModelType == Model::TYPE_ANIM)
     {
@@ -54,18 +54,18 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
             for (_int i = 0; i < iNumAnimations; ++i)
             {
                 aiAnimation* pAIAnimation = aiScene->mAnimations[i];
-                if (nullptr == pAIAnimation) 
+                if (nullptr == pAIAnimation)
                     continue;
 
                 // 2-2. i번째 애니매이션 정보 쓰기(이름, 이름길이, duration, tickpersecond, channel개수)
                 AI_ANIMATION_INFO vAnimInfo;
-                strcpy_s(vAnimInfo.szAnimName, pAIAnimation->mName.data);               
-                vAnimInfo.iLenAnimName = static_cast<_int>(strlen(vAnimInfo.szAnimName) + 1);        
-                vAnimInfo.fDuration = static_cast<_float>(pAIAnimation->mDuration);                  
-                vAnimInfo.fTickPerSecond = static_cast<_float>(pAIAnimation->mTicksPerSecond);       
+                strcpy_s(vAnimInfo.szAnimName, pAIAnimation->mName.data);
+                vAnimInfo.iLenAnimName = static_cast<_int>(strlen(vAnimInfo.szAnimName) + 1);
+                vAnimInfo.fDuration = static_cast<_float>(pAIAnimation->mDuration);
+                vAnimInfo.fTickPerSecond = static_cast<_float>(pAIAnimation->mTicksPerSecond);
                 vAnimInfo.iNumChannels = static_cast<_int>(pAIAnimation->mNumChannels);
-                OutFile.write((_char*)&vAnimInfo, sizeof(AI_ANIMATION_INFO));                       
-                
+                OutFile.write((_char*)&vAnimInfo, sizeof(AI_ANIMATION_INFO));
+
                 for (_int iChannelIndex = 0; iChannelIndex < vAnimInfo.iNumChannels; ++iChannelIndex)
                 {
                     aiNodeAnim* pAINodeAnim = pAIAnimation->mChannels[iChannelIndex];
@@ -78,7 +78,7 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
                     vChInfo.iNumKeyFrame = max(pAINodeAnim->mNumScalingKeys, pAINodeAnim->mNumRotationKeys);
                     vChInfo.iNumKeyFrame = max(vChInfo.iNumKeyFrame, pAINodeAnim->mNumPositionKeys);
                     OutFile.write((_char*)&vChInfo, sizeof(AI_CHANNEL_INFO));
-                    
+
 
                     _float3		vScale = {}, vPosition = {}; _float4	vRotation = {};
 
@@ -95,10 +95,10 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
 
                         if (iKeyFrameIndex < pAIAnimation->mChannels[iChannelIndex]->mNumRotationKeys)
                         {
-                            vRotation.x = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.x;   
-                            vRotation.y = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.y;   
-                            vRotation.z = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.z;   
-                            vRotation.w = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.w;   
+                            vRotation.x = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.x;
+                            vRotation.y = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.y;
+                            vRotation.z = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.z;
+                            vRotation.w = pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mValue.w;
                             KeyFrame.vKeyFramePosition = static_cast<_float>(pAIAnimation->mChannels[iChannelIndex]->mRotationKeys[iKeyFrameIndex].mTime);
                         }
 
@@ -137,7 +137,8 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
             AnimMeshnfo.iAnimMeshNumFaces = static_cast<_int>(pAIMesh->mNumFaces);
             AnimMeshnfo.iNumBones = static_cast<_int>(pAIMesh->mNumBones);
 
-            VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[AnimMeshnfo.iAnimMeshVertices];
+            auto pVerticesStorage = make_unique<VTX_ANIMMESH[]>(AnimMeshnfo.iAnimMeshVertices);
+            VTX_ANIMMESH* pVertices = pVerticesStorage.get();
             ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * AnimMeshnfo.iAnimMeshVertices);
 
             BoneIndicesOffsetMatrcies.clear();
@@ -212,7 +213,6 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
                 OutFile.write((_char*)&VtxAnimMesh, sizeof(VTX_ANIMMESH));
             }
 
-            SafeDeleteArray(pVertices);
 
             for (_uint j = 0; j < pAIMesh->mNumFaces; ++j)
             {
@@ -392,7 +392,7 @@ void Converter::ExportAssetFile(const _char* pModelFilePath, const _char* pModel
             }
         }
     }
-   
+
     OutFile.close();
 }
 
@@ -408,7 +408,7 @@ void Converter::ExportAssetBonesToXML(const _char* pModelFilePath, const _char* 
 
     if (eModelType == Model::TYPE_ANIM)
     {
-        docBone = new tinyxml2::XMLDocument;
+        docBone = make_unique<tinyxml2::XMLDocument>();
 
         tinyxml2::XMLDeclaration* decl = docBone->NewDeclaration();
         docBone->LinkEndChild(decl);
@@ -437,10 +437,10 @@ void Converter::ExportAnimToXML(const _char* pModelFilePath, const _char* pModel
     _fmatrix PreTransformMatrix = XMMatrixIdentity();
     ReadBones(pAINode, iRootIndex, PreTransformMatrix);
 
-    docAnim = new tinyxml2::XMLDocument;
+    docAnim = make_unique<tinyxml2::XMLDocument>();
     tinyxml2::XMLDeclaration* decl = docAnim->NewDeclaration();
     docAnim->LinkEndChild(decl);
-    
+
     rootAnim = docAnim->NewElement("Animations");
     docAnim->LinkEndChild(rootAnim);
 
@@ -467,10 +467,10 @@ void Converter::ExportAnimToXML(const _char* pModelFilePath, const _char* pModel
             tinyxml2::XMLElement* pChannelElement = nullptr;
             pChannelElement = docAnim->NewElement("Channel");
 
-            
+
             pChannelElement->SetAttribute("ChannelName", aiScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str());
             pChannelElement->SetAttribute("BoneIndex", Get_BoneIndex(aiScene->mAnimations[i]->mChannels[j]->mNodeName.C_Str()));
-           
+
 
             _int iNumKeyFrames = 0;
             iNumKeyFrames = max(aiScene->mAnimations[i]->mChannels[j]->mNumScalingKeys, aiScene->mAnimations[i]->mChannels[j]->mNumRotationKeys);
@@ -488,7 +488,7 @@ void Converter::ExportAnimToXML(const _char* pModelFilePath, const _char* pModel
         }
     }
 
-    
+
     docAnim->SaveFile(pModelExportPath);
 
 }
@@ -506,9 +506,9 @@ void Converter::ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix Pre
     XMStoreFloat4x4(&vInfo.TransformMatrix, XMMatrixTranspose(XMLoadFloat4x4(&vInfo.TransformMatrix)));
     XMStoreFloat4x4(&vInfo.CombinedMatrix, XMMatrixIdentity());
 
-    _float4 Trans; 
+    _float4 Trans;
     memcpy(&Trans, (_float4*)&vInfo.TransformMatrix._41, sizeof(_float4));
-    
+
     if (trans == false && (Trans.x != 0.f || Trans.y != 0.f || Trans.z != 0.f))
     {
         _float4 t = _float4{ 0.01f, 0.01f, 0.01f, 1.f };
@@ -573,6 +573,6 @@ Converter::~Converter()
 {
 
 
-    delete docBone;
-    delete docAnim;
+    ResetRef(docBone);
+    ResetRef(docAnim);
 }

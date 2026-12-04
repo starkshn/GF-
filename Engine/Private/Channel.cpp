@@ -65,7 +65,7 @@ HRESULT Channel::Initialize(AI_CHANNEL_INFO CHInfo)
 	return S_OK;
 }
 
-void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pKeyFrameIndex, const vector<Bone*>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pKeyFrameIndex, const vector<unique_ptr<Bone>>& Bones)
 {
 	// 처음재생하는 경우 fCurrentTrackPosition는 0이고 끝까지 다 재생후 처음으로 돌아오면 fCurrentTrackPosition는 0이다.
 	// 따라서 pKeyFrameIndex를 0으로 셋팅해준다. (처음부터 재생하기 위해서)
@@ -86,21 +86,21 @@ void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pK
 	else
 	{
 		// |-----|-----|-----|-----|
-		// |-----|-----|---o-k-----|	o 가 k보다 같거나 크다면 현재 키프레임을 증가 시켜주어야한다.	
+		// |-----|-----|---o-k-----|	o 가 k보다 같거나 크다면 현재 키프레임을 증가 시켜주어야한다.
 		while(fCurrentTrackPosition >= keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition)
 			++*pKeyFrameIndex;
 
 		_float fRatio = (fCurrentTrackPosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition) / (keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition);
 
-		_float3	vS0, vS1, vP0, vP1; 
+		_float3	vS0, vS1, vP0, vP1;
 		_float4	vR0, vR1;
 
-		vS0 = keyFrames[*pKeyFrameIndex].vScale;		
-		vR0 = keyFrames[*pKeyFrameIndex].vRotation;		
+		vS0 = keyFrames[*pKeyFrameIndex].vScale;
+		vR0 = keyFrames[*pKeyFrameIndex].vRotation;
 		vP0 = keyFrames[*pKeyFrameIndex].vPosition;
 
-		vS1 = keyFrames[*pKeyFrameIndex + 1].vScale;  
-		vR1 = keyFrames[*pKeyFrameIndex + 1].vRotation;	
+		vS1 = keyFrames[*pKeyFrameIndex + 1].vScale;
+		vR1 = keyFrames[*pKeyFrameIndex + 1].vRotation;
 		vP1 = keyFrames[*pKeyFrameIndex + 1].vPosition;
 
 		XMStoreFloat3(&vScale, XMVectorLerp(XMLoadFloat3(&vS0), XMLoadFloat3(&vS1), fRatio));
@@ -111,7 +111,7 @@ void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pK
 	Bones[boneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
 }
 
-void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<Bone*>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<unique_ptr<Bone>>& Bones)
 {
 	_float3		vScale, vPosition;
 	_float4		vRotation;
@@ -144,32 +144,28 @@ KEYFRAME Channel::GetSecondKeyFrame()
 }
 
 
-Channel* Channel::Create(AI_CHANNEL_INFO CHInfo)
+shared_ptr<Channel> Channel::Create(AI_CHANNEL_INFO CHInfo)
 {
-	Channel* pInstance = new Channel();
+	auto pInstance = make_shared<Channel>();
 
 	if (FAILED(pInstance->Initialize(CHInfo)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CChannel");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-Channel* Channel::Create(const aiNodeAnim* pAIChannel, const Model* pModel)
+shared_ptr<Channel> Channel::Create(const aiNodeAnim* pAIChannel, const Model* pModel)
 {
-	Channel* pInstance = new Channel();
+	auto pInstance = make_shared<Channel>();
 
 	if (FAILED(pInstance->Initialize(pAIChannel, pModel)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CChannel");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-Channel::~Channel()
-{
-
-
-}
+Channel::~Channel() = default;

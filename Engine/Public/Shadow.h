@@ -28,8 +28,8 @@ public:
 private:
 	_float4x4					transformMatrices[D3DTS_END];
 	_uint						width{}, height{};
-	ID3D11Device*				device = nullptr;
-	ID3D11DeviceContext*		deviceContext = nullptr;
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 public:
 	static unique_ptr<Shadow> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

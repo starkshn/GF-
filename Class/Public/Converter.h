@@ -13,7 +13,7 @@ class Converter final : public Engine::BaseObject
 
 public:
 	Converter();
-	
+
 public:
 	void		ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix);
 
@@ -29,7 +29,7 @@ private:
 
 	_int		Get_BoneIndex(const _char* pBoneName);
 
-	
+
 
 private:
 	const aiScene*			aiScene = nullptr;
@@ -50,14 +50,14 @@ private:
 
 private:
 	vector<_int>			bonesSizeCheck;
-	tinyxml2::XMLDocument*	docBone = nullptr;
+	unique_ptr<tinyxml2::XMLDocument> docBone;
 	tinyxml2::XMLElement*	boneRoot = nullptr;
 
 
 private:
-	tinyxml2::XMLDocument* docAnim = nullptr;
+	unique_ptr<tinyxml2::XMLDocument> docAnim;
 	tinyxml2::XMLElement* rootAnim = nullptr;
-	
+
 
 
 private:

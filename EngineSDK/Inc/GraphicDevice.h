@@ -31,7 +31,7 @@ public:
 	HRESULT Present();
 
 private:
-	// IDirect3DDevice9* == LPDIRECT3DDEVICE9 == ID3D11Device + ID3D11DeviceContext 	
+	// IDirect3DDevice9* == LPDIRECT3DDEVICE9 == ID3D11Device + ID3D11DeviceContext
 
 	/* 스레드를 생성한다 : 내 코드를 읽는 흐름을 하나 더 만들어준다. */
 	/* 내 코드를 읽는 프로세스가 두개구나. (X) */
@@ -45,7 +45,7 @@ private:
 
 	/* 메모리 할당. (정점버퍼, 인덱스버퍼, 텍스쳐로드, 쉐이더객체를 생성한다. ) 컴객체의 생성과 관련된 역할 */
 	/* 추가적으로 생성된 모든 스레드에서 사용하는데 전혀 문제가 없다. */
-	ID3D11Device* device = { nullptr };
+	ComPtr<ID3D11Device> device;
 
 	/* 기능실행.(바인딩작업, 정점버퍼를 SetVertexBuffers(), SetIndexBuffer(), Apply() */
 	/* 그린다. DrawIndexed() */
@@ -53,10 +53,10 @@ private:
 	/* 고정기능렌더링파이프라인 : 월드, 뷰, 투영행렬을 바인딩 + 텍스쳐 정보를 바인딩. */
 
 	/* 생성된 스레드로 그리면 안돼?(X) */
-	ID3D11DeviceContext* deviceContext = { nullptr };
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 	/* 후면버퍼와 전면버퍼를 교체해가면서 화면에 보여주는 역할 */
-	IDXGISwapChain* swapChain = { nullptr };
+	ComPtr<IDXGISwapChain> swapChain;
 
 
 	/* IDirect3DTexture9 */
@@ -69,9 +69,9 @@ private:
 	/* ID3D11ShaderResourceView : 셰이더에 전달될 수 있는 텍스처 타입. */
 	/* ID3D11RenderTargetView : 렌더타겟용으로 사용될 수 있는 텍스처 타입. */
 	/* ID3D11DepthStencilView : 깊이스텐실 버퍼로서 사용될 수 있는 타입.  */
-	ID3D11RenderTargetView* backBufferRTV = { nullptr };
-	ID3D11Texture2D*		depthTexture = { nullptr };
-	ID3D11DepthStencilView* depthStencilView = { nullptr };
+	ComPtr<ID3D11RenderTargetView> backBufferRTV;
+	ComPtr<ID3D11Texture2D> depthTexture;
+	ComPtr<ID3D11DepthStencilView> depthStencilView;
 
 private:
 	/* 스왑체인에게 필수적으로 필요한 데이터는 백버퍼가 필요하여 백버퍼를 생성하기위한 정보를 던져준다. */

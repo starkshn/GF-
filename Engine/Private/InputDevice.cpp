@@ -28,7 +28,7 @@ int g_ArrDK[(int)KEY::LAST] = {
     DIK_R,
     DIK_T,
     DIK_Y,
-    DIK_U, // 
+    DIK_U, //
     DIK_H, // 추가
     DIK_J, // 추가
     DIK_K, // 추가
@@ -72,7 +72,7 @@ HRESULT Engine::InputDevice::Initialize(HINSTANCE hInst, HWND hWnd)
 		IID_IDirectInput8,
 		(void**)&inputSDK, nullptr)))
 		return E_FAIL;
-											
+
 
 	// 키보드 객체 생성
 	if (FAILED(inputSDK->CreateDevice(GUID_SysKeyboard, &keyBoard, nullptr)))
@@ -212,7 +212,7 @@ void Engine::InputDevice::Update_InputDev(void)
             }
         }
 
-        // 마우스 
+        // 마우스
         for (int i = 0; i < (int)MOUSE_KEY::LAST; ++i)
         {
             arrMouseKey[i].bPrevPush = false;
@@ -243,10 +243,5 @@ unique_ptr<InputDevice> InputDevice::Create(HINSTANCE hInst, HWND hWnd)
 	return pInstance;
 }
 
-Engine::InputDevice::~InputDevice()
-{
-	SafeRelease(keyBoard);
-	SafeRelease(mouse);
-	SafeRelease(inputSDK);
-}
+InputDevice::~InputDevice() = default;
 

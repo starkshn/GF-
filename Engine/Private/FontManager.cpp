@@ -6,8 +6,6 @@ FontManager::FontManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     device(pDevice),
     deviceContext(pContext)
 {
-    SafeAddRef(deviceContext);
-    SafeAddRef(device);
 }
 
 HRESULT FontManager::AddFont(const _wstring& strFontTag, const _tchar* pFontFilePath)
@@ -15,7 +13,7 @@ HRESULT FontManager::AddFont(const _wstring& strFontTag, const _tchar* pFontFile
     if (nullptr != FindFont(strFontTag))
         return E_FAIL;
 
-    auto pFont = CustomFont::Create(device, deviceContext, pFontFilePath);
+    auto pFont = CustomFont::Create(device.Get(), deviceContext.Get(), pFontFilePath);
     if (nullptr == pFont)
         return E_FAIL;
 
@@ -57,6 +55,6 @@ FontManager::~FontManager()
 
     fonts.clear();
 
-    SafeRelease(deviceContext);
-    SafeRelease(device);
+    ResetRef(deviceContext);
+    ResetRef(device);
 }

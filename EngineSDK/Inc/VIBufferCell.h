@@ -15,7 +15,7 @@ public:
 	virtual HRESULT			Initialize(void* pArg) override;
 
 public:
-	static VIBufferCell*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints);
+	static unique_ptr<VIBufferCell> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints);
 	virtual unique_ptr<Component>		Clone(void* pArg) override;
 	~VIBufferCell() override;
 };

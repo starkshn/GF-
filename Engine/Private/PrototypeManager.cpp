@@ -4,16 +4,16 @@
 
 PrototypeManager::PrototypeManager()
 {
-	
+
 }
 
 HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 {
-	if (nullptr != prototypes)
+	if (!prototypes.empty())
 		return E_FAIL;
 
 	// iNumLevels 클라의 레벨 개수 만큼 동적할당 하겠다.
-	prototypes = new PROTOTYPE[iNumLevels];
+	prototypes = vector<map<_wstring, unique_ptr<Component>>>(iNumLevels);
 
 	numLevels = iNumLevels;
     objectPrototypes.resize(numLevels);
@@ -21,15 +21,15 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 	return S_OK;
 }
 
-HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype)
+HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype)
 {
 	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag) || objectPrototypes[iLevelIndex].count(strPrototypeTag))
 		return E_FAIL;
 
 	// 왜 insert를 안 쓰고 emplace를 썻나?
-	// - https://www.notion.so/std-map-fdb0babe92d6482ea21e03d02a0fdefe?pvs=4 
-	auto ret = prototypes[iLevelIndex].emplace(strPrototypeTag, pPrototype);
-	
+	// - https://www.notion.so/std-map-fdb0babe92d6482ea21e03d02a0fdefe?pvs=4
+	auto ret = prototypes[iLevelIndex].emplace(strPrototypeTag, move(pPrototype));
+
 	return S_OK;
 }
 
@@ -50,9 +50,9 @@ void PrototypeManager::Clear(_uint iLevelIdx)
 {
 	if (iLevelIdx >= numLevels)
 		return;
-	
+
 	for (auto& pair : prototypes[iLevelIdx])
-		SafeRelease(pair.second);
+		ResetRef(pair.second);
 
 	prototypes[iLevelIdx].clear();
     objectPrototypes[iLevelIdx].clear();
@@ -67,7 +67,7 @@ BaseObject* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& s
 	if (iter == prototypes[iLevelIndex].end())
 		return nullptr;
 
-	return iter->second;
+	return iter->second.get();
 }
 
 unique_ptr<PrototypeManager> PrototypeManager::Create(_uint iNumLevels)
@@ -89,12 +89,12 @@ PrototypeManager::~PrototypeManager()
 	for (_uint i = 0; i < numLevels; ++i)
 	{
 		for (auto& pair : prototypes[i])
-			SafeRelease(pair.second);
+			ResetRef(pair.second);
 
 		prototypes[i].clear();
 	}
 
-	SafeDeleteArray(prototypes);
+	prototypes.clear();
 }
 
 unique_ptr<Component> PrototypeManager::CloneComponent(_uint levelIndex, const _wstring& tag, void* arg)

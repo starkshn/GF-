@@ -4,8 +4,8 @@
 GraphicDevice::GraphicDevice()
 	: device{ nullptr }
 	, deviceContext{ nullptr }
-{	
-	
+{
+
 }
 
 HRESULT GraphicDevice::Initialize(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, _Inout_ ID3D11Device** ppDevice, _Inout_ ID3D11DeviceContext** ppContext)
@@ -43,14 +43,14 @@ HRESULT GraphicDevice::Initialize(HWND hWnd, _bool isWindowed, _uint iWinSizeX, 
 	/* 장치에 바인드 해놓을 렌더타겟들과 뎁스스텐실뷰를 세팅한다. */
 	/* 장치는 동시에 최대 8개의 렌더타겟을 들고 있을 수 있다. */
 	// m_pBackBufferRTV는 위의 Ready_BackBufferRenderTargetView에서 할당 받은 RenderTargetView객체이다.
-	ID3D11RenderTargetView*		pRTVs[1] = { backBufferRTV, };
+	ID3D11RenderTargetView*		pRTVs[1] = { backBufferRTV.Get(), };
 
 	/* 렌더타겟의 픽셀 수와 깊이스텐실버퍼의 픽셀수가 서로 다르다면 절대 렌더링이 불가능해진다. */
 	deviceContext->OMSetRenderTargets(1, pRTVs,
-		depthStencilView);		
+		depthStencilView.Get());
 	// 마지막 인자에 'm_pDepthStencilView'가 들어가는데 최종적으로 그려진 깊이값을 m_pDepthStencilView여기에다가 저장해라는 말이다.
 
-	
+
 	D3D11_VIEWPORT			ViewPortDesc;
 	ZeroMemory(&ViewPortDesc, sizeof(D3D11_VIEWPORT));
 	ViewPortDesc.TopLeftX = 0;
@@ -64,12 +64,10 @@ HRESULT GraphicDevice::Initialize(HWND hWnd, _bool isWindowed, _uint iWinSizeX, 
 
 	// 외부로 던져? 주었기 때문에 ref cnt 늘린다.
 	// -> MainApp Class에서 받아준다. 메인앱에서 release한다.
-	*ppDevice = device;
-	*ppContext= deviceContext;
+	device.CopyTo(ppDevice);
+	deviceContext.CopyTo(ppContext);
 
-	SafeAddRef(device);
-	SafeAddRef(deviceContext);
-	
+
 	return S_OK;
 }
 
@@ -79,13 +77,13 @@ HRESULT GraphicDevice::Clear_BackBuffer_View(_float4 vClearColor)
 		return E_FAIL;
 
 	/* DX9기준 : Clear함수는 백버퍼, 깊이스텐실버퍼를 한꺼번에 지운다.  */
-	// m_pGraphic_Device->Clear(어떤 영역만큼 지울까, 어떤 것들을 지울까? , 뭘로 지울가. );	
+	// m_pGraphic_Device->Clear(어떤 영역만큼 지울까, 어떤 것들을 지울까? , 뭘로 지울가. );
 
 	/* 백버퍼를 초기화한다.  */
-	deviceContext->ClearRenderTargetView(backBufferRTV, (_float*)&vClearColor);
+	deviceContext->ClearRenderTargetView(backBufferRTV.Get(), (_float*)&vClearColor);
 
 	// 241005
-	deviceContext->OMSetRenderTargets(1, &backBufferRTV, depthStencilView);
+	deviceContext->OMSetRenderTargets(1, backBufferRTV.GetAddressOf(), depthStencilView.Get());
 
  	return S_OK;
 }
@@ -97,37 +95,37 @@ HRESULT GraphicDevice::Clear_DepthStencil_View()
 
 	// 241003
 	// 렌더를 한번 수행하고 나서 m_pDepthStencilView에 값이 채워져 있으니 이 값을 다시 1으로 초기화 해야 다음 프레임에 깊이 값이 정상적으로 다시 기록된다. -> 1과 비교하기 때문이다.
-	deviceContext->ClearDepthStencilView(depthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
+	deviceContext->ClearDepthStencilView(depthStencilView.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
 
 	return S_OK;
 }
 
 HRESULT GraphicDevice::Present()
 {
-	if (nullptr == swapChain) 
+	if (nullptr == swapChain)
 		return E_FAIL;
-	
+
 	/* 전면 버퍼와 후면 버퍼를 교체하여 후면 버퍼를 전면으로 보여주는 역할을 한다. */
-	/* 후면 버퍼를 직접 화면에 보여줄게. */	
-	return swapChain->Present(0, 0);	
+	/* 후면 버퍼를 직접 화면에 보여줄게. */
+	return swapChain->Present(0, 0);
 }
 
 
 HRESULT GraphicDevice::Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY)
 {
-	IDXGIDevice*			pDevice = nullptr;
+	ComPtr<IDXGIDevice> pDevice;
 	device->QueryInterface(__uuidof(IDXGIDevice), (void**)&pDevice);
 
-	IDXGIAdapter*			pAdapter = nullptr;
+	ComPtr<IDXGIAdapter> pAdapter;
 	pDevice->GetParent(__uuidof(IDXGIAdapter), (void**)&pAdapter);
 
-	IDXGIFactory*			pFactory = nullptr;
+	ComPtr<IDXGIFactory> pFactory;
 	pAdapter->GetParent(__uuidof(IDXGIFactory), (void**)&pFactory);
 
 	/* 스왑체인을 생성한다. = 텍스쳐를 생성하는 행위 + 스왑하는 형태  */
 	DXGI_SWAP_CHAIN_DESC		SwapChain;
 	ZeroMemory(&SwapChain, sizeof(DXGI_SWAP_CHAIN_DESC));
-			
+
 	/* 백버퍼 == 텍스쳐 */
 	/* 텍스처(백버퍼 == ID3D11Texture2D)를 생성하는 행위*/
 	SwapChain.BufferDesc.Width = iWinCX;	/* 가로 픽셀 수 */
@@ -140,7 +138,7 @@ HRESULT GraphicDevice::Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX
 	// 창모드 관련된 설정
 	SwapChain.BufferDesc.ScanlineOrdering = DXGI_MODE_SCANLINE_ORDER_UNSPECIFIED;
 	SwapChain.BufferDesc.Scaling = DXGI_MODE_SCALING_UNSPECIFIED;
-	
+
 	/* 스케치북에 사과를 그릴꺼야. */
 	/* RENDER_TARGET : 그림을 당하는 대상. 스케치북 */
 	SwapChain.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; // usage 설정
@@ -155,28 +153,28 @@ HRESULT GraphicDevice::Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX
 	// 나중에 Post Processing을 배우는데 멀티 샘플링을 설정하면 터진다.
 	// 니가 만약 나중에 후처리라는 고급 기법을 쓴다면 터진다.
 	SwapChain.SampleDesc.Quality = 0;
-	SwapChain.SampleDesc.Count = 1;	
+	SwapChain.SampleDesc.Count = 1;
 
-	SwapChain.OutputWindow = hWnd;	
+	SwapChain.OutputWindow = hWnd;
 	SwapChain.Windowed = isWindowed;
 	SwapChain.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
 
-	
+
 	/* 백버퍼라는 텍스처를 생성했다. */
-	if (FAILED(pFactory->CreateSwapChain(device, &SwapChain, &swapChain)))
+	if (FAILED(pFactory->CreateSwapChain(device.Get(), &SwapChain, &swapChain)))
 		return E_FAIL;
 
 
 	pFactory = nullptr;
 	swapChain->GetParent(__uuidof(IDXGIFactory), (void**)&pFactory);
 	pFactory->MakeWindowAssociation(hWnd, DXGI_MWA_NO_ALT_ENTER);
-	if (pFactory) pFactory->Release();
 
 
-	SafeRelease(pFactory);
-	SafeRelease(pAdapter);
-	SafeRelease(pDevice);
-	
+
+	ResetRef(pFactory);
+	ResetRef(pAdapter);
+	ResetRef(pDevice);
+
 
 	return S_OK;
 }
@@ -189,17 +187,17 @@ HRESULT GraphicDevice::Ready_BackBufferRenderTargetView()
 
 	/* 내가 앞으로 사용하기위한 용도의 텍스쳐를 생성하기위한 베이스 데이터를 가지고 있는 객체이다. */
 	/* 내가 앞으로 사용하기위한 용도의 텍스쳐 : ID3D11RenderTargetView, ID3D11ShaderResoureView, ID3D11DepthStencilView */
-	ID3D11Texture2D*		pBackBufferTexture = nullptr;
+	ComPtr<ID3D11Texture2D> pBackBufferTexture;
 
 	/* 스왑체인이 들고있던 텍스처를 가져와봐. */
 	if (FAILED(swapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&pBackBufferTexture)))
 		return E_FAIL;
 
 	/* 실제 렌더타겟용도로 사용할 수 있는 텍스쳐 타입(ID3D11RenderTargetView)의 객체를 생성합니다. */
-	if (FAILED(device->CreateRenderTargetView(pBackBufferTexture, nullptr, &backBufferRTV)))
-		return E_FAIL;	
+	if (FAILED(device->CreateRenderTargetView(pBackBufferTexture.Get(), nullptr, &backBufferRTV)))
+		return E_FAIL;
 
-	SafeRelease(pBackBufferTexture);
+	ResetRef(pBackBufferTexture);
 
 	return S_OK;
 }
@@ -210,8 +208,8 @@ HRESULT GraphicDevice::Ready_DepthStencilView(_uint iWinCX, _uint iWinCY)
 	if (nullptr == device)
 		return E_FAIL;
 
-	ID3D11Texture2D*		pDepthStencilTexture = nullptr;	
-	
+	ComPtr<ID3D11Texture2D> pDepthStencilTexture;
+
 	D3D11_TEXTURE2D_DESC	TextureDesc;
 	ZeroMemory(&TextureDesc, sizeof(D3D11_TEXTURE2D_DESC));
 
@@ -239,12 +237,12 @@ HRESULT GraphicDevice::Ready_DepthStencilView(_uint iWinCX, _uint iWinCY)
 
 	/* RenderTargetView */
 	/* ShaderResourceView */
-	/* DepthStencilView */	
+	/* DepthStencilView */
 
-	if (FAILED(device->CreateDepthStencilView(pDepthStencilTexture, nullptr, &depthStencilView)))
-		return E_FAIL;	
+	if (FAILED(device->CreateDepthStencilView(pDepthStencilTexture.Get(), nullptr, &depthStencilView)))
+		return E_FAIL;
 
-	SafeRelease(pDepthStencilTexture);
+	ResetRef(pDepthStencilTexture);
 
 	return S_OK;
 }
@@ -264,12 +262,12 @@ unique_ptr<GraphicDevice> GraphicDevice::Create(HWND hWnd, _bool isWindowed, _ui
 
 GraphicDevice::~GraphicDevice()
 {
-	SafeRelease(swapChain);
-	SafeRelease(depthStencilView);
-	SafeRelease(backBufferRTV);
-	SafeRelease(deviceContext);
-	SafeRelease(depthTexture);
-	SafeRelease(device);
+	ResetRef(swapChain);
+	ResetRef(depthStencilView);
+	ResetRef(backBufferRTV);
+	ResetRef(deviceContext);
+	ResetRef(depthTexture);
+	ResetRef(device);
 
 //#if defined(DEBUG) || defined(_DEBUG)
 //	ID3D11Debug* d3dDebug;
@@ -290,5 +288,5 @@ GraphicDevice::~GraphicDevice()
 //#endif
 
 
-	
+
 }

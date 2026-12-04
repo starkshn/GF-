@@ -12,7 +12,7 @@ public:
 	Shader(const Shader& Prototype);
 
 public:
-	virtual HRESULT				InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);	 
+	virtual HRESULT				InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);
 	virtual HRESULT				Initialize(void* pArg) override;
 
 public:
@@ -27,7 +27,7 @@ public:
 	HRESULT						BindSRV(const _char* pConstantName, ID3D11ShaderResourceView* pSRV);
 	HRESULT						BindSRVs(const _char* pConstantName, ID3D11ShaderResourceView** ppSRV, _uint NumSRVs);
 
-	
+
 
 
 public:
@@ -36,12 +36,12 @@ public:
 	HRESULT						Bind_Val_Test(const _char* pConstantName, _fvector vDir);
 
 private:
-	ID3DX11Effect*				effect = nullptr;
+	ComPtr<ID3DX11Effect> effect;
 	_uint						numLayouts = 0;				// pass의 개수와 같다 생각해도 된다.
-	vector<ID3D11InputLayout*>	inputLayouts;
+	vector<ComPtr<ID3D11InputLayout>>	inputLayouts;
 
 public:
-	static Shader*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);
+	static unique_ptr<Shader> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);
 	virtual unique_ptr<Component>			Clone(void* pArg) override;
 	~Shader() override;
 };

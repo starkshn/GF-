@@ -38,8 +38,8 @@ private:
 	void						ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
 protected:
-	ID3D11Device*				device = nullptr;
-	ID3D11DeviceContext*		deviceContext = nullptr;
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	_bool						isCollsionEnter = false;
 
 public:

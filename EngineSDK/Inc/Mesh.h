@@ -30,7 +30,7 @@ public:
 	HRESULT					ReadyVertexBufferForAnim(const aiMesh* pAIMesh, Model* pModel);
 
 public:
-	HRESULT					BindBoneMatrices(Shader* pShader, const _char* pConstantName, const vector<Bone*>& Bones);
+	HRESULT					BindBoneMatrices(Shader* pShader, const _char* pConstantName, const vector<unique_ptr<Bone>>& Bones);
 
 
 public:
@@ -50,24 +50,24 @@ private:
 	_uint					numBones = {};		// 현재 메쉬의 본 개수
 	vector<_uint>			boneIndices;			// '이 모델을 구성하는 전체 뼈의 몇번째 뼈들이 이 메시에 영향을 주는거야?' 라는 정보를 저장
 
-	
+
 	_float4x4				boneMatrices[512];	// Shader 행렬에 던져줄 512개의 상태행렬을 멤버 변수로 담아둔다.
 	vector<_float4x4>		boneOffsetMatrices;	// 모델은 다른데 같은 애니매이션을 사용해야하는 경우 보간값을 담고 있는 행렬
 
 
 private:
-	VTX_MESH*				vertices = nullptr;
-	_uint*					indices = nullptr;
+	vector<VTX_MESH> vertices;
+	vector<_uint> indices;
 
 
 public:
-	static Mesh*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix);
+	static shared_ptr<Mesh> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix);
 
 	// NONANIM Create
-	static Mesh*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecFacesInfo);
+	static shared_ptr<Mesh> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecFacesInfo);
 
 	// ANIM 초기화
-	static Mesh*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix);
+	static shared_ptr<Mesh> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix);
 
 	virtual unique_ptr<Component>		Clone(void* pArg) override;
 	~Mesh() override;

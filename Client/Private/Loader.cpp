@@ -201,8 +201,6 @@ Loader::Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     , deviceContext{ pContext }
     , gameInstance{GameInstance::GetInstance()}
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 
@@ -229,7 +227,7 @@ HRESULT Loader::Initialize(LEVELID eNextLevelID)
     totalSteps = nextLevelID == LEVEL_GAMEPLAY ? 19 : (nextLevelID == LEVEL_BOSS ? 6 : 1);
 
     hThread = (HANDLE)_beginthreadex(nullptr, 0, LoadingMain, this, 0, nullptr);
-    
+
     if (0 == hThread)
         return E_FAIL;
 
@@ -280,7 +278,7 @@ void Loader::UpdateProgressUI()
 
 void Loader::Render()
 {
-    
+
 }
 
 HRESULT Loader::LoaReadyLoad()
@@ -433,7 +431,7 @@ HRESULT Loader::LoadingLevelGamePlay()
 
 
 
-    
+
 
 
 
@@ -441,17 +439,17 @@ HRESULT Loader::LoadingLevelGamePlay()
     {
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
         vector<_int> vec = { -1 };
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_Fiona"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/Fiona/Fiona.fbx", PreTransformMatrix, vec, false, false))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_Fiona"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/Fiona/Fiona.fbx", PreTransformMatrix, vec, false, false))))
             return E_FAIL;
 
         /* For.Prototype_GameObject_TestPlayer */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayer"), TestPlayer::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayer"), TestPlayer::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
         /* For.Prototype_GameObject_TestPlayerBody */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), TestPlayerBody::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), TestPlayerBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
         /* For.Prototype_GameObject_TestPlayerWeapon */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), TestPlayerWeapon::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), TestPlayerWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
     }
 
     completedSteps.store(++iCur);
@@ -460,7 +458,7 @@ HRESULT Loader::LoadingLevelGamePlay()
     {
         vector<_int> vec = { -1 };
         _matrix PreTransformMatrix = XMMatrixScaling(0.01f, 0.01f, 0.01f) * XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_ForkLift"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix, vec, false, false))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_ForkLift"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/resources/Models/ForkLift/ForkLift.fbx", PreTransformMatrix, vec, false, false))))
             return E_FAIL;
     }
 
@@ -529,7 +527,7 @@ HRESULT Loader::LoadLevelGlobalPlayer()
             _matrix PreTransformMatrix = XMMatrixIdentity();
             vector<_int> UselessAnimIndex = { 1, 3 };
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f)) * XMMatrixTranslation(0.f, 0.f, 0.f);
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1201"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1201_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1201"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1201_Right"))))
                 return E_FAIL;
         }
 
@@ -541,7 +539,7 @@ HRESULT Loader::LoadLevelGlobalPlayer()
             vector<_int> Useless = { 0, 2, 3 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f)) * XMMatrixTranslation(0.08f, 0.0f, 0.08f);
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1004"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, true, "1004_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1004"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, true, "1004_Right"))))
                 return E_FAIL;
         }
 
@@ -555,33 +553,33 @@ HRESULT Loader::LoadLevelGlobalPlayer()
             vector<_int> Useless = { -1 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1503"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, true, "1503_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1503"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, true, "1503_Right"))))
                 return E_FAIL;
         }
 
 
         // 1508_Right
-        // 
+        //
         {
             vector<_int> Useless = { -1 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f)) * XMMatrixTranslation(0.0f, 0.0f, -0.3f);;
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1508"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, true, "1508_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Player_1508"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, true, "1508_Right"))))
                 return E_FAIL;
         }
 
 
     }
-   
+
     // Load Objects...
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Player"), Player::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Player"), Player::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
         /* For.Prototype_GameObject_TestPlayerBody */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), PlayerBody::Create(device, deviceContext)))) return E_FAIL;
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), PlayerWeapon::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), PlayerBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), PlayerWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
     }
-    
+
     return S_OK;
 }
 
@@ -595,10 +593,10 @@ HRESULT Loader::LoadGamePlayStages()
     // CConverter::GetInstance()->ExportAssetFile("../Bin/Resources/Models/GF_Stages/Stage01/Stage01.fbx", "../Bin/Resources/Models/GF_Stages/Stage01/Stage01.dat", CModel::TYPE_ANIM, PreTransformMatrix);
 
     vector<_int> Useless = { -1 };
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_Stage01"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Stages/Stage01/Stage01.fbx", PreTransformMatrix, Useless, false))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Model_Stage01"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Stages/Stage01/Stage01.fbx", PreTransformMatrix, Useless, false))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_Stage01"), Stage01::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_Stage01"), Stage01::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -611,19 +609,19 @@ HRESULT Loader::LoadLevelGlobalMonsters()
         // Prototype_Component_Model_Monster01
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster01"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster01/Monster01.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster01"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster01/Monster01.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody01"), MonsterBody01::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody01"), MonsterBody01::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon01"), MonsterWeapon01::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon01"), MonsterWeapon01::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster01"), Monster01::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster01"), Monster01::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        
+
     }
 
 
@@ -632,16 +630,16 @@ HRESULT Loader::LoadLevelGlobalMonsters()
         // Prototype_Component_Model_Monster01
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster02"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster02/Monster02.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster02"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster02/Monster02.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody02"), MonsterBody02::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody02"), MonsterBody02::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon02"), MonsterWeapon02::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon02"), MonsterWeapon02::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster02"), Monster02::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster02"), Monster02::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -649,16 +647,16 @@ HRESULT Loader::LoadLevelGlobalMonsters()
     {
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster03"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster03/Monster03.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster03"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster03/Monster03.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody03"), MonsterBody03::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody03"), MonsterBody03::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon03"), MonsterWeapon03::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon03"), MonsterWeapon03::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster03"), Monster03::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster03"), Monster03::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -666,16 +664,16 @@ HRESULT Loader::LoadLevelGlobalMonsters()
     {
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster04"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster04/Monster04.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster04"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster04/Monster04.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody04"), MonsterBody04::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody04"), MonsterBody04::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon04"), MonsterWeapon04::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon04"), MonsterWeapon04::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster04"), Monster04::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster04"), Monster04::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -683,16 +681,16 @@ HRESULT Loader::LoadLevelGlobalMonsters()
     {
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster05"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster05/Monster05.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster05"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster05/Monster05.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody05"), MonsterBody05::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody05"), MonsterBody05::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon05"), MonsterWeapon05::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon05"), MonsterWeapon05::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster05"), Monster05::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster05"), Monster05::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -701,16 +699,16 @@ HRESULT Loader::LoadLevelGlobalMonsters()
     {
         vector<_int> Useless = { -1 };
         _matrix PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster06"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/Resources/Models/GF_Monsters/Monster08/Monster08.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Monster06"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/Resources/Models/GF_Monsters/Monster08/Monster08.dat", PreTransformMatrix, Useless, false, true))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), MonsterBody06::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), MonsterBody06::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), MonsterWeapon06::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), MonsterWeapon06::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster06"), Monster06::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Monster06"), Monster06::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -722,20 +720,20 @@ HRESULT Loader::LoadGamePlayTerrain()
     // Terrain Textures
     {
         // 241025 Mask를 위해 dds파일 두장을 로드해준다.
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Terrain/Tile%d.dds"), 2)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Terrain/Tile%d.dds"), 2)))) return E_FAIL;
 
         // Terrain Mask Texture
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Mask"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"), 1)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Mask"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Terrain/Mask.dds"), 1)))) return E_FAIL;
 
         /* For.Prototype_Component_Texture_Terrain_Brush */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Brush"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Terrain/Brush.png"), 1)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Terrain_Brush"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Terrain/Brush.png"), 1)))) return E_FAIL;
 
         // Terrain 높이맵 로드
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Terrain/Height.bmp"))))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Terrain/Height.bmp"))))) return E_FAIL;
     }
 
     /* For.Prototype_GameObject_Terrain */
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_Terrain"), Terrain::Create(device, deviceContext)))) 
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_Terrain"), Terrain::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -743,14 +741,14 @@ HRESULT Loader::LoadGamePlayTerrain()
 
 HRESULT Loader::LoadGamePlaySkyBox()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SkyBox"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SkyBox"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_SkyBox"), VIBufferSkyBox::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_SkyBox"), VIBufferSkyBox::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     /* For.Prototype_GameObject_SkyBox */
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), SkyBox::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), SkyBox::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -758,19 +756,19 @@ HRESULT Loader::LoadGamePlaySkyBox()
 
 HRESULT Loader::LoadLevelGlobalTriggers()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), SpawnTrigger::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SpawnTrigger"), SpawnTrigger::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), Spawner::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Spawner"), Spawner::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMove"), InterMove::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMove"), InterMove::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UITrigger"), UITrigger::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UITrigger"), UITrigger::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMoveEndPos"), InterMoveEndPos::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_InterMoveEndPos"), InterMoveEndPos::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -778,16 +776,16 @@ HRESULT Loader::LoadLevelGlobalTriggers()
 
 HRESULT Loader::LoadLevelGlobalProjectiles()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Arrow"), Arrow::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Arrow"), Arrow::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Bullet"), Bullet::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Bullet"), Bullet::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBullet"), PlayerBullet::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBullet"), PlayerBullet::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBullet"), MonsterBullet::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBullet"), MonsterBullet::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -797,16 +795,16 @@ HRESULT Loader::LoadLevelGlobalParticles()
 {
     // Player Gun Fire
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Explosion"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/GunFire/muzzle_orange.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Explosion"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/GunFire/muzzle_orange.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Snow"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Snow/Snow.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Snow"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Snow/Snow.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/InstancedParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/InstancedParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_PlayerGunFire"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/MuzzleParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_PlayerGunFire"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/MuzzleParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
             return E_FAIL;
 
         VIBufferParticleInstance::PARTICLE_DESC			ExplosionDesc{};
@@ -820,10 +818,10 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ExplosionDesc.vPivot = _float3(0.f, 0.0f, -1.f);
         ExplosionDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), VIBufferParticlePoint::Create(device, deviceContext, ExplosionDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_Explosion"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ExplosionDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_PlayerGunFire"), ParticlePlayerGunFire::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_PlayerGunFire"), ParticlePlayerGunFire::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -840,13 +838,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         MonsterHitDesc.vPivot = _float3(0.f, -1.0f, 0.f);
         MonsterHitDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterHit"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/ProjectileHit/particle_blue_02.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterHit"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/ProjectileHit/particle_blue_02.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterHit"), VIBufferParticlePoint::Create(device, deviceContext, MonsterHitDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterHit"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), MonsterHitDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterHit"), ParticleMonsterHit::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterHit"), ParticleMonsterHit::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -863,16 +861,16 @@ HRESULT Loader::LoadLevelGlobalParticles()
         SpawnDesc.vPivot = _float3(0.f, -1.0f, 0.f);
         SpawnDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_WallHit"), VIBufferParticlePoint::Create(device, deviceContext, SpawnDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_WallHit"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), SpawnDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_WallHit"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/WallHitEffect/GW_2202_glow_006.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_WallHit"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/WallHitEffect/GW_2202_glow_006.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_WallHit"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SurfaceImpactParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_WallHit"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SurfaceImpactParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_WallHit"), ParticleWall::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_WallHit"), ParticleWall::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -889,16 +887,16 @@ HRESULT Loader::LoadLevelGlobalParticles()
         SpawnDesc.vPivot = _float3(0.f, 0.f, 0.f);
         SpawnDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterSpawn"), VIBufferParticlePoint::Create(device, deviceContext, SpawnDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterSpawn"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), SpawnDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterSpawn"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/MonsterSpawn/GW_2281_smoke_001.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterSpawn"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/MonsterSpawn/GW_2281_smoke_001.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SpawnParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_MonsterSpawn"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SpawnParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterSpawn"), ParticleMonsterSpawn::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterSpawn"), ParticleMonsterSpawn::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -916,20 +914,20 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ProjectileHitDesc.bIsLoop = false;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ProjectileHit"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/ProjectileHit/speak_hit_05.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ProjectileHit"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/ProjectileHit/speak_hit_05.png"), 1))))
             return E_FAIL;
 
 
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_ProjectileHit"), VIBufferParticlePoint::Create(device, deviceContext, ProjectileHitDesc))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_ProjectileHit"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ProjectileHitDesc))))
                 return E_FAIL;
 
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_ProjectileHit"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/ImpactParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPointInstance_ProjectileHit"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/ImpactParticles.hlsl"), VTX_POINT_INSTANCE::Elements, VTX_POINT_INSTANCE::iNumElements))))
                 return E_FAIL;
         }
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_ProjectileHit"), ParticleProjectileHit::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_ProjectileHit"), ParticleProjectileHit::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -947,13 +945,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossRockDesc.vPivot = _float3(0.f, 0.0f, 0.f);
         ParticleBossRockDesc.bIsLoop = true;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRock"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossRockDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRock"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossRockDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRock"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/glow_blue.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRock"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/glow_blue.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRock"), ParticleBossRock::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRock"), ParticleBossRock::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -971,13 +969,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossRockDesc.vPivot = _float3(0.f, 0.0f, 0.f);
         ParticleBossRockDesc.bIsLoop = true;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockDust"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossRockDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockDust"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossRockDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockDust"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/7138_glow_01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockDust"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/7138_glow_01.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockDust"), ParticleBossRockDust::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockDust"), ParticleBossRockDust::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -994,13 +992,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossRockDesc.vPivot = _float3(0.f, 0.f, 0.f);
         ParticleBossRockDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockCol"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossRockDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockCol"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossRockDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockCol"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/stone_03.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockCol"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/stone_03.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockCol"), ParticleBossRockCol::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockCol"), ParticleBossRockCol::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1017,13 +1015,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossRockDesc.vPivot = _float3(0.f, -3.f, 0.f);
         ParticleBossRockDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockColDust"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossRockDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockColDust"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossRockDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockColDust"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/fire_39.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockColDust"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/fire_39.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockColDust"), ParticleBossRockColDust::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockColDust"), ParticleBossRockColDust::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1041,13 +1039,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossRockDesc.vPivot = _float3(0.f, 0.f, 0.f);
         ParticleBossRockDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockColDustLighting"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossRockDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossRockColDustLighting"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossRockDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockColDustLighting"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/lightning_05.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossRockColDustLighting"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/lightning_05.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockColDustLighting"), ParticleBossRockColDustLighting::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockColDustLighting"), ParticleBossRockColDustLighting::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1064,13 +1062,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossSmashDesc.vPivot = _float3(0.f, -1.f, 0.f);
         ParticleBossSmashDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossSmash"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossSmashDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossSmash"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossSmashDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossSmash"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/spark_cp_041.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossSmash"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/spark_cp_041.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmash"), ParticleBossSmash::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmash"), ParticleBossSmash::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1087,13 +1085,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossSmashDesc.vPivot = _float3(0.f, 0.f, 0.f);
         ParticleBossSmashDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossSmashDust"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossSmashDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossSmashDust"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossSmashDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossSmashDust"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/stone_03.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossSmashDust"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/stone_03.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmashDust"), ParticleBossSmashDust::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmashDust"), ParticleBossSmashDust::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1110,13 +1108,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         ParticleBossWalkDesc.vPivot = _float3(0.f, -1.f, 0.f);
         ParticleBossWalkDesc.bIsLoop = true;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossWalk"), VIBufferParticlePoint::Create(device, deviceContext, ParticleBossWalkDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_BossWalk"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), ParticleBossWalkDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossWalk"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/spark_cp_041.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossWalk"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/spark_cp_041.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossWalk"), ParticleBossWalk::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossWalk"), ParticleBossWalk::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1134,13 +1132,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         SpawnDesc.vPivot = _float3(0.f, 0.f, 0.f);
         SpawnDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterDead"), VIBufferParticlePoint::Create(device, deviceContext, SpawnDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterDead"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), SpawnDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterDead"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/MonsterSpawn/GW_2281_smoke_001.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterDead"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/MonsterSpawn/GW_2281_smoke_001.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterDead"), ParticleMonsterDead::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterDead"), ParticleMonsterDead::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1157,13 +1155,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         SpawnDesc.vPivot = _float3(0.f, 0.f, 0.f);
         SpawnDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_FollowLightingDust"), VIBufferParticlePoint::Create(device, deviceContext, SpawnDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_FollowLightingDust"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), SpawnDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_FollowLightingDust"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/fire_33.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_FollowLightingDust"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/fire_33.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_FollowLightingDust"), ParticleFollowLightingDust::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_FollowLightingDust"), ParticleFollowLightingDust::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1180,13 +1178,13 @@ HRESULT Loader::LoadLevelGlobalParticles()
         SpawnDesc.vPivot = _float3(0.f, 0.f, 0.f);
         SpawnDesc.bIsLoop = false;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterChase"), VIBufferParticlePoint::Create(device, deviceContext, SpawnDesc))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Particle_MonsterChase"), VIBufferParticlePoint::Create(device.Get(), deviceContext.Get(), SpawnDesc))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterChase"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Monster/ChaseParticle/spark_cp_031.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_MonsterChase"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Monster/ChaseParticle/spark_cp_031.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterChase"), ParticleMonsterChase::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterChase"), ParticleMonsterChase::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1196,7 +1194,7 @@ HRESULT Loader::LoadLevelGlobalParticles()
 
 HRESULT Loader::LoadGamePlayWallAABB()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), WallAABB::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_WallAABB"), WallAABB::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -1206,10 +1204,10 @@ HRESULT Loader::LoadLevelBossStages()
 {
     vector<_int> Useless = { -1 };
     _matrix PreTransformMatrix = XMMatrixIdentity();
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossStage"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Stages/Boss_Stage/Boss_Stage.dat", PreTransformMatrix, Useless, false, true))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossStage"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Stages/Boss_Stage/Boss_Stage.dat", PreTransformMatrix, Useless, false, true))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossStage"), BossStage::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossStage"), BossStage::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -1219,10 +1217,10 @@ HRESULT Loader::LoadLevelBossStages()
 
 HRESULT Loader::LoadLevelBossCamera()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Camera"), CameraFree::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Camera"), CameraFree::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_DebugCamera"), DebugCamera::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_DebugCamera"), DebugCamera::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -1238,7 +1236,7 @@ HRESULT Loader::LoadLevelBossPlayer()
             _matrix PreTransformMatrix = XMMatrixIdentity();
             vector<_int> UselessAnimIndex = { 1, 3 };
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f)) * XMMatrixTranslation(0.f, 0.f, 0.f);
-            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1201"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1201_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1201"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1201_Right"))))
                 return E_FAIL;
         }
 
@@ -1250,7 +1248,7 @@ HRESULT Loader::LoadLevelBossPlayer()
             vector<_int> Useless = { 0, 2, 3 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f)) * XMMatrixTranslation(0.11f, 0.0f, 0.1f);
-            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1004"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, true, "1004_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1004"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, true, "1004_Right"))))
                 return E_FAIL;
         }
 
@@ -1265,18 +1263,18 @@ HRESULT Loader::LoadLevelBossPlayer()
             vector<_int> Useless = { -1 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1503"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, true, "1503_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1503"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, true, "1503_Right"))))
                 return E_FAIL;
         }
 
 
         // 1508_Right
-        // 
+        //
         {
             vector<_int> Useless = { -1 };
             _matrix PreTransformMatrix = XMMatrixIdentity();
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1508"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, true, "1508_Right"))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Player_1508"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, true, "1508_Right"))))
                 return E_FAIL;
         }
 
@@ -1285,9 +1283,9 @@ HRESULT Loader::LoadLevelBossPlayer()
 
     // Load Objects...
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Player"), Player::Create(device, deviceContext)))) return E_FAIL;
-        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_PlayerBody"), PlayerBody::Create(device, deviceContext)))) return E_FAIL;
-        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_PlayerWeapon"), PlayerWeapon::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Player"), Player::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_PlayerBody"), PlayerBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_PlayerWeapon"), PlayerWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
     }
 
 
@@ -1301,18 +1299,18 @@ HRESULT Loader::LoadLevelBossBoss()
     vector<_int> Useless = { -1 };
     _matrix PreTransformMatrix = XMMatrixIdentity();
     PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Boss"), Model::Create(device, deviceContext, Model::TYPE_ANIM, "../Bin/Resources/Models/GF_Boss/BossModel/3909_temp.fbx", PreTransformMatrix, Useless, false, false, false,  "3909_temp"))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_Boss"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/Resources/Models/GF_Boss/BossModel/3909_temp.fbx", PreTransformMatrix, Useless, false, false, false,  "3909_temp"))))
         return E_FAIL;
 
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Boss"), Boss::Create(device, deviceContext)))) return E_FAIL;
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), BossBody::Create(device, deviceContext)))) return E_FAIL;
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), BossWeapon::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Boss"), Boss::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), BossBody::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), BossWeapon::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), BossEye::Create(device, deviceContext)))) return E_FAIL;
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), BossEye::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
 
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Texture_BossDeadNoise"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Models/GF_Boss/BossDead/NoiseFire01.png"), 1))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Texture_BossDeadNoise"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Models/GF_Boss/BossDead/NoiseFire01.png"), 1))))
         return E_FAIL;
 
     return S_OK;
@@ -1323,7 +1321,7 @@ HRESULT Loader::LoadLevelBossSkyBox()
   /*  if (FAILED(m_pGameInst->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SkyBox"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/Resources/Textures/SkyBox/Sky_%d.dds"), 4))))
         return E_FAIL;*/
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Back"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Back.dds"), 1))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Back"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Back.dds"), 1))))
         return E_FAIL;
 
     return S_OK;
@@ -1333,13 +1331,13 @@ HRESULT Loader::LoadLevelBossProjectile()
 {
     vector<_int> Useless = { -1 };
     _matrix PreTransformMatrix = XMMatrixIdentity();
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossRock"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Boss/BossRock/rock.fbx", PreTransformMatrix, Useless, false, false, false, "rock"))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_Component_Model_BossRock"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/GF_Boss/BossRock/rock.fbx", PreTransformMatrix, Useless, false, false, false, "rock"))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossRock"), BossRock::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_BossRock"), BossRock::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), Meteor::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_BOSS, TEXT("Prototype_GameObject_Meteor"), Meteor::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -1356,30 +1354,30 @@ HRESULT Loader::LoadLevelGlobalShaders()
     // VtxNorTex Shader
     {
         /* For.Prototype_Component_Shader_VtxNorTex*/
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
             return E_FAIL;
     }
 
     // Model Shader
     {
         // NoneAnim Shader
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/StaticMesh.hlsl"), VTX_MESH::Elements, VTX_MESH::iNumElements)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxMesh"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/StaticMesh.hlsl"), VTX_MESH::Elements, VTX_MESH::iNumElements)))) return E_FAIL;
 
         // AnimMesh 쉐이더
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/SkinnedMesh.hlsl"), VTX_ANIMMESH::Elements, VTX_ANIMMESH::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxAnimMesh"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SkinnedMesh.hlsl"), VTX_ANIMMESH::Elements, VTX_ANIMMESH::iNumElements))))
             return E_FAIL;
     }
 
     // SkyBox Shader
     {
         /* For.Prototype_Component_Shader_VtxCube */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxCube_SkyBox"), Shader::Create(device, deviceContext, TEXT("../Bin/shaderFiles/Skybox.hlsl"), VTXCUBE::Elements, VTXCUBE::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxCube_SkyBox"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/shaderFiles/Skybox.hlsl"), VTXCUBE::Elements, VTXCUBE::iNumElements))))
             return E_FAIL;
     }
 
     // Terrain Shader
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/TerrainBrush.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/TerrainBrush.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
             return E_FAIL;
     }
 
@@ -1392,34 +1390,34 @@ HRESULT Loader::LoadLevelGlobalComponents()
     {
         /* For.Prototype_Component_Collider_AABB */
         if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"),
-            Collider::Create(device, deviceContext, Collider::TYPE_AABB))))
+            Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_AABB))))
             return E_FAIL;
 
         /* For.Prototype_Component_Collider_OBB */
         if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_OBB"),
-            Collider::Create(device, deviceContext, Collider::TYPE_OBB))))
+            Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_OBB))))
             return E_FAIL;
 
         /* For.Prototype_Component_Collider_Sphere */
         if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_Sphere"),
-            Collider::Create(device, deviceContext, Collider::TYPE_SPHERE))))
+            Collider::Create(device.Get(), deviceContext.Get(), Collider::TYPE_SPHERE))))
             return E_FAIL;
     }
-    
+
 
     {
         /* For.Prototype_Component_Navigation */
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage01/Navigation.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation"), Navigation::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/DataFiles/Runtime/Stage01/Navigation.dat")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Boss/Navigation.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_Boss"), Navigation::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/DataFiles/Runtime/Boss/Navigation.dat")))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage02/Navigation.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S2"), Navigation::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/DataFiles/Runtime/Stage02/Navigation.dat")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), Navigation::Create(device, deviceContext, TEXT("../Bin/DataFiles/Runtime/Stage03/Navigation.dat")))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Navigation_S3"), Navigation::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/DataFiles/Runtime/Stage03/Navigation.dat")))))
             return E_FAIL;
     }
 
@@ -1429,7 +1427,7 @@ HRESULT Loader::LoadLevelGlobalComponents()
 
 HRESULT Loader::LoadLevelGlobalCamera()
 {
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Camera_Free"), CameraFree::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Camera_Free"), CameraFree::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
     return S_OK;
@@ -1440,86 +1438,86 @@ HRESULT Loader::LoadLevelGlobalEffect()
     // 수업에서 쓰는거
     {
         // Texutre
-        /*if (FAILED(m_pGameInst->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Effect"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/resources/Textures/Explosion/Explosion%d.png"), 90)))) 
+        /*if (FAILED(m_pGameInst->AddPrototype(LEVEL_GAMEPLAY, TEXT("Prototype_Component_Texture_Effect"), CTexture::Create(m_pDevice, m_pContext, TEXT("../Bin/resources/Textures/Explosion/Explosion%d.png"), 90))))
             return E_FAIL;*/
     }
 
     {
         // Texutre
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHit"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/muzzle_11.png"), 1)))) 
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHit"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/muzzle_11.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHit"), EffectProjectileWallHit::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHit"), EffectProjectileWallHit::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // WallhitFront
     {
         // Texutre
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHitFront"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/DJS_hit_x_01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHitFront"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/DJS_hit_x_01.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHitFront"), EffectProjectileWallHitFront::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHitFront"), EffectProjectileWallHitFront::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
 
     // MonsterHit
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/J_H_004.png"), 1)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileMonsterHit"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/J_H_004.png"), 1)))) return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileMonsterHit"), EffectProjectileMonsterHit::Create(device, deviceContext)))) return E_FAIL;
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileMonsterHit"), EffectProjectileMonsterHit::Create(device.Get(), deviceContext.Get())))) return E_FAIL;
     }
 
     // WallHitSpot
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHitSpot"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/earth_01.png"), 1)))) 
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_ProjectileWallHitSpot"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileHit/earth_01.png"), 1))))
             return E_FAIL;
-        
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHitSpot"), EffectProjectileWallHitSpot::Create(device, deviceContext))))
+
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHitSpot"), EffectProjectileWallHitSpot::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // Bullet
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Bullet"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileMove/glow_big_yellow.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Bullet"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileMove/glow_big_yellow.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Bullet"), EffectBullet::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Bullet"), EffectBullet::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
 
     // BulletTrail
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileMove/trail_36.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/ProjectileMove/trail_36.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BulletTrail"), EffectBulletTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BulletTrail"), EffectBulletTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // BossRockAlert
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlert"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Boss/img_salva_2.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlert"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Boss/img_salva_2.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BossRockAlert"), EffectBossRockAlert::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BossRockAlert"), EffectBossRockAlert::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // BossRockAlertFinal
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlertFinal"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Boss/skill_loop_01_ring01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BossRockAlertFinal"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Boss/skill_loop_01_ring01.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BossRockAlertFinal"), EffectBossRockAlertFinal::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BossRockAlertFinal"), EffectBossRockAlertFinal::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1527,62 +1525,62 @@ HRESULT Loader::LoadLevelGlobalEffect()
 
     // FollowLighting
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_FollowLighting"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Boss/ligtning_18.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_FollowLighting"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Boss/ligtning_18.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_FollowLighting"), EffectFollowLighting::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_FollowLighting"), EffectFollowLighting::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
 
     // Circle1004
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/1004/water_boom_02.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/1004/water_boom_02.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Noise"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/1004/BUFF_noise_020_04.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Noise"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/1004/BUFF_noise_020_04.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Color"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/PlayerEffect/1004/uvanim_01_purple.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Circle1004_Color"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/PlayerEffect/1004/uvanim_01_purple.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Circle1004"), EffectCircle1004::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Circle1004"), EffectCircle1004::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
 
     // Hit1004
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Fire"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/1004/210_fire08.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Fire"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/1004/210_fire08.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Diffuse"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/1004/GW_2202_object_002.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Diffuse"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/1004/GW_2202_object_002.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Noise"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/1004/NoiseFire01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Hit1004Noise"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/1004/NoiseFire01.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Hit1004"), EffectHit1004::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Hit1004"), EffectHit1004::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // Monster03Fire
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster03Fire"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Monster/muzzle_flash_02.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster03Fire"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Monster/muzzle_flash_02.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Monster03Fire"), Monster03Fire::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Monster03Fire"), Monster03Fire::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // Monster04Fire
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster04Fire"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Monster/GW_2301_ray_003.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Monster04Fire"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Monster/GW_2301_ray_003.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Monster04Fire"), Monster04Fire::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Monster04Fire"), Monster04Fire::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1592,54 +1590,54 @@ HRESULT Loader::LoadLevelGlobalEffect()
 
     // Plater Muzzles
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Muzzle"), EffectMuzzle::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Muzzle"), EffectMuzzle::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         // 01
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player01Muzzle"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_09.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player01Muzzle"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_09.png"), 1))))
                 return E_FAIL;
         }
 
         // 02
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player02Muzzle"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/Flare16.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player02Muzzle"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/Flare16.png"), 1))))
                 return E_FAIL;
         }
 
         // 03
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player03Muzzle"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_09.png"), 1))))    
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player03Muzzle"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_09.png"), 1))))
                 return E_FAIL;
         }
 
         // 04
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player04Muzzle"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_06.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Player04Muzzle"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/Muzzle/muzzle_06.png"), 1))))
                 return E_FAIL;
         }
     }
 
     // Bullet Hit
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BulletHit"), BulletHit::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_BulletHit"), BulletHit::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         // 03
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit03"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/BulletHitEffect/fire_cp_003.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit03"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/BulletHitEffect/fire_cp_003.png"), 1))))
                 return E_FAIL;
         }
 
         // 04
         {
             // Tex
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit04"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/PlayerEffect/BulletHitEffect/muzzle_green_05.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_BulletHit04"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/PlayerEffect/BulletHitEffect/muzzle_green_05.png"), 1))))
                 return E_FAIL;
         }
 
@@ -1647,22 +1645,22 @@ HRESULT Loader::LoadLevelGlobalEffect()
 
     // TorchFire
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TorchFire"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Torch/fire_cp_008.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TorchFire"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Torch/fire_cp_008.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TorchFireNoise"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Torch/NoiseFire01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TorchFireNoise"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Torch/NoiseFire01.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), TorchFire::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_TorchFire"), TorchFire::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // Boss Roar Noise
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_RoarNoise"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Boss/ring_noise_01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_RoarNoise"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Boss/ring_noise_01.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_RoarNoise"), EffectRoarNoise::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_RoarNoise"), EffectRoarNoise::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1673,9 +1671,9 @@ HRESULT Loader::LoadLevelGlobalEffectModel()
 {
     _matrix PreTransformMatrix = XMMatrixIdentity();
     vector<_int> Useless = { -1 };
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/Resources/Models/Effect/TestEffect/9408_trail.fbx", PreTransformMatrix, Useless, false))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectSphere"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/Effect/TestEffect/9408_trail.fbx", PreTransformMatrix, Useless, false))))
         return E_FAIL;
-    
+
     // 번개 모델 테스트
     //if (FAILED(m_pGameInst->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_EffectTest"), CModel::Create(m_pDevice, m_pContext, CModel::TYPE_NONANIM, "../Bin/Resources/Models/Effect/Lighting/lightning_all.fbx", PreTransformMatrix, Useless, false))))
     //    return E_FAIL;
@@ -1683,37 +1681,37 @@ HRESULT Loader::LoadLevelGlobalEffectModel()
     //if (FAILED(m_pGameInst->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_Sphere1004"), CEffectSphere1004::Create(m_pDevice, m_pContext))))
     //    return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Test"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Models/Effect/TestEffect/NoiseElectro01.png"), 1))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_Test"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Models/Effect/TestEffect/NoiseElectro01.png"), 1))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TestEffectColor"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Models/Effect/TestEffect/noise_010.png"), 1))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Effect_TestEffectColor"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Models/Effect/TestEffect/noise_010.png"), 1))))
         return E_FAIL;
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectTest"), TestEffect::Create(device, deviceContext))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectTest"), TestEffect::Create(device.Get(), deviceContext.Get()))))
         return E_FAIL;
 
 
 
     // EffectSphere1004
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Diffuse_EffectSphere1004"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Models/Effect/EffectSphere1004/GW_2202_ray_002.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Diffuse_EffectSphere1004"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Models/Effect/EffectSphere1004/GW_2202_ray_002.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Noise_EffectSphere1004"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Models/Effect/EffectSphere1004/NoiseElectro01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Noise_EffectSphere1004"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Models/Effect/EffectSphere1004/NoiseElectro01.png"), 1))))
             return E_FAIL;
 
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectSphere1004"), EffectSphere1004::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectSphere1004"), EffectSphere1004::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // DoorEffect
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_EffectDoor"), Texture::Create(device, deviceContext, TEXT("../Bin/resources/Textures/Effect/DoorEffect/target_ring_01.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_EffectDoor"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Effect/DoorEffect/target_ring_01.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectDoor"), DoorEffect::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectDoor"), DoorEffect::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1725,86 +1723,86 @@ HRESULT Loader::LoadLevelGlobalEffectTrail()
 {
     // Buffer & Shader
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), Shader::Create(device, deviceContext, TEXT("../Bin/shaderFiles/TimedTrail.hlsl"), VTX_POSTEX_TIME::Elements, VTX_POSTEX_TIME::iNumElements))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_Time"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/shaderFiles/TimedTrail.hlsl"), VTX_POSTEX_TIME::Elements, VTX_POSTEX_TIME::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), VIBufferTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Trail"), VIBufferTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // Tex
     {
         // 테스트
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_TestTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/SwordTrail.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_TestTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/SwordTrail.png"), 1))))
             return E_FAIL;
 
         // 휘두를 때
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SwordTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/SwordTrail.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_SwordTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/SwordTrail.png"), 1))))
             return E_FAIL;
 
         // 찌를 때
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_PiercingTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/PiercingTrail.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_PiercingTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/PiercingTrail.png"), 1))))
             return E_FAIL;
 
         // Red가 창 휘두를 때
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_PiercingSwingTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_pink.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_PiercingSwingTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_pink.png"), 1))))
             return E_FAIL;
-        
+
         // 쫒을 때
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ChaseTrail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/ChaseTrail.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_ChaseTrail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/ChaseTrail.png"), 1))))
             return E_FAIL;
 
         // Player01
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player01Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_red.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player01Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_red.png"), 1))))
             return E_FAIL;
 
         // Player02
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player02Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_purple.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player02Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_purple.png"), 1))))
             return E_FAIL;
 
         // Player03
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player03Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_pink.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player03Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_pink.png"), 1))))
             return E_FAIL;
 
         // Player04
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player04Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_green.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Player04Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/bullet_green.png"), 1))))
             return E_FAIL;
 
         // Monster03
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster03Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/2161_Trail_02.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster03Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/2161_Trail_02.png"), 1))))
             return E_FAIL;
 
         // Monster04
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster04Trail"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/GW_2301_trail_009.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Monster04Trail"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/GW_2301_trail_009.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossEye"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/Effect/Trail/trail_red.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_BossEye"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/Effect/Trail/trail_red.png"), 1))))
             return E_FAIL;
     }
 
     // Trail Objects
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_TestTrail"), TestTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_TestTrail"), TestTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SwordTrail"), SwordTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SwordTrail"), SwordTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
-        
+
         // 쓰고 싶으면 아래 주석 해제 -> LEVEL_GAME playe ReadyLayerEffectChaseTrail 주석 해제, EffectManager 주석 해제
         //if (FAILED(m_pGameInst->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_ChaseTrail"), CSwordTrail::Create(m_pDevice, m_pContext))))
         //    return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PiercingTrail"), PiercingTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PiercingTrail"), PiercingTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PiercingSwingTrail"), PiercingSwingTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PiercingSwingTrail"), PiercingSwingTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_ProjectileTrail"), ProjectileTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_ProjectileTrail"), ProjectileTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BossEyeTrail"), BossEyeTrail::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BossEyeTrail"), BossEyeTrail::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
 
@@ -1834,22 +1832,22 @@ HRESULT Loader::LoadLevelGlobalUI()
 
     // GameObj
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPVertical"), UIHPVertical::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPVertical"), UIHPVertical::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
-    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), Shader::Create(device, deviceContext, TEXT("../Bin/shaderFiles/UI.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+    if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_UI"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/shaderFiles/UI.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
         return E_FAIL;
 
 
     // PlayerInfoBG
     {
         // Texture
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerInfoBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/img_bg1.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerInfoBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/img_bg1.png"), 1))))
             return E_FAIL;
 
         // GameObj
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerInfoBG"), UIPlayerInfoBG::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerInfoBG"), UIPlayerInfoBG::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1858,13 +1856,13 @@ HRESULT Loader::LoadLevelGlobalUI()
     {
         // Texture
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerTex"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/icon_hero2_3.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerTex"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/icon_hero2_3.png"), 1))))
                 return E_FAIL;
         }
 
         // GameObj
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerTex"), UIPlayerTex::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerTex"), UIPlayerTex::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
         }
     }
@@ -1875,13 +1873,13 @@ HRESULT Loader::LoadLevelGlobalUI()
     {
         // Texture
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/img_hpbar_bg.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_PlayerHPBarBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/img_hpbar_bg.png"), 1))))
                 return E_FAIL;
         }
 
         // GameObj
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerHPBarBG"), UIPlayerHPBarBG::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_PlayerHPBarBG"), UIPlayerHPBarBG::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
         }
     }
@@ -1901,55 +1899,55 @@ HRESULT Loader::LoadLevelGlobalUI()
 
     // PlayerFont
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_Blue"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_SFBar_1.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_Blue"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_SFBar_1.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_Green"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_2.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_Green"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_2.png"), 1))))
             return E_FAIL;
 
         // Texture
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_0"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_0.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_0"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_0.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_1"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_1.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_1"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_1.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_2"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_2.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_2"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_2.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_3"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_3.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_3"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_3.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_4"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_4.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_4"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_4.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_5"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_5.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_5"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_5.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_6"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_6.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_6"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_6.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_7"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_7.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_7"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_7.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_8"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_8.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_8"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_8.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_9"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_9.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_9"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_9.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_10"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_10.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_10"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_10.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_11"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Numbers/Number_11.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Font_11"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Numbers/Number_11.png"), 1))))
                 return E_FAIL;
         }
 
 
         // GameObj
         {
-            if(FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), UIFont::Create(device, deviceContext))))
+            if(FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Font"), UIFont::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
         }
     }
@@ -1957,18 +1955,18 @@ HRESULT Loader::LoadLevelGlobalUI()
     // HPBar
     {
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Red"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_1.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Red"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_1.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Green"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_2.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Green"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_HPBar_2.png"), 1))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Blue"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_SFBar_1.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_HP_Blue"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerInfo/Bar_Character_SFBar_1.png"), 1))))
             return E_FAIL;
 
         // Obj
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), UIHPBar::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_HPBar"), UIHPBar::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -1980,74 +1978,74 @@ HRESULT Loader::LoadLevelGlobalUI()
     {
         // Tex
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerGunInfo"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_weaponbg3.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerGunInfo"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_weaponbg3.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkill"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/bg_Normalskill.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkill"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/bg_Normalskill.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkillMid"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/img_skillbg1.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_PlayerSkillMid"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/img_skillbg1.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MonsterHP"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Monster/bg_monsterHP_normal.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MonsterHP"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Monster/bg_monsterHP_normal.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MonsterHPBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Monster/monsterHP.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MonsterHPBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Monster/monsterHP.png"), 1))))
                 return E_FAIL;
 
             // VerticalHPLine
             {
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_VerticalHP"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Monster/img_growth_line1.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_VerticalHP"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Monster/img_growth_line1.png"), 1))))
                     return E_FAIL;
             }
-    
+
             // PlayerSkill Dash
             {
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillDashBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/icon_1310_2.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillDashBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/icon_1310_2.png"), 1))))
                     return E_FAIL;
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillDash"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/icon_1310_1.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillDash"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/icon_1310_1.png"), 1))))
                     return E_FAIL;
             }
 
             // PlayerskillMid
             {
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillMid"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkillMid/icon_1302_1.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillMid"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkillMid/icon_1302_1.png"), 1))))
                     return E_FAIL;
             }
 
             // MiniMap
             {
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MiniMap"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/MiniMap/bg_minimap.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_MiniMap"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/MiniMap/bg_minimap.png"), 1))))
                     return E_FAIL;
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapPlayerPos"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_own.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapPlayerPos"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_own.png"), 1))))
                     return E_FAIL;
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapMonsterPos"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_monster.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapMonsterPos"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_monster.png"), 1))))
                     return E_FAIL;
 
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapBossPos"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/MiniMap/Icon_boss1.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_MiniMapBossPos"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/MiniMap/Icon_boss1.png"), 1))))
                     return E_FAIL;
             }
 
             // Boss
             {
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_BossHP"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Boss/img_boss_hpbg.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_BG_BossHP"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Boss/img_boss_hpbg.png"), 1))))
                     return E_FAIL;
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_BossIcon"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Boss/Icon_boss1 #1375523.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_BossIcon"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Boss/Icon_boss1 #1375523.png"), 1))))
                     return E_FAIL;
 
-                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_BossHPBG"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Boss/bossHP_2.png"), 1))))
+                if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_BossHPBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Boss/bossHP_2.png"), 1))))
                     return E_FAIL;
             }
         }
 
         // Obj
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), UIBG::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_BG"), UIBG::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
         }
     }
@@ -2056,70 +2054,70 @@ HRESULT Loader::LoadLevelGlobalUI()
     {
         // Tex Number 123
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber1"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine1.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber1"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine1.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber2"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine2.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber2"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine2.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber3"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine3.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_KeyNumber3"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerGunInfo/img_shine3.png"), 1))))
                 return E_FAIL;
         }
-       
+
 
         // Player Weapons
         {
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1202"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1202.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1202"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1202.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1004"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1004.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1004"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1004.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1506"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1506.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1506"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1506.png"), 1))))
                 return E_FAIL;
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1508"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1508.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_1508"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerWeapon/1508.png"), 1))))
                 return E_FAIL;
         }
 
         // PlayerDashEffect
         {
             // HERO_1304_ray_003.png
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerDashEffect"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/HERO_1411_ray_002.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerDashEffect"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/HERO_1411_ray_002.png"), 1))))
                 return E_FAIL;
         }
 
         // HitEffect
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerDamageEffect"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkill/img_inkwarning.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerDamageEffect"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkill/img_inkwarning.png"), 1))))
                 return E_FAIL;
         }
 
         // PlayerSkillMidAnim
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillMidAnim"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/PlayerSkillMid/ligtning_10.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerSkillMidAnim"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/PlayerSkillMid/ligtning_10.png"), 1))))
                 return E_FAIL;
         }
 
         // Victory
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Victory"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/victory.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Victory"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/victory.png"), 1))))
                 return E_FAIL;
         }
 
         // MiniMap
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Door"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_mark_door.png"), 1))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_Door"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/MiniMap/icon_mark_door.png"), 1))))
                 return E_FAIL;
 
             // Obj
-            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex_Perspective"), UITexPerspective::Create(device, deviceContext))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex_Perspective"), UITexPerspective::Create(device.Get(), deviceContext.Get()))))
                 return E_FAIL;
         }
-        
+
         // Obj
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), UITex::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_Tex"), UITex::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -2127,32 +2125,32 @@ HRESULT Loader::LoadLevelGlobalUI()
 
     // Player Key Font
     {
-        if(FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyShift"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Key/sck303.png"), 1))))
+        if(FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyShift"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Key/sck303.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyF"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Key/sck102.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyF"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Key/sck102.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyE"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Key/sck101.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyE"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Key/sck101.png"), 1))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyQ"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/Key/sck113.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_PlayerKeyQ"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Key/sck113.png"), 1))))
             return E_FAIL;
     }
 
     // DamageFont
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_DamageFont"), UIDamageFont::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_DamageFont"), UIDamageFont::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
     // CrossHair
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_CrossHair"), Texture::Create(device, deviceContext, TEXT("../Bin/Resources/Textures/UI/CrossHair.png"), 1))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_UI_Tex_CrossHair"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/CrossHair.png"), 1))))
             return E_FAIL;
 
         // Obj
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_CrossHair"), UICrossHair::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_UI_CrossHair"), UICrossHair::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 
@@ -2168,10 +2166,10 @@ HRESULT Loader::LoadLevelGlobalTorch()
 
         _matrix PreTransformMatrix = XMMatrixIdentity();
         vector<_int> Useless = { -1 };
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Torch"), Model::Create(device, deviceContext, Model::TYPE_NONANIM, "../Bin/Resources/Models/Torch/Torch.fbx", PreTransformMatrix, Useless, false))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_Torch"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/Torch/Torch.fbx", PreTransformMatrix, Useless, false))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Torch"), Torch::Create(device, deviceContext))))
+        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Torch"), Torch::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         return S_OK;
@@ -2205,7 +2203,7 @@ Loader::~Loader()
         hThread = nullptr;
     }
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
+    ResetRef(device);
+    ResetRef(deviceContext);
     gameInstance = nullptr;
 }

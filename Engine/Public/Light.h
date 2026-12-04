@@ -28,8 +28,8 @@ public:
 	void					SetPointLightPos(_fvector vWorldPos) { XMStoreFloat4(&lightDesc.vPosition, vWorldPos); }
 
 private:
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	LIGHT_DESC				lightDesc{};
 
 private:

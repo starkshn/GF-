@@ -9,7 +9,7 @@ namespace Engine
 
 class Bone final : public BaseObject
 {
-private:
+public:
 	Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext);
 	Bone();
 
@@ -18,7 +18,7 @@ public:
 	HRESULT				Initialize(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix);
 
 	// 본들의 경우 가장 최 상단의 부모에 PreTransformMatrix를 곱해주면 자식들은 이에 영향을 받아 양의 Z축으로 회전해 있을 것이다.
-	void				UpdateCombinedTransformationMatrix(const vector<Bone*>& Bones, _fmatrix PreTransformMatrix);
+	void				UpdateCombinedTransformationMatrix(const vector<unique_ptr<Bone>>& Bones, _fmatrix PreTransformMatrix);
 
 public:
 	const _char*		GetName() const { return boneName; }
@@ -38,9 +38,9 @@ private:
 	_int				parentBoneIndex = -1;				// 부모의 인덱스 번호
 
 public:
-	static Bone*		Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex);
-	static Bone*		Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix);
-	virtual Bone*		Clone();
+	static unique_ptr<Bone> Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex);
+	static unique_ptr<Bone> Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix);
+	virtual unique_ptr<Bone> Clone();
 	~Bone() override;
 };
 

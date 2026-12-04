@@ -2,7 +2,7 @@
 #include "Component.h"
 
 // Transform의 경우 객체 생성시 강제로 Transform Com를 가지고 있게 할 것이다.
-// 
+//
 // 기능
 // - 객체의 월드 상태(m_WorldMatrix)를 표현한다
 // - 객체의 월드 상태 변환의 기능을 수행한다. ex) 앞으로 간다, 회전한다, 바라본다.
@@ -34,8 +34,8 @@ public:
 
 public:
 	void					SetTransformState(STATE eState, _fvector vState)
-	{ 
-		XMStoreFloat4((_float4*)&worldMatrix.m[eState], vState); 
+	{
+		XMStoreFloat4((_float4*)&worldMatrix.m[eState], vState);
 	}
 
 	// XMLoadFloat4x4 반환 타입에 __vectorcall이 붙어 있는데 해당 함수 호출 규칙은 가능한 경우 함수에 대한 인수를 레지스터에 전달 하도록 지정하는 호출 규약이다.
@@ -46,7 +46,7 @@ public:
 	const _float4x4*		GetWorldMatrixPtr() { return &worldMatrix; }
 	_matrix					GetWorldMatrixInv() { return XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)); }
 
-	
+
 	_float3					ComputeScaled();
 
 public:
@@ -97,9 +97,9 @@ private:
 	_float					rotSPPerSec = 0.f;	// 초당 회전 속도
 
 public:
-	static Transform*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<Transform> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual unique_ptr<Component>		Clone(void* pArg) override;
-	
+
 };
 
 }

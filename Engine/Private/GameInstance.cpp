@@ -241,7 +241,7 @@ HRESULT GameInstance::AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, GameO
 {
 	if (nullptr == renderer)
 		return E_FAIL;
-	
+
 	return renderer->AddRenderObject(eRenderGroup, pRenderObject);
 }
 
@@ -249,7 +249,7 @@ HRESULT GameInstance::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
 {
 	if (nullptr == levelManager)
 		return E_FAIL;
-	
+
 	return levelManager->OpenLevel(iLevelIndex, move(pNewLevel));
 }
 
@@ -266,12 +266,12 @@ _uint GameInstance::GetCurrentLevelIndex()
 	return levelManager->GetCurrentLevelIndex();
 }
 
-HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, BaseObject* pProtoType)
+HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, unique_ptr<Component> pProtoType)
 {
 	if (nullptr == prototypeManager)
 		return E_FAIL;
 
-	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, pProtoType);
+	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, move(pProtoType));
 }
 
 shared_ptr<GameObject> GameInstance::CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg)
@@ -443,7 +443,7 @@ _float4x4 GameInstance::GetTransformMatrixFloat4x4Inverse(CameraMatrices::DTS eS
 {
 	if (nullptr == cameraMatrices)
 		return _float4x4();
-	
+
 	return cameraMatrices->GetTransformMatrixFloat4x4Inverse(eState);
 }
 
@@ -518,7 +518,7 @@ HRESULT GameInstance::BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11De
 {
 	if (nullptr == renderTargetManager)
 		return E_FAIL;
-	
+
 	return renderTargetManager->BeginRenderTargetGroup(strMRTTag, pDSV, bIsClear);
 }
 
@@ -648,7 +648,7 @@ const _float4x4* GameInstance::GetHeightTransform(Height::D3D_TRANSFORM_STATE eS
 {
 	if (nullptr == height)
 		return nullptr;
-	
+
 	return height->GetHeightTransform(eState);
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 #include "BaseObject.h"
+#include "VIBufferCell.h"
 
 namespace Engine
 {
@@ -12,7 +13,7 @@ public:
 	enum POINT { POINT_A, POINT_B, POINT_C, POINT_END };
 	enum LINE { LINE_AB, LINE_BC, LINE_CA, LINE_END };
 
-private:
+public:
 	Cell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -41,8 +42,8 @@ public:
 #endif
 
 private:
-	ID3D11Device*			device = nullptr;
-	ID3D11DeviceContext*	deviceContext = nullptr;
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 private:
 	_int					index = { -1 };
@@ -51,11 +52,11 @@ private:
 
 
 #ifdef _DEBUG
-	VIBufferCell*			viBuffer = nullptr;
+	unique_ptr<VIBufferCell> viBuffer;
 #endif
 
 public:
-	static Cell*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex);
+	static shared_ptr<Cell> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex);
 	~Cell() override;
 
 };

@@ -97,24 +97,17 @@ _bool QuadTree::IsDraw(const _float3* pVertexPos, _fmatrix WorldMatrixInv)
 	return false;
 }
 
-QuadTree* QuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
+shared_ptr<QuadTree> QuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 {
-	QuadTree* pInstance = new QuadTree();
+	auto pInstance = make_shared<QuadTree>();
 
 	if (FAILED(pInstance->Initialize(iLT, iRT, iRB, iLB)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CQuadTree");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-QuadTree::~QuadTree()
-{
-
-	for (auto& pChild : children)
-		SafeRelease(pChild);
-
-	gameInstance = nullptr;
-}
+QuadTree::~QuadTree() = default;

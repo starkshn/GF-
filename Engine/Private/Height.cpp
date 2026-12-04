@@ -7,8 +7,6 @@ Height::Height(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	deviceContext(pContext),
 	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(device);
-	SafeAddRef(deviceContext);
 
 }
 
@@ -37,22 +35,22 @@ HRESULT Height::Initialize()
 	if (FAILED(device->CreateTexture2D(&TextureDesc, nullptr, &texture)))
 		return E_FAIL;
 
-	heights = new _float[g_iMaxWidth * g_iMaxHeight];
-	ZeroMemory(heights, sizeof(_float) * g_iMaxWidth * g_iMaxHeight);
+	heights.resize(g_iMaxWidth * g_iMaxHeight);
+	ZeroMemory(heights.data(), sizeof(_float) * g_iMaxWidth * g_iMaxHeight);
 
 	return S_OK;
 }
 
 void Height::Update()
 {
-	if (FAILED(gameInstance->CopyRTResource(TEXT("TargetHeight"), texture)))
+	if (FAILED(gameInstance->CopyRTResource(TEXT("TargetHeight"), texture.Get())))
 		return;
 
 	D3D11_MAPPED_SUBRESOURCE SubRes{};
 
-	deviceContext->Map(texture, 0, D3D11_MAP_READ_WRITE, 0, &SubRes);
-	memcpy(heights, SubRes.pData, sizeof _float * (g_iMaxWidth * g_iMaxHeight));
-	deviceContext->Unmap(texture, 0);
+	deviceContext->Map(texture.Get(), 0, D3D11_MAP_READ_WRITE, 0, &SubRes);
+	memcpy(heights.data(), SubRes.pData, sizeof _float * (g_iMaxWidth * g_iMaxHeight));
+	deviceContext->Unmap(texture.Get(), 0);
 }
 
 _float Height::ComputeHeight(_fvector vWorldPos)
@@ -102,12 +100,4 @@ unique_ptr<Height> Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pC
 	return pInstance;
 }
 
-Height::~Height()
-{
-
-	SafeDeleteArray(heights);
-	gameInstance = nullptr;
-	SafeRelease(texture);
-	SafeRelease(device);
-	SafeRelease(deviceContext);
-}
+Height::~Height() = default;

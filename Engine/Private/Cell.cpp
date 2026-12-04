@@ -7,8 +7,6 @@ Cell::Cell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	device(pDevice),
 	deviceContext(pContext)
 {
-	SafeAddRef(deviceContext);
-	SafeAddRef(device);
 }
 
 HRESULT Cell::Initialize(const _float3* pPoints, _int iIndex)
@@ -18,7 +16,7 @@ HRESULT Cell::Initialize(const _float3* pPoints, _int iIndex)
 
 #ifdef _DEBUG
 
-	viBuffer = VIBufferCell::Create(device, deviceContext, points);
+	viBuffer = VIBufferCell::Create(device.Get(), deviceContext.Get(), points);
 	if (nullptr == viBuffer)
 		return E_FAIL;
 
@@ -42,7 +40,7 @@ _bool Cell::IsInCell(_fvector vLocalPos, _int& iNeighborCellIndex, _float3& vOut
 		// 내적한다.
 		// - 내적의 결과값이 양수라면 현재 셀 밖으로 나간 것이라 간주한다.
 		if (0.f <= XMVectorGetX(XMVector3Dot(XMVector3Normalize(vLineNormal), XMVector3Normalize(vDir))))
-		{		
+		{
 			iNeighborCellIndex = neighborIndices[i];
 			XMStoreFloat3(&vOutNormal, vLineNormal);
 			return false;
@@ -159,11 +157,11 @@ _float Cell::ComputeCellHeight(_fvector vPosition)
 
 	// XMPlaneFromPointNormal : 평면에 해당하는 세점과 평면에 수직인 벡터를 넘겨주면 a b c d를 구해준다.
 	// XMPlaneFromPoints : 평면에 해당하는 세점을 넘겨주면 평면에 방정식에 해당하는 계수 a b c d 를 반환한다.
-	// 
+	//
 	// - a b c는 평면의 법선 벡터 n = (a, b, c)의 x y z의 성분이다. 이 법선벡터는 평면에 수직인 방향을 가르킨다.
 	// - d값은 평면의 방정식에서 평면의 위치를 결정하는 값으로, 평면이 원점을 기준으로 얼마나 떨어져있는지를 나타낸다.
 	// - d값이 0이라면 평면에 있는 것이고 양수라면 법선벡터 방향쪽에 점이 존재하고 음수라면 법선 벡터 반대 방향에 d거리만큼 있다는 것을 의미한다.
-	// - 이때 인자에 넣는 점의 방향에 따라 d의 값이 양수인지 음수인지가 결정된다. 
+	// - 이때 인자에 넣는 점의 방향에 따라 d의 값이 양수인지 음수인지가 결정된다.
 	// - 현재 셀은 시계방향으로 셋팅해두었기 때문에 해당함수의 인자 순서도 시계방향으로 넣어주어야한다.
 
 	// 평면에 해당하는 세점 POINT_A, POINT_B, POINT_C를 넘겨주어 a, b, c, d를 구해낸다.
@@ -183,27 +181,16 @@ HRESULT Cell::Render()
 }
 #endif
 
-Cell* Cell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex)
+shared_ptr<Cell> Cell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex)
 {
-	Cell* pInstance = new Cell(pDevice, pContext);
+	auto pInstance = make_shared<Cell>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(pPoints, iIndex)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CCell");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-Cell::~Cell()
-{
-
-#ifdef _DEBUG
-
-	SafeRelease(viBuffer);
-
-#endif
-
-	SafeRelease(deviceContext);
-	SafeRelease(device);
-}
+Cell::~Cell() = default;

@@ -22,7 +22,7 @@ public:
 
 	}OBBDESC;
 
-private:
+public:
 	BoundingOBB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 
@@ -36,11 +36,11 @@ public:
 
 
 public:
-	const BoundingOrientedBox* GetBounding() const { return boundingBox; }
+	const BoundingOrientedBox* GetBounding() const { return boundingBox.get(); }
 
 private:
-	BoundingOrientedBox*		originBoundingBox = {};
-	BoundingOrientedBox*		boundingBox = {};
+	unique_ptr<BoundingOrientedBox> originBoundingBox;
+	unique_ptr<BoundingOrientedBox> boundingBox;
 
 
 private:
@@ -48,7 +48,7 @@ private:
 	OBBDESC						ComputeOBB();
 
 public:
-	static BoundingOBB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
+	static unique_ptr<BoundingOBB> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
 	~BoundingOBB() override;
 };
 

@@ -97,14 +97,14 @@ HRESULT LevelGamePlay::Initialize()
         SHOW_ERROR_MESSAGE("ReadyTestS Error");
         return E_FAIL;
     }
-    
+
     if (FAILED(ReadyUIVertical()))
     {
         SHOW_ERROR_MESSAGE("eadyUIVertical Error");
         return E_FAIL;
     }
 
-    if (FAILED(ReadyLayerFromGlobalPlayer(TEXT("A")))) 
+    if (FAILED(ReadyLayerFromGlobalPlayer(TEXT("A"))))
         return E_FAIL;
 
     if (FAILED(ReadyLayerCameraFromGlobalFree(TEXT("B"))))
@@ -121,7 +121,7 @@ HRESULT LevelGamePlay::Initialize()
 
     if (FAILED(ReadyLayerSkyBox(TEXT("Layer_SkyBox"))))
         return E_FAIL;
-    
+
     if (FAILED(ReadyLayerStages(TEXT("Layer_Stage01"))))
         return E_FAIL;
 
@@ -323,7 +323,7 @@ HRESULT LevelGamePlay::Initialize()
             SHOW_ERROR_MESSAGE("ReadyLayerEffectPlayer04muzzle Error");
             return E_FAIL;
         }
-        
+
         if (FAILED(ReadyLayerEffectBulletHit03(TEXT("Layer_Effect_BulletHit03"))))
         {
             SHOW_ERROR_MESSAGE("ReadyLayerEffectBulletHit03 Error");
@@ -356,14 +356,14 @@ HRESULT LevelGamePlay::Initialize()
             SHOW_ERROR_MESSAGE("Layer_UI_TestPanel Error");
             return E_FAIL;
         }
-        
+
 
         if (FAILED(ReadyMiniMap()))
         {
             SHOW_ERROR_MESSAGE("ReadyMiniMap Error");
             return E_FAIL;
         }
-        
+
         if (FAILED(ReadyPlayerSkillEffectUI()))
         {
             SHOW_ERROR_MESSAGE("ReadyPlayerSkillEffectUI Error");
@@ -403,12 +403,12 @@ HRESULT LevelGamePlay::Initialize()
 
     if (FAILED(LoadPointLights()))
         return E_FAIL;
-    
+
     if (FAILED(LoadUITrigger()))
         return E_FAIL;
-    
+
 #ifdef _DEBUG
-    
+
     player = dynamic_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, LEVEL_GAMEPLAY, TEXT("A")));
     playerTransformCom = static_cast<Transform*>(player->GetComponent(TEXT("Com_Transform")));
 
@@ -473,7 +473,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
         MonsterManager::GetInstance()->Clear();
         EffectManager::GetInstance()->DeActiveEffect(EffectManager::EFFECT_DOOR);
 
-        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device, deviceContext, LEVEL_BOSS));
+        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device.Get(), deviceContext.Get(), LEVEL_BOSS));
 
         temp = true;
 
@@ -506,7 +506,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
         MonsterManager::GetInstance()->Clear();
         EffectManager::GetInstance()->DeActiveEffect(EffectManager::EFFECT_DOOR);
 
-        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device, deviceContext, LEVEL_BOSS));
+        gameInstance->OpenLevel(LEVEL_LOADING, LevelLoading::Create(device.Get(), deviceContext.Get(), LEVEL_BOSS));
         temp = true;
 
 
@@ -529,7 +529,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
             playerTransformCom->SetTransformState(Transform::STATE_RIGHT, XMLoadFloat4(gameInstance->GetCameraState(Engine::CAMERA_STATE::RIGHT)));
         }
     }
-   
+
 
 #endif
 
@@ -565,7 +565,7 @@ HRESULT LevelGamePlay::ReadyLights()
 
     if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;
-    
+
 
    /* ZeroMemory(&LightDesc, sizeof LightDesc);
 
@@ -677,7 +677,7 @@ HRESULT LevelGamePlay::ReadyLayerSkyBox(const _wstring& strLayerTag)
     Desc.iLevelIndex = LEVEL_GAMEPLAY;
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_SkyBox"), LEVEL_GAMEPLAY, strLayerTag, &Desc)))
         return E_FAIL;
-    
+
     return S_OK;
 }
 
@@ -707,7 +707,7 @@ HRESULT LevelGamePlay::ReadyLayerParticlesFromGlobal(const _wstring& strLayerTag
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_MonsterHit"), LEVEL_GLOBAL, strLayerTag, &Desc)))
             return E_FAIL;
     }
-    
+
     return S_OK;
 }
 
@@ -911,7 +911,7 @@ HRESULT LevelGamePlay::ReadyLayerParticleBossRockDustFromBlobal(const _wstring& 
     GameObject::GAMEOBJECT_DESC Desc = {};
     Desc.strObjectTag = "ParticleBossRockDust";
 
-    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockDust"), LEVEL_GLOBAL, strLayerTag, &Desc))) 
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossRockDust"), LEVEL_GLOBAL, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
@@ -988,7 +988,7 @@ HRESULT LevelGamePlay::ReadyLayerParticleBossSmashFromBlobal(const _wstring& str
     GameObject::GAMEOBJECT_DESC Desc = {};
     Desc.strObjectTag = "ParticleBossSmash";
 
-    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmash"), LEVEL_GLOBAL, strLayerTag, &Desc))) 
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Particle_BossSmash"), LEVEL_GLOBAL, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
@@ -1118,7 +1118,7 @@ HRESULT LevelGamePlay::ReadyLayerEffectProjectileWallHitFromGlobal(const _wstrin
     Desc.fRotSpeedPerSec = 0.f;
     Desc.bUseSpawnPos = false;
     Desc.iLevelIndex = LEVEL_GLOBAL;
-    
+
     // 30
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHit"), Desc.iLevelIndex, strLayerTag, &Desc))) return E_FAIL;
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_ProjectileWallHit"), Desc.iLevelIndex, strLayerTag, &Desc))) return E_FAIL;
@@ -1502,7 +1502,7 @@ HRESULT LevelGamePlay::ReadyLayerEffectFollowLightingFromGlobal(const _wstring& 
     Desc.fRotSpeedPerSec = 0.f;
     Desc.bUseSpawnPos = false;
     Desc.iLevelIndex = LEVEL_GLOBAL;
-    
+
     // 20°³
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_FollowLighting"), Desc.iLevelIndex, strLayerTag, &Desc))) return E_FAIL;
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_FollowLighting"), Desc.iLevelIndex, strLayerTag, &Desc))) return E_FAIL;
@@ -2254,7 +2254,7 @@ HRESULT LevelGamePlay::ReadyLayerEffectDoor(const _wstring& strLayerTag)
     Desc.bUseSpawnPos = false;
     Desc.iLevelIndex = LEVEL_GLOBAL;
 
-    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectDoor"), Desc.iLevelIndex, strLayerTag, &Desc))) 
+    if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_EffectDoor"), Desc.iLevelIndex, strLayerTag, &Desc)))
         return E_FAIL;
 
     return S_OK;
@@ -2270,7 +2270,7 @@ HRESULT LevelGamePlay::ReadyLayerEffectRoarNoise(const _wstring& strLayerTag)
     Desc.fRotSpeedPerSec = 0.f;
     Desc.bUseSpawnPos = false;
     Desc.iLevelIndex = LEVEL_GLOBAL;
-    
+
     if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Effect_RoarNoise"), Desc.iLevelIndex, strLayerTag, &Desc)))
         return E_FAIL;
 
@@ -2501,7 +2501,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
 
             gameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, fWidth, fHeight);
         }
-       
+
         // UIPlayerHPBlueTwo
         {
             Desc.strObjectTag = "UIPlayerHPBlueTwo";
@@ -2548,7 +2548,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
 
             gameInstance->AddElementToPanel(PanelDesc.strObjectTag, Desc.strObjectTag, fWidth += fOffset, fHeight);
         }
-    
+
         // UIPlayerHPBlueFive
         {
             Desc.strObjectTag = "UIPlayerHPBlueFive";
@@ -2790,7 +2790,7 @@ HRESULT LevelGamePlay::ReadyPlayerInfoUI()
 
 
 
-  
+
     return S_OK;
 }
 
@@ -2838,7 +2838,7 @@ HRESULT LevelGamePlay::ReadyPlayerGunUI()
 
 
         {
-            
+
         }
 
 
@@ -3469,7 +3469,7 @@ HRESULT LevelGamePlay::ReadyMiniMap()
             }
         }
     }
-   
+
     return S_OK;
 }
 
@@ -3585,7 +3585,7 @@ HRESULT LevelGamePlay::ReadyDamageUIFont()
     Desc.fEndSacle = 20.f;
     Desc.fStartScale = 150.f;
     Desc.fScalingSP = 500.f;
-    
+
     for (_int i = 0; i < 30; ++i)
     {
         Desc.strObjectTag = "UIDamageFont" + to_string(i);
@@ -3637,7 +3637,7 @@ HRESULT LevelGamePlay::ReadyUIVertical()
 
 HRESULT LevelGamePlay::ReadyDoorUI()
 {
-    
+
     UITexPerspective::UI_TEX_P_DESC Desc = {};
     Desc.bUseSpawnPos = false;
     Desc.eShowType = UI_SHOW_TYPE::UI_PERSPECTIVE;
@@ -3716,7 +3716,7 @@ void LevelGamePlay::RenderImgui()
         _uint iCurAnimIndex = playerModels[currentModelIndex]->GetCurrentAnimationIndex();
         string strCurAnimName = playerModels[currentModelIndex]->GetAnimationName(iCurAnimIndex);
         ImGui::Text("Player Anim Name %s", strCurAnimName.c_str());
-        
+
         _float4 vPos;
         XMStoreFloat4(&vPos, playerTransformCom->GetTransformState(Transform::STATE_POS));
         ImGui::Text("Player Pos X : %.2f, Y : %.2f, Z : %.2f", vPos.x, vPos.y, vPos.z);
@@ -3741,7 +3741,7 @@ void LevelGamePlay::RenderImgui()
         {
             playerAttach = true;
         }
-        
+
         if (ImGui::Button("Detach Player From Camera"))
         {
             playerAttach = false;
@@ -3825,7 +3825,7 @@ HRESULT LevelGamePlay::LoadSpawnTriggers()
     //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04.dat", 2, "SixSpawnTrigger");
     //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Second.dat", 2, "SevenSpawnTrigger", 1);
     //ReadSpawnTriggers("../Bin/DataFiles/Runtime/Stage03/Spawns/Group04Third.dat", 2, "EightSpawnTrigger", 1);
-    
+
 
 
     // S1
@@ -4091,7 +4091,7 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
         Desc.iLevelIndex = LEVEL_GAMEPLAY;
         Desc.strObjectTag = "Torch" + to_string(i);
         Desc.vSpawnPos = vPos;
-        
+
         if (FAILED(gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_Torch"), LEVEL_GAMEPLAY, strLayerTagTorch, &Desc)))
             return E_FAIL;
 

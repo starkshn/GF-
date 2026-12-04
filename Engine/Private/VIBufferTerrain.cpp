@@ -3,7 +3,7 @@
 #include "GameInstance.h"
 
 VIBufferTerrain::VIBufferTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-	: 
+	:
 	VIBuffer(pDevice, pContext)
 {
 
@@ -17,14 +17,13 @@ VIBufferTerrain::VIBufferTerrain(const VIBufferTerrain& Prototype)
 	vecVertices(Prototype.vecVertices),
 	quadTree(Prototype.quadTree)
 {
-	SafeAddRef(quadTree);
 }
 
 HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 {
 	_ulong dwByte = 0;
 	HANDLE	hFile = CreateFile(pHeightMapFilePath, GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-	
+
 	BITMAPFILEHEADER	fileHeader = {};
 	BITMAPINFOHEADER	infoHeader = {};
 	_uint*				pPixels = nullptr;
@@ -36,10 +35,11 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 	numVerticesZ = infoHeader.biHeight;
 
 	// 동적할당
-	pPixels = new _uint[numVerticesX * numVerticesZ];
+	auto pixelsStorage = make_unique<_uint[]>(numVerticesX * numVerticesZ);
+    pPixels = pixelsStorage.get();
 
 	ReadFile(hFile, pPixels, sizeof(_uint) * numVerticesX * numVerticesZ, &dwByte, nullptr);
-	
+
 	numVertexBuffers = 1;
 	vertexStride = sizeof(VTX_NORTEX);						// 한 정점당 크기
 	numVertices = numVerticesX * numVerticesZ;
@@ -51,7 +51,7 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
 #pragma region VERTEX_BUFFER
-	
+
 	// vPosition
 	// A R G B
 	// 00000000 01001100 00000000 00000000
@@ -61,11 +61,13 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 	// 하나의 텍스쳐에 해당하는 필셀을 찾아서 각 정점의 UV에다가 매핑 시켜도 된다.
 	// 다만 이렇게 할 경우 텍스쳐 자체의 화질이 떨어지는 경우 품질이 떨어져 보인다. VS 단계에서 UV에 특정 상수 값을 곱하여 완화 시켜줄 수 있다.
 
-	VTX_NORTEX* pVertices = new VTX_NORTEX[numVertices];
+	auto pVerticesStorage = make_unique<VTX_NORTEX[]>(numVertices);
+	VTX_NORTEX* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_NORTEX) * numVertices);
 
 
-	vertexPos = new _float3[numVertices];
+	vertexPositions = make_shared<vector<_float3>>(numVertices);
+    vertexPos = vertexPositions->data();
 	ZeroMemory(vertexPos, sizeof(_float3) * numVertices);
 
 	for (_uint i = 0; i < numVerticesZ; i++)
@@ -74,7 +76,7 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 		{
 			const static _float fInterpolVal = 10.f;
 			_uint idx = i * numVerticesX + j;
-			
+
 			pVertices[idx].vPosition = vertexPos[idx] = _float3(static_cast<_float>(j), (pPixels[idx] & 0x000000ff) / fInterpolVal /*높이값 보정을 위한 값*/, static_cast<_float>(i));
 			pVertices[idx].vNormal = _float3(0.f, 0.f, 0.f); // <- 우선 0 0 0으로 채운다.
 			pVertices[idx].vTexcoord = _float2(static_cast<_float>(j) / (numVerticesX - 1.f), static_cast<_float>(i) / (numVerticesZ - 1.f));
@@ -83,11 +85,12 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 	}
 
 #pragma endregion
-	
-	
+
+
 #pragma region INDEX_BUFFER
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	_uint		iNumIndices = {};
@@ -116,7 +119,7 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 				XMStoreFloat3(&pVertices[iIndices[1]].vNormal, XMLoadFloat3(&pVertices[iIndices[1]].vNormal) + vNormal);
 				XMStoreFloat3(&pVertices[iIndices[2]].vNormal, XMLoadFloat3(&pVertices[iIndices[2]].vNormal) + vNormal);
 			}
-			
+
 			pIndices[iNumIndices++] = iIndices[0];
 			pIndices[iNumIndices++] = iIndices[2];
 			pIndices[iNumIndices++] = iIndices[3];
@@ -148,7 +151,7 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 
 		vecVertices.push_back(pVertices[i]);
 	}
-	
+
 #pragma endregion
 
 
@@ -189,9 +192,7 @@ HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 			return E_FAIL;
 	}
 
-	SafeDeleteArray(pVertices);
-	SafeDeleteArray(pIndices);
-	SafeDeleteArray(pPixels);
+
 
 
 	quadTree = QuadTree::Create(numVerticesX * numVerticesZ - numVerticesX, numVerticesX * numVerticesZ - 1, numVerticesX - 1, 0);
@@ -216,7 +217,7 @@ void VIBufferTerrain::Culling(_fmatrix WorldMatrix)
 
 	D3D11_MAPPED_SUBRESOURCE		SubResource = {};
 
-	deviceContext->Map(ib, 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource);
+	deviceContext->Map(ib.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource);
 
 	_uint* pIndices = static_cast<_uint*>(SubResource.pData);
 
@@ -266,7 +267,7 @@ void VIBufferTerrain::Culling(_fmatrix WorldMatrix)
 */
 	numIndices = iNumIndices;
 
-	deviceContext->Unmap(ib, 0);
+	deviceContext->Unmap(ib.Get(), 0);
 }
 
 const vector<VTX_NORTEX>& VIBufferTerrain::GetVerticesVector()
@@ -274,14 +275,14 @@ const vector<VTX_NORTEX>& VIBufferTerrain::GetVerticesVector()
 	return vecVertices;
 }
 
-VIBufferTerrain* VIBufferTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pHeightMapFilePath)
+unique_ptr<VIBufferTerrain> VIBufferTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pHeightMapFilePath)
 {
-	VIBufferTerrain* pInstance = new VIBufferTerrain(pDevice, pContext);
+	auto pInstance = make_unique<VIBufferTerrain>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(pHeightMapFilePath)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CVIBuffer_Terrain");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
@@ -300,8 +301,4 @@ unique_ptr<Component> VIBufferTerrain::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferTerrain::~VIBufferTerrain()
-{
-
-	SafeRelease(quadTree);
-}
+VIBufferTerrain::~VIBufferTerrain() = default;

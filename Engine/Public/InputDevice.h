@@ -102,11 +102,11 @@ class InputDevice : public BaseObject
 {
 public:
 	InputDevice(void);
-	
+
 public:
 
 	// Get
-	const KEY_STATE& GetKeyState(KEY _eKEY) // 키입력 동기화 o 
+	const KEY_STATE& GetKeyState(KEY _eKEY) // 키입력 동기화 o
 	{
 		return vecKey[(int)_eKEY].eState;
 	}
@@ -121,29 +121,29 @@ public:
 		return *(((_long*)&tMouseState) + (int)eMouseMove);
 	}
 
-	_byte	Get_DIKeyState(_ubyte byKeyID)		
-	{ 
-		return byKeyState[byKeyID]; 
+	_byte	Get_DIKeyState(_ubyte byKeyID)
+	{
+		return byKeyState[byKeyID];
 	}
 
-	_byte	Get_DIMouseState(MOUSEKEYSTATE eMouse) 
-	{ 	
-		return tMouseState.rgbButtons[eMouse]; 	
+	_byte	Get_DIMouseState(MOUSEKEYSTATE eMouse)
+	{
+		return tMouseState.rgbButtons[eMouse];
 	}
 
-	_long	Get_DIMouseMove(MOUSEMOVESTATE eMouseState)	
-	{	
-		return *(((_long*)&tMouseState) + eMouseState);	
+	_long	Get_DIMouseMove(MOUSEMOVESTATE eMouseState)
+	{
+		return *(((_long*)&tMouseState) + eMouseState);
 	}
-	
+
 public:
 	HRESULT Initialize(HINSTANCE hInst, HWND hWnd);
 	void	Update_InputDev(void);
 
 private:
-	LPDIRECTINPUT8			inputSDK = { nullptr };
-	LPDIRECTINPUTDEVICE8	keyBoard = { nullptr };
-	LPDIRECTINPUTDEVICE8	mouse = { nullptr };
+	ComPtr<IDirectInput8> inputSDK;
+	ComPtr<IDirectInputDevice8> keyBoard;
+	ComPtr<IDirectInputDevice8> mouse;
 
 private:
 	tKeyInfo				arrMouseKey[(int)MOUSE_KEY::LAST];

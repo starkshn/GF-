@@ -18,7 +18,7 @@ public:
 public:
 	virtual	HRESULT				InitializePrototype();
 	virtual	HRESULT				Initialize(void* pArg);
-	
+
 #ifdef _DEBUG
 
 public:
@@ -28,7 +28,7 @@ public:
 
 public:
 	void						SetComOwner(GameObject* pOwner) { owner = pOwner; }
-	GameObject*				GetComOwner() 
+	GameObject*				GetComOwner()
 	{
 		return owner;
 	}
@@ -42,9 +42,8 @@ protected:
 	ComPtr<ID3D11Device>				device = nullptr;
 	ComPtr<ID3D11DeviceContext>		deviceContext = nullptr;
 	GameInstance*				gameInstance = nullptr;
-	_bool						isCloned = false;
 	GameObject*				owner = nullptr;
-	
+
 public:
 	virtual unique_ptr<Component>			Clone(void* pArg) abstract;
 };

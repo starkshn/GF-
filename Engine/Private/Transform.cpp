@@ -36,7 +36,7 @@ HRESULT Transform::Initialize(void* pArg)
 		return S_OK;
 
 	TRANSFORM_DESC* pDesc = static_cast<TRANSFORM_DESC*>(pArg);
-	
+
 	spPerSec = pDesc->fSpeedPerSec;
 	rotSPPerSec = pDesc->fRotSpeedPerSec;
 
@@ -54,7 +54,7 @@ void Transform::Scaling(_float fX, _float fY, _float fZ)
 {
 	SetTransformState(STATE_RIGHT, XMVector3Normalize(GetTransformState(STATE_RIGHT)) * fX);
 	SetTransformState(STATE_UP, XMVector3Normalize(GetTransformState(STATE_UP)) * fY);
-	SetTransformState(STATE_LOOK, XMVector3Normalize(GetTransformState(STATE_LOOK)) * fZ);		
+	SetTransformState(STATE_LOOK, XMVector3Normalize(GetTransformState(STATE_LOOK)) * fZ);
 }
 
 // 3D오브젝트가 앞으로 나아가는 코드
@@ -62,7 +62,7 @@ void Transform::GoFoward(_float fTimeDelta, Navigation* pNav)
 {
 	_vector		vPos = GetTransformState(STATE_POS);			// 현재 월드 상의 위치
 	_vector		vLook = GetTransformState(STATE_LOOK);			// 플레이어 Look Vector
-	vLook = XMVector3Normalize(vLook);							
+	vLook = XMVector3Normalize(vLook);
 
 	// NavMesh가 없는 경우
 	if (nullptr == pNav)
@@ -123,10 +123,10 @@ void Transform::GoRight(_float fTimeDelta, Navigation* pNav)
 
 void Transform::GoRightFoward(_float fTimeDelta, Navigation* pNav)
 {
-	_vector vPos = GetTransformState(STATE_POS);		
-	_vector vRight = GetTransformState(STATE_RIGHT);	
-	_vector vLook = GetTransformState(STATE_LOOK);		
-	_vector vDir = XMVector3Normalize(vRight + vLook);	
+	_vector vPos = GetTransformState(STATE_POS);
+	_vector vRight = GetTransformState(STATE_RIGHT);
+	_vector vLook = GetTransformState(STATE_LOOK);
+	_vector vDir = XMVector3Normalize(vRight + vLook);
 
 	if (nullptr == pNav)
 	{
@@ -256,7 +256,7 @@ void Transform::Turn(_fvector vAxis, _float fTimeDelta)
 void Transform::Rotation(_fvector vAxis, _float fRadian)
 {
 	_float3 vScale = ComputeScaled();
-	
+
 	_vector	vRight = XMVectorSet(1.f, 0.f, 0.f, 0.f) * vScale.x;
 	_vector	vUp = XMVectorSet(0.f, 1.f, 0.f, 0.f) * vScale.y;
 	_vector	vLook = XMVectorSet(0.f, 0.f, 1.f, 0.f) * vScale.z;
@@ -289,14 +289,14 @@ void Transform::GoDown(_float fTimeDelta)
 	SetTransformState(STATE_POS, vPos);
 }
 
-Transform* Transform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<Transform> Transform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Transform* pInst = new Transform(pDevice, pContext);
+	auto pInst = make_unique<Transform>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTransform");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

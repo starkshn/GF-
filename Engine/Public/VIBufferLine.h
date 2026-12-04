@@ -25,14 +25,14 @@ public:
 		XMStoreFloat3(&end, vEnd);
 
 		D3D11_MAPPED_SUBRESOURCE mappedResource;
-		deviceContext->Map(vb, 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
+		deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
 
 		// 새로운 정점 데이터 설정
 		VTX_POS* pVertices = reinterpret_cast<VTX_POS*>(mappedResource.pData);
 		pVertices[0].vPosition = start;
 		pVertices[1].vPosition = end;
 
-		deviceContext->Unmap(vb, 0);
+		deviceContext->Unmap(vb.Get(), 0);
 	}
 
 private:
@@ -40,7 +40,7 @@ private:
 	_float3					end;
 
 public:
-	static VIBufferLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<VIBufferLine> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual unique_ptr<Component>		Clone(void* pArg) override;
 	~VIBufferLine() override;
 };

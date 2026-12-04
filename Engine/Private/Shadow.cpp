@@ -6,8 +6,6 @@ Shadow::Shadow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	, deviceContext(pContext)
 {
 
-	SafeAddRef(device);
-	SafeAddRef(deviceContext);
 }
 
 HRESULT Shadow::Initialize()
@@ -32,9 +30,4 @@ unique_ptr<Shadow> Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pC
 	return pInstance;
 }
 
-Shadow::~Shadow()
-{
-
-	SafeRelease(device);
-	SafeRelease(deviceContext);
-}
+Shadow::~Shadow() = default;

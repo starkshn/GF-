@@ -37,12 +37,12 @@ private:
 
 private:
 	GameInstance*			gameInstance = { nullptr };
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 
 #ifdef _DEBUG
 private:
-	RenderTargetPreview* renderTargetPreview = nullptr;
+	unique_ptr<RenderTargetPreview> renderTargetPreview;
 	bool showRenderTargets = true;
 	_float						timeAcc = {};
 	_tchar						fps[MAX_PATH] = {};

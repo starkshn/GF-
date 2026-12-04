@@ -3,12 +3,10 @@
 #include "VIBufferRect.h"
 
 Light::Light(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-	: 
+	:
 	device{ pDevice },
 	deviceContext{ pContext }
 {
-	SafeAddRef(device);
-	SafeAddRef(deviceContext);
 }
 
 HRESULT Light::Initialize(const LIGHT_DESC& LightDesc)
@@ -33,7 +31,7 @@ HRESULT Light::Render(Shader* pShader, VIBufferRect* pVIBuffer)
 	{
 		if (FAILED(pShader->BindRawValue("g_vLightPos", &lightDesc.vPosition, sizeof _float4)))
 			return E_FAIL;
-		
+
 		if (FAILED(pShader->BindRawValue("g_fLightRange", &lightDesc.fRange, sizeof _float)))
 			return E_FAIL;
 
@@ -42,7 +40,7 @@ HRESULT Light::Render(Shader* pShader, VIBufferRect* pVIBuffer)
 
 	if (FAILED(pShader->BindRawValue("g_vLightDiffuse", &lightDesc.vDiffuse, sizeof _float4)))
 		return E_FAIL;
-	
+
 	if (FAILED(pShader->BindRawValue("g_vLightAmbient", &lightDesc.vAmbient, sizeof _float4)))
 		return E_FAIL;
 
@@ -68,9 +66,4 @@ unique_ptr<Light> Light::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCon
 	return pInstance;
 }
 
-Light::~Light()
-{
-
-	SafeRelease(device);
-	SafeRelease(deviceContext);
-}
+Light::~Light() = default;

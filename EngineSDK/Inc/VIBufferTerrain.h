@@ -31,10 +31,10 @@ private:
 
 	vector<VTX_NORTEX>					vecVertices;
 
-	QuadTree*							quadTree = nullptr;
+	shared_ptr<QuadTree> quadTree;
 
 public:
-	static			VIBufferTerrain*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pHeightMapFilePath);
+	static			unique_ptr<VIBufferTerrain> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pHeightMapFilePath);
 	virtual			unique_ptr<Component>			Clone(void* pArg) override;
 	~VIBufferTerrain() override;
 };

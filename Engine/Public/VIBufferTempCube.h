@@ -22,7 +22,7 @@ private:
 	vector<VTX_NORTEX>					vecVertices;
 
 public:
-	static			VIBufferTempCube* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static			unique_ptr<VIBufferTempCube> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual			unique_ptr<Component>			Clone(void* pArg) override;
 	~VIBufferTempCube() override;
 };

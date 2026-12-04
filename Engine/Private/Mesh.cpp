@@ -46,7 +46,8 @@ HRESULT Mesh::InitializePrototype(Model::TYPE eModelType, Model* pModel, const a
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
 	_uint		iNumIndices = { 0 };
@@ -64,7 +65,6 @@ HRESULT Mesh::InitializePrototype(Model::TYPE eModelType, Model* pModel, const a
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -74,10 +74,10 @@ HRESULT Mesh::InitializePrototype(Model::TYPE eModelType, Model* pModel, const a
 // NONANIM의 경우
 HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecFacesInfo)
 {
-	
+
 	strcpy_s(name, pMeshName);										// 1. 메쉬 이름 복사.
 	materialIndex = iMeshMaterialIndex;
-	
+
 
 	// 정점 버퍼 정보 셋팅
 	numVertexBuffers = 1;											// 정점 버퍼 개수 선언 및 정의
@@ -88,7 +88,7 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	numIndices = static_cast<_uint>(vecFacesInfo.size() * 3);		// 면당 3개의 인덱스
 	indexFormat = DXGI_FORMAT_R32_UINT;
 	primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
-	
+
 
 #pragma region VERTEX_BUFFER
 
@@ -104,8 +104,9 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_MESH* pVertices = new VTX_MESH[numVertices];
-	vertices = new VTX_MESH[numVertices];
+	auto pVerticesStorage = make_unique<VTX_MESH[]>(numVertices);
+	VTX_MESH* pVertices = pVerticesStorage.get();
+	vertices.resize(numVertices);
 
 	ZeroMemory(pVertices, sizeof(VTX_MESH) * numVertices);
 
@@ -129,10 +130,9 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
-	
+
 
 #pragma region INDEX_BUFFER
 
@@ -146,8 +146,9 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[numIndices];
-	indices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
+	indices.resize(numIndices);
 
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
 
@@ -173,7 +174,6 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -214,7 +214,8 @@ HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[numVertices];
+	auto pVerticesStorage = make_unique<VTX_ANIMMESH[]>(numVertices);
+	VTX_ANIMMESH* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * numVertices);
 
 	for (size_t i = 0; i < numVertices; i++)
@@ -233,7 +234,6 @@ HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -251,9 +251,10 @@ HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_uint* pIndices = new _uint[numIndices];
+	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
+	_uint* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
-	
+
 	_uint		iNumIndices = { 0 };
 
 	for (size_t i = 0; i < vecAnimMeshIndex.size(); i++)
@@ -269,10 +270,9 @@ HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
-	
+
 
 #pragma region BONEINDEX_OFFSETMATRIX
 
@@ -295,7 +295,7 @@ HRESULT Mesh::Initialize(void* pArg)
 	return S_OK;
 }
 
-HRESULT Mesh::BindBoneMatrices(Shader* pShader, const _char* pConstantName, const vector<Bone*>& Bones)
+HRESULT Mesh::BindBoneMatrices(Shader* pShader, const _char* pConstantName, const vector<unique_ptr<Bone>>& Bones)
 {
 	ZeroMemory(boneMatrices, sizeof(_float4x4) * 512);
 
@@ -309,7 +309,7 @@ HRESULT Mesh::BindBoneMatrices(Shader* pShader, const _char* pConstantName, cons
 		XMStoreFloat4x4(&boneMatrices[iNumBones], XMLoadFloat4x4(&boneOffsetMatrices[iNumBones]) * Bones[iBoneIndex]->GetCombinedTransformationMatrix());
 		++iNumBones;
 	}
-	
+
 	return pShader->BindMatrices(pConstantName, boneMatrices, 512);
 }
 
@@ -358,7 +358,8 @@ HRESULT Mesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTra
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_MESH* pVertices = new VTX_MESH[numVertices];
+	auto pVerticesStorage = make_unique<VTX_MESH[]>(numVertices);
+	VTX_MESH* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_MESH) * numVertices);
 
 	for (size_t i = 0; i < numVertices; i++)
@@ -383,7 +384,6 @@ HRESULT Mesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTra
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 	return S_OK;
 }
@@ -402,7 +402,8 @@ HRESULT Mesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, Model* pModel)
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTX_ANIMMESH* pVertices = new VTX_ANIMMESH[numVertices];
+	auto pVerticesStorage = make_unique<VTX_ANIMMESH[]>(numVertices);
+	VTX_ANIMMESH* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTX_ANIMMESH) * numVertices);
 
 	for (size_t i = 0; i < numVertices; i++)
@@ -414,7 +415,7 @@ HRESULT Mesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, Model* pModel)
 	}
 
 	// vBlendIndices, vBlendWeights의 경우 밖에서 구해주어야한다.
-	
+
 	numBones = pAIMesh->mNumBones; // 이 메시에게 영향을 주는 뼈의 개수
 
 	// aiBone : 이 메시에 영향을 주는 뼈가 어떤 정점에게 얼마나 영향을 주는지에 대한 정보를 가지는지를 가진다.
@@ -489,44 +490,43 @@ HRESULT Mesh::ReadyVertexBufferForAnim(const aiMesh* pAIMesh, Model* pModel)
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 	return S_OK;
 }
 
-Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
+shared_ptr<Mesh> Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
 {
-	Mesh* pInstance = new Mesh(pDevice, pContext);
+	auto pInstance = make_shared<Mesh>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(eModelType, pModel, pAIMesh, PreTransformMatrix)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
-Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecIndixesInfo)
+shared_ptr<Mesh> Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const char* pMeshName, _int iMeshMaterialIndex, const vector<AI_NONANIM_VTX>& vecVtxInfos, const vector<AI_NONANIM_INDEX>& vecIndixesInfo)
 {
-	Mesh* pInstance = new Mesh(pDevice, pContext);
+	auto pInstance = make_shared<Mesh>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(pMeshName, iMeshMaterialIndex, vecVtxInfos, vecIndixesInfo)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
 
-Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
+shared_ptr<Mesh> Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
 {
-	Mesh* pInstance = new Mesh(pDevice, pContext);
+	auto pInstance = make_shared<Mesh>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype(PreTransformMatrix, AnimMeshInfo, vecVtxAnimMesh, vecAnimMeshIndex, vecBoneIndexOffsetMatrix)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMesh");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
@@ -536,12 +536,4 @@ unique_ptr<Component> Mesh::Clone(void* pArg)
 	return nullptr;
 }
 
-Mesh::~Mesh()
-{
-
-	if (nullptr != vertices)
-		delete[] vertices;
-
-	if (nullptr != indices)
-		delete[] indices;
-}
+Mesh::~Mesh() = default;

@@ -52,15 +52,15 @@ public:
 	_int				GetCurrentCellIndex() { return currentCellIndex; }
 
 private:
-	Shader*			shader = nullptr;
+	shared_ptr<Shader> shader;
 
 private:
-	vector<Cell*>		cells;
+	vector<shared_ptr<Cell>>		cells;
 	static _float4x4	worldMatrix;
 	_int				currentCellIndex = -1;
 
 public:
-	static Navigation* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile);
+	static unique_ptr<Navigation> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile);
 	virtual unique_ptr<Component> Clone(void* pArg) override;
 	~Navigation() override;
 };

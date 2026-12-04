@@ -24,8 +24,6 @@ Animation::Animation(const Animation& Prototype)
     replayTickPerSecond(Prototype.replayTickPerSecond),
     useless(Prototype.useless)
 {
-    for (auto& pChannel : channels)
-        SafeAddRef(pChannel);
 
     strcpy_s(name, Prototype.name);
 }
@@ -43,7 +41,7 @@ HRESULT Animation::Initialize(const aiAnimation* pAIAnimation, const Model* pMod
     // 채널의 개수만큼 CChannel(뼈)들을 만들어준다.
     for (_uint i = 0; i < numChannels; i++)
     {
-        Channel* pChannel = Channel::Create(pAIAnimation->mChannels[i], pModel);
+        auto pChannel = Channel::Create(pAIAnimation->mChannels[i], pModel);
         if (nullptr == pChannel)
             return E_FAIL;
 
@@ -64,7 +62,7 @@ HRESULT Animation::Initialize(AI_ANIMATION_INFO AnimInfo)
     return S_OK;
 }
 
-_bool Animation::UpdateTransformationMatrices(const vector<Bone*>& Bones, _bool isLoop, _float fTimeDelta)
+_bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bones, _bool isLoop, _float fTimeDelta)
 {
     switch (playType)
     {
@@ -92,7 +90,7 @@ _bool Animation::UpdateTransformationMatrices(const vector<Bone*>& Bones, _bool 
 
     alertPointName = UpdateAlertPoints();
     alertPointSoundName = UpdateAlertPointSounds();
-    
+
     for (_uint i = 0; i < numChannels; ++i)
         channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
 
@@ -100,7 +98,7 @@ _bool Animation::UpdateTransformationMatrices(const vector<Bone*>& Bones, _bool 
 }
 
 // 보간이 끝났다면 false, 보간중이라면 true를 반환
-_bool Animation::UpdateTransformationMatricesInterpolate(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
+_bool Animation::UpdateTransformationMatricesInterpolate(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
     currentInterpolateTrackPosition += tickPerSecond * fTimeDelta;
 
@@ -147,12 +145,12 @@ _bool Animation::UpdateTransformationMatricesInterpolate(const vector<Bone*>& Bo
         return false;
     }
 
-    vector<Channel*>& vecTargetChannels = pTergetAnim->GetChannelVector();
+    vector<shared_ptr<Channel>>& vecTargetChannels = pTergetAnim->GetChannelVector();
     for (_uint i = 0; i < channels.size(); ++i)
     {
         _int iSrcBoneIndex = channels[i]->GetBoneIndex();
 
-        for (Channel* pCH : vecTargetChannels)
+        for (const auto& pCH : vecTargetChannels)
         {
             if (pCH->GetBoneIndex() == iSrcBoneIndex)
             {
@@ -179,7 +177,7 @@ _bool Animation::UpdateTransformationMatricesInterpolate(const vector<Bone*>& Bo
 }
 
 // 처음으로 되돌린다.
-_bool Animation::UpdateTransformationMatricesInterpolateWithSameAnim(const vector<Bone*>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
+_bool Animation::UpdateTransformationMatricesInterpolateWithSameAnim(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
     currentTrackPosition -= tickPerSecond * fTimeDelta * fireInterPolationSP;
 
@@ -294,40 +292,33 @@ void Animation::ResetAnimation()
     ResetKeyFrameIndices();
 }
 
-Animation* Animation::Create(const aiAnimation* pAIAnimation, const Model* pModel)
+unique_ptr<Animation> Animation::Create(const aiAnimation* pAIAnimation, const Model* pModel)
 {
-    Animation* pInstance = new Animation();
+    auto pInstance = make_unique<Animation>();
 
     if (FAILED(pInstance->Initialize(pAIAnimation, pModel)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CAnimation");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
 
-Animation* Animation::Create(AI_ANIMATION_INFO AnimInfo)
+unique_ptr<Animation> Animation::Create(AI_ANIMATION_INFO AnimInfo)
 {
-    Animation* pInstance = new Animation();
+    auto pInstance = make_unique<Animation>();
 
     if (FAILED(pInstance->Initialize(AnimInfo)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CAnimation");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
 
-Animation* Animation::Clone()
+unique_ptr<Animation> Animation::Clone()
 {
-    return new Animation(*this);
+    return make_unique<Animation>(*this);
 }
 
-Animation::~Animation()
-{
-    
-    for (auto& pChannel : channels)
-        SafeRelease(pChannel);
-
-    channels.clear();
-}
+Animation::~Animation() = default;

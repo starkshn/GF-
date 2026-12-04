@@ -7,13 +7,11 @@
 #include "Shadow.h"
 
 Renderer::Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
-    : 
+    :
     device(pDevice),
     deviceContext(pContext),
     gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
 }
 
 HRESULT Renderer::Initialize()
@@ -25,18 +23,18 @@ HRESULT Renderer::Initialize()
 
     viewportWidth =  (_uint)ViewPortDesc.Width;
     viewportHeight = (_uint)ViewPortDesc.Height;
-    
+
     if (FAILED(CreateTextures()))
         return E_FAIL;
 
     if (FAILED(ConfigureRenderTargetGroups()))
         return E_FAIL;
 
-    shader = Shader::Create(device, deviceContext, TEXT("../../EngineSDK/hlsl/DeferredRendering.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements);
+    shader = Shader::Create(device.Get(), deviceContext.Get(), TEXT("../../EngineSDK/hlsl/DeferredRendering.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements);
     if (nullptr == shader)
         return E_FAIL;
 
-    viBuffer = VIBufferRect::Create(device, deviceContext);
+    viBuffer = VIBufferRect::Create(device.Get(), deviceContext.Get());
     if (nullptr == viBuffer)
         return E_FAIL;
 
@@ -245,7 +243,7 @@ HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRender
     if (object->HasLifetimeOwner() && !owner) return E_FAIL;
     if (owner) renderOwners.push_back(move(owner));
     renderObjects[_uint(eRenderGroup)].push_back(move(object));
-    
+
     return S_OK;
 }
 
@@ -349,7 +347,7 @@ HRESULT Renderer::RenderPriority()
 
 HRESULT Renderer::RenderHeight()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), shadowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), shadowDepthStencilView.Get())))
         return E_FAIL;
 
     if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
@@ -376,7 +374,7 @@ HRESULT Renderer::RenderHeight()
 
 HRESULT Renderer::RenderShadow()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Shadow, shadowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Shadow, shadowDepthStencilView.Get())))
         return E_FAIL;
 
     if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
@@ -391,7 +389,7 @@ HRESULT Renderer::RenderShadow()
     }
     renderObjects[RG_SHADOW].clear();
 
-    
+
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
@@ -413,7 +411,7 @@ HRESULT Renderer::RenderSurfaceData()
     /* 명암만 계산한다라과 가정한다면 Normal정보가 필요하다.(후처리로 명암연산이 가능) */
     /* 색상을 입혀서 그려주기위해 Diffuse정보도 필요했다. */
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::SurfaceData))) 
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::SurfaceData)))
         return E_FAIL;
 
     for (auto& pRenderObj : renderObjects[RG_NONBLEND])
@@ -434,7 +432,7 @@ HRESULT Renderer::RenderSurfaceData()
     }
     renderObjects[RG_NONPICKING].clear();
 
-    if (FAILED(gameInstance->EndRenderTargetGroup())) 
+    if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
     return S_OK;
@@ -448,7 +446,7 @@ HRESULT Renderer::RenderLights()
     // 행렬들을 바인딩한다.
     if (FAILED(BindFullscreenMatrices()))
         return E_FAIL;
-    
+
 
     // 뷰스페이스 변환 행렬의 역행렬, 원근 투영 변환 행렬의 역행렬을 바인딩한다. (241128)
     {
@@ -462,22 +460,22 @@ HRESULT Renderer::RenderLights()
 
     shader->BindRawValue("g_vCamPosition", gameInstance->GetCameraPosition(), sizeof _float4);
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", Engine::RenderTextureNames::Normal)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_NormalTexture", Engine::RenderTextureNames::Normal)))
         return E_FAIL;
 
     // 깊이기록을 한 DepthTexture 바인딩
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
         return E_FAIL;
 
     viBuffer->BindBufferDesc();
 
     // LightManager에 현재 자신의 Shader, VIBuffer를 넘겨준다.
-    if (FAILED(gameInstance->RenderLights(shader, viBuffer)))
+    if (FAILED(gameInstance->RenderLights(shader.get(), viBuffer.get())))
         return E_FAIL;
 
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
-    
+
     return S_OK;
 }
 
@@ -522,34 +520,34 @@ HRESULT Renderer::CombineScene()
     shader->BindMatrix("g_LightViewMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_VIEW));
     shader->BindMatrix("g_LightProjMatrix", gameInstance->GetShadowTransform(Shadow::D3DTS_PROJ));
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseTexture", Engine::RenderTextureNames::Diffuse)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_DiffuseTexture", Engine::RenderTextureNames::Diffuse)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DiffuseLightTexture", Engine::RenderTextureNames::DiffuseLight)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_DiffuseLightTexture", Engine::RenderTextureNames::DiffuseLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SpecularLightTexture", Engine::RenderTextureNames::SpecularLight)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SpecularLightTexture", Engine::RenderTextureNames::SpecularLight)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_ShadowDepthTexture", Engine::RenderTextureNames::ShadowDepth)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_ShadowDepthTexture", Engine::RenderTextureNames::ShadowDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneDepthTexture", Engine::RenderTextureNames::SceneDepth)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineTexture", Engine::RenderTextureNames::Outline)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_OutlineTexture", Engine::RenderTextureNames::Outline)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowResultTexture", glowEnabled ? Engine::RenderTextureNames::GlowResult : Engine::RenderTextureNames::GlowSource)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_GlowResultTexture", glowEnabled ? Engine::RenderTextureNames::GlowResult : Engine::RenderTextureNames::GlowSource)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_DistortionTexture", Engine::RenderTextureNames::Distortion)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_DistortionTexture", Engine::RenderTextureNames::Distortion)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_NormalTexture", Engine::RenderTextureNames::Normal)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_NormalTexture", Engine::RenderTextureNames::Normal)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneSourceTexture", Engine::RenderTextureNames::SceneColor)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneSourceTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::CombineScene);
@@ -562,7 +560,7 @@ HRESULT Renderer::CombineScene()
     /*if (FAILED(m_pGameInst->EndMRT()))
         return E_FAIL;*/
 
-    if (adjustBlur) 
+    if (adjustBlur)
     {
         if (FAILED(gameInstance->EndRenderTargetGroup()))
             return E_FAIL;
@@ -579,7 +577,7 @@ HRESULT Renderer::BlurSceneHorizontal()
     if (FAILED(BindFullscreenMatrices()))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::SceneBlurHorizontal);
@@ -596,9 +594,9 @@ HRESULT Renderer::BlurSceneVertical()
     if (FAILED(BindFullscreenMatrices()))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneBlurHorizontalTexture", Engine::RenderTextureNames::SceneBlurHorizontal)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneBlurHorizontalTexture", Engine::RenderTextureNames::SceneBlurHorizontal)))
         return E_FAIL;
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneColorTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::SceneBlurVertical);
@@ -645,7 +643,7 @@ HRESULT Renderer::RenderOutlineEdges()
     if (FAILED(BindFullscreenMatrices()))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_OutlineMaskTexture", Engine::RenderTextureNames::OutlineMask)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_OutlineMaskTexture", Engine::RenderTextureNames::OutlineMask)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::OutlineEdges);
@@ -709,10 +707,10 @@ HRESULT Renderer::DownsampleGlow()
     deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
     SetUpViewPort((_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowDownsample, glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowDownsample, glowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowSourceTexture", Engine::RenderTextureNames::GlowSource)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_GlowSourceTexture", Engine::RenderTextureNames::GlowSource)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowDownsample);
@@ -735,10 +733,10 @@ HRESULT Renderer::BlurGlowHorizontal()
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowHorizontal, glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowHorizontal, glowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowDownsampleTexture", Engine::RenderTextureNames::GlowDownsample)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_GlowDownsampleTexture", Engine::RenderTextureNames::GlowDownsample)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowBlurHorizontal);
@@ -761,10 +759,10 @@ HRESULT Renderer::BlurGlowVertical()
 
     SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
-    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowVertical, glowDepthStencilView)))
+    if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowVertical, glowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurHorizontalTexture", Engine::RenderTextureNames::GlowBlurHorizontal)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_GlowBlurHorizontalTexture", Engine::RenderTextureNames::GlowBlurHorizontal)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowBlurVertical);
@@ -784,7 +782,7 @@ HRESULT Renderer::UpsampleGlow()
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowResult)))
         return E_FAIL;
 
-    if (FAILED(gameInstance->BindTextureToShader(shader, "g_GlowBlurVerticalTexture", Engine::RenderTextureNames::GlowBlurVertical)))
+    if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_GlowBlurVerticalTexture", Engine::RenderTextureNames::GlowBlurVertical)))
         return E_FAIL;
 
     shader->ApplyPass(DeferredRenderingPass::GlowUpsample);
@@ -945,7 +943,7 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight)
     if (nullptr == device)
         return E_FAIL;
 
-    ID3D11Texture2D*        pDST = nullptr;
+    ComPtr<ID3D11Texture2D> pDST;
     D3D11_TEXTURE2D_DESC    TexDesc;
     ZeroMemory(&TexDesc, sizeof D3D11_TEXTURE2D_DESC);
 
@@ -963,21 +961,21 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight)
 
     if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pDST)))
         return E_FAIL;
-    
-    if (FAILED(device->CreateDepthStencilView(pDST, nullptr, &shadowDepthStencilView)))
+
+    if (FAILED(device->CreateDepthStencilView(pDST.Get(), nullptr, &shadowDepthStencilView)))
         return E_FAIL;
-    
-    SafeRelease(pDST);
+
+    ResetRef(pDST);
 
     return S_OK;
 }
 
-HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11DepthStencilView*& pDSV)
+HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV)
 {
     if (nullptr == device)
         return E_FAIL;
 
-    ID3D11Texture2D* pDST = nullptr;
+    ComPtr<ID3D11Texture2D> pDST;
     D3D11_TEXTURE2D_DESC    TexDesc;
     ZeroMemory(&TexDesc, sizeof D3D11_TEXTURE2D_DESC);
 
@@ -996,13 +994,13 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ID3D11De
     if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pDST)))
         return E_FAIL;
 
-    if (FAILED(device->CreateDepthStencilView(pDST, nullptr, &pDSV)))
+    if (FAILED(device->CreateDepthStencilView(pDST.Get(), nullptr, &pDSV)))
     {
-        SafeRelease(pDST);
+        ResetRef(pDST);
         return E_FAIL;
     }
 
-    SafeRelease(pDST);
+    ResetRef(pDST);
 
     return S_OK;
 }
@@ -1047,13 +1045,13 @@ Renderer::~Renderer()
         renderObjects[i].clear();
     }
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
+    ResetRef(device);
+    ResetRef(deviceContext);
     gameInstance = nullptr;
-    SafeRelease(shader);
-    SafeRelease(viBuffer);
-    SafeRelease(shadowDepthStencilView);
-    SafeRelease(glowDepthStencilView);
+    ResetRef(shader);
+    ResetRef(viBuffer);
+    ResetRef(shadowDepthStencilView);
+    ResetRef(glowDepthStencilView);
 }
 HRESULT Renderer::BindFullscreenMatrices()
 {

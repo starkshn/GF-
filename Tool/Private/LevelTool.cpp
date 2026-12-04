@@ -48,7 +48,7 @@ HRESULT LevelTool::Initialize()
 
 void LevelTool::Update(const _float& fTimeDelta)
 {
-	
+
 }
 
 int value1 = 0;  // 첫 번째 정수 변수
@@ -99,7 +99,7 @@ HRESULT LevelTool::Render()
 			ResetVtxCnt(value1, value2); // 버튼이 클릭되면 MyFunction 호출
 		}
 
-		
+
 		ImGui::Text("Input Light Dir");
 		ImGui::InputFloat("DIR X", &LightDirX);
 		ImGui::InputFloat("DIR Y", &LightDirY);
@@ -108,7 +108,7 @@ HRESULT LevelTool::Render()
 		if (ImGui::Button("Adjust Light"))
 		{
 			vLightDir = { LightDirX, LightDirY, LightDirZ };
-			
+
 			pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 			if (pObj != nullptr)
@@ -161,12 +161,12 @@ HRESULT LevelTool::Render()
 		if (pObj)
 		{
 			pCam = static_cast<ToolCamera*>(pObj);
-			
+
 			if (pCam)
 			{
 				ImGui::Begin("Camera");
 				_vector vPos = pCam->Get_Pos();
-				
+
 				_float fX = *((_float*)&vPos + 0);
 				_float fY = *((_float*)&vPos + 1);
 				_float fZ = *((_float*)&vPos + 2);
@@ -177,7 +177,7 @@ HRESULT LevelTool::Render()
 				ImGui::End();
 			}
 		}
-		
+
 	}
 
 	// ImGui 프레임 완료
@@ -195,7 +195,7 @@ HRESULT LevelTool::Render()
 
 HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 {
-	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempWater"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) 
+	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempWater"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 		return E_FAIL;
 
 	return S_OK;
@@ -203,7 +203,7 @@ HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 
 HRESULT LevelTool::Ready_Layer_Test_Camera(const _wstring& strLayerTag)
 {
-	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Camera"), _uint(LEVEL_TOOL), strLayerTag, nullptr))) 
+	if (FAILED(gameInstance->AddGameObjectToLayer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_Camera"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 		return E_FAIL;
 	return S_OK;
 }
@@ -242,13 +242,13 @@ void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 	cout << iCntX << ' ' << iCntZ << endl;
 
 	pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
-	
+
 	if (pObj != nullptr)
 	{
 		pTempWater = static_cast<TempWater*>(pObj);
 		pTempWater->ResetVtxCnt(value1, value2);
 	}
-	
+
 }
 
 void LevelTool::Initialize_IMGUI()
@@ -275,7 +275,7 @@ void LevelTool::Initialize_IMGUI()
 	ImGui_ImplWin32_Init(g_hWnd);
 
 	// ImGui DirectX 11 백엔드 초기화
-	ImGui_ImplDX11_Init(device, deviceContext);
+	ImGui_ImplDX11_Init(device.Get(), deviceContext.Get());
 
 }
 

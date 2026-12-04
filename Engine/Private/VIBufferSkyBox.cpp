@@ -24,7 +24,7 @@ HRESULT VIBufferSkyBox::InitializePrototype()
     indexFormat = DXGI_FORMAT_R16_UINT;
     primitiveTopology = D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 
-#pragma region VERTEX_BUFFER	
+#pragma region VERTEX_BUFFER
 	ZeroMemory(&bufferDesc, sizeof bufferDesc);
 
 	/* 정점버퍼를 몇 바이트 할당할까요? */
@@ -35,7 +35,8 @@ HRESULT VIBufferSkyBox::InitializePrototype()
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	VTXCUBE* pVertices = new VTXCUBE[numVertices];
+	auto pVerticesStorage = make_unique<VTXCUBE[]>(numVertices);
+	VTXCUBE* pVertices = pVerticesStorage.get();
 	ZeroMemory(pVertices, sizeof(VTXCUBE) * numVertices);
 
 	pVertices[0].vPosition = XMFLOAT3(-0.5f, 0.5f, -0.5f);
@@ -69,7 +70,6 @@ HRESULT VIBufferSkyBox::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&vb)))
 		return E_FAIL;
 
-	SafeDeleteArray(pVertices);
 
 #pragma endregion
 
@@ -84,7 +84,8 @@ HRESULT VIBufferSkyBox::InitializePrototype()
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	_ushort* pIndices = new _ushort[numIndices];
+	auto pIndicesStorage = make_unique<_ushort[]>(numIndices);
+	_ushort* pIndices = pIndicesStorage.get();
 	ZeroMemory(pIndices, sizeof(_ushort) * numIndices);
 
 	/* +x */
@@ -117,7 +118,6 @@ HRESULT VIBufferSkyBox::InitializePrototype()
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;
 
-	SafeDeleteArray(pIndices);
 
 #pragma endregion
 
@@ -129,14 +129,14 @@ HRESULT VIBufferSkyBox::Initialize(void* pArg)
     return S_OK;
 }
 
-VIBufferSkyBox* VIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<VIBufferSkyBox> VIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    VIBufferSkyBox* pInstance = new VIBufferSkyBox(pDevice, pContext);
+    auto pInstance = make_unique<VIBufferSkyBox>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CVIBufferSkyBox");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

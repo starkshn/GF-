@@ -82,14 +82,14 @@ private:
 	HRESULT					LoadLevelBossSkyBox();
 	HRESULT					LoadLevelBossProjectile();
 
-	
+
 private:
-	ID3D11Device*			device = { nullptr };
-	ID3D11DeviceContext*	deviceContext = { nullptr };
+	ComPtr<ID3D11Device> device;
+	ComPtr<ID3D11DeviceContext> deviceContext;
 	LEVELID					nextLevelID = { LEVEL_END };
 	HANDLE					hThread = {};
 	GameInstance*			gameInstance = nullptr;
-	
+
 private:
 	std::atomic<HRESULT> loadingResult{ E_PENDING };
 	std::atomic<const TCHAR*> loadingText{ TEXT("Loading...") };

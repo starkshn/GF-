@@ -45,18 +45,18 @@ public:
 
 public:
 	void					SetPivot(_fvector vPivotDir) { XMStoreFloat3(&pivot, vPivotDir); }
-	
+
 protected:
-	ID3D11Buffer*			vbInstance = nullptr;
+	ComPtr<ID3D11Buffer> vbInstance;
 	D3D11_BUFFER_DESC		instanceBufferDesc = {};
 	D3D11_SUBRESOURCE_DATA	instanceInitialDesc = {};
 	_uint					numInstances = 0;
 	_uint					numIndexPerInstance = 0;
 	_uint					instanceStride = 0;
-	VTX_INSTANCE*			instanceVertices = nullptr;
+	vector<VTX_INSTANCE> instanceVertices;
 	_float3					pivot = _float3{ 0.f, 0.f, 0.f };
 	_bool					isLoopParticle = false;
-	_float*					speeds = nullptr;
+	vector<_float> speeds;
 
 
 	_float					maxLifeTime = 0.f;

@@ -15,17 +15,17 @@ public:
 public:
 	virtual HRESULT						InitializePrototype(const _tchar* pTextureFilePath, _uint iNumTexture);
 	virtual HRESULT						Initialize(void* pArg) override;
-	
+
 public:
 	HRESULT								BindShaderResource(Shader* pShader, const _char* pConstantName, _uint iSRVIdx = 0);
 	HRESULT								BindShaderResources(Shader* pShader, const _char* pConstantName);
 
 private:
 	_uint								numSRVs = 0;
-	vector<ID3D11ShaderResourceView*>	srVs;
+	vector<ComPtr<ID3D11ShaderResourceView>>	srVs;
 
 public:
-	static Texture*					Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures = 1);
+	static unique_ptr<Texture> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures = 1);
 	virtual unique_ptr<Component>					Clone(void* pArg) override;
 	~Texture() override;
 };

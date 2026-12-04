@@ -2,13 +2,11 @@
 
 Bone::Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext)
 {
-	SafeAddRef(pDevivce);
-	SafeAddRef(pContext);
 }
 
 Bone::Bone()
 {
-	
+
 }
 
 HRESULT Bone::Initialize(const aiNode* pAINode, _int iParentBoneIndex)
@@ -36,10 +34,10 @@ HRESULT Bone::Initialize(const _char* szBoneName, _int iParentIndex, _fmatrix Tr
 	XMStoreFloat4x4(&transformaionMatrix, TransformMatrix);			// 저장된 행렬을 바로 저장
 	XMStoreFloat4x4(&combineTransfomationMatrix, CombinedMatrix);		// 아마 항등임
 	parentBoneIndex = iParentIndex;
-	return S_OK;	
+	return S_OK;
 }
 
-void Bone::UpdateCombinedTransformationMatrix(const vector<Bone*>& Bones, _fmatrix PreTransformMatrix)
+void Bone::UpdateCombinedTransformationMatrix(const vector<unique_ptr<Bone>>& Bones, _fmatrix PreTransformMatrix)
 {
 	if (-1 == parentBoneIndex)
 	{
@@ -58,37 +56,35 @@ void Bone::SetTransformMatrixRightVector(_fvector vRight)
 }
 
 
-Bone* Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex)
+unique_ptr<Bone> Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex)
 {
-	Bone* pInstance = new Bone(pDevivce, pContext);
+	auto pInstance = make_unique<Bone>(pDevivce, pContext);
 
 	if (FAILED(pInstance->Initialize(pAINode, iParentBoneIndex)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBone");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
 
-Bone* Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
+unique_ptr<Bone> Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
 {
-	Bone* pInstance = new Bone();
+	auto pInstance = make_unique<Bone>();
 
 	if (FAILED(pInstance->Initialize(szBoneName, iParentIndex, TransformMatrix, CombinedMatrix)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBone");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }
 
 
-Bone* Bone::Clone()
+unique_ptr<Bone> Bone::Clone()
 {
-	return new Bone(*this);
+	return make_unique<Bone>(*this);
 }
 
-Bone::~Bone()
-{
-}
+Bone::~Bone() = default;

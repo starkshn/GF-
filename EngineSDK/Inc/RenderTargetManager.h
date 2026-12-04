@@ -30,7 +30,7 @@ public:
 	HRESULT										ReadyRTVDebug(const _wstring& strTargetTags, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
 	HRESULT										RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect);
 
-#endif 
+#endif
 
 private:
 	ComPtr<ID3D11Device>								device;
@@ -39,7 +39,7 @@ private:
 	ComPtr<ID3D11DepthStencilView>						previousDepthStencilView;
 	map<const _wstring, shared_ptr<RenderTarget>>			renderTargets;
 	map<const _wstring, list<shared_ptr<RenderTarget>>>	renderTargetGroups;
-	
+
 
 public:
 	RenderTarget*								FindRenderTarget(const _wstring& strTargetTag);
@@ -49,8 +49,6 @@ public:
 	static unique_ptr<RenderTargetManager>				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	// Lifetime is managed only by unique_ptr.
 private:
-	using BaseObject::AddRef;
-	using BaseObject::Release;
 };
 
 }
