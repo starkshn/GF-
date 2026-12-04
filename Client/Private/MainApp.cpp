@@ -43,7 +43,7 @@ HRESULT MainApp::Initialize()
     if (FAILED(ReadyLoadUI()))
         return E_FAIL;
 
-    if (FAILED(SetUpStartLevel(LEVEL_LOGO)))
+    if (FAILED(SetUpStartLevel(LEVEL_GAMEPLAY)))
         return E_FAIL;
 
     if (FAILED(LoadFonts()))

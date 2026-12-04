@@ -33,7 +33,7 @@ void LevelLoading::Update(const _float& fTimeDelta)
         return;
     }
 
-	if (true == loader->IsFinished() && GetKeyState(VK_SPACE) & 0x8000)
+	if (loader->IsFinished())
 	{
 		unique_ptr<Level> pNewLevel;
 

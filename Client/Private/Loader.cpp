@@ -261,7 +261,7 @@ HRESULT Loader::Loading()
 
     if (SUCCEEDED(result))
         completedSteps.store(totalSteps);
-    loadingText.store(SUCCEEDED(result) ? TEXT("Loading complete. Press Space.") : TEXT("Loading failed."));
+    loadingText.store(SUCCEEDED(result) ? TEXT("Loading complete.") : TEXT("Loading failed."));
     loadingResult.store(result);
     return result;
 }
