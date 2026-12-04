@@ -35,8 +35,12 @@ HRESULT GameObject::Initialize(void* pArg)
 {
     // transform com의 경우 프로토 타입 안 만들고 그냥 바로 생성한다.
    // 원형 초기화 함수 호출인 Initialize_Prototype를 안거치고 Initialize를 거치게 한다.
-    transformCom = Transform::Create(device, deviceContext);
-    if (nullptr == transformCom)
+    if (transformOwner)
+        return E_FAIL;
+
+    transformOwner = CreateComponent<Transform>(device, deviceContext);
+    transformCom = transformOwner.get();
+    if (FAILED(transformCom->InitializePrototype()))
         return E_FAIL;
 
     components.emplace(TEXT("Com_Transform"), transformCom);
@@ -155,10 +159,11 @@ void GameObject::Free()
     SafeRelease(device);
     SafeRelease(deviceContext);
     SafeRelease(gameInstance);
-    SafeRelease(transformCom);
-
     for (auto& Pair : components)
-        SafeRelease(Pair.second);
+        if (Pair.second != transformOwner.get())
+            SafeRelease(Pair.second);
+
+    transformCom = nullptr;
 
     components.clear();
 }

@@ -27,7 +27,7 @@ public:
 
 	} TRANSFORM_DESC;
 
-private:
+public:
 	Transform(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Transform(const Transform& Prototype);
 	virtual ~Transform() override = default;
@@ -99,7 +99,6 @@ private:
 public:
 	static Transform*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual Component*		Clone(void* pArg) override;
-	virtual void			Free() override;
 	
 };
 

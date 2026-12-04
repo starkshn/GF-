@@ -12,7 +12,8 @@ class ENGINE_API Component abstract : public BaseObject
 protected:
 	Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Component(const Component& Prototype);
-	virtual ~Component() override = default;
+public:
+	~Component() override;
 
 public:
 	virtual	HRESULT				InitializePrototype();
@@ -41,7 +42,6 @@ protected:
 	
 public:
 	virtual Component*			Clone(void* pArg) abstract;
-	virtual void				Free() override;
 };
 
 }

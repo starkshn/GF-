@@ -314,8 +314,3 @@ Component* Transform::Clone(void* pArg)
 
 	return pInst;
 }
-
-void Transform::Free()
-{
-	__super::Free();
-}

@@ -36,9 +36,8 @@ HRESULT Component::Initialize(void* pArg)
     return S_OK;
 }
 
-void Component::Free()
+Component::~Component()
 {
-    __super::Free();
 
     SafeRelease(device);
     SafeRelease(deviceContext);

@@ -77,6 +77,7 @@ protected:
 	ID3D11Device*						device = { nullptr };
 	ID3D11DeviceContext*				deviceContext = { nullptr };
 	GameInstance*						gameInstance = nullptr;
+	unique_ptr<Transform> transformOwner;
 	Transform*							transformCom = { nullptr };
 
 protected:
