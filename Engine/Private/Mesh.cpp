@@ -146,30 +146,17 @@ HRESULT Mesh::InitializePrototype(const char* pMeshName, _int iMeshMaterialIndex
 	bufferDesc.CPUAccessFlags = 0;
 	bufferDesc.MiscFlags = 0;
 
-	auto pIndicesStorage = make_unique<_uint[]>(numIndices);
-	_uint* pIndices = pIndicesStorage.get();
 	indices.resize(numIndices);
-
-	ZeroMemory(pIndices, sizeof(_uint) * numIndices);
-
-	_uint		iNumIndices = { 0 };
-
-	for (size_t i = 0; i < vecFacesInfo.size(); i++)
+	_uint index = 0;
+	for (const auto& face : vecFacesInfo)
 	{
-		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex0;
-		indices[iNumIndices] = vecFacesInfo[i].iIndex0;
-
-
-		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex1;
-		indices[iNumIndices] = vecFacesInfo[i].iIndex1;
-
-
-		pIndices[iNumIndices++] = vecFacesInfo[i].iIndex2;
-		indices[iNumIndices] = vecFacesInfo[i].iIndex2;
+		indices[index++] = face.iIndex0;
+		indices[index++] = face.iIndex1;
+		indices[index++] = face.iIndex2;
 	}
 
-	ZeroMemory(&subResourceDesc, sizeof(D3D11_SUBRESOURCE_DATA));
-	subResourceDesc.pSysMem = pIndices;
+	ZeroMemory(&subResourceDesc, sizeof subResourceDesc);
+	subResourceDesc.pSysMem = indices.data();
 
 	if (FAILED(__super::CreateBuffer(&ib)))
 		return E_FAIL;

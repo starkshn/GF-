@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <crtdbg.h>
 #include "GameInstance.h"
 #include "GameObject.h"
 #include "Transform.h"
@@ -32,9 +33,67 @@ public:
 
 int main()
 {
+#ifdef _DEBUG
+    _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+    _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> context;
     if (FAILED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, device.GetAddressOf(), nullptr, context.GetAddressOf()))) return 1;
+    {
+        vector<AI_NONANIM_VTX> vertices(4);
+        vertices[0].vPosition = _float3(0, 0, 0);
+        vertices[1].vPosition = _float3(1, 0, 0);
+        vertices[2].vPosition = _float3(1, 1, 0);
+        vertices[3].vPosition = _float3(0, 1, 0);
+        vector<AI_NONANIM_INDEX> faces(2);
+        faces[0] = { 0, 1, 2 };
+        faces[1] = { 0, 2, 3 };
+        char folder[MAX_PATH] = {}, path[MAX_PATH] = {};
+        if (!GetTempPathA(MAX_PATH, folder) || !GetTempFileNameA(folder, "gfi", 0, path)) return 48;
+        {
+            ofstream file(path, ios::binary | ios::trunc);
+            auto write = [&](const auto& value) { file.write(reinterpret_cast<const char*>(&value), sizeof(value)); };
+            int one = 1, zero = 0, four = 4, two = 2;
+            const char name[] = "IndexRegression";
+            int length = sizeof(name);
+            write(one); write(length); file.write(name, length);
+            write(zero); write(four); write(two);
+            for (const auto& vertex : vertices) write(vertex);
+            for (const auto& face : faces) write(face);
+            write(zero);
+            if (!file) return 49;
+        }
+        vector<_int> excluded;
+        auto mesh = Model::Create(device.Get(), context.Get(), Model::TYPE_NONANIM, path, XMMatrixIdentity(), excluded, false, true);
+        DeleteFileA(path);
+        if (!mesh || FAILED(mesh->Render(0))) return 41;
+        ComPtr<ID3D11Buffer> indexBuffer, readback;
+        DXGI_FORMAT format = {};
+        UINT offset = 0;
+        context->IAGetIndexBuffer(indexBuffer.GetAddressOf(), &format, &offset);
+        if (!indexBuffer || format != DXGI_FORMAT_R32_UINT) return 42;
+        D3D11_BUFFER_DESC desc = {};
+        indexBuffer->GetDesc(&desc);
+        desc.Usage = D3D11_USAGE_STAGING;
+        desc.BindFlags = 0;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        if (FAILED(device->CreateBuffer(&desc, nullptr, readback.GetAddressOf()))) return 43;
+        context->CopyResource(readback.Get(), indexBuffer.Get());
+        D3D11_MAPPED_SUBRESOURCE mapped = {};
+        if (FAILED(context->Map(readback.Get(), 0, D3D11_MAP_READ, 0, &mapped))) return 44;
+        const unsigned expected[] = { 0, 1, 2, 0, 2, 3 };
+        const bool match = memcmp(mapped.pData, expected, sizeof(expected)) == 0;
+        context->Unmap(readback.Get(), 0);
+        if (!match) return 45;
+        auto firstHit = mesh->FindHitPos(XMVectorSet(0.75f, 0.25f, 1, 1), XMVectorSet(0, 0, -1, 0), 10, XMMatrixIdentity());
+        auto lastHit = mesh->FindHitPos(XMVectorSet(0.25f, 0.75f, 1, 1), XMVectorSet(0, 0, -1, 0), 10, XMMatrixIdentity());
+        if (fabs(XMVectorGetX(firstHit) - 0.75f) > 0.001f || fabs(XMVectorGetY(firstHit) - 0.25f) > 0.001f) return 46;
+        if (fabs(XMVectorGetX(lastHit) - 0.25f) > 0.001f || fabs(XMVectorGetY(lastHit) - 0.75f) > 0.001f) return 47;
+        context->ClearState();
+    }
+
+
     int destroyed = 0;
     {
         auto component = CreateComponent<ProbeComponent>(device.Get(), context.Get(), destroyed);
