@@ -121,7 +121,7 @@ private:
 
 private:
 	_uint					nextDrawModelIndex = 0;
-	_float					mouseSensor = 1.f;
+	_float					mouseSensor = 0.2f;
 	_bool					lockCursorPos = true;
 	string					currentEndAnimationName = "NONE";
 	string					currentAlertAnimationName = "NONE";

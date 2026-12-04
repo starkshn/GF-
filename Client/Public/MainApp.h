@@ -44,11 +44,10 @@ private:
 private:
 	unique_ptr<RenderTargetPreview> renderTargetPreview;
 	bool showRenderTargets = true;
-	_float						timeAcc = {};
-	_tchar						fps[MAX_PATH] = {};
-	_uint						numDraw = {};
-
 #endif
+	_float						timeAcc = {};
+	_tchar						fps[MAX_PATH] = TEXT("FPS : --");
+	_uint						numDraw = {};
 
 	_bool distortionKeyDown = false;
 	_bool glowKeyDown = false;

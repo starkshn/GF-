@@ -109,9 +109,7 @@ void MainApp::Update(_float fTimeDelta)
     if (nullptr != gameInstance)
         gameInstance->UpdateEngine(fTimeDelta);
 
-#ifdef _DEBUG
     timeAcc += fTimeDelta;
-#endif
 }
 
 HRESULT MainApp::Render()
@@ -165,21 +163,16 @@ HRESULT MainApp::Render()
     }
 #endif
 
-#ifdef _DEBUG
-
     ++numDraw;
-
-    if (timeAcc >= 1.f)
+    if (timeAcc >= 0.5f)
     {
-        wsprintf(fps, TEXT("FPS : %d"), numDraw);
-
+        swprintf_s(fps, TEXT("FPS : %.1f | %.1f ms"), numDraw / timeAcc, timeAcc * 1000.f / numDraw);
         numDraw = 0;
         timeAcc = 0.f;
     }
 
-    gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(0.f, 0.f), XMVectorSet(1.f, 1.f, 1.f, 1.f));
-
-#endif
+    gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(14.f, 14.f), XMVectorSet(0.f, 0.f, 0.f, 1.f));
+    gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(12.f, 12.f), XMVectorSet(1.f, 1.f, 1.f, 1.f));
 
 
     if (FAILED(gameInstance->EndFrame()))

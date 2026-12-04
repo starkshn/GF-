@@ -35,7 +35,7 @@ HRESULT Player::InitializePrototype()
 
 HRESULT Player::Initialize(void* pArg)
 {
-    mouseSensor = 0.5f;
+    mouseSensor = 0.2f;
 
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
@@ -650,13 +650,15 @@ void Player::KeyMove(_float fTimeDelta)
     if (lockCursorPos)
         LockCursorToCenter();
 
+    // Mouse deltas already contain movement accumulated during this frame.
+    const _float mouseRotationScale = mouseSensor / 60.f;
     _long MouseMove = {};
 
     if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
-        transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
+        transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * mouseRotationScale);
 
     if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
-        transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * fTimeDelta * mouseSensor);
+        transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * mouseRotationScale);
 }
 
 void Player::KeyReload(_float fTimeDelta)
