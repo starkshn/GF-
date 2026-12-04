@@ -18,7 +18,6 @@ class BossStage final : public GameObject
 private:
 	BossStage(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossStage(const BossStage& Prototype);
-	virtual ~BossStage() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static BossStage*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~BossStage() override;
 };
 
 }

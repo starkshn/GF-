@@ -12,32 +12,27 @@ CellLine::CellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 }
 
 CellLine::CellLine(const CellLine& Prototype)
-    :
-    GameObject(Prototype),
-    shader(Prototype.shader)
+    : GameObject(Prototype)
 {
-#ifdef _DEBUG
-    SafeAddRef(shader);
-    
-    viBuffer = VIBufferLine::Create(Prototype.device, Prototype.deviceContext);
-
-#endif
+    if (Prototype.shader)
+        shader = CreateComponent<Shader>(*Prototype.shader);
+    viBuffer = CreateComponent<VIBufferLine>(device.Get(), deviceContext.Get());
+    if (FAILED(viBuffer->InitializePrototype()))
+        ResetRef(viBuffer);
 }
 
 HRESULT CellLine::InitializePrototype()
 {
-    shader = Shader::Create(device, deviceContext, TEXT("../../EngineSDK/hlsl/DebugLines.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements);
-    if (nullptr == shader)
+    shader = CreateComponent<Shader>(device.Get(), deviceContext.Get());
+    if (FAILED(shader->InitializePrototype(TEXT("../../EngineSDK/hlsl/DebugLines.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements)))
         return E_FAIL;
-
-    viBuffer = VIBufferLine::Create(device, deviceContext);
-
-    return S_OK;
+    viBuffer = CreateComponent<VIBufferLine>(device.Get(), deviceContext.Get());
+    return viBuffer->InitializePrototype();
 }
 
 HRESULT CellLine::Initialize(void* pArg)
 {
-    return S_OK;
+    return shader && viBuffer ? S_OK : E_FAIL;
 }
 
 void CellLine::Update(_fmatrix vWorld)
@@ -106,14 +101,4 @@ GameObject* CellLine::Clone(void* pArg)
     return pInstance;
 }
 
-void CellLine::Free()
-{
-    __super::Free();
-
-#ifdef _DEBUG
-
-    SafeRelease(shader);
-    // SafeRelease(m_pVIBuffer);
-
-#endif
-}
+CellLine::~CellLine() = default;

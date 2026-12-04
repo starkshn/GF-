@@ -132,11 +132,10 @@ GameObject* ParticleMonsterChase::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleMonsterChase::Free()
+ParticleMonsterChase::~ParticleMonsterChase()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(textureCom);
-    SafeRelease(viBufferCom);
+    shaderCom = nullptr;
+    textureCom = nullptr;
+    viBufferCom = nullptr;
 }

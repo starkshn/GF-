@@ -19,7 +19,6 @@ class MonsterManager : public BaseObject
 
 private:
 	MonsterManager();
-	virtual ~MonsterManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -103,7 +102,7 @@ private:
 	GameInstance*		gameInstance = nullptr;
 
 public:
-	virtual void		Free() override;
+	~MonsterManager() override;
 };
 
 }

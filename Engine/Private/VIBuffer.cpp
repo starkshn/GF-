@@ -112,9 +112,8 @@ HRESULT VIBuffer::CreateBuffer(ID3D11Buffer** ppOut)
     return S_OK;
 }
 
-void VIBuffer::Free()
+VIBuffer::~VIBuffer()
 {
-    __super::Free();
 
     if (false == isCloned)
         SafeDeleteArray(vertexPos);

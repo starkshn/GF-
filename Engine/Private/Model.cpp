@@ -433,7 +433,7 @@ HRESULT Model::ReadyMeshes()
         // 장치들, aiMesh*를 넘겨준다. 
         // 하나의 모델은 여러개의 메쉬를 가질 수 있기 때문이다.
         // (m_PreTransformMatrix도 같이 전달해준다. -> 양의 Z축을 바라 보는게 로컬이 되도록 241014)
-        Mesh* pMesh = Mesh::Create(device, deviceContext, modelType, this, aiScene->mMeshes[i], XMLoadFloat4x4(&preTransformMatrix));
+        Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), modelType, this, aiScene->mMeshes[i], XMLoadFloat4x4(&preTransformMatrix));
         if (nullptr == pMesh)
             return E_FAIL;
 
@@ -562,7 +562,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                     vecMeshBoneIndexOffsetMatrix.push_back(MeshBoneIndexOffsetMatrix);
                 }
 
-                Mesh* pMesh = Mesh::Create(device, deviceContext, PreTransformMatrix, AnimMeshnfo, vecVtxAnimMesh, vecMeshIndexInfo, vecMeshBoneIndexOffsetMatrix);
+                Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), PreTransformMatrix, AnimMeshnfo, vecVtxAnimMesh, vecMeshIndexInfo, vecMeshBoneIndexOffsetMatrix);
 
                 meshes.push_back(pMesh);
             }
@@ -610,7 +610,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                 vecFaceIndicesNoneAnim.push_back(vInfo);                       // 8-1. 메쉬의 인덱스 벡터에 추가
             }
 
-            Mesh* pMesh = Mesh::Create(device, deviceContext, szMeshName, iMeshMaterialIndex, vecVtxNonAnimInfos, vecFaceIndicesNoneAnim);
+            Mesh* pMesh = Mesh::Create(device.Get(), deviceContext.Get(), szMeshName, iMeshMaterialIndex, vecVtxNonAnimInfos, vecFaceIndicesNoneAnim);
             if (nullptr == pMesh)
                 return E_FAIL;
 
@@ -666,14 +666,14 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
 
             if (false == strcmp(szExt, ".dds"))
             {
-                if (SUCCEEDED(CreateDDSTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+                if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                     materials[0][1].push_back(pSRV);
             }
             else if (false == strcmp(szExt, ".tga"))
                 int a = 10;
             else
             {
-                if (SUCCEEDED(CreateWICTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+                if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                     materials[0][1].push_back(pSRV);
             }
             
@@ -713,7 +713,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
 
                             if (false == strcmp(ext.c_str(), ".dds"))
                             {
-                                if (SUCCEEDED(CreateDDSTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                                if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                                     materials[i][j].push_back(pSRV);
                             }
                             else if (false == strcmp(ext.c_str(), ".tag"))
@@ -722,7 +722,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                             }
                             else
                             {
-                                if (SUCCEEDED(CreateWICTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                                if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                                     materials[i][j].push_back(pSRV);
                             }
                         }
@@ -753,14 +753,14 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
             ID3D11ShaderResourceView* pSRV = { nullptr };
             if (false == strcmp(szExt, ".dds"))
             {
-                if (SUCCEEDED(CreateDDSTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+                if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                     materials[0][1].push_back(pSRV);
             }
             else if (false == strcmp(szExt, ".tga"))
                 int a = 10;
             else
             {
-                if (SUCCEEDED(CreateWICTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+                if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                     materials[0][1].push_back(pSRV);
             }
 
@@ -796,7 +796,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
 
                         if (false == strcmp(ext.c_str(), ".dds"))
                         {
-                            if (SUCCEEDED(CreateDDSTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                            if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                                 materials[i][j].push_back(pSRV);
                         }
                         else if (false == strcmp(ext.c_str(), ".tag"))
@@ -805,7 +805,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                         }
                         else
                         {
-                            if (SUCCEEDED(CreateWICTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                            if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                                 materials[i][j].push_back(pSRV);
                         }
                     }
@@ -847,7 +847,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
 
                     if (false == strcmp(ext.c_str(), ".dds"))
                     {
-                        if (SUCCEEDED(CreateDDSTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                        if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                             materials[i][j].push_back(pSRV);
                     }
                     else if (false == strcmp(ext.c_str(), ".tag"))
@@ -856,7 +856,7 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
                     }
                     else
                     {
-                        if (SUCCEEDED(CreateWICTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                        if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                             materials[i][j].push_back(pSRV);
                     }
                 }
@@ -905,14 +905,14 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
         ID3D11ShaderResourceView* pSRV = { nullptr };
         if (false == strcmp(szExt, ".dds"))
         {
-            if (SUCCEEDED(CreateDDSTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+            if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                 materials[0][1].push_back(pSRV);
         }
         else if (false == strcmp(szExt, ".tga"))
             int a = 10;
         else
         {
-            if (SUCCEEDED(CreateWICTextureFromFile(device, szPerfectPath, nullptr, &pSRV)))
+            if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szPerfectPath, nullptr, &pSRV)))
                 materials[0][1].push_back(pSRV);
         }
     }
@@ -972,7 +972,7 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
 
                 if (false == strcmp(szExt, ".dds"))
                 {
-                    if (SUCCEEDED(CreateDDSTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                    if (SUCCEEDED(CreateDDSTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                         materials[i][j].push_back(pSRV);
                 }
                 else if (false == strcmp(szExt, ".tag"))
@@ -981,7 +981,7 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
                 }
                 else
                 {
-                    if (SUCCEEDED(CreateWICTextureFromFile(device, szFinalFullPath, nullptr, &pSRV)))
+                    if (SUCCEEDED(CreateWICTextureFromFile(device.Get(), szFinalFullPath, nullptr, &pSRV)))
                         materials[i][j].push_back(pSRV);
                 }
             }
@@ -993,7 +993,7 @@ HRESULT Model::ReadyMaterials(const _char* pModelFilePath, _bool bIsPlayer)
 
 HRESULT Model::ReadyBones(const aiNode* pAINode, _int iParentBoneIndex)
 {
-    Bone* pBone = Bone::Create(device, deviceContext, pAINode, iParentBoneIndex);
+    Bone* pBone = Bone::Create(device.Get(), deviceContext.Get(), pAINode, iParentBoneIndex);
 
     if (nullptr == pBone)
         return E_FAIL;
@@ -1042,22 +1042,21 @@ Model* Model::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE 
 }
 
 
-Component* Model::Clone(void* pArg)
+unique_ptr<Component> Model::Clone(void* pArg)
 {
-    Model* pInstance = new Model(*this);
+    auto pInstance = CreateComponent<Model>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CModel");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void Model::Free()
+Model::~Model()
 {
-    __super::Free();
 
     for (auto& Textures : materials)
     {

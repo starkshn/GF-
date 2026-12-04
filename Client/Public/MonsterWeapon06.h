@@ -11,7 +11,6 @@ class MonsterWeapon06 final : public MonsterWeaponBase
 private:
 	MonsterWeapon06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterWeapon06(const MonsterWeapon06& Prototype);
-	virtual ~MonsterWeapon06() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -28,7 +27,7 @@ private:
 public:
 	static MonsterWeapon06*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~MonsterWeapon06() override;
 };
 
 }

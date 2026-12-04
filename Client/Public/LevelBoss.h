@@ -16,7 +16,6 @@ class LevelBoss final : public Level
 {
 private:
 	LevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~LevelBoss() = default;
 
 public:
 	virtual HRESULT			Initialize() override;
@@ -51,7 +50,7 @@ private:
 	
 public:
 	static LevelBoss*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~LevelBoss() override;
 };
 
 }

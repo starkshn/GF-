@@ -49,9 +49,8 @@ FontManager* FontManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCo
     return new FontManager(pDevice, pContext);
 }
 
-void FontManager::Free()
+FontManager::~FontManager()
 {
-    __super::Free();
 
     for (auto& Pair : fonts)
         SafeRelease(Pair.second);

@@ -157,9 +157,8 @@ GameObject* TempWater::Clone(void* pArg)
 	return pInst;
 }
 
-void TempWater::Free()
+TempWater::~TempWater()
 {
-	__super::Free();
 
 	Safe_Release(shaderCom);
 	Safe_Release(viBufferCom);

@@ -120,7 +120,6 @@ GameObject* BossEye::Clone(void* pArg)
 	return pInstance;
 }
 
-void BossEye::Free()
+BossEye::~BossEye()
 {
-	__super::Free();
 }

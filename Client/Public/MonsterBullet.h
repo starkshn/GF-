@@ -10,7 +10,6 @@ class MonsterBullet final : public Bullet
 private:
 	MonsterBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBullet(const MonsterBullet& Prototype);
-	virtual ~MonsterBullet() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -30,7 +29,7 @@ private:
 public:
 	static	MonsterBullet* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject* Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~MonsterBullet() override;
 };
 
 }

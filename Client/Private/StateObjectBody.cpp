@@ -160,9 +160,8 @@ HRESULT StateObjectBody::BindShaderResources()
     return S_OK;
 }
 
-void StateObjectBody::Free()
+StateObjectBody::~StateObjectBody()
 {
-    __super::Free();
 
     if (nullptr != owner)
         SafeRelease(owner);

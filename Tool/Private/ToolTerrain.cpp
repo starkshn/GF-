@@ -243,9 +243,8 @@ GameObject* ToolTerrain::Clone(void* pArg)
     return pInstance;
 }
 
-void ToolTerrain::Free()
+ToolTerrain::~ToolTerrain()
 {
-    __super::Free();
 
     Safe_Release(shaderCom);
     Safe_Release(textureCom);

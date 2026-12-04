@@ -10,7 +10,6 @@ class Frustum final : public BaseObject
 {
 private:
 	Frustum();
-	virtual ~Frustum() = default;
 
 public:
 	HRESULT			Initialize();
@@ -36,7 +35,7 @@ private:
 
 public:
 	static Frustum* Create();
-	virtual void Free() override;
+	~Frustum() override;
 };
 
 }

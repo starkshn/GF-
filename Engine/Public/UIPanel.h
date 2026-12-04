@@ -12,7 +12,6 @@ class ENGINE_API UIPanel : public UIParent
 protected:
 	UIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPanel(const UIPanel& Prototype);
-	virtual ~UIPanel() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -41,7 +40,7 @@ private:
 
 public:
 	virtual	UIParent*			Clone(void* pArg) abstract;
-	virtual	void				Free() override;
+	~UIPanel() override;
 };
 
 }

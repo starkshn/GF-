@@ -42,7 +42,7 @@ HRESULT Texture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNumT
 
         if (false == lstrcmpW(szEXT, TEXT(".dds")))
         {
-            hr = DirectX::CreateDDSTextureFromFile(device, szTextureFilePath, nullptr, &pSRV);
+            hr = DirectX::CreateDDSTextureFromFile(device.Get(), szTextureFilePath, nullptr, &pSRV);
         }
         else if (false == lstrcmpW(szEXT, TEXT(".tga")))
         {
@@ -50,7 +50,7 @@ HRESULT Texture::InitializePrototype(const _tchar* pTextureFilePath, _uint iNumT
         }
         else
         {
-            hr = DirectX::CreateWICTextureFromFile(device, szTextureFilePath, nullptr, &pSRV);
+            hr = DirectX::CreateWICTextureFromFile(device.Get(), szTextureFilePath, nullptr, &pSRV);
         }
 
 
@@ -95,22 +95,21 @@ Texture* Texture::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, c
     return pInstance;
 }
 
-Component* Texture::Clone(void* pArg)
+unique_ptr<Component> Texture::Clone(void* pArg)
 {
-    Texture* pInstance = new Texture(*this);
+    auto pInstance = CreateComponent<Texture>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTexture");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void Texture::Free()
+Texture::~Texture()
 {
-    __super::Free();
 
     for (auto& pSRV : srVs)
         SafeRelease(pSRV);

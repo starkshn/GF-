@@ -10,7 +10,6 @@ Picking::Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
     SafeAddRef(device);
     SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 HRESULT Picking::Initialize(HWND hWnd)
@@ -107,12 +106,11 @@ Picking* Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, H
     return pInstance;
 }
 
-void Picking::Free()
+Picking::~Picking()
 {
-    __super::Free();
 
     SafeRelease(pickingTexture);
     SafeRelease(device);
     SafeRelease(deviceContext);
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
 }

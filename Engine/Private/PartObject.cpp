@@ -48,7 +48,6 @@ HRESULT PartObject::Render()
     return S_OK;
 }
 
-void PartObject::Free()
+PartObject::~PartObject()
 {
-    __super::Free();
 }

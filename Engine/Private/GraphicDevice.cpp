@@ -262,7 +262,7 @@ GraphicDevice * GraphicDevice::Create(HWND hWnd, _bool isWindowed, _uint iWinSiz
 	return pInst;
 }
 
-void GraphicDevice::Free()
+GraphicDevice::~GraphicDevice()
 {
 	SafeRelease(swapChain);
 	SafeRelease(depthStencilView);

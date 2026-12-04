@@ -141,8 +141,7 @@ GameObject* EffectRoarNoise::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectRoarNoise::Free()
+EffectRoarNoise::~EffectRoarNoise()
 {
-    __super::Free();
 
 }

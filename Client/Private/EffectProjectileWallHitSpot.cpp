@@ -139,7 +139,6 @@ GameObject* EffectProjectileWallHitSpot::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectProjectileWallHitSpot::Free()
+EffectProjectileWallHitSpot::~EffectProjectileWallHitSpot()
 {
-    __super::Free();
 }

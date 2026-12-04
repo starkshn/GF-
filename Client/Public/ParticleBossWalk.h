@@ -18,7 +18,6 @@ class ParticleBossWalk final : public Particle
 private:
 	ParticleBossWalk(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossWalk(const ParticleBossWalk& Prototype);
-	virtual ~ParticleBossWalk() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static ParticleBossWalk*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleBossWalk() override;
 };
 
 }

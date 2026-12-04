@@ -838,7 +838,6 @@ GameObject* Boss::Clone(void* pArg)
     return pInstance;
 }
 
-void Boss::Free()
+Boss::~Boss()
 {
-    __super::Free();
 }

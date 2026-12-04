@@ -16,7 +16,6 @@ class BossRock final : public Projectile
 private:
 	BossRock(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossRock(const BossRock& Prototype);
-	virtual ~BossRock() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -55,7 +54,7 @@ private:
 public:
 	static	BossRock*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~BossRock() override;
 };
 
 }

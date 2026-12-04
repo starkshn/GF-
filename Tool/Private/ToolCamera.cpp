@@ -173,9 +173,8 @@ GameObject* ToolCamera::Clone(void* pArg)
 	return pInst;
 }
 
-void ToolCamera::Free()
+ToolCamera::~ToolCamera()
 {
-	__super::Free();
 
 	Safe_Release(shaderCom);
 }

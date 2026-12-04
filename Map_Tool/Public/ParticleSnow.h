@@ -19,7 +19,6 @@ class ParticleSnow final : public GameObject
 private:
 	ParticleSnow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleSnow(const ParticleSnow& Prototype);
-	virtual ~ParticleSnow() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -41,7 +40,7 @@ private:
 public:
 	static ParticleSnow*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~ParticleSnow() override;
 };
 
 }

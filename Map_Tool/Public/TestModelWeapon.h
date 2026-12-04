@@ -26,7 +26,6 @@ public:
 private:
 	TestModelWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestModelWeapon(const TestModelWeapon& Prototype);
-	virtual ~TestModelWeapon() = default;
 	
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -52,7 +51,7 @@ private:
 public:
 	static TestModelWeapon*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~TestModelWeapon() override;
 };
 
 }

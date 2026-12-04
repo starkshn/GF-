@@ -5,7 +5,6 @@ Level::Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	, deviceContext{ pContext }
 	, gameInstance{ GameInstance::GetInstance() }
 {
-	SafeAddRef(gameInstance);
 	SafeAddRef(deviceContext);
 	SafeAddRef(device);
 }
@@ -103,11 +102,10 @@ HRESULT Level::ReadyGaraMaskTexture()
 	return S_OK;
 }
 
-void Level::Free()
+Level::~Level()
 {
-	__super::Free();
 
-	SafeRelease(gameInstance);
+	gameInstance = nullptr;
 	SafeRelease(deviceContext);
 	SafeRelease(device);
 }

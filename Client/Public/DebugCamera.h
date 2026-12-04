@@ -18,7 +18,6 @@ public:
 private:
 	DebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	DebugCamera(const DebugCamera& Prototype);
-	virtual ~DebugCamera() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static DebugCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg) override;
-	virtual void			Free() override;
+	~DebugCamera() override;
 };
 
 }

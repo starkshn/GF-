@@ -170,11 +170,10 @@ GameObject* Monster08::Clone(void* pArg)
 	return pInst;
 }
 
-void Monster08::Free()
+Monster08::~Monster08()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
-	SafeRelease(boundingBox);
+	shaderCom = nullptr;
+	modelCom = nullptr;
+	boundingBox = nullptr;
 }

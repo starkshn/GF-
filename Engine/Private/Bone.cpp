@@ -89,7 +89,6 @@ Bone* Bone::Clone()
 	return new Bone(*this);
 }
 
-void Bone::Free()
+Bone::~Bone()
 {
-	__super::Free();
 }

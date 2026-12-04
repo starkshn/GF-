@@ -17,7 +17,6 @@ class SkyBox final : public GameObject
 private:
 	SkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SkyBox(const SkyBox& Prototype);
-	virtual ~SkyBox() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -39,7 +38,7 @@ private:
 public:
 	static SkyBox*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~SkyBox() override;
 
 };
 

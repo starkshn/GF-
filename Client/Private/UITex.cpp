@@ -471,14 +471,13 @@ UITex* UITex::Clone(void* pArg)
 	return pInst;
 }
 
-void UITex::Free()
+UITex::~UITex()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
 
-	for_each(textureGunsCom.begin(), textureGunsCom.end(), [](Texture* pTex) {SafeRelease(pTex); });
+	textureGunsCom.clear();
 	textureGunsCom.clear();
 }

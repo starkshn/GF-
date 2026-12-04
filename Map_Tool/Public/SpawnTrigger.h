@@ -16,7 +16,6 @@ class SpawnTrigger : public GameObject
 private:
 	SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SpawnTrigger(const SpawnTrigger& Prototype);
-	virtual ~SpawnTrigger() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -42,7 +41,7 @@ private:
 public:
 	static SpawnTrigger* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void			Free() override;
+	~SpawnTrigger() override;
 };
 
 }

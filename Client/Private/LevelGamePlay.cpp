@@ -4182,8 +4182,7 @@ LevelGamePlay* LevelGamePlay::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
     return pInst;
 }
 
-void LevelGamePlay::Free()
+LevelGamePlay::~LevelGamePlay()
 {
-    __super::Free();
 }
 

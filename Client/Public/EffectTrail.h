@@ -17,7 +17,6 @@ class EffectTrail : public Effect
 protected:
 	EffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectTrail(const EffectTrail& Prototype);
-	virtual ~EffectTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -37,7 +36,7 @@ protected:
 public:
 	static EffectTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectTrail() override;
 	
 };
 

@@ -51,7 +51,6 @@ public:
 private:
 	using BaseObject::AddRef;
 	using BaseObject::Release;
-	using BaseObject::Free;
 };
 
 }

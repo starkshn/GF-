@@ -25,7 +25,6 @@ public:
 private:
 	UIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIHPBar(const UIHPBar& Prototype);
-	virtual ~UIHPBar() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -75,7 +74,7 @@ protected:
 public:
 	static UIHPBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIHPBar*		Clone(void* pArg);
-	virtual void			Free() override;
+	~UIHPBar() override;
 };
 
 }

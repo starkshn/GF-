@@ -154,7 +154,6 @@ GameObject* EffectBossRockAlert::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectBossRockAlert::Free()
+EffectBossRockAlert::~EffectBossRockAlert()
 {
-    __super::Free();
 }

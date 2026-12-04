@@ -12,7 +12,6 @@ public:
 
 private:
 	Shadow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Shadow() = default;
 
 public:
 	const _float4x4* GetShadowTransform(D3D_TRANSFORM_STATE eState)
@@ -34,7 +33,7 @@ private:
 
 public:
 	static Shadow*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void				Free() override;
+	~Shadow() override;
 };
 
 }

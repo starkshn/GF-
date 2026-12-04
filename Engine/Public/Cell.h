@@ -14,7 +14,6 @@ public:
 
 private:
 	Cell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Cell() = default;
 
 public:
 	HRESULT					Initialize(const _float3* pPoints, _int iIndex);
@@ -57,7 +56,7 @@ private:
 
 public:
 	static Cell*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints, _int iIndex);
-	virtual void			Free() override;
+	~Cell() override;
 
 };
 

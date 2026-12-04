@@ -45,13 +45,12 @@ HRESULT Trigger::ReadyComponents()
     return S_OK;
 }
 
-void Trigger::Free()
+Trigger::~Trigger()
 {
-    __super::Free();
 
     if (nullptr != colliderCom)
-        SafeRelease(colliderCom);
+        colliderCom = nullptr;
 
     if (nullptr != targetCollider)
-        SafeRelease(targetCollider);
+        targetCollider = nullptr;
 }

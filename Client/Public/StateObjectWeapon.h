@@ -31,7 +31,6 @@ public:
 protected:
 	StateObjectWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectWeapon(const StateObjectWeapon& Prototype);
-	virtual ~StateObjectWeapon() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -69,7 +68,7 @@ protected:
 
 
 public:
-	virtual void					Free() override;
+	~StateObjectWeapon() override;
 };
 
 }

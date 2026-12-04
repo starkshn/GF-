@@ -141,7 +141,6 @@ GameObject* EffectProjectileMonsterHit::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectProjectileMonsterHit::Free()
+EffectProjectileMonsterHit::~EffectProjectileMonsterHit()
 {
-    __super::Free();
 }

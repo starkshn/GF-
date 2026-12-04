@@ -25,7 +25,6 @@ public:
 private:
 	WallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	WallAABB(const WallAABB& Prototype);
-	virtual ~WallAABB() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -53,7 +52,7 @@ private:
 public:
 	static WallAABB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~WallAABB() override;
 };
 
 }

@@ -134,7 +134,6 @@ GameObject* ParticleBossRock::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void ParticleBossRock::Free()
+ParticleBossRock::~ParticleBossRock()
 {
-    __super::Free();
 }

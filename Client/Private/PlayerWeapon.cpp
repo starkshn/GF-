@@ -482,8 +482,7 @@ GameObject* PlayerWeapon::Clone(void* pArg)
     return pInstance;
 }
 
-void PlayerWeapon::Free()
+PlayerWeapon::~PlayerWeapon()
 {
-    __super::Free();
 
 }

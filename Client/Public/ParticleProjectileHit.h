@@ -18,7 +18,6 @@ class ParticleProjectileHit final : public Particle
 private:
 	ParticleProjectileHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleProjectileHit(const ParticleProjectileHit& Prototype);
-	virtual ~ParticleProjectileHit() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static ParticleProjectileHit*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleProjectileHit() override;
 };
 
 }

@@ -56,7 +56,6 @@ void AlphaObject::ComputeViewZ()
     viewZ = XMVectorGetZ(vPos);
 }
 
-void AlphaObject::Free()
+AlphaObject::~AlphaObject()
 {
-    __super::Free();
 }

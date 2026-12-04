@@ -106,10 +106,9 @@ GameObject* TempCube::Clone(void* pArg)
     return pInst;
 }
 
-void TempCube::Free()
+TempCube::~TempCube()
 {
-    __super::Free();
 
-    SafeRelease(textureCom);
-    SafeRelease(boundingBox);
+    textureCom = nullptr;
+    boundingBox = nullptr;
 }

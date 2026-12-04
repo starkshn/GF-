@@ -141,7 +141,6 @@ HRESULT MonsterWeaponBase::ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType,
     return S_OK;
 }
 
-void MonsterWeaponBase::Free()
+MonsterWeaponBase::~MonsterWeaponBase()
 {
-    __super::Free();
 }

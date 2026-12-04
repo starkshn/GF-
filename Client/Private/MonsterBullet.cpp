@@ -110,7 +110,6 @@ GameObject* MonsterBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-void MonsterBullet::Free()
+MonsterBullet::~MonsterBullet()
 {
-	__super::Free();
 }

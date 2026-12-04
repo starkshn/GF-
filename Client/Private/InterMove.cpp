@@ -250,7 +250,6 @@ GameObject* InterMove::Clone(void* pArg)
     return pInstance;
 }
 
-void InterMove::Free()
+InterMove::~InterMove()
 {
-    __super::Free();
 }

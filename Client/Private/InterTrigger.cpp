@@ -63,7 +63,6 @@ HRESULT InterTrigger::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-void InterTrigger::Free()
+InterTrigger::~InterTrigger()
 {
-    __super::Free();
 }

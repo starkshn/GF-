@@ -19,7 +19,6 @@ class ParticleBossRockColDustLighting final : public Particle
 private:
 	ParticleBossRockColDustLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossRockColDustLighting(const ParticleBossRockColDustLighting& Prototype);
-	virtual ~ParticleBossRockColDustLighting() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static ParticleBossRockColDustLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleBossRockColDustLighting() override;
 };
 
 }

@@ -56,9 +56,8 @@ TimerManager * TimerManager::Create()
 	return new TimerManager();	
 }
 
-void TimerManager::Free(void)
+TimerManager::~TimerManager()
 {
-	__super::Free();
 
 	for (auto& Pair : mapTimer)
 		SafeRelease(Pair.second);

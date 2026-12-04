@@ -18,7 +18,6 @@ class ParticleBossRock final : public Particle
 private:
 	ParticleBossRock(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossRock(const ParticleBossRock& Prototype);
-	virtual ~ParticleBossRock() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static ParticleBossRock*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleBossRock() override;
 };
 
 }

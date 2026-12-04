@@ -14,7 +14,6 @@ public:
 	
 private:
 	Height(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Height() = default;
 
 public:
 	const _float4x4*		GetHeightTransform(D3D_TRANSFORM_STATE eState) { return &transformMatrices[eState]; }
@@ -38,7 +37,7 @@ private:
 
 public:
 	static Height*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~Height() override;
 };
 
 }

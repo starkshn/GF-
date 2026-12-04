@@ -192,9 +192,8 @@ Layer* Layer::Create()
     return new Layer;
 }
 
-void Layer::Free()
+Layer::~Layer()
 {
-    __super::Free();
 
     for (auto& pGameObj : gameObjects)
         if (nullptr != pGameObj)

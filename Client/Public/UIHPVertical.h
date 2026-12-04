@@ -10,7 +10,6 @@ class UIHPVertical final : public UIElement
 private:
 	UIHPVertical(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIHPVertical(const UIHPVertical& Prototype);
-	virtual ~UIHPVertical() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -34,7 +33,7 @@ private:
 public:
 	static UIHPVertical*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIHPVertical*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UIHPVertical() override;
 };
 
 }

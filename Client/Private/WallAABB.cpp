@@ -384,9 +384,8 @@ GameObject* WallAABB::Clone(void* pArg)
     return pInstance;
 }
 
-void WallAABB::Free()
+WallAABB::~WallAABB()
 {
-    __super::Free();
 
-    SafeRelease(colliderCom);
+    colliderCom = nullptr;
 }

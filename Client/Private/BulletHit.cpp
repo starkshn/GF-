@@ -207,7 +207,6 @@ GameObject* BulletHit::Clone(void* pArg)
     return pInstance;
 }
 
-void BulletHit::Free()
+BulletHit::~BulletHit()
 {
-    __super::Free();
 }

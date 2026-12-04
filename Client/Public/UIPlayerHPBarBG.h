@@ -10,7 +10,6 @@ class UIPlayerHPBarBG : public UIElement
 private:
 	UIPlayerHPBarBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerHPBarBG(const UIPlayerHPBarBG& Prototype);
-	virtual ~UIPlayerHPBarBG() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static UIPlayerHPBarBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIPlayerHPBarBG* Clone(void* pArg);
-	virtual void			Free() override;
+	~UIPlayerHPBarBG() override;
 };
 
 }

@@ -5,7 +5,6 @@ QuadTree::QuadTree()
 	:
 	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(gameInstance);
 }
 
 HRESULT QuadTree::Initialize(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
@@ -111,12 +110,11 @@ QuadTree* QuadTree::Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB)
 	return pInstance;
 }
 
-void QuadTree::Free()
+QuadTree::~QuadTree()
 {
-	__super::Free();
 
 	for (auto& pChild : children)
 		SafeRelease(pChild);
 
-	SafeRelease(gameInstance);
+	gameInstance = nullptr;
 }

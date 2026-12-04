@@ -25,7 +25,6 @@ public:
 private:
 	ToolPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolPlayerBody(const ToolPlayerBody& Prototype);
-	virtual ~ToolPlayerBody() = default;
 
 
 
@@ -56,7 +55,7 @@ private:
 public:
 	static ToolPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~ToolPlayerBody() override;
 };
 
 }

@@ -17,7 +17,6 @@ public:
 protected:
 	ContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ContainerObject(const ContainerObject& Prototype);
-	virtual ~ContainerObject() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -37,7 +36,7 @@ protected:
 
 public:
 	virtual GameObject*		Clone(void* pArg) abstract;
-	virtual void				Free() override;
+	~ContainerObject() override;
 	
 };
 

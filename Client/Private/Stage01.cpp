@@ -132,10 +132,9 @@ GameObject* Stage01::Clone(void* pArg)
 	return pInst;
 }
 
-void Stage01::Free()
+Stage01::~Stage01()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

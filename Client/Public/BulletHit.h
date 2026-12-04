@@ -17,7 +17,6 @@ public:
 private:
 	BulletHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BulletHit(const BulletHit& Prototype);
-	virtual ~BulletHit() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -38,7 +37,7 @@ private:
 public:
 	static BulletHit* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~BulletHit() override;
 };
 
 }

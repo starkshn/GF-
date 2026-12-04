@@ -185,9 +185,8 @@ void VIBufferParticleInstance::ResetParticles()
     deviceContext->Unmap(vbInstance, 0);
 }
 
-void VIBufferParticleInstance::Free()
+VIBufferParticleInstance::~VIBufferParticleInstance()
 {
-    __super::Free();
 
     // 원본일 때만 삭제한다.
     if (false == isCloned)

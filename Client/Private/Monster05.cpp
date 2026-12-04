@@ -241,7 +241,6 @@ GameObject* Monster05::Clone(void* pArg)
     return pInstance;
 }
 
-void Monster05::Free()
+Monster05::~Monster05()
 {
-    __super::Free();
 }

@@ -97,9 +97,8 @@ GameObject* AABB::Clone(void* pArg)
     return pInstance;
 }
 
-void AABB::Free()
+AABB::~AABB()
 {
-    __super::Free();
 
-    SafeRelease(colliderCom);
+    colliderCom = nullptr;
 }

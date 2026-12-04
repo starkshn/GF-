@@ -18,7 +18,6 @@ class Monster03 final : public GameObject
 private:
 	Monster03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster03(const Monster03& Prototype);
-	virtual ~Monster03() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static Monster03*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~Monster03() override;
 };
 
 }

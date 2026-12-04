@@ -10,7 +10,6 @@ class PlayerBullet final : public Bullet
 private:
 	PlayerBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerBullet(const PlayerBullet& Prototype);
-	virtual ~PlayerBullet() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -30,7 +29,7 @@ private:
 public:
 	static	PlayerBullet*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~PlayerBullet() override;
 };
 
 }

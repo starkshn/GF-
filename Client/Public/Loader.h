@@ -19,7 +19,6 @@ class Loader final : public BaseObject
 {
 private:
 	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Loader() = default;
 
 public:
 	HRESULT					Initialize(LEVELID eNextLevelID);
@@ -99,7 +98,7 @@ private:
 
 public:
 	static Loader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
-	virtual void			Free() override;
+	~Loader() override;
 };
 
 }

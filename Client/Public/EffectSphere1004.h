@@ -18,7 +18,6 @@ class EffectSphere1004 final : public Effect
 private:
 	EffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectSphere1004(const EffectSphere1004& Prototype);
-	virtual ~EffectSphere1004() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static EffectSphere1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectSphere1004() override;
 };
 
 }

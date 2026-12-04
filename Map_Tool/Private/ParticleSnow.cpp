@@ -121,11 +121,10 @@ GameObject* ParticleSnow::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleSnow::Free()
+ParticleSnow::~ParticleSnow()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(textureCom);
-    SafeRelease(viBufferCom);
+    shaderCom = nullptr;
+    textureCom = nullptr;
+    viBufferCom = nullptr;
 }

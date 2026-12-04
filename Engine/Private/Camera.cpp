@@ -69,7 +69,6 @@ void Camera::Compute_PipeLine_Matrices()
 	gameInstance->SetTransformMatrix(CameraMatrices::DTS::D3DTS_PROJ, XMMatrixPerspectiveFovLH(fovy, aspect, nearPlane, farPlane));
 }
 
-void Camera::Free()
+Camera::~Camera()
 {
-	__super::Free();
 }

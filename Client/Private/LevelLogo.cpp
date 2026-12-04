@@ -72,7 +72,6 @@ LevelLogo* LevelLogo::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
     return pInst;
 }
 
-void LevelLogo::Free()
+LevelLogo::~LevelLogo()
 {
-    __super::Free();
 }

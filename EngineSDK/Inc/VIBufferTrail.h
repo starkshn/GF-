@@ -22,10 +22,9 @@ public:
 	}	TRAIL_DESC;
 
 
-private:
+public:
 	VIBufferTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferTrail(const VIBufferTrail& Prototype);
-	virtual ~VIBufferTrail() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype() override;
@@ -50,8 +49,8 @@ private:
 
 public:
 	static			VIBufferTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual			Component*			Clone(void* pArg) override;
-	virtual			void				Free() override;
+	virtual			unique_ptr<Component>			Clone(void* pArg) override;
+	~VIBufferTrail() override;
 };
 
 }

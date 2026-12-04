@@ -11,7 +11,6 @@ class Light final : public BaseObject
 {
 private:
 	Light(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Light() override = default;
 
 public:
 	const LIGHT_DESC*		GetLightDesc() const { return &lightDesc; }
@@ -40,7 +39,7 @@ private:
 
 public:
 	static Light*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const LIGHT_DESC& LightDesc);
-	virtual void			Free() override;
+	~Light() override;
 };
 
 }

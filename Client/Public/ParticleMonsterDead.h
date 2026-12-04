@@ -19,7 +19,6 @@ class ParticleMonsterDead final : public Particle
 private:
 	ParticleMonsterDead(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleMonsterDead(const ParticleMonsterDead& Prototype);
-	virtual ~ParticleMonsterDead() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static ParticleMonsterDead* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleMonsterDead() override;
 };
 
 }

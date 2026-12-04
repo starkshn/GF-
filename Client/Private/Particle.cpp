@@ -83,17 +83,16 @@ void Particle::SetPivot(_fvector vPivot)
 		viBufferCom->SetPivot(vPivot);
 }
 
-void Particle::Free()
+Particle::~Particle()
 {
-	__super::Free();
 
 	if (nullptr != textureCom)
-		SafeRelease(textureCom);
+		textureCom = nullptr;
 
 	if (nullptr != shaderCom)
-		SafeRelease(shaderCom);
+		shaderCom = nullptr;
 
 	if (nullptr != viBufferCom)
-		SafeRelease(viBufferCom);
+		viBufferCom = nullptr;
 
 }

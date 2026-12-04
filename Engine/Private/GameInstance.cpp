@@ -17,13 +17,26 @@
 #include "UIManager.h"
 #include "SoundManager.h"
 
-DEFINE_SINGLETON_ACCESS(GameInstance)
+unique_ptr<GameInstance> GameInstance::instance;
+
+GameInstance* GameInstance::GetInstance()
+{
+    if (!instance)
+        instance = make_unique<GameInstance>();
+    return instance.get();
+}
+
+unsigned int GameInstance::DestroyInstance()
+{
+    ReleaseEngine();
+    return 0;
+}
 
 GameInstance::GameInstance()
 {
 }
 
-GameInstance::~GameInstance() = default;
+
 
 HRESULT GameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext)
 {
@@ -802,8 +815,11 @@ D3D11_VIEWPORT GameInstance::GetViewPortDesc()
 
 void GameInstance::ReleaseEngine()
 {
-	GameInstance::GetInstance()->Free();
-	GameInstance::GetInstance()->DestroyInstance();
+    if (!instance)
+        return;
+    // Join the loading thread while all engine services are still available.
+    SafeRelease(instance->levelManager);
+    ResetRef(instance);
 }
 
 
@@ -879,9 +895,8 @@ _uint GameInstance::GetNowEffectID()
 
 
 
-void GameInstance::Free()
+GameInstance::~GameInstance()
 {
-	__super::Free();
 
 	SafeRelease(renderer);
 	ResetRef(renderTargetManager);
@@ -899,4 +914,9 @@ void GameInstance::Free()
 	SafeRelease(shadow);
 	SafeRelease(frustum);
 	SafeRelease(soundManager);
+}
+
+unique_ptr<Component> GameInstance::CloneComponent(_uint levelIndex, const _wstring& tag, void* arg)
+{
+    return prototypeManager ? prototypeManager->CloneComponent(levelIndex, tag, arg) : nullptr;
 }

@@ -6,10 +6,9 @@ namespace Engine
 
 class ENGINE_API VIBufferTempCube final : public VIBuffer
 {
-private:
+public:
 	VIBufferTempCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferTempCube(const VIBufferTempCube& Prototype);
-	virtual ~VIBufferTempCube() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype();
@@ -24,8 +23,8 @@ private:
 
 public:
 	static			VIBufferTempCube* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual			Component*			Clone(void* pArg) override;
-	virtual			void				Free() override;
+	virtual			unique_ptr<Component>			Clone(void* pArg) override;
+	~VIBufferTempCube() override;
 };
 
 }

@@ -135,7 +135,6 @@ GameObject* ParticleMonsterDead::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleMonsterDead::Free()
+ParticleMonsterDead::~ParticleMonsterDead()
 {
-    __super::Free();
 }

@@ -21,10 +21,9 @@ public:
 
 	} PARTICLE_DESC;
 
-protected:
+public:
 	VIBufferParticleInstance(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferParticleInstance(const VIBufferParticleInstance& Prototype);
-	virtual ~VIBufferParticleInstance() = default;
 
 public:
 	virtual HRESULT			InitializePrototype();
@@ -64,8 +63,8 @@ protected:
 	_bool					activate = false;
 
 public:
-	virtual Component*		Clone(void* pArg) abstract;
-	virtual void			Free() override;
+	virtual unique_ptr<Component>		Clone(void* pArg) abstract;
+	~VIBufferParticleInstance() override;
 };
 
 }

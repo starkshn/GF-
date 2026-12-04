@@ -145,7 +145,6 @@ GameObject* EffectBullet::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectBullet::Free()
+EffectBullet::~EffectBullet()
 {
-    __super::Free();
 }

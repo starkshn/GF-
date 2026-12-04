@@ -22,7 +22,6 @@ public:
 protected:
 	InterTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterTrigger(const InterTrigger& Prototype);
-	virtual ~InterTrigger() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -43,7 +42,7 @@ private:
 	virtual HRESULT			ReadyComponents(void* pArg) override;
 
 public:
-	virtual void			Free() override;
+	~InterTrigger() override;
 	
 };
 

@@ -191,9 +191,8 @@ void UIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
 	}
 }
 
-void UIPanel::Free()
+UIPanel::~UIPanel()
 {
-	__super::Free();
 
 	for_each(childUI.begin(), childUI.end(), [](auto& Pair) 
 		{

@@ -183,10 +183,9 @@ GameObject* ToolPlayerWeapon::Clone(void* pArg)
 	return pInstance;
 }
 
-void ToolPlayerWeapon::Free()
+ToolPlayerWeapon::~ToolPlayerWeapon()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

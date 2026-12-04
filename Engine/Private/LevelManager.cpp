@@ -6,7 +6,6 @@ LevelManager::LevelManager()
     :
     gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(gameInstance);
 }
 
 HRESULT LevelManager::OpenLevel(_int iLevelIndex, Level* pNewLevel)
@@ -51,10 +50,9 @@ LevelManager* LevelManager::Create()
     return new LevelManager();
 }
 
-void LevelManager::Free()
+LevelManager::~LevelManager()
 {
-    __super::Free();
 
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
     SafeRelease(currentLevel);
 }

@@ -201,7 +201,6 @@ GameObject* ToolPlayer::Clone(void* pArg)
 	return pInst;
 }
 
-void ToolPlayer::Free()
+ToolPlayer::~ToolPlayer()
 {
-	__super::Free();
 }

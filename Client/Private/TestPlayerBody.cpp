@@ -137,10 +137,9 @@ GameObject* TestPlayerBody::Clone(void* pArg)
     return pInstance;
 }
 
-void TestPlayerBody::Free()
+TestPlayerBody::~TestPlayerBody()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(modelCom);
+    shaderCom = nullptr;
+    modelCom = nullptr;
 }

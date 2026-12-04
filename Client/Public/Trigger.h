@@ -29,7 +29,6 @@ public:
 protected:
 	Trigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Trigger(const Trigger& Prototype);
-	virtual ~Trigger() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -64,7 +63,7 @@ private:
 
 
 public:
-	virtual	void			Free() override;
+	~Trigger() override;
 };
 
 }

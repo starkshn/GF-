@@ -10,7 +10,6 @@ class Monster04Fire final : public Effect
 private:
 	Monster04Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster04Fire(const Monster04Fire& Prototype);
-	virtual ~Monster04Fire() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static Monster04Fire* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~Monster04Fire() override;
 };
 
 }

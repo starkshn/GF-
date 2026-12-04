@@ -143,9 +143,8 @@ LightManager* LightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
     return pInstance;
 }
 
-void LightManager::Free()
+LightManager::~LightManager()
 {
-    __super::Free();
 
     for (auto& pLight : lights)
         SafeRelease(pLight);

@@ -117,11 +117,10 @@ UIPlayerInfoBG* UIPlayerInfoBG::Clone(void* pArg)
 	return pInst;
 }
 
-void UIPlayerInfoBG::Free()
+UIPlayerInfoBG::~UIPlayerInfoBG()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
 }

@@ -9,7 +9,6 @@ class UITrigger final : public Trigger
 private:
 	UITrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITrigger(const UITrigger& Prototype);
-	virtual ~UITrigger() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -34,7 +33,7 @@ private:
 public:
 	static UITrigger*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UITrigger() override;
 };
 
 }

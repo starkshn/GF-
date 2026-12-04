@@ -723,9 +723,8 @@ void ParticleManager::DeActivateParticle(PARTICLE_TYPE eType)
     }
 }
 
-void ParticleManager::Free()
+ParticleManager::~ParticleManager()
 {
-    __super::Free();
 
 
     for (_int i = 0; i < 30; ++i)

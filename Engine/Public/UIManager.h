@@ -12,7 +12,6 @@ class ENGINE_API UIManager : public BaseObject
 {
 public:
 	UIManager();
-	virtual ~UIManager() override = default;
 
 public:
 	HRESULT						Initialize();
@@ -69,7 +68,7 @@ private:
 
 public:
 	static UIManager*			Create();
-	virtual void				Free() override;
+	~UIManager() override;
 };
 
 }

@@ -9,9 +9,8 @@ namespace Engine
 
 class Mesh final : public VIBuffer
 {
-private:
+public:
 	Mesh(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Mesh() = default;
 
 public:
 	virtual HRESULT			InitializePrototype(Model::TYPE eModelType, Model* pModel, const aiMesh* pAIMesh, _fmatrix PreTransformMatrix);
@@ -70,8 +69,8 @@ public:
 	// ANIM √ ±‚»≠
 	static Mesh*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix);
 
-	virtual Component*		Clone(void* pArg) override;
-	virtual void			Free() override;
+	virtual unique_ptr<Component>		Clone(void* pArg) override;
+	~Mesh() override;
 };
 
 }

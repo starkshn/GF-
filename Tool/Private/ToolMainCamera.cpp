@@ -140,7 +140,6 @@ GameObject* ToolMainCamera::Clone(void* pArg)
 	return pInstance;
 }
 
-void ToolMainCamera::Free()
+ToolMainCamera::~ToolMainCamera()
 {
-	__super::Free();
 }

@@ -22,7 +22,6 @@ public:
 private:
 	UIFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIFont(const UIFont& Prototype);
-	virtual ~UIFont() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -71,7 +70,7 @@ private:
 public:
 	static UIFont*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIFont*		Clone(void* pArg);
-	virtual void			Free() override;
+	~UIFont() override;
 };
 
 }

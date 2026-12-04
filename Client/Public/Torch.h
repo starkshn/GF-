@@ -18,7 +18,6 @@ class Torch final : public GameObject
 private:
 	Torch(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Torch(const Torch& Prototype);
-	virtual ~Torch() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -39,7 +38,7 @@ private:
 public:
 	static Torch*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~Torch() override;
 };
 
 }

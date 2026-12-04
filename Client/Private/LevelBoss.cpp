@@ -936,9 +936,8 @@ LevelBoss* LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	return pInst;
 }
 
-void LevelBoss::Free()
+LevelBoss::~LevelBoss()
 {
-	__super::Free();
 
 	
 }

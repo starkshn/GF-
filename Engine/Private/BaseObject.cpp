@@ -17,7 +17,6 @@ _uint BaseObject::Release()
 	/* 삭제한다. */
 	if (0 == refCnt)
 	{
-		Free();
 		delete this;
 		return 0;
 	}
@@ -25,8 +24,3 @@ _uint BaseObject::Release()
 	else
 		return refCnt--;
 }
-
-void BaseObject::Free()
-{
-}
-

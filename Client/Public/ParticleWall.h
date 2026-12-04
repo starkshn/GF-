@@ -19,7 +19,6 @@ class ParticleWall final : public Particle
 private:
 	ParticleWall(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleWall(const ParticleWall& Prototype);
-	virtual ~ParticleWall() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static ParticleWall*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleWall() override;
 };
 
 }

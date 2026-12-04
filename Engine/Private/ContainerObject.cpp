@@ -62,7 +62,7 @@ Component* ContainerObject::GetComponent(const _wstring& strCompTag)
 	auto iter = components.find(strCompTag);
 
 	if (iter != components.end())
-		return iter->second;
+		return iter->second.get();
 
 	return nullptr;
 }
@@ -75,9 +75,8 @@ Component* ContainerObject::GetComponent(_uint iPartObjectIndex, const _wstring&
 	return partObjects[iPartObjectIndex]->GetComponent(strPartComponentTag);
 }
 
-void ContainerObject::Free()
+ContainerObject::~ContainerObject()
 {
-	__super::Free();
 
 	for (auto& pPartObj : partObjects)
 		SafeRelease(pPartObj);

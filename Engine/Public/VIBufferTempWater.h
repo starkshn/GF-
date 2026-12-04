@@ -6,10 +6,9 @@ namespace Engine
 
 class ENGINE_API VIBufferTempWater final : public VIBuffer
 {
-private:
+public:
 	VIBufferTempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferTempWater(const VIBufferTempWater& Prototype);
-	virtual ~VIBufferTempWater() override = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -25,8 +24,8 @@ private:
 
 public:
 	static VIBufferTempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual Component*				Clone(void* pArg) override;
-	virtual void					Free() override;
+	virtual unique_ptr<Component>				Clone(void* pArg) override;
+	~VIBufferTempWater() override;
 };
 
 }

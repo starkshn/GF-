@@ -18,7 +18,6 @@ class LoadingColor final : public UIObject
 private:
 	LoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	LoadingColor(const LoadingColor& Prototype);
-	virtual ~LoadingColor() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -52,7 +51,7 @@ private:
 public:
 	static LoadingColor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void			Free() override;
+	~LoadingColor() override;
 };
 
 }

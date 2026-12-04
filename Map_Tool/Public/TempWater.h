@@ -18,7 +18,6 @@ class TempWater final : public GameObject
 private:
 	TempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TempWater(const TempWater& Prototype);
-	virtual ~TempWater() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -64,7 +63,7 @@ private:
 public:
 	static TempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~TempWater() override;
 };
 
 }

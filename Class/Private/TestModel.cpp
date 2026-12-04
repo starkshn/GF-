@@ -165,7 +165,6 @@ GameObject* TestModel::Clone(void* pArg)
 	return pInst;
 }
 
-void TestModel::Free()
+TestModel::~TestModel()
 {
-	__super::Free();
 }

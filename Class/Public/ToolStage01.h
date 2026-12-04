@@ -17,7 +17,6 @@ class ToolStage01 final : public GameObject
 private:
 	ToolStage01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolStage01(const ToolStage01& Prototype);
-	virtual ~ToolStage01() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -38,7 +37,7 @@ private:
 public:
 	static ToolStage01*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~ToolStage01() override;
 };
 
 }

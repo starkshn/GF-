@@ -287,22 +287,21 @@ VIBufferTerrain* VIBufferTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 	return pInstance;
 }
 
-Component* VIBufferTerrain::Clone(void* pArg)
+unique_ptr<Component> VIBufferTerrain::Clone(void* pArg)
 {
-	VIBufferTerrain* pInstance = new VIBufferTerrain(*this);
+	auto pInstance = CreateComponent<VIBufferTerrain>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_Terrain");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferTerrain::Free()
+VIBufferTerrain::~VIBufferTerrain()
 {
-	__super::Free();
 
 	SafeRelease(quadTree);
 }

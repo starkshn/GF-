@@ -14,7 +14,6 @@ protected:
 	// 외부에서 CVIBuffer의 생성을 막기 위해서 protected로 설정함.
 	VIBuffer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBuffer(const VIBuffer& Prototype);
-	virtual ~VIBuffer() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -51,8 +50,8 @@ protected:
 	HRESULT						CreateBuffer(ID3D11Buffer** ppOut);
 
 public:
-	virtual Component*			Clone(void* pArg) abstract;
-	virtual void				Free() override;
+	virtual unique_ptr<Component>			Clone(void* pArg) abstract;
+	~VIBuffer() override;
 };
 
 }

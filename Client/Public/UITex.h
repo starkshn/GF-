@@ -62,7 +62,6 @@ public:
 private:
 	UITex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITex(const UITex& Prototype);
-	virtual ~UITex() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -139,7 +138,7 @@ private:
 public:
 	static UITex*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UITex*			Clone(void* pArg);
-	virtual void			Free() override;
+	~UITex() override;
 };
 
 }

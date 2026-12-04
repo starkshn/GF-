@@ -13,7 +13,6 @@ class LightManager final : public BaseObject
 {
 private:
 	LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~LightManager() override = default;
 
 public:
 	const LIGHT_DESC* GetLightDesc(_uint iIdx) const;
@@ -44,7 +43,7 @@ private:
 
 public:
 	static LightManager*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~LightManager() override;
 };
 
 }

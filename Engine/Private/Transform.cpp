@@ -302,14 +302,14 @@ Transform* Transform::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	return pInst;
 }
 
-Component* Transform::Clone(void* pArg)
+unique_ptr<Component> Transform::Clone(void* pArg)
 {
-	Transform* pInst = new Transform(*this);
+	auto pInst = CreateComponent<Transform>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTransform");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

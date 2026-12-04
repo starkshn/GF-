@@ -8,10 +8,9 @@ class QuadTree;
 
 class ENGINE_API VIBufferTerrain final : public VIBuffer
 {
-private:
+public:
 	VIBufferTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferTerrain(const VIBufferTerrain& Prototype);
-	virtual ~VIBufferTerrain() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype(const _tchar* pHeightMapFilePath);
@@ -36,8 +35,8 @@ private:
 
 public:
 	static			VIBufferTerrain*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pHeightMapFilePath);
-	virtual			Component*			Clone(void* pArg) override;
-	virtual			void				Free() override;
+	virtual			unique_ptr<Component>			Clone(void* pArg) override;
+	~VIBufferTerrain() override;
 };
 
 }

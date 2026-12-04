@@ -16,7 +16,6 @@ class Channel final : public BaseObject
 {
 private:
 	Channel();
-	virtual ~Channel() override;
 
 public:
 	HRESULT				Initialize(const aiNodeAnim* pAIChannel, const Model* pModel);
@@ -41,7 +40,7 @@ private:
 public:
 	static	Channel*	Create(AI_CHANNEL_INFO CHInfo);
 	static	Channel*	Create(const aiNodeAnim* pAIChannel, const Model* pModel);
-	virtual void		Free() override;
+	~Channel() override;
 
 };
 

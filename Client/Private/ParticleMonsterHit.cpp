@@ -144,7 +144,6 @@ GameObject* ParticleMonsterHit::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleMonsterHit::Free()
+ParticleMonsterHit::~ParticleMonsterHit()
 {
-    __super::Free();
 }

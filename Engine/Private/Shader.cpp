@@ -37,7 +37,7 @@ HRESULT Shader::InitializePrototype(const _tchar* pShaderFilePath, const D3D11_I
     // - (부연설명하자면 Shader를 컴파일해서 얻은 바이트 코드 스트림을 의미하는듯 하다.)
     // HLSL 파일에 정의된 technique11과 pass를 포함한 쉐이더 코드가 컴파일 된다.
     // 이때, 파일에서 컴파일된 Effect객체(m_pEffect)가 생성된다.
-    if (FAILED(D3DX11CompileEffectFromFile(pShaderFilePath, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, iHLSLFlag, 0, device, &effect, &pBlob)))
+    if (FAILED(D3DX11CompileEffectFromFile(pShaderFilePath, 0, D3D_COMPILE_STANDARD_FILE_INCLUDE, iHLSLFlag, 0, device.Get(), &effect, &pBlob)))
         return E_FAIL;
 
     // 컴파일 된 쉐이더 코드에서 특정 technique를 가져온다. (현재 1개 밖에 없으니까 아마 0을 넣어준듯 하다)
@@ -90,7 +90,7 @@ HRESULT Shader::Begin(_uint iPassIdx)
 
     // 어떤 Pass를 사용할 것인지 적어주어야 한다. (어떤 쉐이더 함수를 호출할 것인지)
     // GPU 메모리에 저장된 상수 버퍼를 새 변수 값들로 갱신하고, 패스에 설정된 쉐이더 프로그램들을 파이프 라인에 묶고, 패스에 설정된 렌더 상태들을 적용한다.
-    pPass->Apply(0, deviceContext);
+    pPass->Apply(0, deviceContext.Get());
 
     // 버퍼를 Draw하기 전에 반드시 호출되어야 하는 함수이다.
     deviceContext->IASetInputLayout(inputLayouts[iPassIdx]);
@@ -206,22 +206,21 @@ Shader* Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, con
     return pInstance;
 }
 
-Component* Shader::Clone(void* pArg)
+unique_ptr<Component> Shader::Clone(void* pArg)
 {
-    Shader* pInstance = new Shader(*this);
+    auto pInstance = CreateComponent<Shader>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CShader");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void Shader::Free()
+Shader::~Shader()
 {
-    __super::Free();
 
     for (auto& pInputLayout : inputLayouts)
         SafeRelease(pInputLayout);

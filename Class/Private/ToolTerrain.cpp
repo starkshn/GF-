@@ -336,14 +336,13 @@ GameObject* ToolTerrain::Clone(void* pArg)
     return pInstance;
 }
 
-void ToolTerrain::Free()
+ToolTerrain::~ToolTerrain()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
+    shaderCom = nullptr;
 
     for (auto& pTextureCom : textureCom)
-        SafeRelease(pTextureCom);
+        pTextureCom = nullptr;
 
-    SafeRelease(viBufferCom);
+    viBufferCom = nullptr;
 }

@@ -231,9 +231,8 @@ GameObject* StateObjectContainer::Clone(void* pArg)
     return pInstance;
 }
 
-void StateObjectContainer::Free()
+StateObjectContainer::~StateObjectContainer()
 {
-    __super::Free();
 }
 
 

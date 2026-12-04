@@ -6,10 +6,9 @@ namespace Engine
 
 class VIBufferCell final : public VIBuffer
 {
-private:
+public:
 	VIBufferCell(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferCell(const VIBufferCell& Prototype);
-	virtual ~VIBufferCell() = default;
 
 public:
 	virtual HRESULT			InitializePrototype(const _float3* pPoints);
@@ -17,8 +16,8 @@ public:
 
 public:
 	static VIBufferCell*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _float3* pPoints);
-	virtual Component*		Clone(void* pArg) override;
-	virtual void			Free() override;
+	virtual unique_ptr<Component>		Clone(void* pArg) override;
+	~VIBufferCell() override;
 };
 
 }

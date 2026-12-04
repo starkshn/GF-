@@ -45,9 +45,8 @@ CustomFont* CustomFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-void CustomFont::Free()
+CustomFont::~CustomFont()
 {
-    __super::Free();
 
     SafeRelease(deviceContext);
     SafeRelease(device);

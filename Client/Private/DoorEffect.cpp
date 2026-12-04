@@ -214,8 +214,7 @@ GameObject* DoorEffect::Clone(void* pArg)
     return pInstance;
 }
 
-void DoorEffect::Free()
+DoorEffect::~DoorEffect()
 {
-    __super::Free();
 
 }

@@ -7,21 +7,15 @@ GameObject::GameObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     deviceContext(pContext),
     gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 GameObject::GameObject(const GameObject& ProtoType)
     :
-    device(ProtoType.device),
-    deviceContext(ProtoType.deviceContext),
+    device(ProtoType.device.Get()),
+    deviceContext(ProtoType.deviceContext.Get()),
     gameInstance(ProtoType.gameInstance),
     objectTag(ProtoType.objectTag)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 HRESULT GameObject::InitializePrototype()
@@ -35,15 +29,15 @@ HRESULT GameObject::Initialize(void* pArg)
 {
     // transform com의 경우 프로토 타입 안 만들고 그냥 바로 생성한다.
    // 원형 초기화 함수 호출인 Initialize_Prototype를 안거치고 Initialize를 거치게 한다.
-    if (transformOwner)
+    if (GetComponent(TEXT("Com_Transform")))
         return E_FAIL;
 
-    transformOwner = CreateComponent<Transform>(device, deviceContext);
+    auto transformOwner = CreateComponent<Transform>(device.Get(), deviceContext.Get());
     transformCom = transformOwner.get();
     if (FAILED(transformCom->InitializePrototype()))
         return E_FAIL;
 
-    components.emplace(TEXT("Com_Transform"), transformCom);
+    components.emplace(TEXT("Com_Transform"), move(transformOwner));
 
     // 임시 코드
     if (nullptr != pArg)
@@ -92,22 +86,23 @@ HRESULT GameObject::Render()
 // - ppOut을 포인터롤 받아주고 있는데 해당 함수의 의도는 매개 변수로 들어온 iPrototypeLevelIdx, strPrototypeTag, strComponentTag로 부터 원형을 찾아 사본을 만들어서 이를 std::map에 저장하여 다른 객체들이 현재 객체의 컴포넌트를 이용하고 싶을 때 빠르고 쉽게 참조를 할 수 있게 하기 위함의 의도를 둔 함수이다.
 HRESULT GameObject::AddComponent(_uint iPrototypeLevelIdx, const _wstring& strPrototypeTag, const _wstring& strComponentTag, Component** ppOut, void* pArg)
 {
-    if (nullptr != GetComponent(strComponentTag))
+    if (nullptr == ppOut || nullptr != GetComponent(strComponentTag))
         return E_FAIL;
 
     // 이미 CComponent를 상속받는 것을 알기 때문에 static_cast를 한다(다이나믹도 노상관)
-    Component* pComp = static_cast<Component*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_COMPONENT, iPrototypeLevelIdx, strPrototypeTag, pArg));
+    auto component = gameInstance->CloneComponent(iPrototypeLevelIdx, strPrototypeTag, pArg);
+    Component* pComp = component.get();
     if (nullptr == pComp)
         return E_FAIL;
 
     // 컨테이너에 추가 해준다.
-    components.emplace(strComponentTag, pComp);
+    components.emplace(strComponentTag, move(component));
 
     // 이중 포인터이기 때문에 *ppOut으로 이중 포인터의 주소에다가 pComp(일중 포인터) 대입.
     *ppOut = pComp;
     
     // 참조하는 카운트가 ppOut에 늘어났으므로 ref cnt증가 시킨다.
-    SafeAddRef(pComp);
+    // ppOut observes the component owned by this object.
 
     return S_OK;
 }
@@ -117,7 +112,7 @@ Component* GameObject::GetComponent(const _wstring& strCompTag)
     auto iter = components.find(strCompTag);
 
     if (iter != components.end())
-        return iter->second;
+        return iter->second.get();
 
     return nullptr;
 }
@@ -152,16 +147,10 @@ _bool GameObject::IsObjInCam(_uint iGlobal)
 }
 
 
-void GameObject::Free()
+GameObject::~GameObject()
 {
-    __super::Free();
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
-    SafeRelease(gameInstance);
-    for (auto& Pair : components)
-        if (Pair.second != transformOwner.get())
-            SafeRelease(Pair.second);
+    gameInstance = nullptr;
 
     transformCom = nullptr;
 

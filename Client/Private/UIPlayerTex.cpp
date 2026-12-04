@@ -117,11 +117,10 @@ UIPlayerTex* UIPlayerTex::Clone(void* pArg)
 	return pInst;
 }
 
-void UIPlayerTex::Free()
+UIPlayerTex::~UIPlayerTex()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
 }

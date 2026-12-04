@@ -19,7 +19,6 @@ class MonsterBodyBase : public StateObjectBody
 protected:
 	MonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBodyBase(const MonsterBodyBase& Prototype);
-	virtual ~MonsterBodyBase() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -85,7 +84,7 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	virtual void				Free() override;
+	~MonsterBodyBase() override;
 };
 
 }

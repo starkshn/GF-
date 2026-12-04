@@ -115,9 +115,8 @@ void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RES
 }
 
 
-void Bounding::Free()
+Bounding::~Bounding()
 {
-    __super::Free();
 
     SafeRelease(device);
     SafeRelease(deviceContext);

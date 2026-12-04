@@ -24,7 +24,6 @@ public:
 
 private:
 	BoundingOBB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~BoundingOBB() = default;
 
 
 public:
@@ -50,7 +49,7 @@ private:
 
 public:
 	static BoundingOBB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
-	virtual void				Free() override;
+	~BoundingOBB() override;
 };
 
 }

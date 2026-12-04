@@ -297,7 +297,6 @@ GameObject* ProjectileTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void ProjectileTrail::Free()
+ProjectileTrail::~ProjectileTrail()
 {
-    __super::Free();
 }

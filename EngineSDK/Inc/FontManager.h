@@ -8,7 +8,6 @@ class FontManager final : public BaseObject
 {
 private:
 	FontManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~FontManager() = default;
 
 public:
 	HRESULT				AddFont(const _wstring& strFontTag, const _tchar* pFontFilePath);
@@ -28,7 +27,7 @@ private:
 
 public:
 	static FontManager*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~FontManager() override;
 
 };
 

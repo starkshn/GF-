@@ -16,7 +16,6 @@ class LevelManager : public BaseObject
 {
 private:
 							LevelManager();
-	virtual					~LevelManager() override = default;
 
 public:
 	HRESULT					OpenLevel(_int iLevelIndex, Level* pNewLevel);
@@ -34,7 +33,7 @@ private:
 
 public:
 	static LevelManager*	Create();
-	virtual void			Free() override;
+	~LevelManager() override;
 };
 
 }

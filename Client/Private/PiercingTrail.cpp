@@ -167,7 +167,6 @@ GameObject* PiercingTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void PiercingTrail::Free()
+PiercingTrail::~PiercingTrail()
 {
-    __super::Free();
 }

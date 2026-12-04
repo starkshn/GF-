@@ -9,7 +9,6 @@ class LevelLogo final : public Level
 {
 private:
 	LevelLogo(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~LevelLogo() = default;
 
 public:
 	virtual HRESULT			Initialize() override;
@@ -21,7 +20,7 @@ private:
 
 public:
 	static LevelLogo*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~LevelLogo() override;
 };
 
 }

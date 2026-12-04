@@ -148,12 +148,11 @@ HRESULT Effect::BindShaderResources()
 	return S_OK;
 }
 
-void Effect::Free()
+Effect::~Effect()
 {
-	__super::Free();
 
 
-	SafeRelease(shaderCom);
-	SafeRelease(textureCom);
-	SafeRelease(viBufferCom);
+	shaderCom = nullptr;
+	textureCom = nullptr;
+	viBufferCom = nullptr;
 }

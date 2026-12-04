@@ -28,7 +28,6 @@ HRESULT UIOrtho::Initialize(void* pArg)
     return S_OK;
 }
 
-void UIOrtho::Free()
+UIOrtho::~UIOrtho()
 {
-    __super::Free();
 }

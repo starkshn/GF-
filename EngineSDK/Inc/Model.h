@@ -16,10 +16,9 @@ public:
 
 	
 
-private:
+public:
 	Model(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Model(const Model& Prototype);
-	virtual ~Model() = default;
 
 public:
 	virtual	HRESULT			InitializePrototype(TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bisPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
@@ -147,8 +146,8 @@ private:
 
 public:
 	static Model*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, TYPE eModelType, const _char* pModelFilePath, _fmatrix PreTransformMatrix, const vector<_int>& UselessAnimIndex, _bool bIsPlayer = false, _bool bReadFromFile = false, _bool bReverseLoad = false, string strName = "");
-	virtual Component*		Clone(void* pArg) override;
-	virtual void			Free() override;
+	virtual unique_ptr<Component>		Clone(void* pArg) override;
+	~Model() override;
 };
 
 }

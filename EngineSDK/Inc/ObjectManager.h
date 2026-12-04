@@ -17,7 +17,6 @@ class ENGINE_API ObjectManager : public BaseObject
 {
 public:
 	ObjectManager();
-	virtual ~ObjectManager() override = default;
 
 public:
 	HRESULT							Initialize(_uint iNumLevels);
@@ -53,7 +52,7 @@ private:
 
 public:
 	static ObjectManager*			Create(_uint iNumLevels);
-	virtual void					Free() override;
+	~ObjectManager() override;
 
 };
 

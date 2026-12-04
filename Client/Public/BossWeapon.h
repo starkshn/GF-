@@ -10,7 +10,6 @@ class BossWeapon final : public MonsterWeaponBase
 private:
 	BossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossWeapon(const BossWeapon& Prototype);
-	virtual ~BossWeapon() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static BossWeapon*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~BossWeapon() override;
 };
 
 }

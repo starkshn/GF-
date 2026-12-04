@@ -21,7 +21,7 @@ public:
 protected:
 	GameObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	GameObject(const GameObject& ProtoType);
-	virtual ~GameObject() override = default;
+    GameObject& operator=(const GameObject&) = delete;
 
 public:
 	virtual HRESULT						InitializePrototype();				// 원형이 호출할 함수
@@ -74,14 +74,13 @@ private:
 	_bool								active = false;
 	
 protected:
-	ID3D11Device*						device = { nullptr };
-	ID3D11DeviceContext*				deviceContext = { nullptr };
+	ComPtr<ID3D11Device>						device = { nullptr };
+	ComPtr<ID3D11DeviceContext>				deviceContext = { nullptr };
 	GameInstance*						gameInstance = nullptr;
-	unique_ptr<Transform> transformOwner;
 	Transform*							transformCom = { nullptr };
 
 protected:
-	map<const _wstring, Component*>	components;
+	map<const _wstring, unique_ptr<Component>>	components;
 	string								objectTag = "NONE";
 	_float3								spawnPos = {};
 	_uint								levelIndex = -1;
@@ -99,7 +98,7 @@ private:
 
 public:
 	virtual GameObject*				Clone(void* pArg) abstract;
-	virtual void						Free() override;
+	~GameObject() override;
 };
 
 }

@@ -19,7 +19,6 @@ class TestEffect final : public GameObject
 private:
 	TestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestEffect(const TestEffect& Prototype);
-	virtual ~TestEffect() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -47,7 +46,7 @@ private:
 public:
 	static TestEffect* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void			Free() override;
+	~TestEffect() override;
 };
 
 }

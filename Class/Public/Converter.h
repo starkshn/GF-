@@ -13,7 +13,6 @@ class Converter final : public Engine::BaseObject
 
 private:
 	Converter();
-	virtual ~Converter() = default;
 	
 public:
 	void		ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix);
@@ -65,6 +64,6 @@ private:
 	_bool		trans = false;
 
 private:
-	virtual void				Free() override;
+	~Converter() override;
 };
 

@@ -531,14 +531,13 @@ Mesh* Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatri
 	return pInstance;
 }
 
-Component* Mesh::Clone(void* pArg)
+unique_ptr<Component> Mesh::Clone(void* pArg)
 {
 	return nullptr;
 }
 
-void Mesh::Free()
+Mesh::~Mesh()
 {
-    __super::Free();
 
 	if (nullptr != vertices)
 		delete[] vertices;

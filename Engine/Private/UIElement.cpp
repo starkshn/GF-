@@ -30,7 +30,6 @@ HRESULT UIElement::Initialize(void* pArg)
     return S_OK;
 }
 
-void UIElement::Free()
+UIElement::~UIElement()
 {
-    __super::Free();
 }

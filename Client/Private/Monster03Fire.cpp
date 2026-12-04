@@ -150,7 +150,6 @@ GameObject* Monster03Fire::Clone(void* pArg)
     return pInstance;
 }
 
-void Monster03Fire::Free()
+Monster03Fire::~Monster03Fire()
 {
-    __super::Free();
 }

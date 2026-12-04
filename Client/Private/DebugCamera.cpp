@@ -153,7 +153,6 @@ GameObject* DebugCamera::Clone(void* pArg)
 	return pInstance;
 }
 
-void DebugCamera::Free()
+DebugCamera::~DebugCamera()
 {
-	__super::Free();
 }

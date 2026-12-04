@@ -21,7 +21,6 @@ public:
 private:
 	Boss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Boss(const Boss& Prototype);
-	virtual ~Boss() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -110,7 +109,7 @@ private:
 public:
 	static Boss*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg) override;
-	virtual void			Free() override;
+	~Boss() override;
 };
 
 }

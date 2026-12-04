@@ -858,7 +858,6 @@ HRESULT MonsterBase::ReadyPartObjects()
 	return S_OK;
 }
 
-void MonsterBase::Free()
+MonsterBase::~MonsterBase()
 {
-	__super::Free();
 }

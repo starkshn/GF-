@@ -135,7 +135,6 @@ GameObject* EffectTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectTrail::Free()
+EffectTrail::~EffectTrail()
 {
-    __super::Free();
 }

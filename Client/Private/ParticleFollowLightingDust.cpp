@@ -135,7 +135,6 @@ GameObject* ParticleFollowLightingDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void ParticleFollowLightingDust::Free()
+ParticleFollowLightingDust::~ParticleFollowLightingDust()
 {
-    __super::Free();
 }

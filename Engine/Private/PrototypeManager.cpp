@@ -55,7 +55,7 @@ BaseObject* PrototypeManager::ClonePrototype(Engine::PROTOTYPE eType, _uint iLev
 		auto prototype = dynamic_cast<Component*>(pProtoType);
 		if (nullptr == prototype)
 			return nullptr;
-		pCopyObj = prototype->Clone(pArg);
+		pCopyObj = prototype->Clone(pArg).release();
 		break;
 	}
 	default:
@@ -104,9 +104,8 @@ PrototypeManager* PrototypeManager::Create(_uint iNumLevels)
 	return pInst;
 }
 
-void PrototypeManager::Free()
+PrototypeManager::~PrototypeManager()
 {
-	__super::Free();
 
 	for (_uint i = 0; i < numLevels; ++i)
 	{
@@ -117,4 +116,10 @@ void PrototypeManager::Free()
 	}
 
 	SafeDeleteArray(prototypes);
+}
+
+unique_ptr<Component> PrototypeManager::CloneComponent(_uint levelIndex, const _wstring& tag, void* arg)
+{
+    auto prototype = dynamic_cast<Component*>(FindPrototype(levelIndex, tag));
+    return prototype ? prototype->Clone(arg) : nullptr;
 }

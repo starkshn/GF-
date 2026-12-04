@@ -13,7 +13,6 @@ class Meteor final : public Projectile
 private:
 	Meteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Meteor(const Meteor& Prototype);
-	virtual ~Meteor() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -51,6 +50,6 @@ private:
 public:
 	static	Meteor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject* Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~Meteor() override;
 };
 

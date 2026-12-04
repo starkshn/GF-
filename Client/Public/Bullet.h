@@ -7,7 +7,6 @@ class Bullet : public Projectile
 protected:
 	Bullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Bullet(const Bullet& Prototype);
-	virtual ~Bullet() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -24,6 +23,6 @@ private:
 public:
 	static	Bullet*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~Bullet() override;
 };
 

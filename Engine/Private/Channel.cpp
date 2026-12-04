@@ -8,10 +8,7 @@ Channel::Channel()
 {
 }
 
-Channel::~Channel()
-{
 
-}
 
 HRESULT Channel::Initialize(const aiNodeAnim* pAIChannel, const Model* pModel)
 {
@@ -171,9 +168,8 @@ Channel* Channel::Create(const aiNodeAnim* pAIChannel, const Model* pModel)
 	return pInstance;
 }
 
-void Channel::Free()
+Channel::~Channel()
 {
-	__super::Free();
 
 
 }

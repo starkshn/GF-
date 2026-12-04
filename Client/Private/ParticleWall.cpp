@@ -142,11 +142,10 @@ GameObject* ParticleWall::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleWall::Free()
+ParticleWall::~ParticleWall()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(textureCom);
-    SafeRelease(viBufferCom);
+    shaderCom = nullptr;
+    textureCom = nullptr;
+    viBufferCom = nullptr;
 }

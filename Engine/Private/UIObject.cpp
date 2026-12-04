@@ -50,7 +50,6 @@ HRESULT UIObject::Initialize(void* pArg)
     return S_OK;
 }
 
-void UIObject::Free()
+UIObject::~UIObject()
 {
-    __super::Free();
 }

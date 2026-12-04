@@ -16,7 +16,6 @@ class BossBody final : public MonsterBodyBase
 private:
 	BossBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossBody(const BossBody& Prototype);
-	virtual ~BossBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -68,7 +67,7 @@ private:
 public:
 	static BossBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg) override;
-	virtual void				Free() override;
+	~BossBody() override;
 };
 
 }

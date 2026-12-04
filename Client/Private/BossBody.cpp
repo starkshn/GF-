@@ -744,15 +744,14 @@ GameObject* BossBody::Clone(void* pArg)
 	return pInstance;
 }
 
-void BossBody::Free()
+BossBody::~BossBody()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
+	shaderCom = nullptr;
 
 	for (auto& pModel : modelComs)
 		if (nullptr != pModel)
-			SafeRelease(pModel);
+			pModel = nullptr;
 
 	modelComs.clear();
 }

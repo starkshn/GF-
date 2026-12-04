@@ -14,7 +14,6 @@ class GraphicDevice final : public BaseObject
 {
 private:
 	GraphicDevice();
-	virtual ~GraphicDevice() = default;
 
 public:
 
@@ -84,7 +83,7 @@ private:
 public:
 	static GraphicDevice* Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, _Out_ ID3D11Device** ppDevice,
 		_Out_ ID3D11DeviceContext** ppDeviceContextOut);
-	virtual void Free() override;
+	~GraphicDevice() override;
 };
 
 }

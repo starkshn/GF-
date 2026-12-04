@@ -9,7 +9,6 @@ class TimerManager final : public BaseObject
 {
 private:
 	TimerManager(void);
-	virtual ~TimerManager(void) = default;
 
 public:
 	_float			GetTimeDelta(const _wstring& strTimerTag);
@@ -28,7 +27,7 @@ private:
 
 public:
 	static TimerManager* Create();
-	virtual void Free(void) override;
+	~TimerManager() override;
 };
 
 }

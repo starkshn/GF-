@@ -137,10 +137,9 @@ GameObject* BossStage::Clone(void* pArg)
 	return pInst;
 }
 
-void BossStage::Free()
+BossStage::~BossStage()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

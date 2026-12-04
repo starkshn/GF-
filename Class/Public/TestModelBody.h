@@ -25,7 +25,6 @@ public:
 private:
 	TestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestModelBody(const TestModelBody& Prototype);
-	virtual ~TestModelBody() = default;
 
 
 
@@ -55,7 +54,7 @@ private:
 public:
 	static TestModelBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~TestModelBody() override;
 };
 
 }

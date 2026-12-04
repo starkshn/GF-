@@ -137,7 +137,6 @@ GameObject* ParticleBossWalk::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void ParticleBossWalk::Free()
+ParticleBossWalk::~ParticleBossWalk()
 {
-    __super::Free();
 }

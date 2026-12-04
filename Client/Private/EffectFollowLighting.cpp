@@ -144,7 +144,6 @@ GameObject* EffectFollowLighting::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectFollowLighting::Free()
+EffectFollowLighting::~EffectFollowLighting()
 {
-    __super::Free();
 }

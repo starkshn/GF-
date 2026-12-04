@@ -6,10 +6,9 @@ namespace Engine
 
 class ENGINE_API VIBufferSkyBox final : public VIBuffer
 {
-private:
+public:
 	VIBufferSkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferSkyBox(const VIBufferSkyBox& Prototype);
-	virtual ~VIBufferSkyBox() = default;
 
 public:
 	virtual HRESULT				InitializePrototype();
@@ -17,8 +16,8 @@ public:
 
 public:
 	static VIBufferSkyBox*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual Component*			Clone(void* pArg) override;
-	virtual void				Free() override;
+	virtual unique_ptr<Component>			Clone(void* pArg) override;
+	~VIBufferSkyBox() override;
 	
 };
 

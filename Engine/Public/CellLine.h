@@ -14,7 +14,6 @@ class ENGINE_API CellLine final : public GameObject
 private:
 	CellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	CellLine(const CellLine& Prototype);
-	virtual ~CellLine() = default;
 
 public:
 	virtual HRESULT		InitializePrototype();
@@ -35,8 +34,8 @@ public:
 #endif
 
 private:
-	Shader*			shader = nullptr;
-	VIBufferLine*		viBuffer = nullptr;
+	unique_ptr<Shader>			shader = nullptr;
+	unique_ptr<VIBufferLine>		viBuffer = nullptr;
 
 	_float3				start;
 	_float3				end;
@@ -47,7 +46,7 @@ private:
 public:
 	static CellLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg) override;
-	virtual void		Free() override;
+	~CellLine() override;
 };
 
 }

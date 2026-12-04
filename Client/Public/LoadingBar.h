@@ -18,7 +18,6 @@ class LoadingBar final : public UIObject
 private:
 	LoadingBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	LoadingBar(const LoadingBar& Prototype);
-	virtual ~LoadingBar() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static LoadingBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~LoadingBar() override;
 };
 
 }

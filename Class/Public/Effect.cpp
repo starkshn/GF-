@@ -138,12 +138,11 @@ GameObject* Effect::Clone(void* pArg)
 	return pInstance;
 }
 
-void Effect::Free()
+Effect::~Effect()
 {
-	__super::Free();
 
 
-	SafeRelease(shaderCom);
-	SafeRelease(textureCom);
-	SafeRelease(viBufferCom);
+	shaderCom = nullptr;
+	textureCom = nullptr;
+	viBufferCom = nullptr;
 }

@@ -23,7 +23,6 @@ public:
 private:
 	ToolTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolTerrain(const ToolTerrain& Prototype);
-	virtual ~ToolTerrain() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -49,7 +48,7 @@ public:
 public:
 	static	ToolTerrain*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~ToolTerrain() override;
 };
 
 }

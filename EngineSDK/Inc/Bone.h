@@ -12,7 +12,6 @@ class Bone final : public BaseObject
 private:
 	Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext);
 	Bone();
-	virtual ~Bone() override = default;
 
 public:
 	HRESULT				Initialize(const aiNode* pAINode, _int iParentBoneIndex);
@@ -42,7 +41,7 @@ public:
 	static Bone*		Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex);
 	static Bone*		Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix);
 	virtual Bone*		Clone();
-	virtual void		Free() override;
+	~Bone() override;
 };
 
 }

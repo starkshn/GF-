@@ -323,9 +323,8 @@ Animation* Animation::Clone()
     return new Animation(*this);
 }
 
-void Animation::Free()
+Animation::~Animation()
 {
-    __super::Free();
     
     for (auto& pChannel : channels)
         SafeRelease(pChannel);

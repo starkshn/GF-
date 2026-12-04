@@ -16,10 +16,9 @@ public:
 		_float3 vWorldPos;
 	} NAVIGATION_DESC;
 
-private:
+public:
 	Navigation(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Navigation(const Navigation& Prototype);
-	virtual ~Navigation() = default;
 
 public:
 	virtual HRESULT		InitializePrototype(const _tchar* pNavigationDataFile);
@@ -62,8 +61,8 @@ private:
 
 public:
 	static Navigation* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pNavigationDataFile);
-	virtual Component* Clone(void* pArg) override;
-	virtual void		Free() override;
+	virtual unique_ptr<Component> Clone(void* pArg) override;
+	~Navigation() override;
 };
 
 }

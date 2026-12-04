@@ -265,7 +265,7 @@ SoundManager* SoundManager::Create()
 	return pInstance;
 }
 
-void SoundManager::Free()
+SoundManager::~SoundManager()
 {
 	for (auto& Mypair : mapSound)
 	{

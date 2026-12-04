@@ -70,7 +70,6 @@ Loader::Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
     SafeAddRef(device);
     SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 
@@ -913,9 +912,8 @@ Loader* Loader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEV
     return pInst;
 }
 
-void Loader::Free()
+Loader::~Loader()
 {
-    __super::Free();
 
     WaitForSingleObject(hThread, INFINITE);
 
@@ -927,5 +925,5 @@ void Loader::Free()
 
     SafeRelease(device);
     SafeRelease(deviceContext);
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
 }

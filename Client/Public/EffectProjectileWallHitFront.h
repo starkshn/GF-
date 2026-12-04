@@ -10,7 +10,6 @@ class EffectProjectileWallHitFront final : public Effect
 private:
 	EffectProjectileWallHitFront(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectProjectileWallHitFront(const EffectProjectileWallHitFront& Prototype);
-	virtual ~EffectProjectileWallHitFront() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static EffectProjectileWallHitFront* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectProjectileWallHitFront() override;
 };
 
 }

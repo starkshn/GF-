@@ -18,7 +18,6 @@ public:
 private:
 	EffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectMuzzle(const EffectMuzzle& Prototype);
-	virtual ~EffectMuzzle() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static EffectMuzzle* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectMuzzle() override;
 };
 
 }

@@ -34,8 +34,8 @@ HRESULT Collider::InitializePrototype(COLLIDER_TYPE eType)
 #ifdef _DEBUG
 
     // 박스, 구를 그려내기 위한 객체들을 선언해 놓는다.
-    batch = new PrimitiveBatch<VertexPositionColor>(deviceContext);     // VB, IB를 대체하는 객체
-    effect = new BasicEffect(device);                             // Shader를 대체하는 객체
+    batch = new PrimitiveBatch<VertexPositionColor>(deviceContext.Get());     // VB, IB를 대체하는 객체
+    effect = new BasicEffect(device.Get());                             // Shader를 대체하는 객체
 
     const void* pShaderByteCode = nullptr;
     size_t      iShaderBytecodeLength = 0;
@@ -62,13 +62,13 @@ HRESULT Collider::Initialize(void* pArg)
         switch (type)
         {
         case Engine::Collider::TYPE_SPHERE:
-            bounding = SphereBounds::Create(device, deviceContext, pDesc);
+            bounding = SphereBounds::Create(device.Get(), deviceContext.Get(), pDesc);
             break;
         case Engine::Collider::TYPE_AABB:
-            bounding = BoundingAABB::Create(device, deviceContext, pDesc);
+            bounding = BoundingAABB::Create(device.Get(), deviceContext.Get(), pDesc);
             break;
         case Engine::Collider::TYPE_OBB:
-            bounding = BoundingOBB::Create(device, deviceContext, pDesc);
+            bounding = BoundingOBB::Create(device.Get(), deviceContext.Get(), pDesc);
             break;
         case Engine::Collider::TYPE_END:
             break;
@@ -104,7 +104,7 @@ HRESULT Collider::Render()
     effect->SetView(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_VIEW));
     effect->SetProjection(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ));
 
-    effect->Apply(deviceContext);
+    effect->Apply(deviceContext.Get());
     deviceContext->IASetInputLayout(inputLayout);
 
     batch->Begin();
@@ -125,7 +125,7 @@ HRESULT Collider::Render(_fvector vColor)
     effect->SetProjection(gameInstance->GetTransformMatrix(CameraMatrices::D3DTS_PROJ));
     effect->SetEmissiveColor(vColor);
 
-    effect->Apply(deviceContext);
+    effect->Apply(deviceContext.Get());
     deviceContext->IASetInputLayout(inputLayout);
 
     batch->Begin();
@@ -228,22 +228,21 @@ Collider* Collider::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext,
     return pInstance;
 }
 
-Component* Collider::Clone(void* pArg)
+unique_ptr<Component> Collider::Clone(void* pArg)
 {
-    Collider* pInstance = new Collider(*this);
+    auto pInstance = CreateComponent<Collider>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CCollider");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void Collider::Free()
+Collider::~Collider()
 {
-    __super::Free();
 
     SafeRelease(bounding);
 

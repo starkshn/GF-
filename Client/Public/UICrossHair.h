@@ -10,7 +10,6 @@ class UICrossHair final : public UIElement
 private:
 	UICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UICrossHair(const UICrossHair& Prototype);
-	virtual ~UICrossHair() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -33,7 +32,7 @@ private:
 public:
 	static UICrossHair*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UICrossHair*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UICrossHair() override;
 };
 
 }

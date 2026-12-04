@@ -96,9 +96,8 @@ GameObject* InterMoveEndPos::Clone(void* pArg)
     return pInstance;
 }
 
-void InterMoveEndPos::Free()
+InterMoveEndPos::~InterMoveEndPos()
 {
-    __super::Free();
 
-    SafeRelease(colliderCom);
+    colliderCom = nullptr;
 }

@@ -7,10 +7,9 @@ namespace Engine
 
 class VIBufferLine final : public VIBuffer
 {
-private:
+public:
 	VIBufferLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferLine(const VIBufferLine& Prototype);
-	virtual ~VIBufferLine() = default;
 
 public:
 	virtual HRESULT			InitializePrototype();
@@ -42,8 +41,8 @@ private:
 
 public:
 	static VIBufferLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual Component*		Clone(void* pArg) override;
-	virtual void			Free() override;
+	virtual unique_ptr<Component>		Clone(void* pArg) override;
+	~VIBufferLine() override;
 };
 
 }

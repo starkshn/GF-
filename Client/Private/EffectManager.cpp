@@ -1613,9 +1613,8 @@ void EffectManager::CalNormalWallHitFront(Transform* pCom, HIT_RESULT Hit)
     }
 }
 
-void EffectManager::Free()
+EffectManager::~EffectManager()
 {
-    __super::Free();
 
     for (_int i = 0; i < 50; ++i)
     {

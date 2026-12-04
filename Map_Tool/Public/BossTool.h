@@ -15,7 +15,6 @@ class BossTool : public GameObject
 private:
 	BossTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossTool(const BossTool& Prototype);
-	virtual ~BossTool() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -37,7 +36,7 @@ private:
 public:
 	static BossTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void			Free() override;
+	~BossTool() override;
 	
 };
 

@@ -138,13 +138,12 @@ void Projectile::CheckColPlayer()
     }
 }
 
-void Projectile::Free()
+Projectile::~Projectile()
 {
-    __super::Free();
 
     if (nullptr != shaderCom)
-        SafeRelease(shaderCom);
+        shaderCom = nullptr;
 
     if (nullptr != textureCom)
-        SafeRelease(textureCom);
+        textureCom = nullptr;
 }

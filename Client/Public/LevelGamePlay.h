@@ -20,7 +20,6 @@ class LevelGamePlay final : public Level
 {
 private:
 	LevelGamePlay(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~LevelGamePlay() = default;
 
 public:
 	virtual HRESULT			Initialize() override;
@@ -165,7 +164,7 @@ private:
 
 public:
 	static LevelGamePlay* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~LevelGamePlay() override;
 };
 
 }

@@ -5,7 +5,6 @@
 MainApp::MainApp()
     : gameInstance{ GameInstance::GetInstance() }
 {
-    SafeAddRef(gameInstance);
 }
 
 HRESULT MainApp::Initialize()
@@ -70,14 +69,13 @@ MainApp* MainApp::Create()
     return pInst;
 }
 
-void MainApp::Free()
+MainApp::~MainApp()
 {
 
     // 부모 멤버를 먼저 정리한다.
-    __super::Free();
 
     // 내 맴버를 정리한다.
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
     SafeRelease(device);
     SafeRelease(deviceContext);
     

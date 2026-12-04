@@ -101,9 +101,8 @@ GameObject* ColFloor::Clone(void* pArg)
     return pInst;
 }
 
-void ColFloor::Free()
+ColFloor::~ColFloor()
 {
-    __super::Free();
 
-    SafeRelease(boundingBox);
+    boundingBox = nullptr;
 }

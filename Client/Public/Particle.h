@@ -22,7 +22,6 @@ class Particle abstract : public GameObject
 protected:
 	Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Particle(const Particle& Prototype);
-	virtual ~Particle() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -59,7 +58,7 @@ private:
 	virtual HRESULT				BindShaderResources()	abstract;
 
 public:
-	virtual void				Free() override;
+	~Particle() override;
 };
 
 }

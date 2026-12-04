@@ -331,7 +331,6 @@ LevelTool* LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	return pInst;
 }
 
-void LevelTool::Free()
+LevelTool::~LevelTool()
 {
-	__super::Free();
 }

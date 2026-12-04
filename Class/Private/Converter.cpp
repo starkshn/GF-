@@ -569,9 +569,8 @@ _int Converter::Get_BoneIndex(const _char* pBoneName)
 }
 
 
-void Converter::Free()
+Converter::~Converter()
 {
-	__super::Free();
 
 
     delete docBone;

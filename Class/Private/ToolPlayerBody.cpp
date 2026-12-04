@@ -180,10 +180,9 @@ GameObject* ToolPlayerBody::Clone(void* pArg)
     return pInstance;
 }
 
-void ToolPlayerBody::Free()
+ToolPlayerBody::~ToolPlayerBody()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(modelCom);
+    shaderCom = nullptr;
+    modelCom = nullptr;
 }

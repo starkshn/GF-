@@ -284,20 +284,19 @@ VIBufferColCube* VIBufferColCube::Create(ID3D11Device* pDevice, ID3D11DeviceCont
 	return pInstance;
 }
 
-Component* VIBufferColCube::Clone(void* pArg)
+unique_ptr<Component> VIBufferColCube::Clone(void* pArg)
 {
-	VIBufferColCube* pInstance = new VIBufferColCube(*this);
+	auto pInstance = CreateComponent<VIBufferColCube>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_ColCube");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferColCube::Free()
+VIBufferColCube::~VIBufferColCube()
 {
-	__super::Free();
 }

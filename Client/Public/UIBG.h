@@ -19,7 +19,6 @@ public:
 private:
 	UIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIBG(const UIBG& Prototype);
-	virtual ~UIBG() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -41,7 +40,7 @@ private:
 public:
 	static UIBG*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIBG*			Clone(void* pArg);
-	virtual void			Free() override;
+	~UIBG() override;
 };
 
 }

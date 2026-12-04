@@ -8,10 +8,9 @@ class Shader;
 
 class ENGINE_API Texture final : public Component
 {
-private:
+public:
 	Texture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Texture(const Texture& Prototype);
-	virtual ~Texture() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype(const _tchar* pTextureFilePath, _uint iNumTexture);
@@ -27,8 +26,8 @@ private:
 
 public:
 	static Texture*					Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pTextureFilePath, _uint iNumTextures = 1);
-	virtual Component*					Clone(void* pArg) override;
-	virtual void						Free() override;
+	virtual unique_ptr<Component>					Clone(void* pArg) override;
+	~Texture() override;
 };
 
 }

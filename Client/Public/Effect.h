@@ -27,7 +27,6 @@ public:
 protected:
 	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Effect(const Effect& Prototype);
-	virtual ~Effect() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -90,7 +89,7 @@ private:
 	virtual HRESULT				BindShaderResources() abstract;
 
 public:
-	virtual void				Free() override;
+	~Effect() override;
 };
 
 }

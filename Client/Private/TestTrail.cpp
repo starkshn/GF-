@@ -165,7 +165,6 @@ GameObject* TestTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void TestTrail::Free()
+TestTrail::~TestTrail()
 {
-    __super::Free();
 }

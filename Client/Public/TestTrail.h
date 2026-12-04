@@ -10,7 +10,6 @@ class TestTrail final : public EffectTrail
 private:
 	TestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestTrail(const TestTrail& Prototype);
-	virtual ~TestTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static TestTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~TestTrail() override;
 
 };
 

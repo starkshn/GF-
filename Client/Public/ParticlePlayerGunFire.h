@@ -19,7 +19,6 @@ class ParticlePlayerGunFire final : public Particle
 private:
 	ParticlePlayerGunFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticlePlayerGunFire(const ParticlePlayerGunFire& Prototype);
-	virtual ~ParticlePlayerGunFire() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -42,7 +41,7 @@ private:
 public:
 	static ParticlePlayerGunFire*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticlePlayerGunFire() override;
 };
 
 }

@@ -25,7 +25,6 @@ public:
 private:
 	CameraFree(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	CameraFree(const CameraFree& Prototype);
-	virtual ~CameraFree() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -62,7 +61,7 @@ private:
 public:
 	static CameraFree*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg) override;
-	virtual void			Free() override;
+	~CameraFree() override;
 };
 
 }

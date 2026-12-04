@@ -147,11 +147,10 @@ GameObject* LoadingBar::Clone(void* pArg)
     return pInst;
 }
 
-void LoadingBar::Free()
+LoadingBar::~LoadingBar()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(viBufferCom);
-    SafeRelease(textureCom);
+    shaderCom = nullptr;
+    viBufferCom = nullptr;
+    textureCom = nullptr;
 }

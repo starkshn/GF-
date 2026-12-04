@@ -227,8 +227,7 @@ HRESULT MonsterBodyBase::BindShaderResources()
     return S_OK;
 }
 
-void MonsterBodyBase::Free()
+MonsterBodyBase::~MonsterBodyBase()
 {
-    __super::Free();
 }
 

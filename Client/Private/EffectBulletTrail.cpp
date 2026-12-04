@@ -145,7 +145,6 @@ GameObject* EffectBulletTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectBulletTrail::Free()
+EffectBulletTrail::~EffectBulletTrail()
 {
-    __super::Free();
 }

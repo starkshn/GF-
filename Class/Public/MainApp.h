@@ -16,7 +16,6 @@ class MainApp final : public BaseObject
 {
 private:
 	MainApp();
-	virtual ~MainApp() = default;
 
 public:
 	HRESULT					Initialize();
@@ -33,7 +32,7 @@ private:
 
 public:
 	static MainApp*		Create();
-	virtual void			Free() override;
+	~MainApp() override;
 };
 
 }

@@ -347,15 +347,14 @@ GameObject* MonsterBody06::Clone(void* pArg)
 	return pInstance;
 }
 
-void MonsterBody06::Free()
+MonsterBody06::~MonsterBody06()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
+	shaderCom = nullptr;
 
 	for (auto& pModel : modelComs)
 		if (nullptr != pModel)
-			SafeRelease(pModel);
+			pModel = nullptr;
 
 	modelComs.clear();
 }

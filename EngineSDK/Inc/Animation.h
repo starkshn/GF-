@@ -19,7 +19,6 @@ public:
 private:
 	Animation();
 	Animation(const Animation& Prototype);
-	virtual ~Animation() override = default;
 
 public:
 	HRESULT						Initialize(const aiAnimation* pAIAnimation, const Model* pModel);
@@ -120,7 +119,7 @@ public:
 	static Animation*		Create(const aiAnimation* pAIAnimations, const Model* pModel);
 	static Animation*		Create(AI_ANIMATION_INFO AnimInfo);
 	virtual Animation*		Clone();
-	virtual void			Free() override;
+	~Animation() override;
 };
 
 }

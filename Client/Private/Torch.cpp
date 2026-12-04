@@ -134,10 +134,9 @@ GameObject* Torch::Clone(void* pArg)
 	return pInst;
 }
 
-void Torch::Free()
+Torch::~Torch()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

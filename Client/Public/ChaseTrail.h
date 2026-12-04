@@ -10,7 +10,6 @@ class ChaseTrail final : public EffectTrail
 private:
 	ChaseTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ChaseTrail(const ChaseTrail& Prototype);
-	virtual ~ChaseTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static ChaseTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~ChaseTrail() override;
 };
 
 }

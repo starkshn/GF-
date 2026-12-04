@@ -20,7 +20,6 @@ public:
 private:
 	ProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ProjectileTrail(const ProjectileTrail& Prototype);
-	virtual ~ProjectileTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -40,7 +39,7 @@ private:
 public:
 	static ProjectileTrail*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~ProjectileTrail() override;
 };
 
 }

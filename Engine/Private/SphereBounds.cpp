@@ -105,9 +105,8 @@ SphereBounds* SphereBounds::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
     return pInstance;
 }
 
-void SphereBounds::Free()
+SphereBounds::~SphereBounds()
 {
-    __super::Free();
 
     SafeDelete(originBoundingBox);
     SafeDelete(boundingBox);

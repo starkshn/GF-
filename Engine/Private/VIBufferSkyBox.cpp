@@ -142,20 +142,19 @@ VIBufferSkyBox* VIBufferSkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContex
     return pInstance;
 }
 
-Component* VIBufferSkyBox::Clone(void* pArg)
+unique_ptr<Component> VIBufferSkyBox::Clone(void* pArg)
 {
-    VIBufferSkyBox* pInstance = new VIBufferSkyBox(*this);
+    auto pInstance = CreateComponent<VIBufferSkyBox>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferSkyBox");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void VIBufferSkyBox::Free()
+VIBufferSkyBox::~VIBufferSkyBox()
 {
-    __super::Free();
 }

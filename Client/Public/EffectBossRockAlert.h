@@ -10,7 +10,6 @@ class EffectBossRockAlert final : public Effect
 private:
 	EffectBossRockAlert(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectBossRockAlert(const EffectBossRockAlert& Prototype);
-	virtual ~EffectBossRockAlert() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -29,7 +28,7 @@ private:
 public:
 	static EffectBossRockAlert* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectBossRockAlert() override;
 };
 
 }

@@ -16,7 +16,6 @@ class ToolCamera final : public GameObject
 private:
 	ToolCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolCamera(const ToolCamera& Prototype);
-	virtual ~ToolCamera() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -41,7 +40,7 @@ private:
 public:
 	static ToolCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~ToolCamera() override;
 };
 
 }

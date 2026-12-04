@@ -14,7 +14,6 @@ class MonsterBody01 final : public MonsterBodyBase
 private:
 	MonsterBody01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBody01(const MonsterBody01& Prototype);
-	virtual ~MonsterBody01() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -48,7 +47,7 @@ private:
 public:
 	static MonsterBody01*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg) override;
-	virtual void				Free() override;
+	~MonsterBody01() override;
 };
 
 }

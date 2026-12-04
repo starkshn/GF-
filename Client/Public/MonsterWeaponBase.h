@@ -24,7 +24,6 @@ public:
 protected:
 	MonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterWeaponBase(const MonsterWeaponBase& Prototype);
-	virtual ~MonsterWeaponBase() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -41,7 +40,7 @@ protected:
 	Collider*						otherCol = nullptr;
 
 public:
-	virtual void					Free() override;
+	~MonsterWeaponBase() override;
 };
 
 }

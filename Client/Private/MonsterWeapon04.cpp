@@ -122,7 +122,6 @@ GameObject* MonsterWeapon04::Clone(void* pArg)
 	return pInstance;
 }
 
-void MonsterWeapon04::Free()
+MonsterWeapon04::~MonsterWeapon04()
 {
-	__super::Free();
 }

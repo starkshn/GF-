@@ -22,8 +22,7 @@ public:
 private:
 	_uint			refCnt = { 0 };
 
-public:
-	virtual void Free();
+
 
 };
 

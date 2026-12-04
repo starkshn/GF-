@@ -9,7 +9,7 @@ class GameObject;
 
 class ENGINE_API Component abstract : public BaseObject
 {
-protected:
+public:
 	Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Component(const Component& Prototype);
 public:
@@ -34,14 +34,14 @@ public:
 	}
 
 protected:
-	ID3D11Device*				device = nullptr;
-	ID3D11DeviceContext*		deviceContext = nullptr;
+	ComPtr<ID3D11Device>				device = nullptr;
+	ComPtr<ID3D11DeviceContext>		deviceContext = nullptr;
 	GameInstance*				gameInstance = nullptr;
 	_bool						isCloned = false;
 	GameObject*				owner = nullptr;
 	
 public:
-	virtual Component*			Clone(void* pArg) abstract;
+	virtual unique_ptr<Component>			Clone(void* pArg) abstract;
 };
 
 }

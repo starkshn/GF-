@@ -98,9 +98,8 @@ GameObject* ColCube::Clone(void* pArg)
 	return pInst;
 }
 
-void ColCube::Free()
+ColCube::~ColCube()
 {
-	__super::Free();
 
-	SafeRelease(boundingBox);
+	boundingBox = nullptr;
 }

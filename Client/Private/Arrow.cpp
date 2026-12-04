@@ -79,7 +79,6 @@ GameObject* Arrow::Clone(void* pArg)
 	return pInstance;
 }
 
-void Arrow::Free()
+Arrow::~Arrow()
 {
-	__super::Free();
 }

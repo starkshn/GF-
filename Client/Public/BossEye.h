@@ -10,7 +10,6 @@ class BossEye final : public MonsterWeaponBase
 private:
 	BossEye(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossEye(const BossEye& Prototype);
-	virtual ~BossEye() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static BossEye* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void					Free() override;
+	~BossEye() override;
 };
 
 }

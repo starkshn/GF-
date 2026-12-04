@@ -16,7 +16,6 @@ class ColCube final : public GameObject
 private:
 	ColCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ColCube(const ColCube& Prototype);
-	virtual ~ColCube() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static ColCube*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~ColCube() override;
 };
 
 }

@@ -43,18 +43,17 @@ HRESULT StateObjectWeapon::Initialize(void* pArg)
     return S_OK;
 }
 
-void StateObjectWeapon::Free()
+StateObjectWeapon::~StateObjectWeapon()
 {
-    __super::Free();
 
     if (nullptr != shaderCom)
-        SafeRelease(shaderCom);
+        shaderCom = nullptr;
 
     if (nullptr != modelCom)
-        SafeRelease(modelCom);
+        modelCom = nullptr;
 
     if (nullptr != colliderCom)
-        SafeRelease(colliderCom);
+        colliderCom = nullptr;
 
     if (nullptr != owner)
         SafeRelease(owner);

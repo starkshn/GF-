@@ -10,7 +10,6 @@ class EffectCircle1004 final : public Effect
 private:
 	EffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectCircle1004(const EffectCircle1004& Prototype);
-	virtual ~EffectCircle1004() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -32,7 +31,7 @@ private:
 public:
 	static EffectCircle1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectCircle1004() override;
 };
 
 }

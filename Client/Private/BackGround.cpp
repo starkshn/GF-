@@ -171,11 +171,10 @@ GameObject* BackGround::Clone(void* pArg)
     return pInst;
 }
 
-void BackGround::Free()
+BackGround::~BackGround()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(viBufferCom);
-    SafeRelease(textureCom);
+    shaderCom = nullptr;
+    viBufferCom = nullptr;
+    textureCom = nullptr;
 }

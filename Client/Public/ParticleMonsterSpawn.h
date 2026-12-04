@@ -18,7 +18,6 @@ class ParticleMonsterSpawn : public Particle
 private:
 	ParticleMonsterSpawn(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleMonsterSpawn(const ParticleMonsterSpawn& Prototype);
-	virtual ~ParticleMonsterSpawn() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -35,7 +34,7 @@ private:
 public:
 	static ParticleMonsterSpawn*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleMonsterSpawn() override;
 };
 
 }

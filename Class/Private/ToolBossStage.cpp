@@ -142,10 +142,9 @@ GameObject* ToolBossStage::Clone(void* pArg)
     return pInst;
 }
 
-void ToolBossStage::Free()
+ToolBossStage::~ToolBossStage()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(modelCom);
+    shaderCom = nullptr;
+    modelCom = nullptr;
 }

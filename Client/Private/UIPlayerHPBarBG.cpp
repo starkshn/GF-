@@ -119,11 +119,10 @@ UIPlayerHPBarBG* UIPlayerHPBarBG::Clone(void* pArg)
 	return pInst;
 }
 
-void UIPlayerHPBarBG::Free()
+UIPlayerHPBarBG::~UIPlayerHPBarBG()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
 }

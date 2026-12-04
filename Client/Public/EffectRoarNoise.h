@@ -10,7 +10,6 @@ class EffectRoarNoise final : public Effect
 private:
 	EffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectRoarNoise(const EffectRoarNoise& Prototype);
-	virtual ~EffectRoarNoise() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -31,7 +30,7 @@ private:
 public:
 	static EffectRoarNoise*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectRoarNoise() override;
 };
 
 }

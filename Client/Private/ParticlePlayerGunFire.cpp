@@ -136,8 +136,7 @@ GameObject* ParticlePlayerGunFire::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticlePlayerGunFire::Free()
+ParticlePlayerGunFire::~ParticlePlayerGunFire()
 {
-    __super::Free();
 
 }

@@ -23,7 +23,6 @@ public:
 private:
 	InterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterMove(const InterMove& Prototype);
-	virtual ~InterMove() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -62,7 +61,7 @@ private:
 public:
 	static InterMove*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~InterMove() override;
 };
 
 }

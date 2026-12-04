@@ -18,7 +18,6 @@ class PlayerBody final : public StateObjectBody
 private:
 	PlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerBody(const PlayerBody& Prototype);
-	virtual ~PlayerBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -82,7 +81,7 @@ private:
 public:
 	static PlayerBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~PlayerBody() override;
 };
 
 }

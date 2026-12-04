@@ -171,15 +171,14 @@ GameObject* Terrain::Clone(void* pArg)
 	return pInstance;
 }
 
-void Terrain::Free()
+Terrain::~Terrain()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
+	shaderCom = nullptr;
 
 	for (auto& pTextureCom : textureCom)
 		if (nullptr != pTextureCom)
-			SafeRelease(pTextureCom);
+			pTextureCom = nullptr;
 
-	SafeRelease(viBufferCom);
+	viBufferCom = nullptr;
 }

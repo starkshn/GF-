@@ -11,7 +11,6 @@ class ENGINE_API Level : public BaseObject
 {
 protected:
 	Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Level() = default;
 
 public:
 	virtual HRESULT			Initialize();
@@ -28,7 +27,7 @@ protected:
 	GameInstance*			gameInstance = { nullptr };
 
 public:
-	virtual void			Free() override;
+	~Level() override;
 };
 
 }

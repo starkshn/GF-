@@ -251,7 +251,6 @@ _vector UIParent::CalScreenPosFromWorldPos(_fvector vWorldPos)
 	return _vector{ (XMVectorGetX(vNDC) + 1.f) * ViewportDesc.Width * 0.5f, -(XMVectorGetY(vNDC) - 1.f) * ViewportDesc.Height * 0.5f };
 }
 
-void UIParent::Free()
+UIParent::~UIParent()
 {
-	__super::Free();
 }

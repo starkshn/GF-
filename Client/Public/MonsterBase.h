@@ -63,7 +63,6 @@ public:
 protected:
 	MonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBase(const MonsterBase& Prototype);
-	virtual ~MonsterBase() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -267,7 +266,7 @@ private:
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	virtual void			Free() override;
+	~MonsterBase() override;
 };
 
 }

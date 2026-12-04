@@ -7,10 +7,9 @@ namespace Engine
 
 class ENGINE_API VIBufferColCube final : public VIBuffer
 {
-private:
+public:
 	VIBufferColCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferColCube(const VIBufferColCube& Prototype);
-	virtual ~VIBufferColCube() override = default;
 
 public:
 	virtual HRESULT						InitializePrototype() override;
@@ -18,8 +17,8 @@ public:
 
 public:
 	static			VIBufferColCube*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual			Component*			Clone(void* pArg) override;
-	virtual			void				Free() override;
+	virtual			unique_ptr<Component>			Clone(void* pArg) override;
+	~VIBufferColCube() override;
 };
 
 }

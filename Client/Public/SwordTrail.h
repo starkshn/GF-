@@ -11,7 +11,6 @@ class SwordTrail final : public EffectTrail
 private:
 	SwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SwordTrail(const SwordTrail& Prototype);
-	virtual ~SwordTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -28,7 +27,7 @@ private:
 public:
 	static SwordTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~SwordTrail() override;
 };
 
 }

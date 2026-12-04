@@ -168,7 +168,6 @@ GameObject* BossEyeTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void BossEyeTrail::Free()
+BossEyeTrail::~BossEyeTrail()
 {
-    __super::Free();
 }

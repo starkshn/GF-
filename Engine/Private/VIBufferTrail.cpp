@@ -225,20 +225,19 @@ VIBufferTrail* VIBufferTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext*
 	return pInstance;
 }
 
-Component* VIBufferTrail::Clone(void* pArg)
+unique_ptr<Component> VIBufferTrail::Clone(void* pArg)
 {
-	VIBufferTrail* pInstance = new VIBufferTrail(*this);
+	auto pInstance = CreateComponent<VIBufferTrail>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferTrail");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferTrail::Free()
+VIBufferTrail::~VIBufferTrail()
 {
-	__super::Free();
 }

@@ -153,9 +153,8 @@ GameObject* TorchFire::Clone(void* pArg)
     return pInstance;
 }
 
-void TorchFire::Free()
+TorchFire::~TorchFire()
 {
-    __super::Free();
 
-    SafeRelease(textureNoise);
+    textureNoise = nullptr;
 }

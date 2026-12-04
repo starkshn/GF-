@@ -652,7 +652,6 @@ void MonsterManager::Clear()
     // m_pUILayers
 }
 
-void MonsterManager::Free()
+MonsterManager::~MonsterManager()
 {
-    __super::Free();
 }

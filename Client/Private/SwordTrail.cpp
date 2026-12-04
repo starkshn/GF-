@@ -167,7 +167,6 @@ GameObject* SwordTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void SwordTrail::Free()
+SwordTrail::~SwordTrail()
 {
-    __super::Free();
 }

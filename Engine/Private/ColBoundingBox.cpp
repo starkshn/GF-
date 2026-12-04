@@ -126,22 +126,21 @@ ColBoundingBox* ColBoundingBox::Create(ID3D11Device* pDevice, ID3D11DeviceContex
     return pInst;
 }
 
-Component* ColBoundingBox::Clone(void* pArg)
+unique_ptr<Component> ColBoundingBox::Clone(void* pArg)
 {
-    ColBoundingBox* pInst = new ColBoundingBox(*this);
+    auto pInst = CreateComponent<ColBoundingBox>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CColBoudingBox");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-void ColBoundingBox::Free()
+ColBoundingBox::~ColBoundingBox()
 {
-    __super::Free();
 
     SafeRelease(shaderCom);
     SafeRelease(viBufferCom);

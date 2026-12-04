@@ -360,22 +360,21 @@ VIBufferTempWater* VIBufferTempWater::Create(ID3D11Device* pDevice, ID3D11Device
 	return pInstance;
 }
 
-Component* VIBufferTempWater::Clone(void* pArg)
+unique_ptr<Component> VIBufferTempWater::Clone(void* pArg)
 {
-	VIBufferTempWater* pInstance = new VIBufferTempWater(*this);
+	auto pInstance = CreateComponent<VIBufferTempWater>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBuffer_TempWater");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferTempWater::Free()
+VIBufferTempWater::~VIBufferTempWater()
 {
-	__super::Free();
 
 	
 }

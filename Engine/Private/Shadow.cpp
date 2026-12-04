@@ -32,9 +32,8 @@ Shadow* Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-void Shadow::Free()
+Shadow::~Shadow()
 {
-	__super::Free();
 
 	SafeRelease(device);
 	SafeRelease(deviceContext);

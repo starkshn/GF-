@@ -9,7 +9,6 @@ class ENGINE_API AlphaObject abstract : public GameObject
 protected:
 	AlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	AlphaObject(const AlphaObject& Prototype);
-	virtual ~AlphaObject() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -30,7 +29,7 @@ protected:
 
 public:
 	virtual GameObject*	Clone(void* pArg) = 0;
-	virtual void			Free() override;
+	~AlphaObject() override;
 };
 
 }

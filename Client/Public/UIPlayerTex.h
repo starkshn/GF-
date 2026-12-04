@@ -10,7 +10,6 @@ class UIPlayerTex final : public UIElement
 private:
 	UIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerTex(const UIPlayerTex& Prototype);
-	virtual ~UIPlayerTex() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -28,7 +27,7 @@ private:
 public:
 	static UIPlayerTex*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIPlayerTex*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UIPlayerTex() override;
 };
 
 }

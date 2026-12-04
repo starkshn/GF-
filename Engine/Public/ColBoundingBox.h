@@ -11,10 +11,9 @@ class Transform;
 
 class ENGINE_API ColBoundingBox : public Component
 {
-private:
+public:
 	ColBoundingBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ColBoundingBox(const ColBoundingBox& Prototype);
-	virtual ~ColBoundingBox() override = default;
 
 
 public:
@@ -47,8 +46,8 @@ private:
 
 public:
 	static ColBoundingBox*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, BaseObject* pShader, BaseObject* pVIBuffer);
-	virtual Component*					Clone(void* pArg) override;
-	virtual void						Free() override;
+	virtual unique_ptr<Component>					Clone(void* pArg) override;
+	~ColBoundingBox() override;
 };
 
 }

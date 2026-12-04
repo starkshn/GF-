@@ -23,7 +23,6 @@ public:
 private:
 	UIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIDamageFont(const UIDamageFont& Prototype);
-	virtual ~UIDamageFont() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -51,7 +50,7 @@ private:
 public:
 	static UIDamageFont*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIDamageFont*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UIDamageFont() override;
 
 };
 

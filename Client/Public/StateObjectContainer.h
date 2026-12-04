@@ -35,7 +35,6 @@ public:
 protected:
 	StateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectContainer(const StateObjectContainer& Prototype);
-	virtual ~StateObjectContainer() = default;
 
 
 public:
@@ -103,7 +102,7 @@ protected:
 
 public:
 	virtual GameObject*	Clone(void* pArg) override;
-	virtual void			Free() override;
+	~StateObjectContainer() override;
 };
 
 }

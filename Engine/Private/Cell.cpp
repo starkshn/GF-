@@ -195,9 +195,8 @@ Cell* Cell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _
 	return pInstance;
 }
 
-void Cell::Free()
+Cell::~Cell()
 {
-	__super::Free();
 
 #ifdef _DEBUG
 

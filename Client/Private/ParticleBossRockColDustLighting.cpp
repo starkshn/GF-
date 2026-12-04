@@ -135,7 +135,6 @@ GameObject* ParticleBossRockColDustLighting::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void ParticleBossRockColDustLighting::Free()
+ParticleBossRockColDustLighting::~ParticleBossRockColDustLighting()
 {
-    __super::Free();
 }

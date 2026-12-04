@@ -7,7 +7,6 @@ class Arrow : public Projectile
 protected:
 	Arrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Arrow(const Arrow& Prototype);
-	virtual ~Arrow() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -24,6 +23,6 @@ private:
 public:
 	static	Arrow*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~Arrow() override;
 };
 

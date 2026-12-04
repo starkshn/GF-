@@ -8,7 +8,6 @@ ObjectManager::ObjectManager()
     :
     gameInstance(GameInstance::GetInstance())
 {
-    SafeAddRef(gameInstance);
 }
 
 
@@ -257,9 +256,8 @@ ObjectManager* ObjectManager::Create(_uint iNumLevels)
     return pInst;
 }
 
-void ObjectManager::Free()
+ObjectManager::~ObjectManager()
 {
-    __super::Free();
 
     for (_uint i = 0; i < numLevel; ++i)
     {
@@ -271,5 +269,5 @@ void ObjectManager::Free()
     }
     SafeDeleteArray(layers);
 
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
 }

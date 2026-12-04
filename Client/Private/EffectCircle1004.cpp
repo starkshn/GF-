@@ -166,7 +166,6 @@ GameObject* EffectCircle1004::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectCircle1004::Free()
+EffectCircle1004::~EffectCircle1004()
 {
-    __super::Free();
 }

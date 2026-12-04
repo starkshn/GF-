@@ -8,21 +8,15 @@ Component::Component(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     gameInstance(GameInstance::GetInstance()),
     isCloned(false)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 Component::Component(const Component& Prototype)
     :
-    device(Prototype.device),
-    deviceContext(Prototype.deviceContext),
+    device(Prototype.device.Get()),
+    deviceContext(Prototype.deviceContext.Get()),
     gameInstance(GameInstance::GetInstance()),
     isCloned(true)
 {
-    SafeAddRef(device);
-    SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 HRESULT Component::InitializePrototype()
@@ -39,7 +33,5 @@ HRESULT Component::Initialize(void* pArg)
 Component::~Component()
 {
 
-    SafeRelease(device);
-    SafeRelease(deviceContext);
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
 }

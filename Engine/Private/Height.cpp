@@ -9,7 +9,6 @@ Height::Height(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
 	SafeAddRef(device);
 	SafeAddRef(deviceContext);
-	SafeAddRef(gameInstance);
 
 }
 
@@ -103,12 +102,11 @@ Height* Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	return pInstance;
 }
 
-void Height::Free()
+Height::~Height()
 {
-	__super::Free();
 
 	SafeDeleteArray(heights);
-	SafeRelease(gameInstance);
+	gameInstance = nullptr;
 	SafeRelease(texture);
 	SafeRelease(device);
 	SafeRelease(deviceContext);

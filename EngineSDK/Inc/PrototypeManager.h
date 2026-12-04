@@ -28,12 +28,12 @@ class PrototypeManager final : public BaseObject
 {
 private:
 	PrototypeManager();
-	virtual ~PrototypeManager() = default;
 
 public:
 	HRESULT								Initialize(_uint iNumLevels);
 	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype);
 	BaseObject*								ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg);
+	unique_ptr<Component> CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
 	void								Clear(_uint iLevelIdx);
 
 private:
@@ -48,7 +48,7 @@ private:
 
 public:
 	static PrototypeManager*			Create(_uint iNumLevels);
-	virtual void						Free();
+	~PrototypeManager() override;
 };
 
 }

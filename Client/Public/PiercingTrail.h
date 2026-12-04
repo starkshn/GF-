@@ -10,7 +10,6 @@ class PiercingTrail final : public EffectTrail
 private:
 	PiercingTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PiercingTrail(const PiercingTrail& Prototype);
-	virtual ~PiercingTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static PiercingTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void				Free() override;
+	~PiercingTrail() override;
 };
 
 }

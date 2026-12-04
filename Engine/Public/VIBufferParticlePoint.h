@@ -6,10 +6,9 @@ namespace Engine
 
 class ENGINE_API VIBufferParticlePoint final : public VIBufferParticleInstance
 {
-private:
+public:
 	VIBufferParticlePoint(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	VIBufferParticlePoint(const VIBufferParticlePoint& Prototype);
-	virtual ~VIBufferParticlePoint() = default;
 
 public:
 	virtual HRESULT					InitializePrototype(const PARTICLE_DESC& ParticleDesc);
@@ -17,8 +16,8 @@ public:
 
 public:
 	static VIBufferParticlePoint*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const PARTICLE_DESC& ParticleDesc);
-	virtual Component*				Clone(void* pArg) override;
-	virtual void					Free() override;
+	virtual unique_ptr<Component>				Clone(void* pArg) override;
+	~VIBufferParticlePoint() override;
 };
 
 }

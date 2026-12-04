@@ -129,11 +129,10 @@ GameObject* ParticleProjectileHit::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleProjectileHit::Free()
+ParticleProjectileHit::~ParticleProjectileHit()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(textureCom);
-    SafeRelease(viBufferCom);
+    shaderCom = nullptr;
+    textureCom = nullptr;
+    viBufferCom = nullptr;
 }

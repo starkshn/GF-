@@ -31,7 +31,6 @@ public:
 private:
 	PlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerWeapon(const PlayerWeapon& Prototype);
-	virtual ~PlayerWeapon() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -76,7 +75,7 @@ private:
 public:
 	static PlayerWeapon*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~PlayerWeapon() override;
 
 
 };

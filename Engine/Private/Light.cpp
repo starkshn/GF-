@@ -68,9 +68,8 @@ Light* Light::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const
 	return pInstance;
 }
 
-void Light::Free()
+Light::~Light()
 {
-	__super::Free();
 
 	SafeRelease(device);
 	SafeRelease(deviceContext);

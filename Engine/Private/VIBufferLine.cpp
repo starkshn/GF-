@@ -127,20 +127,19 @@ VIBufferLine* VIBufferLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInstance;
 }
 
-Component* VIBufferLine::Clone(void* pArg)
+unique_ptr<Component> VIBufferLine::Clone(void* pArg)
 {
-	VIBufferLine* pInstance = new VIBufferLine(*this);
+	auto pInstance = CreateComponent<VIBufferLine>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferLine");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferLine::Free()
+VIBufferLine::~VIBufferLine()
 {
-	__super::Free();
 }

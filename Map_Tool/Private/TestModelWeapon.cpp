@@ -158,10 +158,9 @@ GameObject* TestModelWeapon::Clone(void* pArg)
 	return pInstance;
 }
 
-void TestModelWeapon::Free()
+TestModelWeapon::~TestModelWeapon()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

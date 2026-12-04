@@ -30,7 +30,6 @@ public:
 protected:
 	UIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIParent(const UIParent& Prototype);
-	virtual ~UIParent() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -142,7 +141,7 @@ protected:
 
 public:
 	virtual	UIParent*		Clone(void* pArg) abstract;
-	virtual	void			Free() override;
+	~UIParent() override;
 	
 };
 

@@ -19,7 +19,6 @@ class ParticleBossSmash final : public Particle
 private:
 	ParticleBossSmash(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossSmash(const ParticleBossSmash& Prototype);
-	virtual ~ParticleBossSmash() = default;
 
 public:
 	virtual HRESULT					InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static ParticleBossSmash*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*			Clone(void* pArg);
-	virtual void					Free() override;
+	~ParticleBossSmash() override;
 };
 
 }

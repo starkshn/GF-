@@ -217,7 +217,6 @@ GameObject* UITrigger::Clone(void* pArg)
     return pInstance;
 }
 
-void UITrigger::Free()
+UITrigger::~UITrigger()
 {
-    __super::Free();
 }

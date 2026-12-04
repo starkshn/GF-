@@ -102,7 +102,6 @@ class InputDevice : public BaseObject
 {
 private:
 	InputDevice(void);
-	virtual ~InputDevice(void) = default;
 	
 public:
 
@@ -157,7 +156,7 @@ private:
 
 public:
 	static InputDevice*	Create(HINSTANCE hInst, HWND hWnd);
-	virtual void			Free(void);
+	~InputDevice() override;
 
 };
 }

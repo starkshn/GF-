@@ -144,7 +144,6 @@ GameObject* ParticleBossSmashDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-void ParticleBossSmashDust::Free()
+ParticleBossSmashDust::~ParticleBossSmashDust()
 {
-    __super::Free();
 }

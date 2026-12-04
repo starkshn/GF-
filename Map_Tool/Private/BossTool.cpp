@@ -157,11 +157,10 @@ GameObject* BossTool::Clone(void* pArg)
 	return pInst;
 }
 
-void BossTool::Free()
+BossTool::~BossTool()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
-	SafeRelease(boundingBox);
+	shaderCom = nullptr;
+	modelCom = nullptr;
+	boundingBox = nullptr;
 }

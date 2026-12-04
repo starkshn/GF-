@@ -14,7 +14,6 @@ Renderer::Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
     SafeAddRef(device);
     SafeAddRef(deviceContext);
-    SafeAddRef(gameInstance);
 }
 
 HRESULT Renderer::Initialize()
@@ -1018,9 +1017,8 @@ Renderer* Renderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     return pInst;
 }
 
-void Renderer::Free()
+Renderer::~Renderer()
 {
-    __super::Free();
 
     for (_uint i = 0; i < RG_END; ++i)
     {
@@ -1032,7 +1030,7 @@ void Renderer::Free()
 
     SafeRelease(device);
     SafeRelease(deviceContext);
-    SafeRelease(gameInstance);
+    gameInstance = nullptr;
     SafeRelease(shader);
     SafeRelease(viBuffer);
     SafeRelease(shadowDepthStencilView);

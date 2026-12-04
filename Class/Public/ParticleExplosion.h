@@ -19,7 +19,6 @@ class ParticleExplosion final : public GameObject
 private:
 	ParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleExplosion(const ParticleExplosion& Prototype);
-	virtual ~ParticleExplosion() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -41,7 +40,7 @@ private:
 public:
 	static ParticleExplosion*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~ParticleExplosion() override;
 };
 
 }

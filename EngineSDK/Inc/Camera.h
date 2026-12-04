@@ -21,7 +21,6 @@ public:
 protected:
 	Camera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Camera(const Camera& Prototype);
-	virtual ~Camera() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype();
@@ -48,7 +47,7 @@ protected:
 
 public:
 	virtual GameObject*	Clone(void* pArg) abstract;
-	virtual void			Free() override;
+	~Camera() override;
 };
 
 }

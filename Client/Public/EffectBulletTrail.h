@@ -11,7 +11,6 @@ class EffectBulletTrail final : public Effect
 private:
 	EffectBulletTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectBulletTrail(const EffectBulletTrail& Prototype);
-	virtual ~EffectBulletTrail() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -28,7 +27,7 @@ private:
 public:
 	static EffectBulletTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~EffectBulletTrail() override;
 };
 
 }

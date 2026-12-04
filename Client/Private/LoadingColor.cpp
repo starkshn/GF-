@@ -153,11 +153,10 @@ GameObject* LoadingColor::Clone(void* pArg)
     return pInst;
 }
 
-void LoadingColor::Free()
+LoadingColor::~LoadingColor()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(viBufferCom);
-    SafeRelease(textureCom);
+    shaderCom = nullptr;
+    viBufferCom = nullptr;
+    textureCom = nullptr;
 }

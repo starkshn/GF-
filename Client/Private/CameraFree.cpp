@@ -34,7 +34,7 @@ HRESULT CameraFree::Initialize(void* pArg)
 	playerTransform = static_cast<Transform*>(player->GetComponent(TEXT("Com_Transform")));
 
 	SafeAddRef(player);
-	SafeAddRef(playerTransform);
+	// Component lifetime belongs to its GameObject.
 
 	return S_OK;
 }
@@ -252,10 +252,9 @@ GameObject* CameraFree::Clone(void* pArg)
 	return pInstance;
 }
 
-void CameraFree::Free()
+CameraFree::~CameraFree()
 {
-	__super::Free();
 
 	SafeRelease(player);
-	SafeRelease(playerTransform);
+	playerTransform = nullptr;
 }

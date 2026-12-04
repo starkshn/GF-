@@ -108,7 +108,6 @@ GameObject* PlayerBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-void PlayerBullet::Free()
+PlayerBullet::~PlayerBullet()
 {
-	__super::Free();
 }

@@ -104,20 +104,19 @@ VIBufferCell* VIBufferCell::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInstance;
 }
 
-Component* VIBufferCell::Clone(void* pArg)
+unique_ptr<Component> VIBufferCell::Clone(void* pArg)
 {
-	VIBufferCell* pInstance = new VIBufferCell(*this);
+	auto pInstance = CreateComponent<VIBufferCell>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferCell");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-void VIBufferCell::Free()
+VIBufferCell::~VIBufferCell()
 {
-	__super::Free();
 }

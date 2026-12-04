@@ -137,7 +137,6 @@ GameObject* ParticleMonsterSpawn::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleMonsterSpawn::Free()
+ParticleMonsterSpawn::~ParticleMonsterSpawn()
 {
-    __super::Free();
 }

@@ -96,9 +96,8 @@ GameObject* InterMoveTool::Clone(void* pArg)
     return pInstance;
 }
 
-void InterMoveTool::Free()
+InterMoveTool::~InterMoveTool()
 {
-    __super::Free();
 
-    SafeRelease(colliderCom);
+    colliderCom = nullptr;
 }

@@ -151,20 +151,19 @@ VIBufferParticlePoint* VIBufferParticlePoint::Create(ID3D11Device* pDevice, ID3D
     return pInstance;
 }
 
-Component* VIBufferParticlePoint::Clone(void* pArg)
+unique_ptr<Component> VIBufferParticlePoint::Clone(void* pArg)
 {
-    VIBufferParticlePoint* pInstance = new VIBufferParticlePoint(*this);
+    auto pInstance = CreateComponent<VIBufferParticlePoint>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CVIBufferParticlePoint");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void VIBufferParticlePoint::Free()
+VIBufferParticlePoint::~VIBufferParticlePoint()
 {
-    __super::Free();
 }

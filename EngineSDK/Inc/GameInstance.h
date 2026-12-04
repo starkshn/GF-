@@ -39,9 +39,14 @@ class SoundManager;
 
 class ENGINE_API GameInstance final : public BaseObject
 {
-	DECLARE_SINGLETON_ACCESS(GameInstance)
-
+	DISABLE_COPY(GameInstance)
 private:
+    static unique_ptr<GameInstance> instance;
+public:
+    static GameInstance* GetInstance();
+    static unsigned int DestroyInstance();
+
+public:
 	GameInstance();
 	virtual ~GameInstance();
 
@@ -83,6 +88,7 @@ public:
 public:
 	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, BaseObject* pProtoType);
 	BaseObject*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
+	unique_ptr<Component> CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
 
 
 	// For Obj MGR
@@ -276,7 +282,6 @@ private:
 	
 public:
 	static void					ReleaseEngine();
-	virtual void				Free() override;
 };
 
 }

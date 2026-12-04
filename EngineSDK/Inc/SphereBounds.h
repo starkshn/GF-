@@ -14,7 +14,6 @@ public:
 
 private:
 	SphereBounds(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~SphereBounds() = default;
 
 public:
 	virtual HRESULT			Initialize(const BOUND_DESC* pBoundDesc);
@@ -35,7 +34,7 @@ private:
 
 public:
 	static SphereBounds* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const BOUND_DESC* pBoundDesc);
-	virtual void Free() override;
+	~SphereBounds() override;
 };
 
 }

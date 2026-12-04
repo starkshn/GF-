@@ -159,7 +159,6 @@ GameObject* BossWeapon::Clone(void* pArg)
 	return pInstance;
 }
 
-void BossWeapon::Free()
+BossWeapon::~BossWeapon()
 {
-	__super::Free();
 }

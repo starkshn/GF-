@@ -54,7 +54,7 @@ HRESULT Navigation::InitializePrototype(const _tchar* pNavigationDataFile)
         if (0 == dwByte)
             break;
 
-        Cell* pCell = Cell::Create(device, deviceContext, vPoints, static_cast<_int>(cells.size()));
+        Cell* pCell = Cell::Create(device.Get(), deviceContext.Get(), vPoints, static_cast<_int>(cells.size()));
 
         if (nullptr == pCell)
             return E_FAIL;
@@ -70,7 +70,7 @@ HRESULT Navigation::InitializePrototype(const _tchar* pNavigationDataFile)
 
 #ifdef _DEBUG
 
-    shader = Shader::Create(device, deviceContext, TEXT("../../EngineSDK/hlsl/NavigationCells.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements);
+    shader = Shader::Create(device.Get(), deviceContext.Get(), TEXT("../../EngineSDK/hlsl/NavigationCells.hlsl"), VTX_POS::Elements, VTX_POS::iNumElements);
     if (nullptr == shader)
         return E_FAIL;
 
@@ -394,22 +394,21 @@ Navigation* Navigation::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCont
     return pInstance;
 }
 
-Component* Navigation::Clone(void* pArg)
+unique_ptr<Component> Navigation::Clone(void* pArg)
 {
-    Navigation* pInstance = new Navigation(*this);
+    auto pInstance = CreateComponent<Navigation>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CNavigation");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-void Navigation::Free()
+Navigation::~Navigation()
 {
-    __super::Free();
 
 #ifdef _DEBUG
 

@@ -237,7 +237,6 @@ GameObject* EffectMuzzle::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectMuzzle::Free()
+EffectMuzzle::~EffectMuzzle()
 {
-    __super::Free();
 }

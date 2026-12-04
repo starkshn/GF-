@@ -17,7 +17,6 @@ public:
 	
 private:
 	Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Renderer() override = default;
 	
 public:
 	HRESULT					Initialize();
@@ -132,7 +131,7 @@ private:
 	
 public:
 	static	Renderer*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual void			Free() override;
+	~Renderer() override;
 };
 
 }

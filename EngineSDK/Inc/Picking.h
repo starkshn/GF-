@@ -10,7 +10,6 @@ class Picking final : public BaseObject
 {
 private:
 	Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Picking() = default;
 
 public:
 	HRESULT					Initialize(HWND hWnd);
@@ -31,7 +30,7 @@ private:
 
 public:
 	static Picking*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd);
-	virtual void			Free() override;
+	~Picking() override;
 };
 
 }

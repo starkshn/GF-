@@ -218,7 +218,6 @@ GameObject* SpawnTrigger::Clone(void* pArg)
     return pInstance;
 }
 
-void SpawnTrigger::Free()
+SpawnTrigger::~SpawnTrigger()
 {
-    __super::Free();
 }

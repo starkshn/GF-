@@ -268,8 +268,7 @@ GameObject* BossRock::Clone(void* pArg)
 	return pInstance;
 }
 
-void BossRock::Free()
+BossRock::~BossRock()
 {
-	__super::Free();
-	SafeRelease(colliderRange);
+	colliderRange = nullptr;
 }

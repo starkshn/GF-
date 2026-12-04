@@ -19,7 +19,6 @@ class Effect final : public AlphaObject
 private:
 	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Effect(const Effect& Prototype);
-	virtual ~Effect() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -44,7 +43,7 @@ private:
 public:
 	static Effect*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*		Clone(void* pArg);
-	virtual void				Free() override;
+	~Effect() override;
 };
 
 }

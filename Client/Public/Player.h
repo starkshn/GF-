@@ -54,7 +54,6 @@ private:
 private:
 	Player(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Player(const Player& Prototype);
-	virtual ~Player() = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -189,7 +188,7 @@ private:
 public:
 	static Player*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg) override;
-	virtual void			Free() override;
+	~Player() override;
 };
 
 }

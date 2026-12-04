@@ -12,7 +12,7 @@ public:
         : Component(device, context), destroyed(destroyed) {}
     ~ProbeComponent() override { ++destroyed; }
     HRESULT Initialize(void*) override { return E_FAIL; }
-    Component* Clone(void*) override { return nullptr; }
+    unique_ptr<Component> Clone(void*) override { return nullptr; }
 private:
     int& destroyed;
 };
@@ -23,6 +23,7 @@ public:
     ProbeObject(ID3D11Device* device, ID3D11DeviceContext* context) : GameObject(device, context) {}
     ~ProbeObject() override = default;
     GameObject* Clone(void*) override { return nullptr; }
+    void Own(unique_ptr<Component> component) { components.emplace(L"Probe", move(component)); }
 };
 
 int main()
@@ -61,7 +62,22 @@ int main()
         SafeRelease(legacy);
         if (FAILED(result) || !transform || !duplicateRejected || legacy) return 7;
     }
-    GameInstance::ReleaseEngine();
+    for (int i = 0; i < 32; ++i)
+    {
+        auto object = make_unique<ProbeObject>(device.Get(), context.Get());
+        if (FAILED(object->Initialize(nullptr))) return 8;
+        object->Own(CreateComponent<ProbeComponent>(device.Get(), context.Get(), destroyed));
+        if (!object->GetComponent(L"Probe")) return 9;
+        ResetRef(object);
+        if (destroyed != i + 3) return 10;
+    }
+    for (int i = 0; i < 8; ++i)
+    {
+        auto engine = GameInstance::GetInstance();
+        if (!engine) return 11;
+        GameInstance::ReleaseEngine();
+        GameInstance::ReleaseEngine();
+    }
     puts("PASS: constructor forwarding, failed initialization cleanup, legacy Release, independent transforms, 32 GameObject create/destroy cycles");
     return 0;
 }

@@ -96,9 +96,8 @@ GameObject* Spawner::Clone(void* pArg)
     return pInstance;
 }
 
-void Spawner::Free()
+Spawner::~Spawner()
 {
-    __super::Free();
 
-    SafeRelease(colliderCom);
+    colliderCom = nullptr;
 }

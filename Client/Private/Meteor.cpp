@@ -220,7 +220,6 @@ GameObject* Meteor::Clone(void* pArg)
 	return pInstance;
 }
 
-void Meteor::Free()
+Meteor::~Meteor()
 {
-	__super::Free();
 }

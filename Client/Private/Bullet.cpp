@@ -82,7 +82,6 @@ GameObject* Bullet::Clone(void* pArg)
 	return pInstance;
 }
 
-void Bullet::Free()
+Bullet::~Bullet()
 {
-	__super::Free();
 }

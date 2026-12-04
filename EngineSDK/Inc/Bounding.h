@@ -21,7 +21,6 @@ public:
 
 protected:
 	Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~Bounding() = default;
 
 public:
 	virtual HRESULT				Initialize();
@@ -44,7 +43,7 @@ protected:
 	_bool						isCollsionEnter = false;
 
 public:
-	virtual void				Free() override;
+	~Bounding() override;
 };
 
 }

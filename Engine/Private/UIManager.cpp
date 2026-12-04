@@ -6,7 +6,6 @@ UIManager::UIManager()
 	:
 	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(gameInstance);
 }
 
 HRESULT UIManager::Initialize()
@@ -258,10 +257,9 @@ UIManager* UIManager::Create()
 	return pInst;
 }
 
-void UIManager::Free()
+UIManager::~UIManager()
 {
-	__super::Free();	
-	SafeRelease(gameInstance);
+	gameInstance = nullptr;
 
 	/*for (_int i = 0; i < (_int)UI_TYPE::UI_END; ++i)
 	{

@@ -331,13 +331,12 @@ UIHPBar* UIHPBar::Clone(void* pArg)
 	return pInst;
 }
 
-void UIHPBar::Free()
+UIHPBar::~UIHPBar()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
-	SafeRelease(hpBarColor);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
+	hpBarColor = nullptr;
 	
 }

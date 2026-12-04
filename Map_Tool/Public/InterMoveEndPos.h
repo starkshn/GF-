@@ -16,7 +16,6 @@ class InterMoveEndPos final : public GameObject
 private:
 	InterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterMoveEndPos(const InterMoveEndPos& Prototype);
-	virtual ~InterMoveEndPos() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -46,7 +45,7 @@ private:
 public:
 	static InterMoveEndPos* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject* Clone(void* pArg);
-	virtual void			Free() override;
+	~InterMoveEndPos() override;
 	
 
 };

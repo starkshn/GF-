@@ -98,7 +98,7 @@ private:
 
 public:
 	static Transform*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual Component*		Clone(void* pArg) override;
+	virtual unique_ptr<Component>		Clone(void* pArg) override;
 	
 };
 

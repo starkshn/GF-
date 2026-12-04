@@ -65,7 +65,6 @@ public:
 
 private:
 	explicit SoundManager();
-	virtual ~SoundManager()=default;
 
 public:
 	HRESULT Ready_SoundMgr();
@@ -110,6 +109,6 @@ private:
 
 public:
 	static SoundManager* Create();
-	virtual void Free();
+	~SoundManager() override;
 };
 }

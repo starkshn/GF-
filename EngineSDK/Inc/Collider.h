@@ -16,10 +16,9 @@ class ENGINE_API Collider final : public Component
 public:
 	enum COLLIDER_TYPE {TYPE_SPHERE, TYPE_AABB, TYPE_OBB, TYPE_END};
 
-private:
+public:
 	Collider(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Collider(const Collider& Prototype);
-	virtual ~Collider() = default;
 
 public:
 	virtual HRESULT							InitializePrototype(COLLIDER_TYPE eType);
@@ -78,8 +77,8 @@ private:
 
 public:
 	static Collider*						Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, COLLIDER_TYPE eType);
-	virtual Component*						Clone(void* pArg) override;
-	virtual void							Free() override;
+	virtual unique_ptr<Component>						Clone(void* pArg) override;
+	~Collider() override;
 };
 
 }

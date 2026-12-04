@@ -1561,7 +1561,6 @@ GameObject* Player::Clone(void* pArg)
     return pInstance;
 }
 
-void Player::Free()
+Player::~Player()
 {
-    __super::Free();
 }

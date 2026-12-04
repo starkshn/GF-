@@ -2514,9 +2514,8 @@ LevelTool* LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	return pInst;
 }
 
-void LevelTool::Free()
+LevelTool::~LevelTool()
 {
-	__super::Free();
 
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();

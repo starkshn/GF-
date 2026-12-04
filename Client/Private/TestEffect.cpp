@@ -161,10 +161,9 @@ GameObject* TestEffect::Clone(void* pArg)
 	return pInst;
 }
 
-void TestEffect::Free()
+TestEffect::~TestEffect()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

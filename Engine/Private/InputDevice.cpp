@@ -243,7 +243,7 @@ InputDevice * InputDevice::Create(HINSTANCE hInst, HWND hWnd)
 	return pInstance;
 }
 
-void Engine::InputDevice::Free(void)
+Engine::InputDevice::~InputDevice()
 {
 	SafeRelease(keyBoard);
 	SafeRelease(mouse);

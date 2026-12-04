@@ -71,7 +71,6 @@ public:
 
 private:
 	EffectManager();
-	virtual ~EffectManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -159,7 +158,7 @@ private:
 	GameInstance*		gameInstance = nullptr;
 
 public:
-	virtual void		Free() override;
+	~EffectManager() override;
 };
 
 }

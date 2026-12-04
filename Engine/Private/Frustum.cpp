@@ -5,7 +5,6 @@ Frustum::Frustum()
 	:
 	gameInstance(GameInstance::GetInstance())
 {
-	SafeAddRef(gameInstance);
 }
 
 HRESULT Frustum::Initialize()
@@ -132,8 +131,7 @@ Frustum* Frustum::Create()
 	return pInstance;
 }
 
-void Frustum::Free()
+Frustum::~Frustum()
 {
-	__super::Free();
-	SafeRelease(gameInstance);
+	gameInstance = nullptr;
 }

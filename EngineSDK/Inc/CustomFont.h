@@ -8,7 +8,6 @@ class CustomFont final : public BaseObject
 {
 private:
 	CustomFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~CustomFont() = default;
 
 public:
 	HRESULT					Initialize(const _tchar* pFontFilePath);
@@ -23,7 +22,7 @@ private:
 public:
 
 	static CustomFont*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath);
-	virtual void			Free() override;
+	~CustomFont() override;
 };
 
 }

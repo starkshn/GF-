@@ -16,7 +16,6 @@ public:
 protected:
 	PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PartObject(const PartObject& Prototype);
-	virtual ~PartObject() = default;
 
 public:
 	virtual HRESULT		InitializePrototype() override;
@@ -34,7 +33,7 @@ protected:
 	_float4x4			worldMatrix = {};
 
 public:
-	virtual void		Free() override;
+	~PartObject() override;
 };
 
 }

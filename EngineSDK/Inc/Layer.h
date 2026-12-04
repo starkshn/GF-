@@ -16,7 +16,6 @@ class Layer final : public BaseObject
 {
 private:
 	Layer();
-	virtual ~Layer() override = default;
 
 public :
 	HRESULT						AddGameObject(GameObject* pGameObject);
@@ -48,7 +47,7 @@ private:
 
 public:
 	static Layer*				Create();
-	virtual void				Free() override;
+	~Layer() override;
 };
 
 }

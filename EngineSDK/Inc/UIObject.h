@@ -18,7 +18,6 @@ public:
 protected:
 	UIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIObject(const UIObject& Prototype);
-	virtual ~UIObject() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -35,7 +34,7 @@ protected:
 
 public:
 	virtual	GameObject*	Clone(void* pArg) abstract;
-	virtual	void			Free() override;
+	~UIObject() override;
 };
 
 }

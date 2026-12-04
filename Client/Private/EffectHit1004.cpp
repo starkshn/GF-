@@ -157,7 +157,6 @@ GameObject* EffectHit1004::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectHit1004::Free()
+EffectHit1004::~EffectHit1004()
 {
-    __super::Free();
 }

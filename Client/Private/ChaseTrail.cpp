@@ -165,7 +165,6 @@ GameObject* ChaseTrail::Clone(void* pArg)
     return pInstance;
 }
 
-void ChaseTrail::Free()
+ChaseTrail::~ChaseTrail()
 {
-    __super::Free();
 }

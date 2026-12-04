@@ -190,14 +190,13 @@ UIDamageFont* UIDamageFont::Clone(void* pArg)
 	return pInst;
 }
 
-void UIDamageFont::Free()
+UIDamageFont::~UIDamageFont()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(viBufferCom);
-	SafeRelease(textureCom);
+	shaderCom = nullptr;
+	viBufferCom = nullptr;
+	textureCom = nullptr;
 
 	for (_int i = 0; i < 12; ++i)
-		SafeRelease(textureComs[i]);
+		textureComs[i] = nullptr;
 }

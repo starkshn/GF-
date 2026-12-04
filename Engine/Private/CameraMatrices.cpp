@@ -36,7 +36,6 @@ CameraMatrices* CameraMatrices::Create()
 	return pInstance;
 }
 
-void CameraMatrices::Free()
+CameraMatrices::~CameraMatrices()
 {
-	__super::Free();
 }

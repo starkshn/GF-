@@ -19,7 +19,6 @@ public:
 private:
 	UITexPerspective(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITexPerspective(const UITexPerspective& Prototype);
-	virtual ~UITexPerspective() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -44,7 +43,7 @@ private:
 public:
 	static UITexPerspective* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UITexPerspective*	Clone(void* pArg);
-	virtual void			Free() override;
+	~UITexPerspective() override;
 };
 
 }

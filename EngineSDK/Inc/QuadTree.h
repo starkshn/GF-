@@ -15,7 +15,6 @@ public:
 
 private:
 	QuadTree();
-	virtual ~QuadTree() = default;
 
 public:
 	HRESULT		Initialize(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
@@ -35,7 +34,7 @@ private:
 
 public:
 	static QuadTree* Create(_uint iLT, _uint iRT, _uint iRB, _uint iLB);
-	virtual void Free() override;
+	~QuadTree() override;
 };
 
 }

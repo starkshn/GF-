@@ -131,9 +131,8 @@ BoundingAABB* BoundingAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	return pInstance;
 }
 
-void BoundingAABB::Free()
+BoundingAABB::~BoundingAABB()
 {
-    __super::Free();
 
     SafeDelete(originBoundingBox);
     SafeDelete(boundingBox);

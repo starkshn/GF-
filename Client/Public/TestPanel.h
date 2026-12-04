@@ -10,7 +10,6 @@ class TestPanel final : public UIPanel
 private:
 	TestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestPanel(const TestPanel& Prototype);
-	virtual ~TestPanel() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static TestPanel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual TestPanel*		Clone(void* pArg);
-	virtual void			Free() override;
+	~TestPanel() override;
 	
 };
 

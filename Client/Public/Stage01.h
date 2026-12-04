@@ -17,7 +17,6 @@ class Stage01 final : public GameObject
 private:
 	Stage01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Stage01(const Stage01& Prototype);
-	virtual ~Stage01() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -38,7 +37,7 @@ private:
 public:
 	static Stage01*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~Stage01() override;
 };
 
 }

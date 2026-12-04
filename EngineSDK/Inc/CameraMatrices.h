@@ -23,7 +23,6 @@ public:
 
 private:
 	CameraMatrices();
-	virtual ~CameraMatrices() override = default;
 
 public:
 	void				SetTransformMatrix(DTS eState, _fmatrix TransformMatrix) { XMStoreFloat4x4(&transformMatrices[eState], TransformMatrix); }
@@ -50,7 +49,7 @@ private:
 
 public:
 	static CameraMatrices*	Create();
-	virtual void		Free() override;
+	~CameraMatrices() override;
 };
 
 }

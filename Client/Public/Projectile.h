@@ -33,7 +33,6 @@ public:
 protected:
 	Projectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Projectile(const Projectile& Prototype);
-	virtual ~Projectile() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -77,7 +76,7 @@ private:
 	virtual HRESULT			BindShaderResources() { return S_OK; }
 
 public:
-	virtual	void			Free() override;
+	~Projectile() override;
 };
 
 }

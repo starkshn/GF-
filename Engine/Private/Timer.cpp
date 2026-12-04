@@ -47,8 +47,7 @@ Engine::Timer* Engine::Timer::Create(void)
 	return pInstance;
 }
 
-void Engine::Timer::Free(void)
+Engine::Timer::~Timer()
 {
-	__super::Free();
 }
 

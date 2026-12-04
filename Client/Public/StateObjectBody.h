@@ -29,7 +29,6 @@ public:
 protected:
 	StateObjectBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectBody(const StateObjectBody& Prototype);
-	virtual ~StateObjectBody() = default;
 
 public:
 	virtual HRESULT				InitializePrototype() override;
@@ -106,7 +105,7 @@ private:
 	virtual HRESULT				BindShaderResources();
 
 public:
-	virtual void				Free() override;
+	~StateObjectBody() override;
 };
 
 }

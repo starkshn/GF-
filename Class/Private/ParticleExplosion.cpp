@@ -127,11 +127,10 @@ GameObject* ParticleExplosion::Clone(void* pArg)
     return pInstance;
 }
 
-void ParticleExplosion::Free()
+ParticleExplosion::~ParticleExplosion()
 {
-    __super::Free();
 
-    SafeRelease(shaderCom);
-    SafeRelease(textureCom);
-    SafeRelease(viBufferCom);
+    shaderCom = nullptr;
+    textureCom = nullptr;
+    viBufferCom = nullptr;
 }

@@ -145,10 +145,9 @@ GameObject* ToolStage01::Clone(void* pArg)
 	return pInst;
 }
 
-void ToolStage01::Free()
+ToolStage01::~ToolStage01()
 {
-	__super::Free();
 
-	SafeRelease(shaderCom);
-	SafeRelease(modelCom);
+	shaderCom = nullptr;
+	modelCom = nullptr;
 }

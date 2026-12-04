@@ -25,7 +25,6 @@ public:
 
 private:
 	ParticleManager();
-	virtual ~ParticleManager() = default;
 
 public:
 	HRESULT				Initialize();
@@ -67,7 +66,7 @@ private:
 	GameInstance*		gameInstance = nullptr;
 
 public:
-	virtual void		Free() override;
+	~ParticleManager() override;
 };
 
 }

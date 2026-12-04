@@ -174,7 +174,6 @@ GameObject* EffectSphere1004::Clone(void* pArg)
     return pInstance;
 }
 
-void EffectSphere1004::Free()
+EffectSphere1004::~EffectSphere1004()
 {
-    __super::Free();
 }

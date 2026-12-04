@@ -10,7 +10,6 @@ class UIPlayerInfoBG final : public UIPanel
 private:
 	UIPlayerInfoBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerInfoBG(const UIPlayerInfoBG& Prototype);
-	virtual ~UIPlayerInfoBG() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -27,7 +26,7 @@ private:
 public:
 	static UIPlayerInfoBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual UIPlayerInfoBG* Clone(void* pArg);
-	virtual void			Free() override;
+	~UIPlayerInfoBG() override;
 };
 
 }

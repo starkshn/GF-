@@ -226,14 +226,13 @@ GameObject* ToolPlayer::Clone(void* pArg)
     return pInst;
 }
 
-void ToolPlayer::Free()
+ToolPlayer::~ToolPlayer()
 {
-    __super::Free();
 
     for (auto pModel : modelComs)
         SafeRelease(pModel);
     modelComs.clear();
 
-    SafeRelease(shaderCom);
-    SafeRelease(boundingBox);
+    shaderCom = nullptr;
+    boundingBox = nullptr;
 }

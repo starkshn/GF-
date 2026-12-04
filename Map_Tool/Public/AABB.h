@@ -16,7 +16,6 @@ class AABB final : public GameObject
 private:
 	AABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	AABB(const AABB& Prototype);
-	virtual ~AABB() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -36,7 +35,7 @@ private:
 public:
 	static AABB*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual GameObject*	Clone(void* pArg);
-	virtual void			Free() override;
+	~AABB() override;
 };
 
 }

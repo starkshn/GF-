@@ -7,10 +7,9 @@ namespace Engine
 
 class ENGINE_API Shader final : public Component
 {
-private:
+public:
 	Shader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Shader(const Shader& Prototype);
-	virtual ~Shader() override = default;
 
 public:
 	virtual HRESULT				InitializePrototype(const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);	 
@@ -43,8 +42,8 @@ private:
 
 public:
 	static Shader*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements);
-	virtual Component*			Clone(void* pArg) override;
-	virtual void				Free() override;
+	virtual unique_ptr<Component>			Clone(void* pArg) override;
+	~Shader() override;
 };
 
 }

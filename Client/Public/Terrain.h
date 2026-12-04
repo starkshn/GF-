@@ -23,7 +23,6 @@ public:
 private:
 	Terrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Terrain(const Terrain& Prototype);
-	virtual ~Terrain() override = default;
 
 public:
 	virtual HRESULT			InitializePrototype() override;
@@ -48,7 +47,7 @@ private:
 public:
 	static	Terrain*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	virtual	GameObject*	Clone(void* pArg) override;
-	virtual	void			Free() override;
+	~Terrain() override;
 };
 
 }

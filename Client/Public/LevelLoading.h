@@ -11,7 +11,6 @@ class LevelLoading final : public Level
 {
 private:
 	LevelLoading(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual ~LevelLoading() override = default;
 
 public:
 	virtual HRESULT			Initialize(const LEVELID eNextLevelID);
@@ -24,7 +23,7 @@ private:
 
 public:
 	static LevelLoading*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
-	virtual void			Free() override;
+	~LevelLoading() override;
 };
 
 }
