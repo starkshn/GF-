@@ -106,27 +106,27 @@ HRESULT Stage01::BindShaderResources()
 	return S_OK;
 }
 
-Stage01* Stage01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Stage01> Stage01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Stage01* pInst = new Stage01(pDevice, pContext);
+	auto pInst = make_shared<Stage01>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CStage01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* Stage01::Clone(void* pArg)
+shared_ptr<GameObject> Stage01::Clone(void* pArg)
 {
-	Stage01* pInst = new Stage01(*this);
+	auto pInst = make_shared<Stage01>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CStage01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

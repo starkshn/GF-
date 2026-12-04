@@ -14,7 +14,7 @@ namespace Client
 
 class Monster03 final : public MonsterBase
 {
-private:
+public:
 	Monster03(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster03(const Monster03& Prototype);
 
@@ -42,8 +42,8 @@ private:
 
 
 public:
-	static Monster03*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Monster03>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Monster03() override;
 };
 

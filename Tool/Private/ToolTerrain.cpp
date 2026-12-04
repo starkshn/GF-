@@ -46,11 +46,11 @@ void ToolTerrain::Update(_float fTimeDelta)
 {
     _long MouseMove = {};
 
-    if (MouseMove = gameInstance->Get_DIMouseState(DIM_LB))
+    if (gameInstance->MouseDown(MOUSE_KEY::LB) || gameInstance->MousePressing(MOUSE_KEY::LB))
     {
         // TODO
-        _ulong MSX = gameInstance->Get_DIMouseMove(DIMS_X);
-        _ulong MSY = gameInstance->Get_DIMouseMove(DIMS_Y);
+        _ulong MSX = gameInstance->GetMouseMove(MOUSE_MOVE::X);
+        _ulong MSY = gameInstance->GetMouseMove(MOUSE_MOVE::Y);
 
 
         // 마우스 스크린 좌표
@@ -79,7 +79,7 @@ HRESULT ToolTerrain::Render()
 
     shaderCom->Begin(0);
 
-    viBufferCom->Bind_Buffer_Desc();
+    viBufferCom->BindBufferDesc();
 
     viBufferCom->Render();
 
@@ -165,13 +165,13 @@ _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _flo
     _float4     vRayTemp;
     XMStoreFloat4(&vRayTemp, vRayDir);
     
-    _uint       iVertexCntZ = viBufferCom->Get_VerticesZ();
-    _uint       iVertexCntX = viBufferCom->Get_VerticesX();
+    _uint       iVertexCntZ = viBufferCom->GetVerticesZ();
+    _uint       iVertexCntX = viBufferCom->GetVerticesX();
 
     // 결과
     _bool       bRet = false;
 
-    const vector<VTXNORTEX>& vertices = viBufferCom->Get_Vertices_Vector();
+    const vector<VTX_NORTEX>& vertices = viBufferCom->GetVerticesVector();
 
     _float      fDist = 0.f;
 
@@ -217,27 +217,27 @@ _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _flo
     return bRet;
 }
 
-ToolTerrain* ToolTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolTerrain> ToolTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ToolTerrain* pInstance = new ToolTerrain(pDevice, pContext);
+    auto pInstance = make_shared<ToolTerrain>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTool_Terrain");
-        Safe_Release(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ToolTerrain::Clone(void* pArg)
+shared_ptr<GameObject> ToolTerrain::Clone(void* pArg)
 {
-    ToolTerrain* pInstance = new ToolTerrain(*this);
+    auto pInstance = make_shared<ToolTerrain>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Terrain");
-        Safe_Release(pInstance);
+        return nullptr;
     }
 
     return pInstance;
@@ -246,7 +246,4 @@ GameObject* ToolTerrain::Clone(void* pArg)
 ToolTerrain::~ToolTerrain()
 {
 
-    Safe_Release(shaderCom);
-    Safe_Release(textureCom);
-    Safe_Release(viBufferCom);
 }

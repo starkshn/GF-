@@ -95,8 +95,8 @@ HRESULT Boss::Initialize(void* pArg)
     transformCom->Rotation(transformCom->GetTransformState(Transform::STATE_UP), XMConvertToDegrees(180.f));
     SetActive(true);
 
-    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT]);
-    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT2]);
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT].get());
+    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT2].get());
 
     return S_OK;
 }
@@ -204,7 +204,7 @@ _bool Boss::UpdateBossState(_float fTimeDelta)
 
 void Boss::UpdateBossRockWorldMatrix(_float fTimeDelta)
 {
-    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON].get())->GetBossHandWorldMatrix();
     _float4 vRight, vUp, vLook, vHandPos;
     XMStoreFloat4(&vRight, BossHandMatrix.r[0]);
     XMStoreFloat4(&vUp, BossHandMatrix.r[1]);
@@ -240,7 +240,7 @@ void Boss::ResetBossRockScale()
     accScaling = 0.f;
     accCurScalingTime = 0.f;
 
-    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+    _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON].get())->GetBossHandWorldMatrix();
     _float4 vRight, vUp, vLook, vHandPos;
     XMStoreFloat4(&vRight, BossHandMatrix.r[0]);
     XMStoreFloat4(&vUp, BossHandMatrix.r[1]);
@@ -611,13 +611,13 @@ _vector Boss::GetPariticlePos(BOSS_PARTICLE_POS eType)
     {
     case BOSS_PARTICLE_POS::POS_ROCK:
     {
-        _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossHandWorldMatrix();
+        _matrix BossHandMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON].get())->GetBossHandWorldMatrix();
         return BossHandMatrix.r[3];
     }
     break;
     case BOSS_PARTICLE_POS::POS_SMASH:
     {
-        _matrix SmashMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON])->GetBossSmashWorldMatrix();
+        _matrix SmashMatrix = static_cast<BossWeapon*>(partObjects[PART_WEAPON].get())->GetBossSmashWorldMatrix();
         return SmashMatrix.r[3];
     }
         break;
@@ -634,7 +634,7 @@ void Boss::ActiveSpawnTriggers()
     Layer* pLayer = gameInstance->FindLayer(LEVEL_BOSS, TEXT("Layer_SpawnTrigger"));
     if (pLayer)
     {
-        auto& pObjs = pLayer->GetGameObjectList();
+        auto pObjs = pLayer->GetGameObjectList();
         for (auto& pObj : pObjs)
         {
             if (nullptr != pObj)
@@ -735,7 +735,8 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.iNumModels = 1;
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
 
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
@@ -750,9 +751,10 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 
         // Bip001 R Hand
-        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 R Hand");
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 R Hand");
 
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), &Desc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), &Desc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -763,9 +765,10 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.pState = &state;
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_L");
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("3501_Head_eye_L");
 
-        partObjects[PART_EFFECT] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
+        partObjects[PART_EFFECT] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc);
+        if (partObjects[PART_EFFECT]) partObjects[PART_EFFECT]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_EFFECT])
             return E_FAIL;
     }
@@ -776,9 +779,10 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.pState = &state;
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("3501_Head_eye_R");
+        Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("3501_Head_eye_R");
 
-        partObjects[PART_EFFECT2] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc));
+        partObjects[PART_EFFECT2] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc);
+        if (partObjects[PART_EFFECT2]) partObjects[PART_EFFECT2]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_EFFECT2])
             return E_FAIL;
     }
@@ -812,27 +816,27 @@ HRESULT Boss::ReadyMeteors()
     return S_OK;
 }
 
-Boss* Boss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Boss> Boss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Boss* pInstance = new Boss(pDevice, pContext);
+    auto pInstance = make_shared<Boss>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CBoss");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Boss::Clone(void* pArg)
+shared_ptr<GameObject> Boss::Clone(void* pArg)
 {
-    Boss* pInstance = new Boss(*this);
+    auto pInstance = make_shared<Boss>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CBoss");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -7,7 +7,7 @@ namespace Client
 
 class TestTrail final : public EffectTrail
 {
-private:
+public:
 	TestTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestTrail(const TestTrail& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static TestTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<TestTrail>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~TestTrail() override;
 
 };

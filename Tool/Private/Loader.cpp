@@ -12,9 +12,8 @@ Loader::Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     , deviceContext{ pContext }
     , gameInstance{ GameInstance::GetInstance() }
 {
-    Safe_AddRef(device);
-    Safe_AddRef(deviceContext);
-    Safe_AddRef(gameInstance);
+    SafeAddRef(device);
+    SafeAddRef(deviceContext);
 }
 
 
@@ -99,11 +98,11 @@ HRESULT Loader::Loading_Level_Tool()
     {
         // 실제 Shader 로드 코드
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTXNORTEX::Elements, VTXNORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTXNORTEX::Elements, VTXNORTEX::iNumElements))))
+            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device, deviceContext, TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
         }
     }
@@ -167,7 +166,7 @@ Loader* Loader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEV
     if (FAILED(pInst->Initialize(eNextLevelID)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLoader");
-        Safe_Release(pInst);
+        SafeRelease(pInst);
     }
 
     return pInst;
@@ -178,13 +177,13 @@ Loader::~Loader()
 
     WaitForSingleObject(hThread, INFINITE);
 
-    DeleteObject(hThread);
+    CloseHandle(hThread);
     // _endthread();
 
     // 끝으로 초기화 함수가 호출 되는 과정에서 할당된 리소스들이 존재하는데, 다음 함수를 사용해서 이를 반환 해야한다.
     DeleteCriticalSection(&criticalSection);
 
-    Safe_Release(device);
-    Safe_Release(deviceContext);
-    Safe_Release(gameInstance);
+    SafeRelease(device);
+    SafeRelease(deviceContext);
+    gameInstance = nullptr;
 }

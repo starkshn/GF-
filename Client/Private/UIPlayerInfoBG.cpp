@@ -91,27 +91,27 @@ HRESULT UIPlayerInfoBG::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIPlayerInfoBG* UIPlayerInfoBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIPlayerInfoBG> UIPlayerInfoBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIPlayerInfoBG* pInst = new UIPlayerInfoBG(pDevice, pContext);
+	auto pInst = make_shared<UIPlayerInfoBG>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerInfoBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIPlayerInfoBG* UIPlayerInfoBG::Clone(void* pArg)
+shared_ptr<GameObject> UIPlayerInfoBG::Clone(void* pArg)
 {
-	UIPlayerInfoBG* pInst = new UIPlayerInfoBG(*this);
+	auto pInst = make_shared<UIPlayerInfoBG>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerInfoBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

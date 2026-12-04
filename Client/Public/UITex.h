@@ -59,7 +59,7 @@ public:
 		_float fHoldTime = 0.f;
 	};
 
-private:
+public:
 	UITex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITex(const UITex& Prototype);
 
@@ -136,8 +136,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UITex*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UITex*			Clone(void* pArg);
+	static shared_ptr<UITex>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~UITex() override;
 };
 

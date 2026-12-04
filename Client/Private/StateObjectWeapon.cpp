@@ -56,5 +56,5 @@ StateObjectWeapon::~StateObjectWeapon()
         colliderCom = nullptr;
 
     if (nullptr != owner)
-        SafeRelease(owner);
+        owner = nullptr;
 }

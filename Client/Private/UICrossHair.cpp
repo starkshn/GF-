@@ -130,27 +130,27 @@ HRESULT UICrossHair::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-UICrossHair* UICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UICrossHair> UICrossHair::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    UICrossHair* pInst = new UICrossHair(pDevice, pContext);
+    auto pInst = make_shared<UICrossHair>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CUICrossHair");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-UICrossHair* UICrossHair::Clone(void* pArg)
+shared_ptr<GameObject> UICrossHair::Clone(void* pArg)
 {
-    UICrossHair* pInst = new UICrossHair(*this);
+    auto pInst = make_shared<UICrossHair>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CUICrossHair");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

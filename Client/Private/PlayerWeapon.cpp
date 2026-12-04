@@ -456,27 +456,27 @@ HRESULT PlayerWeapon::BindShaderResources()
     return S_OK;
 }
 
-PlayerWeapon* PlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<PlayerWeapon> PlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    PlayerWeapon* pInstance = new PlayerWeapon(pDevice, pContext);
+    auto pInstance = make_shared<PlayerWeapon>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CPlayerWeapon");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* PlayerWeapon::Clone(void* pArg)
+shared_ptr<GameObject> PlayerWeapon::Clone(void* pArg)
 {
-    PlayerWeapon* pInstance = new PlayerWeapon(*this);
+    auto pInstance = make_shared<PlayerWeapon>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayerWeapon");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

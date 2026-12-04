@@ -15,7 +15,7 @@ namespace Client
 
 class BossStage final : public GameObject
 {
-private:
+public:
 	BossStage(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossStage(const BossStage& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	Navigation*			navMesh = nullptr;
 
 public:
-	static BossStage*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<BossStage>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~BossStage() override;
 };
 

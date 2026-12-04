@@ -181,27 +181,27 @@ HRESULT BulletHit::BindShaderResources()
     return S_OK;
 }
 
-BulletHit* BulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BulletHit> BulletHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    BulletHit* pInstance = new BulletHit(pDevice, pContext);
+    auto pInstance = make_shared<BulletHit>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CBulletHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* BulletHit::Clone(void* pArg)
+shared_ptr<GameObject> BulletHit::Clone(void* pArg)
 {
-    BulletHit* pInstance = new BulletHit(*this);
+    auto pInstance = make_shared<BulletHit>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CBulletHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

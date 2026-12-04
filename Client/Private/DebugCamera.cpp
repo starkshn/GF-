@@ -127,27 +127,27 @@ void DebugCamera::UpdateDebugModeCamera(_float fTimeDelta)
 	__super::Compute_PipeLine_Matrices();
 }
 
-DebugCamera* DebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<DebugCamera> DebugCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	DebugCamera* pInstance = new DebugCamera(pDevice, pContext);
+	auto pInstance = make_shared<DebugCamera>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CDebugCamera");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* DebugCamera::Clone(void* pArg)
+shared_ptr<GameObject> DebugCamera::Clone(void* pArg)
 {
-	DebugCamera* pInstance = new DebugCamera(*this);
+	auto pInstance = make_shared<DebugCamera>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CDebugCamera");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

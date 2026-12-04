@@ -18,7 +18,7 @@ public:
 	enum BOSS_POINT_LIGHT { LIGHT_ROCK, LIGHT_TYPE_END,};
 	enum BOSS_PARTICLE_POS { POS_ROCK, POS_SMASH, POS_END };
 
-private:
+public:
 	Boss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Boss(const Boss& Prototype);
 
@@ -107,8 +107,8 @@ private:
 	HRESULT					ReadyMeteors();
 
 public:
-	static Boss*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Boss>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Boss() override;
 };
 

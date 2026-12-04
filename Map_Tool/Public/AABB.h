@@ -13,7 +13,7 @@ namespace Tool
 
 class AABB final : public GameObject
 {
-private:
+public:
 	AABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	AABB(const AABB& Prototype);
 
@@ -33,8 +33,8 @@ private:
 	Collider*				colliderCom = nullptr;
 
 public:
-	static AABB*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<AABB>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~AABB() override;
 };
 

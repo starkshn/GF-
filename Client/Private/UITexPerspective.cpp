@@ -146,27 +146,27 @@ HRESULT UITexPerspective::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UITexPerspective* UITexPerspective::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UITexPerspective> UITexPerspective::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UITexPerspective* pInst = new UITexPerspective(pDevice, pContext);
+	auto pInst = make_shared<UITexPerspective>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUITexPerspective");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UITexPerspective* UITexPerspective::Clone(void* pArg)
+shared_ptr<GameObject> UITexPerspective::Clone(void* pArg)
 {
-	UITexPerspective* pInst = new UITexPerspective(*this);
+	auto pInst = make_shared<UITexPerspective>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUITexPerspective");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

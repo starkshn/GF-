@@ -120,28 +120,28 @@ HRESULT LoadingBar::Bind_ShaderResources()
     return S_OK;
 }
 
-LoadingBar* LoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<LoadingBar> LoadingBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    LoadingBar* pInst = new LoadingBar(pDevice, pContext);
+    auto pInst = make_shared<LoadingBar>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLoadingBar");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* LoadingBar::Clone(void* pArg)
+shared_ptr<GameObject> LoadingBar::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    LoadingBar* pInst = new LoadingBar(*this);
+    auto pInst = make_shared<LoadingBar>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CLoadingBar");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

@@ -16,7 +16,7 @@ public:
 		UI_TEX_PERSPECTIVE_TYPE eUITexPType;	
 	} UI_TEX_P_DESC;
 
-private:
+public:
 	UITexPerspective(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITexPerspective(const UITexPerspective& Prototype);
 
@@ -41,8 +41,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UITexPerspective* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UITexPerspective*	Clone(void* pArg);
+	static shared_ptr<UITexPerspective> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UITexPerspective() override;
 };
 

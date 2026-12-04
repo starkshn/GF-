@@ -39,9 +39,9 @@ void TempWater::PriorityUpdate(_float fTimeDelta)
 
 void TempWater::Update(_float fTimeDelta)
 {
-	viBufferCom->Update_Y_Pos(fTimeDelta, 0.2f);
+	viBufferCom->UpdateYPos(fTimeDelta, 0.2f);
 
-	transformCom->SetState(Transform::STATE_POS, _vector{- 100.f, 0.f, 0.f, 1.f });
+	transformCom->SetTransformState(Transform::STATE_POS, _vector{- 100.f, 0.f, 0.f, 1.f });
 }
 
 void TempWater::LateUpdate(_float fTimeDelta)
@@ -57,7 +57,7 @@ HRESULT TempWater::Render()
 	// 0 default, 1 wireframe
 	shaderCom->Begin(1);
 
-	viBufferCom->Bind_Buffer_Desc();
+	viBufferCom->BindBufferDesc();
 
 	viBufferCom->Render();
 
@@ -126,32 +126,32 @@ HRESULT TempWater::Bind_ShaderResources()
 	return S_OK;
 }
 
-void TempWater::Reset_Vtx_Cnt(_int iCntX, _int iCntZ)
+void TempWater::ResetVtxCnt(_int iCntX, _int iCntZ)
 {
-	viBufferCom->Reset_Vtx_Cnt(iCntX, iCntZ);
+	viBufferCom->ResetVtxCnt(iCntX, iCntZ);
 }
 
-TempWater* TempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TempWater> TempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TempWater* pInst = new TempWater(pDevice, pContext);
+	auto pInst = make_shared<TempWater>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTempWater");
-		Safe_Release(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* TempWater::Clone(void* pArg)
+shared_ptr<GameObject> TempWater::Clone(void* pArg)
 {
-	TempWater* pInst = new TempWater(*this);
+	auto pInst = make_shared<TempWater>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTempWater");
-		Safe_Release(pInst);
+		return nullptr;
 	}
 
 	return pInst;
@@ -160,7 +160,4 @@ GameObject* TempWater::Clone(void* pArg)
 TempWater::~TempWater()
 {
 
-	Safe_Release(shaderCom);
-	Safe_Release(viBufferCom);
-	Safe_Release(textureCom);
 }

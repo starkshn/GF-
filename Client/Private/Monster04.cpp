@@ -222,7 +222,7 @@ void Monster04::CheckTrailAlertPoint()
 {
     if (false == strcmp("ATTACK01_START", currentAlertPointName.c_str()))
     {
-        MonsterWeaponBase* pWeapon = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON]);
+        MonsterWeaponBase* pWeapon = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON].get());
 
         if (pWeapon)
         {
@@ -232,7 +232,7 @@ void Monster04::CheckTrailAlertPoint()
             }
         }
 
-        EffectManager::GetInstance()->ActiveEffect(EffectManager::SWORD_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON]);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::SWORD_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON].get());
         currentAlertPointName = "None";
     }
 }
@@ -272,7 +272,8 @@ HRESULT Monster04::ReadyPartObjects()
         Desc.iLevelIndex = levelIndex;
 
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody04"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody04"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
@@ -284,10 +285,11 @@ HRESULT Monster04::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.pState = &state;
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<MonsterBody03*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 Prop1");
+        Desc.pSocketMatrix = static_cast<MonsterBody03*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 Prop1");
         Desc.iLevelIndex = levelIndex;
 
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon04"), &Desc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon04"), &Desc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -296,27 +298,27 @@ HRESULT Monster04::ReadyPartObjects()
 }
 
 
-Monster04* Monster04::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Monster04> Monster04::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Monster04* pInstance = new Monster04(pDevice, pContext);
+    auto pInstance = make_shared<Monster04>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMonster04");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Monster04::Clone(void* pArg)
+shared_ptr<GameObject> Monster04::Clone(void* pArg)
 {
-    Monster04* pInstance = new Monster04(*this);
+    auto pInstance = make_shared<Monster04>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster04");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

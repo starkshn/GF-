@@ -108,27 +108,27 @@ HRESULT Torch::BindShaderResources()
 	return S_OK;
 }
 
-Torch* Torch::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Torch> Torch::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Torch* pInst = new Torch(pDevice, pContext);
+	auto pInst = make_shared<Torch>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTorch");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* Torch::Clone(void* pArg)
+shared_ptr<GameObject> Torch::Clone(void* pArg)
 {
-	Torch* pInst = new Torch(*this);
+	auto pInst = make_shared<Torch>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTorch");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

@@ -15,7 +15,7 @@ namespace Client
 
 class Torch final : public GameObject
 {
-private:
+public:
 	Torch(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Torch(const Torch& Prototype);
 
@@ -36,8 +36,8 @@ private:
 	Model* modelCom = nullptr;
 
 public:
-	static Torch*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<Torch>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~Torch() override;
 };
 

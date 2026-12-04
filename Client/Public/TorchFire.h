@@ -15,7 +15,7 @@ public:
 	} TORCH_FIRE_DESC;
 
 
-private:
+public:
 	TorchFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TorchFire(const TorchFire& Prototype);
 
@@ -41,8 +41,8 @@ private:
 	Texture*					textureNoise = nullptr;
 
 public:
-	static TorchFire*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<TorchFire>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~TorchFire() override;
 };
 

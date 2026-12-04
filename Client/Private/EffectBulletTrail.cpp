@@ -119,27 +119,27 @@ HRESULT EffectBulletTrail::BindShaderResources()
     return S_OK;
 }
 
-EffectBulletTrail* EffectBulletTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectBulletTrail> EffectBulletTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectBulletTrail* pInstance = new EffectBulletTrail(pDevice, pContext);
+    auto pInstance = make_shared<EffectBulletTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectBulletTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectBulletTrail::Clone(void* pArg)
+shared_ptr<GameObject> EffectBulletTrail::Clone(void* pArg)
 {
-    EffectBulletTrail* pInstance = new EffectBulletTrail(*this);
+    auto pInstance = make_shared<EffectBulletTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectBulletTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -6,8 +6,17 @@ namespace Engine
 
 class GameInstance;
 
-class ENGINE_API GameObject abstract : public BaseObject
+class ENGINE_API GameObject abstract : public BaseObject, public enable_shared_from_this<GameObject>
 {
+public:
+    void AddRef() = delete;
+    void Release() = delete;
+    void SetLifetimeOwner(const shared_ptr<GameObject>& owner) { lifetimeOwner = owner; hasLifetimeOwner = true; }
+    shared_ptr<GameObject> GetLifetimeOwner() const { return lifetimeOwner.lock(); }
+    bool HasLifetimeOwner() const { return hasLifetimeOwner; }
+private:
+    weak_ptr<GameObject> lifetimeOwner;
+    bool hasLifetimeOwner = false;
 public:
 	typedef struct GameObjDesc : public Transform::TRANSFORM_DESC
 	{
@@ -18,7 +27,7 @@ public:
 
 	} GAMEOBJECT_DESC;
 
-protected:
+public:
 	GameObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	GameObject(const GameObject& ProtoType);
     GameObject& operator=(const GameObject&) = delete;
@@ -97,7 +106,7 @@ private:
 	
 
 public:
-	virtual GameObject*				Clone(void* pArg) abstract;
+	virtual shared_ptr<GameObject>				Clone(void* pArg) abstract;
 	~GameObject() override;
 };
 

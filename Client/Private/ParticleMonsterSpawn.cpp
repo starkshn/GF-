@@ -111,27 +111,27 @@ HRESULT ParticleMonsterSpawn::BindShaderResources()
     return S_OK;
 }
 
-ParticleMonsterSpawn* ParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleMonsterSpawn> ParticleMonsterSpawn::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleMonsterSpawn* pInstance = new ParticleMonsterSpawn(pDevice, pContext);
+    auto pInstance = make_shared<ParticleMonsterSpawn>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterSpawn");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleMonsterSpawn::Clone(void* pArg)
+shared_ptr<GameObject> ParticleMonsterSpawn::Clone(void* pArg)
 {
-    ParticleMonsterSpawn* pInstance = new ParticleMonsterSpawn(*this);
+    auto pInstance = make_shared<ParticleMonsterSpawn>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterSpawn");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

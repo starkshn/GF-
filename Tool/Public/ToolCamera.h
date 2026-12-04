@@ -13,7 +13,7 @@ namespace Tool
 
 class ToolCamera final : public GameObject
 {
-private:
+public:
 	ToolCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolCamera(const ToolCamera& Prototype);
 
@@ -38,8 +38,8 @@ private:
 	_float4x4				viewMatrix{}, projMatrix{};
 
 public:
-	static ToolCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<ToolCamera>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~ToolCamera() override;
 };
 

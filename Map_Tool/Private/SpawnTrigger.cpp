@@ -70,27 +70,27 @@ HRESULT SpawnTrigger::ReadyComponents()
     return S_OK;
 }
 
-SpawnTrigger* SpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<SpawnTrigger> SpawnTrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    SpawnTrigger* pInstance = new SpawnTrigger(pDevice, pContext);
+    auto pInstance = make_shared<SpawnTrigger>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CSpawnTrigger");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* SpawnTrigger::Clone(void* pArg)
+shared_ptr<GameObject> SpawnTrigger::Clone(void* pArg)
 {
-    SpawnTrigger* pInstance = new SpawnTrigger(*this);
+    auto pInstance = make_shared<SpawnTrigger>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CSpawnTrigger");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

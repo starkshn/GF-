@@ -147,27 +147,27 @@ HRESULT ToolDefaultMonster01::Bind_ShaderResources()
 	return S_OK;
 }
 
-ToolDefaultMonster01* ToolDefaultMonster01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolDefaultMonster01> ToolDefaultMonster01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolDefaultMonster01* pInst = new ToolDefaultMonster01(pDevice, pContext);
+	auto pInst = make_shared<ToolDefaultMonster01>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Default_Monster_01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* ToolDefaultMonster01::Clone(void* pArg)
+shared_ptr<GameObject> ToolDefaultMonster01::Clone(void* pArg)
 {
-	ToolDefaultMonster01* pInst = new ToolDefaultMonster01(*this);
+	auto pInst = make_shared<ToolDefaultMonster01>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Default_Monster_01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

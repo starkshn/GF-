@@ -19,7 +19,7 @@ public:
 
 	} INTER_TRIGGER_DESC;
 
-protected:
+public:
 	InterTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterTrigger(const InterTrigger& Prototype);
 

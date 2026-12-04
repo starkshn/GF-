@@ -232,27 +232,27 @@ void UIFont::DecreaseScaling(_float fTimeDelta)
 	transformCom->Scaling(accSizeX, accSizeY, 1.f);
 }
 
-UIFont* UIFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIFont> UIFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIFont* pInst = new UIFont(pDevice, pContext);
+	auto pInst = make_shared<UIFont>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIFont");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIFont* UIFont::Clone(void* pArg)
+shared_ptr<GameObject> UIFont::Clone(void* pArg)
 {
-	UIFont* pInst = new UIFont(*this);
+	auto pInst = make_shared<UIFont>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIFont");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

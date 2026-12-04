@@ -9,7 +9,7 @@ namespace Engine
 
 class ENGINE_API UIPanel : public UIParent
 {
-protected:
+public:
 	UIPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPanel(const UIPanel& Prototype);
 
@@ -22,7 +22,7 @@ public:
 	UIElement*					GetChildUI(string strName);
 
 public:
-	map<string, UIElement*>&	GetChildUIContainer() { return childUI; }
+	map<string, shared_ptr<UIElement>>&	GetChildUIContainer() { return childUI; }
 
 public:
 	void						SetEleWorldPoses(vector<_vector> vWorldPoses);
@@ -31,7 +31,7 @@ public:
 	void						SetDoorPos(_fvector vBossPos, _bool bInRange);
 
 protected:
-	map<string, UIElement*>	childUI;
+	map<string, shared_ptr<UIElement>>	childUI;
 
 	
 private:
@@ -39,7 +39,7 @@ private:
 	_bool						miniMap = false;
 
 public:
-	virtual	UIParent*			Clone(void* pArg) abstract;
+	virtual	shared_ptr<GameObject>			Clone(void* pArg) abstract;
 	~UIPanel() override;
 };
 

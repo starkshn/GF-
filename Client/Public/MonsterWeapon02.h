@@ -8,7 +8,7 @@ namespace Client
 
 class MonsterWeapon02 final : public MonsterWeaponBase
 {
-private:
+public:
 	MonsterWeapon02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterWeapon02(const MonsterWeapon02& Prototype);
 
@@ -25,8 +25,8 @@ private:
 	virtual		HRESULT				BindShaderResources() override;
 
 public:
-	static MonsterWeapon02*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<MonsterWeapon02>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~MonsterWeapon02() override;
 };
 

@@ -113,27 +113,27 @@ HRESULT ToolMainCamera::Render()
 	return S_OK;
 }
 
-ToolMainCamera* ToolMainCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolMainCamera> ToolMainCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolMainCamera* pInstance = new ToolMainCamera(pDevice, pContext);
+	auto pInstance = make_shared<ToolMainCamera>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Main_Camera");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* ToolMainCamera::Clone(void* pArg)
+shared_ptr<GameObject> ToolMainCamera::Clone(void* pArg)
 {
-	ToolMainCamera* pInstance = new ToolMainCamera(*this);
+	auto pInstance = make_shared<ToolMainCamera>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Main_Camera");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

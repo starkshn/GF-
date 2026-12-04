@@ -20,7 +20,7 @@ public:
 		ATTACK_DEFAULT = 0, ATTACK_RUSH = 1, ATTACK_END = 2,
 	};
 
-private:
+public:
 	Monster02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster02(const Monster02& Prototype);
 
@@ -49,8 +49,8 @@ private:
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	static Monster02*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Monster02>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Monster02() override;
 };
 

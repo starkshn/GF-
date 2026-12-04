@@ -102,15 +102,15 @@ HRESULT LevelTool::Initialize()
 	if (FAILED(ReadyLayerParticles(TEXT("Layer_Particle"))))
 		return E_FAIL;
 
-	colFloor = dynamic_cast<ColFloor*>(gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_ColFloor")));
+	auto floorObject = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_ColFloor"));
+    colFloor = floorObject ? dynamic_pointer_cast<ColFloor>(floorObject->shared_from_this()) : nullptr;
+    if (!colFloor) return E_FAIL;
 	colFloorTransform = dynamic_cast<Transform*>(colFloor->GetComponent(TEXT("Com_Transform")));
 	colFloorBoundingBox = dynamic_cast<ColBoundingBox*>(colFloor->GetComponent(TEXT("Com_BoundingBox")));
 	
 	if (nullptr == colFloor || nullptr == colFloorTransform)
 		return E_FAIL;
 
-	SafeAddRef(colFloor);
-	SafeAddRef(colFloorBoundingBox);
 	colFloorBoundingBox->SetUsePicking(true);
 	
 	Initialize_IMGUI();
@@ -229,7 +229,7 @@ HRESULT LevelTool::ReadyLayerTempWater(const _wstring& strLayerTag)
 
 	if (obj != nullptr)
 	{
-		tempWater = dynamic_cast<TempWater*>(obj);
+		tempWater = obj ? dynamic_pointer_cast<TempWater>(obj->shared_from_this()) : nullptr;
 	}
 
 	return S_OK;
@@ -471,7 +471,7 @@ void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 
 		if (obj != nullptr)
 		{
-			tempWater = dynamic_cast<TempWater*>(obj);
+			tempWater = obj ? dynamic_pointer_cast<TempWater>(obj->shared_from_this()) : nullptr;
 			tempWater->Reset_Vtx_Cnt(tempWaterCntZ, tempWaterCntX);
 		}
 	}
@@ -860,10 +860,10 @@ void LevelTool::Render_Picking_Info()
 	{
 		if (ImGui::Button("Remove"))
 		{
-			if (gameInstance->RemoveObject(LEVEL_TOOL, currentPickedObject))
+			if (gameInstance->RemoveObject(LEVEL_TOOL, currentPickedObject.get()))
 			{
-				SafeRelease(currentPickedObject);
-				SafeRelease(currentPickedObjectTransform);
+				ResetRef(currentPickedObject);
+				currentPickedObjectTransform = nullptr;
 
 				currentPickedObject = nullptr;
 				currentPickedObjectTransform = nullptr;
@@ -890,7 +890,7 @@ void LevelTool::Render_Picking_Info()
 			{
 				if (false == strcmp("Spawner", currentPickedObject->GetObjectTag().c_str()))
 				{
-					static_cast<Spawner*>(currentPickedObject)->SetSpawnMonsterType(eCurSpawnMonsterType);
+					static_cast<Spawner*>(currentPickedObject.get())->SetSpawnMonsterType(eCurSpawnMonsterType);
 				}
 			}
 
@@ -1532,7 +1532,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 	{
 		if (ImGui::CollapsingHeader("Model Toggle"))
 		{
-			ToolPlayer* pPlayer = static_cast<ToolPlayer*>(currentPickedObject);
+			ToolPlayer* pPlayer = static_cast<ToolPlayer*>(currentPickedObject.get());
 
 			// ImGui::Text("Num Models: %d ", pPlayer->Get_NumModels());
 
@@ -1931,7 +1931,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 
 			if (false == strcmp("AABB", ObjTag.c_str()))
 			{
-				currentPickedObject = pObj;
+				currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 				currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
 				XMStoreFloat4(&currentPickedObjectPos, currentPickedObjectTransform->GetTransformState(Transform::STATE_POS));
@@ -1944,7 +1944,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			// SpawnTrigger라면
 			else if (!strcmp("SpawnTrigger", ObjTag.c_str()))
 			{
-				currentPickedObject = pObj;
+				currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 				currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
 				XMStoreFloat4(&currentPickedObjectPos, currentPickedObjectTransform->GetTransformState(Transform::STATE_POS));
@@ -1957,7 +1957,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			// Spawner라면
 			else if (false == strcmp("Spawner", ObjTag.c_str()))
 			{
-				currentPickedObject = pObj;
+				currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 				currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
 				XMStoreFloat4(&currentPickedObjectPos, currentPickedObjectTransform->GetTransformState(Transform::STATE_POS));
@@ -1972,7 +1972,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			// Spawner라면
 			else if (false == strcmp("InterMove", ObjTag.c_str()))
 			{
-				currentPickedObject = pObj;
+				currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 				currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
 				XMStoreFloat4(&currentPickedObjectPos, currentPickedObjectTransform->GetTransformState(Transform::STATE_POS));
@@ -1994,7 +1994,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			}
 
 			// 이전에 피킹 된게 있고 현재 피킹 된 오브젝트가 다르다면 색변경을 해제한다.
-			if (nullptr != currentPickedObject && currentPickedObject != pObj)
+			if (nullptr != currentPickedObject && currentPickedObject.get() != pObj)
 			{
 				ColBoundingBox* pBB = dynamic_cast<ColBoundingBox*>(currentPickedObject->GetComponent(TEXT("Com_BoundingBox")));
 				pBB->SetCurrentPick(false);
@@ -2005,7 +2005,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			
 
 
-			currentPickedObject = pObj;
+			currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 			currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
 			Component* pModel = currentPickedObject->GetComponent(TEXT("Com_Model"));
@@ -2045,15 +2045,13 @@ void LevelTool::Set_Current_Picking_Object(GameObject* pObj)
 	{
 		if (nullptr != currentPickedObject)
 		{
-			SafeRelease(currentPickedObject);
-			SafeRelease(currentPickedObjectTransform);
+			ResetRef(currentPickedObject);
+			currentPickedObjectTransform = nullptr;
 		}
 
-		currentPickedObject = static_cast<GameObject*>(pObj);
+		currentPickedObject = pObj ? pObj->shared_from_this() : nullptr;
 		currentPickedObjectTransform = static_cast<Transform*>(currentPickedObject->GetComponent(TEXT("Com_Transform")));
 
-		SafeAddRef(currentPickedObject);
-		SafeAddRef(currentPickedObjectTransform);
 
 		_vector vPos = currentPickedObjectTransform->GetTransformState(Transform::STATE_POS);
 		
@@ -2402,7 +2400,7 @@ void LevelTool::SaveCurrentSpawnTriggerInfo()
 	Layer* pLayer = gameInstance->FindLayer(LEVEL_TOOL, TEXT("Layer_Spawner"));
 	if (nullptr != pLayer)
 	{
-		auto& ObjList = pLayer->GetGameObjectList();
+		auto ObjList = pLayer->GetGameObjectList();
 
 		for (auto& pObj : ObjList)
 		{
@@ -2474,7 +2472,7 @@ void LevelTool::SaveMoveEndPosInfo()
 	Layer* pLayer = gameInstance->FindLayer(LEVEL_TOOL, TEXT("Layer_InterMoveEndPos"));
 	if (nullptr != pLayer)
 	{
-		auto& ObjList = pLayer->GetGameObjectList();
+		auto ObjList = pLayer->GetGameObjectList();
 
 		for (auto& pObj : ObjList)
 		{
@@ -2521,7 +2519,7 @@ LevelTool::~LevelTool()
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
 
-	SafeRelease(colFloor);
-	SafeRelease(colFloorBoundingBox);
-	SafeRelease(tempWater);
+	ResetRef(colFloor);
+	colFloorBoundingBox = nullptr;
+	ResetRef(tempWater);
 }

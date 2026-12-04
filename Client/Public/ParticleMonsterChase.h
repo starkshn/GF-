@@ -15,7 +15,7 @@ namespace Client
 
 class ParticleMonsterChase final : public Particle
 {
-private:
+public:
 	ParticleMonsterChase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleMonsterChase(const ParticleMonsterChase& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleMonsterChase* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<ParticleMonsterChase> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~ParticleMonsterChase() override;
 };
 

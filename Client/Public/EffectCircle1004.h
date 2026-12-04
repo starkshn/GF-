@@ -7,7 +7,7 @@ namespace Client
 
 class EffectCircle1004 final : public Effect
 {
-private:
+public:
 	EffectCircle1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectCircle1004(const EffectCircle1004& Prototype);
 
@@ -29,8 +29,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectCircle1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectCircle1004> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectCircle1004() override;
 };
 

@@ -310,27 +310,27 @@ _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _flo
     return bRet;
 }
 
-ToolTerrain* ToolTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolTerrain> ToolTerrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ToolTerrain* pInstance = new ToolTerrain(pDevice, pContext);
+    auto pInstance = make_shared<ToolTerrain>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTool_Terrain");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ToolTerrain::Clone(void* pArg)
+shared_ptr<GameObject> ToolTerrain::Clone(void* pArg)
 {
-    ToolTerrain* pInstance = new ToolTerrain(*this);
+    auto pInstance = make_shared<ToolTerrain>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Terrain");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

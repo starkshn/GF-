@@ -101,27 +101,27 @@ HRESULT ParticleExplosion::BindShaderResources()
     return S_OK;
 }
 
-ParticleExplosion* ParticleExplosion::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleExplosion> ParticleExplosion::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleExplosion* pInstance = new ParticleExplosion(pDevice, pContext);
+    auto pInstance = make_shared<ParticleExplosion>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleExplosion");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleExplosion::Clone(void* pArg)
+shared_ptr<GameObject> ParticleExplosion::Clone(void* pArg)
 {
-    ParticleExplosion* pInstance = new ParticleExplosion(*this);
+    auto pInstance = make_shared<ParticleExplosion>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleExplosion");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -46,34 +46,36 @@ void ProjectileTrail::PriorityUpdate(_float fTimeDelta)
 
 void ProjectileTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (!owner)
+        if (!activeOwner)
         {
             DeActive();
             viBufferTrailCom->ResetTrailBuffers();
             return;
         }
 
-        if (owner->GetRemoveFromLayerNextTick())
+        if (activeOwner->GetRemoveFromLayerNextTick())
         {
             DeActive();
             viBufferTrailCom->ResetTrailBuffers();
-            owner = nullptr;
+            SetOwner(nullptr);
+            ResetRef(activeOwner);
             return;
         }
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
                 Collider* pCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
                 if (pCol)
@@ -82,7 +84,8 @@ void ProjectileTrail::Update(_float fTimeDelta)
                     {
                         DeActive();
                         viBufferTrailCom->ResetTrailBuffers();
-                        owner = nullptr;
+                        SetOwner(nullptr);
+                        ResetRef(activeOwner);
                         return;
                     }
                     else
@@ -97,7 +100,8 @@ void ProjectileTrail::Update(_float fTimeDelta)
         if (!IsActive())
         {
             viBufferTrailCom->ResetTrailBuffers();
-            owner = nullptr;
+            SetOwner(nullptr);
+            ResetRef(activeOwner);
         }
     }
 }
@@ -271,27 +275,27 @@ HRESULT ProjectileTrail::BindShaderResources()
     return S_OK;
 }
 
-ProjectileTrail* ProjectileTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ProjectileTrail> ProjectileTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ProjectileTrail* pInstance = new ProjectileTrail(pDevice, pContext);
+    auto pInstance = make_shared<ProjectileTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CProjectileTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ProjectileTrail::Clone(void* pArg)
+shared_ptr<GameObject> ProjectileTrail::Clone(void* pArg)
 {
-    ProjectileTrail* pInstance = new ProjectileTrail(*this);
+    auto pInstance = make_shared<ProjectileTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CProjectileTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

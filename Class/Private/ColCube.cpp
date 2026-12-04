@@ -72,27 +72,27 @@ HRESULT ColCube::Ready_Components()
 
 
 
-ColCube* ColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ColCube> ColCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ColCube* pInst = new ColCube(pDevice, pContext);
+	auto pInst = make_shared<ColCube>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CColCube");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* ColCube::Clone(void* pArg)
+shared_ptr<GameObject> ColCube::Clone(void* pArg)
 {
-	ColCube* pInst = new ColCube(*this);
+	auto pInst = make_shared<ColCube>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CColCube");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

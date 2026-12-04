@@ -7,7 +7,7 @@ namespace Client
 
 class EffectBullet final : public Effect
 {
-private:
+public:
 	EffectBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectBullet(const EffectBullet& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectBullet*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<EffectBullet>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~EffectBullet() override;
 };
 

@@ -114,27 +114,27 @@ HRESULT ToolStage01::BindShaderResources()
 	return S_OK;
 }
 
-ToolStage01* ToolStage01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolStage01> ToolStage01::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolStage01* pInst = new ToolStage01(pDevice, pContext);
+	auto pInst = make_shared<ToolStage01>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Stage_01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* ToolStage01::Clone(void* pArg)
+shared_ptr<GameObject> ToolStage01::Clone(void* pArg)
 {
-	ToolStage01* pInst = new ToolStage01(*this);
+	auto pInst = make_shared<ToolStage01>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Stage_01");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

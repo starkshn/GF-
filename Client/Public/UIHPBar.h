@@ -22,7 +22,7 @@ public:
 	} UI_HP_BAR_DESC;
 
 
-private:
+public:
 	UIHPBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIHPBar(const UIHPBar& Prototype);
 
@@ -72,8 +72,8 @@ protected:
 	virtual HRESULT			ReadyComponents(void* pArg);
 
 public:
-	static UIHPBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIHPBar*		Clone(void* pArg);
+	static shared_ptr<UIHPBar>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~UIHPBar() override;
 };
 

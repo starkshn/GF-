@@ -91,66 +91,66 @@ public:
 	// void				StopEffect();
 
 private:
-	Effect* effectBullets[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Effect* effectBulletTrails[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Effect* effectProjectileWallHitSpots[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectBullets[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectBulletTrails[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectProjectileWallHitSpots[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
 
-	Effect* effectProjectileWallHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Effect* effectProjectileWallHitFronts[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectProjectileWallHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectProjectileWallHitFronts[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
 
-	Effect* effectFollowLightings[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectFollowLightings[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Effect* effectCircle1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectCircle1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Effect* effectHit1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectHit1004[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Effect* effectProjectileMonsterHits[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Effect> effectProjectileMonsterHits[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Effect* effectSphere1004[10] = {};
+	shared_ptr<Effect> effectSphere1004[10] = {};
 
 
-	Effect* effectBossRockAlert[3] = { nullptr , nullptr, nullptr };
-	Effect* effectBossRockAlertFinal[3] = { nullptr, nullptr , nullptr };
+	shared_ptr<Effect> effectBossRockAlert[3] = { nullptr , nullptr, nullptr };
+	shared_ptr<Effect> effectBossRockAlertFinal[3] = { nullptr, nullptr , nullptr };
 
-	Effect* effectTestTrail = nullptr;
+	shared_ptr<Effect> effectTestTrail = nullptr;
 
 	// Trails
-	Effect* effectSwordTrails[10];
-	Effect* effectPiercingTrails[10];
-	Effect* effectPiercingSwingTrails[10];
-	Effect* effectChaseTrails[10];
+	shared_ptr<Effect> effectSwordTrails[10];
+	shared_ptr<Effect> effectPiercingTrails[10];
+	shared_ptr<Effect> effectPiercingSwingTrails[10];
+	shared_ptr<Effect> effectChaseTrails[10];
 
 	// Monster fire Effect
-	Effect* effectMonster03Fire[5] = {};
-	Effect* effectMonster04Fire[5] = {};
+	shared_ptr<Effect> effectMonster03Fire[5] = {};
+	shared_ptr<Effect> effectMonster04Fire[5] = {};
 
 	// Player Trail
-	Effect* effectPlayer01Trail[30] = {};
-	Effect* effectPlayer02Trail[30] = {};
-	Effect* effectPlayer03Trail[30] = {};
-	Effect* effectPlayer04Trail[30] = {};
+	shared_ptr<Effect> effectPlayer01Trail[30] = {};
+	shared_ptr<Effect> effectPlayer02Trail[30] = {};
+	shared_ptr<Effect> effectPlayer03Trail[30] = {};
+	shared_ptr<Effect> effectPlayer04Trail[30] = {};
 
 	// Monster Trail
-	Effect* effectMonster03Trail[20] = {};
-	Effect* effectMonster04Trail[20] = {};
+	shared_ptr<Effect> effectMonster03Trail[20] = {};
+	shared_ptr<Effect> effectMonster04Trail[20] = {};
 
 	// Muzzle
-	Effect* effectPlayer01Muzzle[5] = {};
-	Effect* effectPlayer02Muzzle[5] = {};
-	Effect* effectPlayer03Muzzle[5] = {};
-	Effect* effectPlayer04Muzzle[5] = {};
+	shared_ptr<Effect> effectPlayer01Muzzle[5] = {};
+	shared_ptr<Effect> effectPlayer02Muzzle[5] = {};
+	shared_ptr<Effect> effectPlayer03Muzzle[5] = {};
+	shared_ptr<Effect> effectPlayer04Muzzle[5] = {};
 
-	Effect* effectBulletHit03[5] = {};
-	Effect* effectBulletHit04[10] = {};
+	shared_ptr<Effect> effectBulletHit03[5] = {};
+	shared_ptr<Effect> effectBulletHit04[10] = {};
 
 
 
-	Effect* effectBossEye[2] = {};
+	shared_ptr<Effect> effectBossEye[2] = {};
 
-	Effect* effectDoor = {};
-	Effect* effectRoarNoise = { nullptr };
+	shared_ptr<Effect> effectDoor = {};
+	shared_ptr<Effect> effectRoarNoise = { nullptr };
 
 
 

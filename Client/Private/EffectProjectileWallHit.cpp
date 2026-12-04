@@ -113,27 +113,27 @@ HRESULT EffectProjectileWallHit::BindShaderResources()
     return S_OK;
 }
 
-EffectProjectileWallHit* EffectProjectileWallHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectProjectileWallHit> EffectProjectileWallHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectProjectileWallHit* pInstance = new EffectProjectileWallHit(pDevice, pContext);
+    auto pInstance = make_shared<EffectProjectileWallHit>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectProjectileWallHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectProjectileWallHit::Clone(void* pArg)
+shared_ptr<GameObject> EffectProjectileWallHit::Clone(void* pArg)
 {
-    EffectProjectileWallHit* pInstance = new EffectProjectileWallHit(*this);
+    auto pInstance = make_shared<EffectProjectileWallHit>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectProjectileWallHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

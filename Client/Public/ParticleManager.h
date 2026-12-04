@@ -38,28 +38,28 @@ public:
 	void				DeActivateParticle(PARTICLE_TYPE eType);
 
 public:
-	Particle* particleProjectileHits[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleProjectileHits[50] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleWallHits[30] =  { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Particle* particleMonsterHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleWallHits[30] =  { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleMonsterHits[30] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleMonsterSpawns[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleMonsterSpawns[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleFollowLightingDust[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleFollowLightingDust[20] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleBossRockCol[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Particle* particleBossRockColDust[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
-	Particle* particleBossRockColDustLighting[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleBossRockCol[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleBossRockColDust[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleBossRockColDustLighting[11] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleMonsterDeads[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+	shared_ptr<Particle> particleMonsterDeads[10] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
 
-	Particle* particleBossRock = nullptr;
-	Particle* particleBossRockDust = nullptr;
-	Particle* particleBossSmash = nullptr;
-	Particle* particleBossSmashDust[3] = { nullptr , nullptr, nullptr};
-	Particle* particleBossWalk = nullptr;
+	shared_ptr<Particle> particleBossRock = nullptr;
+	shared_ptr<Particle> particleBossRockDust = nullptr;
+	shared_ptr<Particle> particleBossSmash = nullptr;
+	shared_ptr<Particle> particleBossSmashDust[3] = { nullptr , nullptr, nullptr};
+	shared_ptr<Particle> particleBossWalk = nullptr;
 
-	Particle* particleMonsterChase[30] = {};
+	shared_ptr<Particle> particleMonsterChase[30] = {};
 
 
 private:

@@ -95,27 +95,27 @@ HRESULT ParticleSnow::BindShaderResources()
     return S_OK;
 }
 
-ParticleSnow* ParticleSnow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleSnow> ParticleSnow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleSnow* pInstance = new ParticleSnow(pDevice, pContext);
+    auto pInstance = make_shared<ParticleSnow>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleSnow");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleSnow::Clone(void* pArg)
+shared_ptr<GameObject> ParticleSnow::Clone(void* pArg)
 {
-    ParticleSnow* pInstance = new ParticleSnow(*this);
+    auto pInstance = make_shared<ParticleSnow>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleSnow");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

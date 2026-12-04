@@ -14,7 +14,7 @@ namespace Tool
 
 class SkyBox final : public GameObject
 {
-private:
+public:
 	SkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SkyBox(const SkyBox& Prototype);
 
@@ -36,8 +36,8 @@ private:
 	HRESULT					BindShaderResources();
 
 public:
-	static SkyBox*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<SkyBox>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~SkyBox() override;
 
 };

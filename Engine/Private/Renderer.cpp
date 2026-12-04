@@ -239,14 +239,33 @@ HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRender
     if (_uint(eRenderGroup) >= _uint(RG_END) || nullptr == pRenderObject)
         return E_FAIL;
 
-    renderObjects[_uint(eRenderGroup)].push_back(pRenderObject);
-    
-    SafeAddRef(pRenderObject);
+    auto object = pRenderObject->weak_from_this().lock();
+    if (!object) return E_FAIL;
+    auto owner = object->GetLifetimeOwner();
+    if (object->HasLifetimeOwner() && !owner) return E_FAIL;
+    if (owner) renderOwners.push_back(move(owner));
+    renderObjects[_uint(eRenderGroup)].push_back(move(object));
     
     return S_OK;
 }
 
+void Renderer::ClearRenderObjects()
+{
+    for (auto& objects : renderObjects) objects.clear();
+#ifdef _DEBUG
+    debugComponents.clear();
+#endif
+    renderOwners.clear();
+}
+
 HRESULT Renderer::RenderFrame()
+{
+    HRESULT result = RenderPasses();
+    ClearRenderObjects();
+    return result;
+}
+
+HRESULT Renderer::RenderPasses()
 {
     ID3D11ShaderResourceView* emptyResources[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = {};
     deviceContext->PSSetShaderResources(0, D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT, emptyResources);
@@ -314,10 +333,10 @@ HRESULT Renderer::RenderPriority()
 
     for (auto& pRenderObj : renderObjects[RG_PRIORITY])
     {
-        if (nullptr != pRenderObj)
-            pRenderObj->Render();
+        if (nullptr != pRenderObj && FAILED(pRenderObj->Render()))
+            return E_FAIL;
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
 
     renderObjects[RG_PRIORITY].clear();
@@ -341,7 +360,7 @@ HRESULT Renderer::RenderHeight()
         if (nullptr != pRenderObject)
             pRenderObject->RenderHeight();
 
-        SafeRelease(pRenderObject);
+        ResetRef(pRenderObject);
     }
     renderObjects[RG_HEIGHT].clear();
 
@@ -368,7 +387,7 @@ HRESULT Renderer::RenderShadow()
         if (nullptr != pRenderObj)
             pRenderObj->RenderShadow();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
     renderObjects[RG_SHADOW].clear();
 
@@ -402,7 +421,7 @@ HRESULT Renderer::RenderSurfaceData()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
     renderObjects[RG_NONBLEND].clear();
 
@@ -411,7 +430,7 @@ HRESULT Renderer::RenderSurfaceData()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
     renderObjects[RG_NONPICKING].clear();
 
@@ -613,7 +632,7 @@ HRESULT Renderer::RenderOutlineObjects()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
 
     renderObjects[RG_OUTER].clear();
@@ -669,7 +688,7 @@ HRESULT Renderer::RenderGlowObjects()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
     renderObjects[RG_GLOW].clear();
 
@@ -783,7 +802,7 @@ HRESULT Renderer::RenderDistortion()
     if (!distortionEnabled)
     {
         for (auto& object : renderObjects[RG_DISTORTION])
-            SafeRelease(object);
+            ResetRef(object);
         renderObjects[RG_DISTORTION].clear();
         return S_OK;
     }
@@ -804,7 +823,7 @@ HRESULT Renderer::RenderDistortionObjects()
         if (nullptr != pRenderObject)
             pRenderObject->Render();
 
-        SafeRelease(pRenderObject);
+        ResetRef(pRenderObject);
     }
     renderObjects[RG_DISTORTION].clear();
 
@@ -821,7 +840,7 @@ HRESULT Renderer::RenderNonLight()
         if (nullptr != pRenderObject)
             pRenderObject->Render();
 
-        SafeRelease(pRenderObject);
+        ResetRef(pRenderObject);
     }
     renderObjects[RG_NONLIGHT].clear();
 
@@ -831,9 +850,9 @@ HRESULT Renderer::RenderNonLight()
 HRESULT Renderer::RenderBlend()
 {
     // 알파 블렌딩을 해야하는 객체들을 카메라 기준 Z값을 기준으로 하여 정렬을 수행한다. : Alpha Sorting
-    renderObjects[RG_BLEND].sort([](GameObject* pSrc, GameObject* pDst)
+    renderObjects[RG_BLEND].sort([](const shared_ptr<GameObject>& pSrc, const shared_ptr<GameObject>& pDst)
         {
-            return static_cast<AlphaObject*>(pSrc)->GetViewZ() > static_cast<AlphaObject*>(pDst)->GetViewZ();
+            return static_cast<AlphaObject*>(pSrc.get())->GetViewZ() > static_cast<AlphaObject*>(pDst.get())->GetViewZ();
         });
 
     for (auto& pRenderObj : renderObjects[RG_BLEND])
@@ -841,7 +860,7 @@ HRESULT Renderer::RenderBlend()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
 
     renderObjects[RG_BLEND].clear();
@@ -851,9 +870,9 @@ HRESULT Renderer::RenderBlend()
 
 HRESULT Renderer::RenderUI()
 {
-    renderObjects[RG_UI].sort([](GameObject* pSrc, GameObject* pDst)
+    renderObjects[RG_UI].sort([](const shared_ptr<GameObject>& pSrc, const shared_ptr<GameObject>& pDst)
         {
-            return static_cast<UIObject*>(pSrc)->GetDepth() > static_cast<UIObject*>(pDst)->GetDepth();
+            return static_cast<UIObject*>(pSrc.get())->GetDepth() > static_cast<UIObject*>(pDst.get())->GetDepth();
         });
 
     for (auto& pRenderObj : renderObjects[RG_UI])
@@ -862,7 +881,7 @@ HRESULT Renderer::RenderUI()
         if (nullptr != pRenderObj)
             pRenderObj->Render();
 
-        SafeRelease(pRenderObj);
+        ResetRef(pRenderObj);
     }
 
     renderObjects[RG_UI].clear();
@@ -1023,7 +1042,7 @@ Renderer::~Renderer()
     for (_uint i = 0; i < RG_END; ++i)
     {
         for (auto& pRenderObj : renderObjects[i])
-            SafeRelease(pRenderObj);
+            ResetRef(pRenderObj);
 
         renderObjects[i].clear();
     }
@@ -1044,3 +1063,17 @@ HRESULT Renderer::BindFullscreenMatrices()
         return E_FAIL;
     return shader->BindMatrix("g_ProjMatrix", &projMatrix);
 }
+
+#ifdef _DEBUG
+HRESULT Renderer::AddDebugComponent(Component* component)
+{
+    if (!component) return E_FAIL;
+    auto owner = component->GetLifetimeOwner();
+    if (!owner) return E_FAIL;
+    auto parent = owner->GetLifetimeOwner();
+    if (owner->HasLifetimeOwner() && !parent) return E_FAIL;
+    if (parent) renderOwners.push_back(move(parent));
+    debugComponents.emplace_back(owner, component);
+    return S_OK;
+}
+#endif

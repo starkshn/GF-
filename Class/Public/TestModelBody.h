@@ -22,7 +22,7 @@ public:
 
 	} TESTMODELBODY_DESC;
 
-private:
+public:
 	TestModelBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestModelBody(const TestModelBody& Prototype);
 
@@ -52,8 +52,8 @@ private:
 	HRESULT						BindShaderResources();
 
 public:
-	static TestModelBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<TestModelBody>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~TestModelBody() override;
 };
 

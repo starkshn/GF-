@@ -24,7 +24,7 @@ public:
 		_float fMaxLifeTime;
 	} EFFECT_DESC;
 
-protected:
+public:
 	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Effect(const Effect& Prototype);
 
@@ -47,8 +47,8 @@ public:
 	void						SetMoveDir(_fvector vDir) { moveDir = vDir; }
 
 public:
-	void						SetOwner(GameObject* pOwner) { owner = pOwner; }
-	GameObject*				GetOwner() { return owner; }
+	void						SetOwner(GameObject* pOwner) { owner = pOwner ? pOwner->weak_from_this() : weak_ptr<GameObject>{}; }
+	shared_ptr<GameObject>				GetOwner() { return owner.lock(); }
 
 protected:
 	void						BillBoard();
@@ -66,7 +66,7 @@ protected:
 	_bool						move = false;
 	_vector						moveDir;
 
-	GameObject*				owner = nullptr;
+	weak_ptr<GameObject>				owner;
 
 protected:
 	_float	maxScale = 16.f;

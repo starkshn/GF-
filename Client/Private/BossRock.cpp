@@ -242,27 +242,27 @@ HRESULT BossRock::BindShaderResources()
 	return S_OK;
 }
 
-BossRock* BossRock::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossRock> BossRock::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	BossRock* pInstance = new BossRock(pDevice, pContext);
+	auto pInstance = make_shared<BossRock>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBossRock");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* BossRock::Clone(void* pArg)
+shared_ptr<GameObject> BossRock::Clone(void* pArg)
 {
-	BossRock* pInstance = new BossRock(*this);
+	auto pInstance = make_shared<BossRock>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossRock");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

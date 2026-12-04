@@ -7,7 +7,7 @@ namespace Engine
 
 class ENGINE_API UIOrtho abstract : public UIParent
 {
-protected:
+public:
 	UIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIOrtho(const UIOrtho& Prototype);
 
@@ -16,7 +16,7 @@ public:
 	virtual HRESULT			Initialize(void* pArg) override;
 
 public:
-	virtual	UIOrtho*		Clone(void* pArg) abstract;
+	virtual	shared_ptr<GameObject>		Clone(void* pArg) abstract;
 	~UIOrtho() override;
 };
 

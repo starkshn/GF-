@@ -10,7 +10,7 @@ class Model;
 }
 class Meteor final : public Projectile
 {
-private:
+public:
 	Meteor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Meteor(const Meteor& Prototype);
 
@@ -48,8 +48,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	Meteor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject* Clone(void* pArg) override;
+	static	shared_ptr<Meteor> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject> Clone(void* pArg) override;
 	~Meteor() override;
 };
 

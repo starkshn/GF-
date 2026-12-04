@@ -10,7 +10,7 @@ class ENGINE_API UIElement : public UIParent
 
 
 
-protected:
+public:
 	UIElement(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIElement(const UIElement& Prototype);
 
@@ -21,7 +21,7 @@ public:
 	
 
 public:
-	virtual	UIElement*			Clone(void* pArg) abstract;
+	virtual	shared_ptr<GameObject>			Clone(void* pArg) abstract;
 	~UIElement() override;
 };
 

@@ -93,27 +93,27 @@ HRESULT UIPlayerHPBarBG::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIPlayerHPBarBG* UIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIPlayerHPBarBG> UIPlayerHPBarBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIPlayerHPBarBG* pInst = new UIPlayerHPBarBG(pDevice, pContext);
+	auto pInst = make_shared<UIPlayerHPBarBG>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerHPBarBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIPlayerHPBarBG* UIPlayerHPBarBG::Clone(void* pArg)
+shared_ptr<GameObject> UIPlayerHPBarBG::Clone(void* pArg)
 {
-	UIPlayerHPBarBG* pInst = new UIPlayerHPBarBG(*this);
+	auto pInst = make_shared<UIPlayerHPBarBG>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerHPBarBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

@@ -128,27 +128,27 @@ HRESULT EffectBossRockAlert::BindShaderResources()
     return S_OK;
 }
 
-EffectBossRockAlert* EffectBossRockAlert::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectBossRockAlert> EffectBossRockAlert::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectBossRockAlert* pInstance = new EffectBossRockAlert(pDevice, pContext);
+    auto pInstance = make_shared<EffectBossRockAlert>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectBossRockAlert");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectBossRockAlert::Clone(void* pArg)
+shared_ptr<GameObject> EffectBossRockAlert::Clone(void* pArg)
 {
-    EffectBossRockAlert* pInstance = new EffectBossRockAlert(*this);
+    auto pInstance = make_shared<EffectBossRockAlert>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectBossRockAlert");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

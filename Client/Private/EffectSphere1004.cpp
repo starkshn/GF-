@@ -148,27 +148,27 @@ HRESULT EffectSphere1004::BindShaderResources()
     return S_OK;
 }
 
-EffectSphere1004* EffectSphere1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectSphere1004> EffectSphere1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectSphere1004* pInstance = new EffectSphere1004(pDevice, pContext);
+    auto pInstance = make_shared<EffectSphere1004>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectSphere1004");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectSphere1004::Clone(void* pArg)
+shared_ptr<GameObject> EffectSphere1004::Clone(void* pArg)
 {
-    EffectSphere1004* pInstance = new EffectSphere1004(*this);
+    auto pInstance = make_shared<EffectSphere1004>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectSphere1004");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

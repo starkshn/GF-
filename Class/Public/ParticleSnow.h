@@ -16,7 +16,7 @@ namespace Tool
 
 class ParticleSnow final : public GameObject
 {
-private:
+public:
 	ParticleSnow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleSnow(const ParticleSnow& Prototype);
 
@@ -38,8 +38,8 @@ private:
 	HRESULT					BindShaderResources();
 
 public:
-	static ParticleSnow*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<ParticleSnow>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~ParticleSnow() override;
 };
 

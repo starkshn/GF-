@@ -25,7 +25,7 @@ public:
 		STATE_ATTACK = STATE_IDLE << 2,
 	};
 	
-private:
+public:
 	TestModel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestModel(const TestModel& Prototype);
 
@@ -50,8 +50,8 @@ private:
 	HRESULT					ReadyPartObjects();
 
 public:
-	static TestModel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<TestModel>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~TestModel() override;
 	
 };

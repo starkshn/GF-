@@ -111,27 +111,27 @@ HRESULT ParticleBossWalk::BindShaderResources()
     return S_OK;
 }
 
-ParticleBossWalk* ParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleBossWalk> ParticleBossWalk::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleBossWalk* pInstance = new ParticleBossWalk(pDevice, pContext);
+    auto pInstance = make_shared<ParticleBossWalk>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossWalk");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleBossWalk::Clone(void* pArg)
+shared_ptr<GameObject> ParticleBossWalk::Clone(void* pArg)
 {
-    ParticleBossWalk* pInstance = new ParticleBossWalk(*this);
+    auto pInstance = make_shared<ParticleBossWalk>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossWalk");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance; return nullptr;

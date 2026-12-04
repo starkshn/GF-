@@ -15,7 +15,7 @@ public:
 		_float fSX, fSY, fSSizeX, fSSizeY;
 	} UI_OBJECT_DESC;
 
-protected:
+public:
 	UIObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIObject(const UIObject& Prototype);
 
@@ -33,7 +33,7 @@ protected:
 	_uint					depth = 0;
 
 public:
-	virtual	GameObject*	Clone(void* pArg) abstract;
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) abstract;
 	~UIObject() override;
 };
 

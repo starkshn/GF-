@@ -70,27 +70,27 @@ HRESULT InterMoveTool::ReadyComponents()
     return S_OK;
 }
 
-InterMoveTool* InterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<InterMoveTool> InterMoveTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    InterMoveTool* pInstance = new InterMoveTool(pDevice, pContext);
+    auto pInstance = make_shared<InterMoveTool>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CInterMoveTool");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* InterMoveTool::Clone(void* pArg)
+shared_ptr<GameObject> InterMoveTool::Clone(void* pArg)
 {
-    InterMoveTool* pInstance = new InterMoveTool(*this);
+    auto pInstance = make_shared<InterMoveTool>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CInterMoveTool");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

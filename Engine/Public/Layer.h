@@ -12,13 +12,13 @@ class GameObject;
 class Component;
 class Collider;
 
-class Layer final : public BaseObject
+class ENGINE_API Layer final : public BaseObject
 {
 private:
 	Layer();
 
 public :
-	HRESULT						AddGameObject(GameObject* pGameObject);
+	HRESULT						AddGameObject(const shared_ptr<GameObject>& pGameObject);
 	void						PriorityUpdate(const _float& fTimeDelta);
 	void						Update(const _float& fTimeDelta);
 	void						LateUpdate(const _float& fTimeDelta);
@@ -26,7 +26,7 @@ public :
 public:
 	GameObject*				GetGameObject(const string& strObjectTag);
 	GameObject*				GetGameObjectBack();
-	const list<GameObject*>&	GetGameObjectList() { return gameObjects; }
+	list<GameObject*> GetGameObjectList();
 	GameObject*				GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
 	Component*					GetComponent(const _wstring& strComponentTag, _uint iObjectIndex = 0);
 	Component*					GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
@@ -43,7 +43,7 @@ public:
 	void						ActiveMonsters();
 
 private:
-	list<GameObject*>			gameObjects{};
+	list<shared_ptr<GameObject>>	gameObjects{};
 
 public:
 	static Layer*				Create();

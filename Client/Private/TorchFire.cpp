@@ -127,27 +127,27 @@ HRESULT TorchFire::BindShaderResources()
     return S_OK;
 }
 
-TorchFire* TorchFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TorchFire> TorchFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    TorchFire* pInstance = new TorchFire(pDevice, pContext);
+    auto pInstance = make_shared<TorchFire>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTorchFire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* TorchFire::Clone(void* pArg)
+shared_ptr<GameObject> TorchFire::Clone(void* pArg)
 {
-    TorchFire* pInstance = new TorchFire(*this);
+    auto pInstance = make_shared<TorchFire>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTorchFire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

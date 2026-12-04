@@ -140,27 +140,27 @@ HRESULT EffectCircle1004::BindShaderResources()
     return S_OK;
 }
 
-EffectCircle1004* EffectCircle1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectCircle1004> EffectCircle1004::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectCircle1004* pInstance = new EffectCircle1004(pDevice, pContext);
+    auto pInstance = make_shared<EffectCircle1004>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectCircle1004");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectCircle1004::Clone(void* pArg)
+shared_ptr<GameObject> EffectCircle1004::Clone(void* pArg)
 {
-    EffectCircle1004* pInstance = new EffectCircle1004(*this);
+    auto pInstance = make_shared<EffectCircle1004>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectCircle1004");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

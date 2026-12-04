@@ -4,7 +4,7 @@
 
 class Arrow : public Projectile
 {
-protected:
+public:
 	Arrow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Arrow(const Arrow& Prototype);
 
@@ -21,8 +21,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	Arrow*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject*	Clone(void* pArg) override;
+	static	shared_ptr<Arrow>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Arrow() override;
 };
 

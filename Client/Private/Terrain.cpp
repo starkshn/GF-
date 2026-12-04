@@ -145,27 +145,27 @@ HRESULT Terrain::Bind_ShaderResources()
 	return S_OK;
 }
 
-Terrain* Terrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Terrain> Terrain::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Terrain* pInstance = new Terrain(pDevice, pContext);
+	auto pInstance = make_shared<Terrain>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTerrain");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* Terrain::Clone(void* pArg)
+shared_ptr<GameObject> Terrain::Clone(void* pArg)
 {
-	Terrain* pInstance = new Terrain(*this);
+	auto pInstance = make_shared<Terrain>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTerrain");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

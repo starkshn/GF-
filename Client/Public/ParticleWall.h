@@ -16,7 +16,7 @@ namespace Client
 
 class ParticleWall final : public Particle
 {
-private:
+public:
 	ParticleWall(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleWall(const ParticleWall& Prototype);
 
@@ -33,8 +33,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleWall*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticleWall>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticleWall() override;
 };
 

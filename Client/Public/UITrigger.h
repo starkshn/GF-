@@ -6,7 +6,7 @@ namespace Client
 {
 class UITrigger final : public Trigger
 {
-private:
+public:
 	UITrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UITrigger(const UITrigger& Prototype);
 
@@ -31,8 +31,8 @@ private:
 
 
 public:
-	static UITrigger*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<UITrigger>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UITrigger() override;
 };
 

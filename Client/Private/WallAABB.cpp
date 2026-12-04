@@ -358,27 +358,27 @@ HRESULT WallAABB::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-WallAABB* WallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<WallAABB> WallAABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    WallAABB* pInstance = new WallAABB(pDevice, pContext);
+    auto pInstance = make_shared<WallAABB>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CWallAABB");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* WallAABB::Clone(void* pArg)
+shared_ptr<GameObject> WallAABB::Clone(void* pArg)
 {
-    WallAABB* pInstance = new WallAABB(*this);
+    auto pInstance = make_shared<WallAABB>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CWallAABB");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

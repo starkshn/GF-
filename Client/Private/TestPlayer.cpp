@@ -110,7 +110,8 @@ HRESULT TestPlayer::Ready_PartObjects()
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
         Desc.pState = &state;
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerBody"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY]) return E_FAIL;
     }
     
@@ -119,36 +120,37 @@ HRESULT TestPlayer::Ready_PartObjects()
         TestPlayerWeapon::TESTWEAPON_DESC Desc = {};
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
         Desc.pState = &state;
-        Desc.pSocketMatrix = static_cast<TestPlayerBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
+        Desc.pSocketMatrix = static_cast<TestPlayerBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("SWORD");
 
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), &Desc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GAMEPLAY, TEXT("Prototype_GameObject_TestPlayerWeapon"), &Desc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
     }
 
     return S_OK;
 }
 
-TestPlayer* TestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestPlayer> TestPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    TestPlayer* pInstance = new TestPlayer(pDevice, pContext);
+    auto pInstance = make_shared<TestPlayer>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTestPlayer");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* TestPlayer::Clone(void* pArg)
+shared_ptr<GameObject> TestPlayer::Clone(void* pArg)
 {
-    TestPlayer* pInstance = new TestPlayer(*this);
+    auto pInstance = make_shared<TestPlayer>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTestPlayer");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

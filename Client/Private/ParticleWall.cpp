@@ -116,27 +116,27 @@ HRESULT ParticleWall::BindShaderResources()
     return S_OK;
 }
 
-ParticleWall* ParticleWall::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleWall> ParticleWall::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleWall* pInstance = new ParticleWall(pDevice, pContext);
+    auto pInstance = make_shared<ParticleWall>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleWall");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleWall::Clone(void* pArg)
+shared_ptr<GameObject> ParticleWall::Clone(void* pArg)
 {
-    ParticleWall* pInstance = new ParticleWall(*this);
+    auto pInstance = make_shared<ParticleWall>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleWall");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

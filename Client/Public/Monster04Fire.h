@@ -7,7 +7,7 @@ namespace Client
 
 class Monster04Fire final : public Effect
 {
-private:
+public:
 	Monster04Fire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster04Fire(const Monster04Fire& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static Monster04Fire* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<Monster04Fire> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~Monster04Fire() override;
 };
 

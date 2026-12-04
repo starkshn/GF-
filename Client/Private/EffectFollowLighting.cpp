@@ -118,27 +118,27 @@ HRESULT EffectFollowLighting::BindShaderResources()
     return S_OK;
 }
 
-EffectFollowLighting* EffectFollowLighting::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectFollowLighting> EffectFollowLighting::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectFollowLighting* pInstance = new EffectFollowLighting(pDevice, pContext);
+    auto pInstance = make_shared<EffectFollowLighting>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectFollowLighting");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectFollowLighting::Clone(void* pArg)
+shared_ptr<GameObject> EffectFollowLighting::Clone(void* pArg)
 {
-    EffectFollowLighting* pInstance = new EffectFollowLighting(*this);
+    auto pInstance = make_shared<EffectFollowLighting>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectFollowLighting");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

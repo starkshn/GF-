@@ -21,7 +21,7 @@ public:
 
 	} TESTPLAYERBODY_DESC;
 
-private:
+public:
 	TestPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestPlayerBody(const TestPlayerBody& Prototype);
 
@@ -48,8 +48,8 @@ private:
 	HRESULT						BindShaderResources();
 
 public:
-	static TestPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<TestPlayerBody>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~TestPlayerBody() override;
 };
 

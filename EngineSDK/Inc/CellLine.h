@@ -11,7 +11,7 @@ class VIBufferLine;
 
 class ENGINE_API CellLine final : public GameObject
 {
-private:
+public:
 	CellLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	CellLine(const CellLine& Prototype);
 
@@ -44,8 +44,8 @@ private:
 	static _float4x4	worldMatrix;
 
 public:
-	static CellLine*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg) override;
+	static shared_ptr<CellLine>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg) override;
 	~CellLine() override;
 };
 

@@ -159,43 +159,45 @@ HRESULT ToolPlayer::ReadyPartObjects()
 	BodyDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 	BodyDesc.pState = &state;
 
-	partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerBody"), &BodyDesc));
+	partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerBody"), &BodyDesc);
+	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
 	if (nullptr == partObjects[PART_BODY]) return E_FAIL;
 
 
 	ToolPlayerWeapon::TOOL_PLAYER_WEAPON_DESC	WeaponDesc = {};
 	WeaponDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 	WeaponDesc.pState = &state;
-	WeaponDesc.pSocketMatrix = static_cast<ToolPlayerBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
+	WeaponDesc.pSocketMatrix = static_cast<ToolPlayerBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("SWORD");
 
-	partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerWeapon"), &WeaponDesc));
+	partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerWeapon"), &WeaponDesc);
+	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
 	if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
 
 	return S_OK;
 }
 
 
-ToolPlayer* ToolPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolPlayer> ToolPlayer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolPlayer* pInst = new ToolPlayer(pDevice, pContext);
+	auto pInst = make_shared<ToolPlayer>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Player");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* ToolPlayer::Clone(void* pArg)
+shared_ptr<GameObject> ToolPlayer::Clone(void* pArg)
 {
-	ToolPlayer* pInst = new ToolPlayer(*this);
+	auto pInst = make_shared<ToolPlayer>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Player");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

@@ -20,7 +20,7 @@ public:
 		ATTACK_DEFAULT = 0, ATTACK_RUSH = 1, ATTACK_END = 2,
 	};
 
-private:
+public:
 	Monster06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster06(const Monster06& Prototype);
 
@@ -47,8 +47,8 @@ private:
 	_float					rushSpeed = 3.f;
 
 public:
-	static Monster06*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Monster06>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Monster06() override;
 };
 

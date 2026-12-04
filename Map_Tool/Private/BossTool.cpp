@@ -131,27 +131,27 @@ HRESULT BossTool::Bind_ShaderResources()
 	return S_OK;
 }
 
-BossTool* BossTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossTool> BossTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	BossTool* pInst = new BossTool(pDevice, pContext);
+	auto pInst = make_shared<BossTool>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBossTool");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* BossTool::Clone(void* pArg)
+shared_ptr<GameObject> BossTool::Clone(void* pArg)
 {
-	BossTool* pInst = new BossTool(*this);
+	auto pInst = make_shared<BossTool>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossTool");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

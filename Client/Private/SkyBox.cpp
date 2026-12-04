@@ -115,27 +115,27 @@ HRESULT SkyBox::BindShaderResources()
     return S_OK;
 }
 
-SkyBox* SkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<SkyBox> SkyBox::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    SkyBox* pInstance = new SkyBox(pDevice, pContext);
+    auto pInstance = make_shared<SkyBox>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CSkyBox");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* SkyBox::Clone(void* pArg)
+shared_ptr<GameObject> SkyBox::Clone(void* pArg)
 {
-    SkyBox* pInstance = new SkyBox(*this);
+    auto pInstance = make_shared<SkyBox>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CSkyBox");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

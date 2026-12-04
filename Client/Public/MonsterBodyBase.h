@@ -16,7 +16,7 @@ namespace Client
 
 class MonsterBodyBase : public StateObjectBody
 {
-protected:
+public:
 	MonsterBodyBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBodyBase(const MonsterBodyBase& Prototype);
 

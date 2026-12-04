@@ -7,7 +7,7 @@ namespace Client
 
 class EffectBossRockAlertFinal final : public Effect
 {
-private:
+public:
 	EffectBossRockAlertFinal(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectBossRockAlertFinal(const EffectBossRockAlertFinal& Prototype);
 
@@ -29,8 +29,8 @@ private:
 	_float	sp = 10.f;
 
 public:
-	static EffectBossRockAlertFinal* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectBossRockAlertFinal> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectBossRockAlertFinal() override;
 };
 

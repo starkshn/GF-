@@ -22,7 +22,7 @@ public:
 
 
 
-private:
+public:
 	CameraFree(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	CameraFree(const CameraFree& Prototype);
 
@@ -55,12 +55,12 @@ private:
 	
 
 private:
-	Player*				player = nullptr;
+	shared_ptr<Player>				player = nullptr;
 	Transform*				playerTransform = nullptr;
 
 public:
-	static CameraFree*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<CameraFree>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~CameraFree() override;
 };
 

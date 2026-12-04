@@ -131,27 +131,27 @@ HRESULT UIHPVertical::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIHPVertical* UIHPVertical::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIHPVertical> UIHPVertical::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIHPVertical* pInst = new UIHPVertical(pDevice, pContext);
+	auto pInst = make_shared<UIHPVertical>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIHPVertical");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIHPVertical* UIHPVertical::Clone(void* pArg)
+shared_ptr<GameObject> UIHPVertical::Clone(void* pArg)
 {
-	UIHPVertical* pInst = new UIHPVertical(*this);
+	auto pInst = make_shared<UIHPVertical>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIHPVertical");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

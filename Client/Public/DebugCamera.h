@@ -15,7 +15,7 @@ public:
 		_float fMouseSensor = {};
 	} CAMERA_FREE_DESC;
 
-private:
+public:
 	DebugCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	DebugCamera(const DebugCamera& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	_bool					attachToPlayer = true;
 
 public:
-	static DebugCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<DebugCamera>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~DebugCamera() override;
 };
 

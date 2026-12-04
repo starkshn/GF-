@@ -27,7 +27,7 @@ public:
 
 	} UI_DEFAULT_INFO;
 
-protected:
+public:
 	UIParent(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIParent(const UIParent& Prototype);
 
@@ -63,20 +63,14 @@ public:
 	void					ActiveRender() { renderAvtive = true; }
 
 public:
-	void					SetUIOwner(GameObject* pOwner) 
-	{ 
-		if (pOwner)
-		{
-			uiOwner = pOwner;
-			// SafeAddRef(m_pUIOwner);
-		}
-	}
-	GameObject*			GetUIOwner() { return uiOwner; }
+    void SetUIOwner(GameObject* owner) { uiOwner = owner ? owner->weak_from_this() : weak_ptr<GameObject>{}; }
 
-	UIParent*				GetPerspectiveUIOwner() 
+	shared_ptr<GameObject>			GetUIOwner() { return uiOwner.lock(); }
+
+	shared_ptr<UIParent>				GetPerspectiveUIOwner()
 	{ 
 		if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
-			return perpectiveUIOwner;
+			return perpectiveUIOwner.lock();
 		else
 			return nullptr;
 	}
@@ -121,8 +115,8 @@ protected:
 	_bool					renderAvtive = true;
 
 protected:
-	GameObject*			uiOwner = nullptr;
-	UIParent*				perpectiveUIOwner = nullptr;
+	weak_ptr<GameObject>			uiOwner;
+	weak_ptr<UIParent>				perpectiveUIOwner;
 
 private:
 	_float2					perpectiveScreenPos = {};
@@ -140,7 +134,7 @@ protected:
 	Texture*				textureCom = nullptr;
 
 public:
-	virtual	UIParent*		Clone(void* pArg) abstract;
+	virtual	shared_ptr<GameObject>		Clone(void* pArg) abstract;
 	~UIParent() override;
 	
 };

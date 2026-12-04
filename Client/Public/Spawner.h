@@ -22,7 +22,7 @@ public:
 	} SPAWNER_DESC;
 
 
-private:
+public:
 	Spawner(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Spawner(const Spawner& Prototype);
 
@@ -65,8 +65,8 @@ private:
 
 
 public:
-	static Spawner*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<Spawner>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~Spawner() override;
 
 

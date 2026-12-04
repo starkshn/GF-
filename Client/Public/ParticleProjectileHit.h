@@ -15,7 +15,7 @@ namespace Client
 
 class ParticleProjectileHit final : public Particle
 {
-private:
+public:
 	ParticleProjectileHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleProjectileHit(const ParticleProjectileHit& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleProjectileHit*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticleProjectileHit>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticleProjectileHit() override;
 };
 

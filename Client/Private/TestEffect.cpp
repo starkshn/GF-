@@ -135,27 +135,27 @@ HRESULT TestEffect::BindShaderResources()
 	return S_OK;
 }
 
-TestEffect* TestEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestEffect> TestEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TestEffect* pInst = new TestEffect(pDevice, pContext);
+	auto pInst = make_shared<TestEffect>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTestEffect");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* TestEffect::Clone(void* pArg)
+shared_ptr<GameObject> TestEffect::Clone(void* pArg)
 {
-	TestEffect* pInst = new TestEffect(*this);
+	auto pInst = make_shared<TestEffect>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestEffect");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

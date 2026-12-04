@@ -90,27 +90,27 @@ HRESULT TestPanel::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-TestPanel* TestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestPanel> TestPanel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TestPanel* pInst = new TestPanel(pDevice, pContext);
+	auto pInst = make_shared<TestPanel>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTestPanel");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-TestPanel* TestPanel::Clone(void* pArg)
+shared_ptr<GameObject> TestPanel::Clone(void* pArg)
 {
-	TestPanel* pInst = new TestPanel(*this);
+	auto pInst = make_shared<TestPanel>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestPanel");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

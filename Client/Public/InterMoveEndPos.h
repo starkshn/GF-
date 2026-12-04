@@ -22,7 +22,7 @@ public:
 	} SPAWNER_DESC;
 
 
-private:
+public:
 	InterMoveEndPos(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterMoveEndPos(const InterMoveEndPos& Prototype);
 
@@ -49,8 +49,8 @@ private:
 	_int					initRotType = -1;
 
 public:
-	static InterMoveEndPos*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<InterMoveEndPos>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~InterMoveEndPos() override;
 
 

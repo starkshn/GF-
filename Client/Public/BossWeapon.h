@@ -7,7 +7,7 @@ namespace Client
 
 class BossWeapon final : public MonsterWeaponBase
 {
-private:
+public:
 	BossWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossWeapon(const BossWeapon& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual		HRESULT				BindShaderResources() override;
 
 public:
-	static BossWeapon*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<BossWeapon>				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~BossWeapon() override;
 };
 

@@ -26,7 +26,7 @@ public:
 
 	} STATE_OBJECT_BODY_DESC;
 
-protected:
+public:
 	StateObjectBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectBody(const StateObjectBody& Prototype);
 

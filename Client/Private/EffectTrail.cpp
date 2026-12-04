@@ -109,27 +109,27 @@ HRESULT EffectTrail::BindShaderResources()
     return S_OK;
 }
 
-EffectTrail* EffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectTrail> EffectTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectTrail* pInstance = new EffectTrail(pDevice, pContext);
+    auto pInstance = make_shared<EffectTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectTrail::Clone(void* pArg)
+shared_ptr<GameObject> EffectTrail::Clone(void* pArg)
 {
-    EffectTrail* pInstance = new EffectTrail(*this);
+    auto pInstance = make_shared<EffectTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

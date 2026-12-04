@@ -7,7 +7,7 @@ namespace Client
 
 class PiercingSwingTrail final : public EffectTrail
 {
-private:
+public:
 	PiercingSwingTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PiercingSwingTrail(const PiercingSwingTrail& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static PiercingSwingTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<PiercingSwingTrail> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~PiercingSwingTrail() override;
 };
 

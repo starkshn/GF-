@@ -78,8 +78,7 @@ Component* ContainerObject::GetComponent(_uint iPartObjectIndex, const _wstring&
 ContainerObject::~ContainerObject()
 {
 
-	for (auto& pPartObj : partObjects)
-		SafeRelease(pPartObj);
+
 
 	partObjects.clear();
 }

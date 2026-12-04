@@ -53,27 +53,27 @@ HRESULT Arrow::BindShaderResources()
 	return S_OK;
 }
 
-Arrow* Arrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Arrow> Arrow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Arrow* pInstance = new Arrow(pDevice, pContext);
+	auto pInstance = make_shared<Arrow>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CArrow");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* Arrow::Clone(void* pArg)
+shared_ptr<GameObject> Arrow::Clone(void* pArg)
 {
-	Arrow* pInstance = new Arrow(*this);
+	auto pInstance = make_shared<Arrow>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CArrow");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

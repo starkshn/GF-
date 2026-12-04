@@ -126,28 +126,28 @@ HRESULT LoadingColor::Bind_ShaderResources()
     return S_OK;
 }
 
-LoadingColor* LoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<LoadingColor> LoadingColor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    LoadingColor* pInst = new LoadingColor(pDevice, pContext);
+    auto pInst = make_shared<LoadingColor>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLoadingColor");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* LoadingColor::Clone(void* pArg)
+shared_ptr<GameObject> LoadingColor::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    LoadingColor* pInst = new LoadingColor(*this);
+    auto pInst = make_shared<LoadingColor>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CLoadingColor");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

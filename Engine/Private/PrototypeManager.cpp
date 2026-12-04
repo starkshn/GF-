@@ -16,13 +16,14 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 	prototypes = new PROTOTYPE[iNumLevels];
 
 	numLevels = iNumLevels;
+    objectPrototypes.resize(numLevels);
 
 	return S_OK;
 }
 
 HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype)
 {
-	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag))
+	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag) || objectPrototypes[iLevelIndex].count(strPrototypeTag))
 		return E_FAIL;
 
 	// 왜 insert를 안 쓰고 emplace를 썻나?
@@ -32,40 +33,17 @@ HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPro
 	return S_OK;
 }
 
-BaseObject* PrototypeManager::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg)
+shared_ptr<GameObject> PrototypeManager::CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg)
 {
-	BaseObject* pProtoType = FindPrototype(iLevelIndex, strPrototypeTag);
-	if (!pProtoType) 
-		return nullptr;
+    if (levelIndex >= objectPrototypes.size()) return nullptr;
+    auto iter = objectPrototypes[levelIndex].find(tag);
+    return iter == objectPrototypes[levelIndex].end() ? nullptr : iter->second->Clone(arg);
+}
 
-	BaseObject* pCopyObj = nullptr;
-	
-	switch (eType)
-	{
-	case Engine::PROTOTYPE::PROTO_GAMEOBJ:
-	{
-		auto prototype = dynamic_cast<GameObject*>(pProtoType);
-		if (nullptr == prototype)
-			return nullptr;
-		pCopyObj = prototype->Clone(pArg);
-		break;
-	}
-	case Engine::PROTOTYPE::PROTO_COMPONENT:
-	{
-		auto prototype = dynamic_cast<Component*>(pProtoType);
-		if (nullptr == prototype)
-			return nullptr;
-		pCopyObj = prototype->Clone(pArg).release();
-		break;
-	}
-	default:
-		break;
-	}
-
-	if (nullptr == pCopyObj)
-		return nullptr;
-
-	return pCopyObj;
+HRESULT PrototypeManager::AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
+{
+    if (!prototype || levelIndex >= objectPrototypes.size() || FindPrototype(levelIndex, tag)) return E_FAIL;
+    return objectPrototypes[levelIndex].emplace(tag, prototype).second ? S_OK : E_FAIL;
 }
 
 void PrototypeManager::Clear(_uint iLevelIdx)
@@ -77,6 +55,7 @@ void PrototypeManager::Clear(_uint iLevelIdx)
 		SafeRelease(pair.second);
 
 	prototypes[iLevelIdx].clear();
+    objectPrototypes[iLevelIdx].clear();
 }
 
 BaseObject* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag)

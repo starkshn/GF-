@@ -15,7 +15,7 @@ namespace Client
 
 class ParticleFollowLightingDust final : public Particle
 {
-private:
+public:
 	ParticleFollowLightingDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleFollowLightingDust(const ParticleFollowLightingDust& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleFollowLightingDust* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<ParticleFollowLightingDust> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~ParticleFollowLightingDust() override;
 };
 

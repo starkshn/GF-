@@ -111,27 +111,27 @@ HRESULT BossStage::BindShaderResources()
 	return S_OK;
 }
 
-BossStage* BossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossStage> BossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	BossStage* pInst = new BossStage(pDevice, pContext);
+	auto pInst = make_shared<BossStage>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBossStage");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* BossStage::Clone(void* pArg)
+shared_ptr<GameObject> BossStage::Clone(void* pArg)
 {
-	BossStage* pInst = new BossStage(*this);
+	auto pInst = make_shared<BossStage>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossStage");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

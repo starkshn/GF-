@@ -73,27 +73,27 @@ HRESULT ColFloor::Ready_Components()
     return S_OK;
 }
 
-ColFloor* ColFloor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ColFloor> ColFloor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ColFloor* pInst = new ColFloor(pDevice, pContext);
+    auto pInst = make_shared<ColFloor>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CColFloor");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* ColFloor::Clone(void* pArg)
+shared_ptr<GameObject> ColFloor::Clone(void* pArg)
 {
-    ColFloor* pInst = new ColFloor(*this);
+    auto pInst = make_shared<ColFloor>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CColFloor");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

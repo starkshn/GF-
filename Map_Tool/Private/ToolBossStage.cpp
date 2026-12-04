@@ -103,27 +103,27 @@ HRESULT ToolBossStage::Bind_ShaderResources()
     return S_OK;
 }
 
-ToolBossStage* ToolBossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolBossStage> ToolBossStage::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ToolBossStage* pInst = new ToolBossStage(pDevice, pContext);
+    auto pInst = make_shared<ToolBossStage>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTool_Boss_Stage");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* ToolBossStage::Clone(void* pArg)
+shared_ptr<GameObject> ToolBossStage::Clone(void* pArg)
 {
-    ToolBossStage* pInst = new ToolBossStage(*this);
+    auto pInst = make_shared<ToolBossStage>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Boss_Stage");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

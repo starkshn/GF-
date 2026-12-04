@@ -8,7 +8,7 @@ namespace Client
 
 class SwordTrail final : public EffectTrail
 {
-private:
+public:
 	SwordTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SwordTrail(const SwordTrail& Prototype);
 
@@ -25,8 +25,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static SwordTrail*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<SwordTrail>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~SwordTrail() override;
 };
 

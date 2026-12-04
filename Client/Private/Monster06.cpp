@@ -224,7 +224,8 @@ HRESULT Monster06::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.iNumModels = 1;
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody06"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
@@ -235,9 +236,10 @@ HRESULT Monster06::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.pState = &state;
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<MonsterBody02*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 Prop1");
+        Desc.pSocketMatrix = static_cast<MonsterBody02*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 Prop1");
 
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), &Desc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon06"), &Desc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
@@ -249,32 +251,32 @@ void Monster06::CheckTrailAlertPoint()
 {
     if (false == strcmp("ATTACK01START", currentAlertPointName.c_str()))
     {
-        EffectManager::GetInstance()->ActiveEffect(EffectManager::PIERCING_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON]);
+        EffectManager::GetInstance()->ActiveEffect(EffectManager::PIERCING_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON].get());
         currentAlertPointName = "None";
     }
 }
 
-Monster06* Monster06::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Monster06> Monster06::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Monster06* pInstance = new Monster06(pDevice, pContext);
+    auto pInstance = make_shared<Monster06>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMonster06");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Monster06::Clone(void* pArg)
+shared_ptr<GameObject> Monster06::Clone(void* pArg)
 {
-    Monster06* pInstance = new Monster06(*this);
+    auto pInstance = make_shared<Monster06>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster06");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

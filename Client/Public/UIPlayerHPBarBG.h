@@ -7,7 +7,7 @@ namespace Client
 
 class UIPlayerHPBarBG : public UIElement
 {
-private:
+public:
 	UIPlayerHPBarBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerHPBarBG(const UIPlayerHPBarBG& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UIPlayerHPBarBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIPlayerHPBarBG* Clone(void* pArg);
+	static shared_ptr<UIPlayerHPBarBG> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~UIPlayerHPBarBG() override;
 };
 

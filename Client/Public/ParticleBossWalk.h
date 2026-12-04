@@ -15,7 +15,7 @@ namespace Client
 
 class ParticleBossWalk final : public Particle
 {
-private:
+public:
 	ParticleBossWalk(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossWalk(const ParticleBossWalk& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleBossWalk*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticleBossWalk>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticleBossWalk() override;
 };
 

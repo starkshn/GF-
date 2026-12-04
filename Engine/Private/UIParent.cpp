@@ -34,11 +34,11 @@ HRESULT UIParent::Initialize(void* pArg)
 	sSizeY = pDesc->fSSizeY;
 
 	if (pDesc->pUIOwner)
-		uiOwner = pDesc->pUIOwner;
+		SetUIOwner(pDesc->pUIOwner);
 
 	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 		if (pDesc->pPerspectiveUIOwner)
-			perpectiveUIOwner = pDesc->pPerspectiveUIOwner;
+			perpectiveUIOwner = static_pointer_cast<UIParent>(pDesc->pPerspectiveUIOwner->shared_from_this());
 
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
@@ -120,13 +120,14 @@ void UIParent::UpdatePerspectiveMatrix()
 	if (showType != UI_SHOW_TYPE::UI_PERSPECTIVE)
 		return;
 
-	if (!uiOwner)
+	auto owner = GetUIOwner();
+	if (!owner)
 	{
-		SHOW_ERROR_MESSAGE("UI Owner is nullptr");
+		DeActiveRender();
 		return;
 	}
 	
-	Transform* pCom = static_cast<Transform*>(uiOwner->GetComponent(TEXT("Com_Transform")));
+	Transform* pCom = static_cast<Transform*>(owner->GetComponent(TEXT("Com_Transform")));
 	if (!pCom)
 		return;
 
@@ -177,9 +178,8 @@ _vector UIParent::CalWorldPosFromOwnerScreenPos(_float2 vOwnerUIScreenPos)
 
 _bool UIParent::GetPerpectiveUIOwnerIsInFrustum()
 {
-	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
-		if (uiOwner)
-			return uiOwner->IsInFrustum();
+    auto owner = GetUIOwner();
+    return showType == UI_SHOW_TYPE::UI_PERSPECTIVE && owner && owner->IsInFrustum();
 }
 
 _bool UIParent::CheckPerspectiveCondition()

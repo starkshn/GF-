@@ -6,7 +6,7 @@ namespace Engine
 
 class ENGINE_API AlphaObject abstract : public GameObject
 {
-protected:
+public:
 	AlphaObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	AlphaObject(const AlphaObject& Prototype);
 
@@ -28,7 +28,7 @@ protected:
 	_float					viewZ = 0.f;
 
 public:
-	virtual GameObject*	Clone(void* pArg) = 0;
+	virtual shared_ptr<GameObject>	Clone(void* pArg) = 0;
 	~AlphaObject() override;
 };
 

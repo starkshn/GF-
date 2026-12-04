@@ -154,27 +154,27 @@ HRESULT ToolPlayerBody::BindShaderResources()
     return S_OK;
 }
 
-ToolPlayerBody* ToolPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolPlayerBody> ToolPlayerBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ToolPlayerBody* pInstance = new ToolPlayerBody(pDevice, pContext);
+    auto pInstance = make_shared<ToolPlayerBody>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CToolPlayerBody");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ToolPlayerBody::Clone(void* pArg)
+shared_ptr<GameObject> ToolPlayerBody::Clone(void* pArg)
 {
-    ToolPlayerBody* pInstance = new ToolPlayerBody(*this);
+    auto pInstance = make_shared<ToolPlayerBody>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CToolPlayerBody");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

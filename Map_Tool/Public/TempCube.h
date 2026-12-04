@@ -16,7 +16,7 @@ namespace Tool
 
 class TempCube final : public GameObject
 {
-private:
+public:
 	TempCube(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TempCube(const TempCube& Prototype);
 
@@ -36,8 +36,8 @@ private:
 	Texture*					textureCom = nullptr;
 
 public:
-	static TempCube*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<TempCube>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~TempCube() override;
 
 };

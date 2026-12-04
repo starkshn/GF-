@@ -27,7 +27,7 @@ HRESULT ObjectManager::Initialize(_uint iNumLevels)
 HRESULT ObjectManager::AddGameObjectToLayer(_uint iPrototypeLevelIdx, const _wstring& strPrototypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
 {
     // 실제 게임 오브젝트를 추가할 때 프로토 매니져로 부터 클론한 객체를 Layer에 담아준다.
-    GameObject* pGameObj = dynamic_cast<GameObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, iPrototypeLevelIdx, strPrototypeTag, pArg));
+    auto pGameObj = gameInstance->CloneGameObject(iPrototypeLevelIdx, strPrototypeTag, pArg);
     
     if (nullptr == pGameObj)
         return E_FAIL;
@@ -153,7 +153,7 @@ HRESULT ObjectManager::SpawnObjectAtPickingPos(_uint iPrototypeLevelIdx, const _
     Desc.vSpawnPos = vSpawnPos;
 
     // 실제 게임 오브젝트를 추가할 때 프로토 매니져로 부터 클론한 객체를 Layer에 담아준다.
-    GameObject* pGameObj = dynamic_cast<GameObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, iPrototypeLevelIdx, strPrototypeTag, &Desc));
+    auto pGameObj = gameInstance->CloneGameObject(iPrototypeLevelIdx, strPrototypeTag, &Desc);
 
     if (nullptr == pGameObj)
         return E_FAIL;
@@ -182,7 +182,7 @@ HRESULT ObjectManager::SpawnObject(_uint iPrototypeLevelIdx, const _wstring& str
         return E_FAIL;
 
     // 실제 게임 오브젝트를 추가할 때 프로토 매니져로 부터 클론한 객체를 Layer에 담아준다.
-    GameObject* pGameObj = dynamic_cast<GameObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, iPrototypeLevelIdx, strPrototypeTag, pArg));
+    auto pGameObj = gameInstance->CloneGameObject(iPrototypeLevelIdx, strPrototypeTag, pArg);
 
     if (nullptr == pGameObj)
         return E_FAIL;

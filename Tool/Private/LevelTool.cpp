@@ -109,7 +109,7 @@ HRESULT LevelTool::Render()
 		{
 			vLightDir = { LightDirX, LightDirY, LightDirZ };
 			
-			pObj = gameInstance->Find_GameObjct_In_Layer(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), LEVEL_TOOL, TEXT("Layer_TempWater"), pObj);
+			pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 			if (pObj != nullptr)
 			{
@@ -128,7 +128,7 @@ HRESULT LevelTool::Render()
 
 		if (ImGui::Button("Adjust Ambient Light Color"))
 		{
-			pObj = gameInstance->Find_GameObjct_In_Layer(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), LEVEL_TOOL, TEXT("Layer_TempWater"), pObj);
+			pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 			if (pObj != nullptr)
 			{
@@ -145,7 +145,7 @@ HRESULT LevelTool::Render()
 
 		if (ImGui::Button("Adjust Ambient Material"))
 		{
-			pObj = gameInstance->Find_GameObjct_In_Layer(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), LEVEL_TOOL, TEXT("Layer_TempWater"), pObj);
+			pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 
 			if (pObj != nullptr)
 			{
@@ -157,7 +157,7 @@ HRESULT LevelTool::Render()
 
 		ImGui::End();
 
-		pObj = gameInstance->Find_GameObjct_In_Layer(LEVEL_TOOL, TEXT("Prototype_GameObject_Camera"), LEVEL_TOOL, TEXT("Layer_Camera"), pObj);
+		pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_Camera"));
 		if (pObj)
 		{
 			pCam = static_cast<ToolCamera*>(pObj);
@@ -241,12 +241,12 @@ void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 {
 	cout << iCntX << ' ' << iCntZ << endl;
 
-	pObj = gameInstance->Find_GameObjct_In_Layer(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), LEVEL_TOOL, TEXT("Layer_TempWater"), pObj);
+	pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 	
 	if (pObj != nullptr)
 	{
 		pTempWater = static_cast<TempWater*>(pObj);
-		pTempWater->Reset_Vtx_Cnt(value1, value2);
+		pTempWater->ResetVtxCnt(value1, value2);
 	}
 	
 }
@@ -286,7 +286,7 @@ LevelTool* LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContex
 	if (FAILED(pInst->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Tool");
-		Safe_Release(pInst);
+		SafeRelease(pInst);
 	}
 
 	return pInst;

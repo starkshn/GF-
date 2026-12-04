@@ -87,7 +87,8 @@ public:
 	// For Proto MGR
 public:
 	HRESULT						AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, BaseObject* pProtoType);
-	BaseObject*						ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg);
+	shared_ptr<GameObject> CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg);
+    HRESULT AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype);
 	unique_ptr<Component> CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
 
 

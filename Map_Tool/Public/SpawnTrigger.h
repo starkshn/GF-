@@ -13,7 +13,7 @@ namespace Tool
 
 class SpawnTrigger : public GameObject
 {
-private:
+public:
 	SpawnTrigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	SpawnTrigger(const SpawnTrigger& Prototype);
 
@@ -39,8 +39,8 @@ private:
 
 
 public:
-	static SpawnTrigger* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<SpawnTrigger> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~SpawnTrigger() override;
 };
 

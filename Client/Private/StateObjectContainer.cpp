@@ -54,7 +54,7 @@ HRESULT StateObjectContainer::Render()
 
 Model* StateObjectContainer::GetModelByModelName(string strName)
 {
-    return static_cast<StateObjectBody*>(partObjects[PART_BODY])->GetModelByName(strName);
+    return static_cast<StateObjectBody*>(partObjects[PART_BODY].get())->GetModelByName(strName);
 }
 
 const StateObjectContainer::OBJECT_STATE StateObjectContainer::GetState(_uint iState)
@@ -218,14 +218,14 @@ HRESULT StateObjectContainer::ReadyNavMesh()
     return S_OK;
 }
 
-GameObject* StateObjectContainer::Clone(void* pArg)
+shared_ptr<GameObject> StateObjectContainer::Clone(void* pArg)
 {
-    StateObjectContainer* pInstance = new StateObjectContainer(*this);
+    auto pInstance = make_shared<StateObjectContainer>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CStateObjectContainer");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

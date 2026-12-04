@@ -51,9 +51,11 @@ void UIBG::Update(_float fTimeDelta)
 	// 원근 투영타입인경우, 내적하여 값이 양수라면 렌더링 하고 그렇지 않으면 렌더링 하지 않는다.
 	if (showType == UI_SHOW_TYPE::UI_PERSPECTIVE)
 	{
-		UpdatePerspectiveMatrix();
+		auto owner = GetUIOwner();
+        if (!owner) { DeActiveRender(); return; }
+        UpdatePerspectiveMatrix();
 
-		_vector OwnerPos = static_cast<Transform*>(uiOwner->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
+		_vector OwnerPos = static_cast<Transform*>(owner->GetComponent(TEXT("Com_Transform")))->GetTransformState(Transform::STATE_POS);
 
 		_int iLevel = gameInstance->GetCurrentLevelIndex();
 		auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GAMEPLAY, iLevel, TEXT("A"));
@@ -187,27 +189,27 @@ HRESULT UIBG::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIBG* UIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIBG> UIBG::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIBG* pInst = new UIBG(pDevice, pContext);
+	auto pInst = make_shared<UIBG>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIBG* UIBG::Clone(void* pArg)
+shared_ptr<GameObject> UIBG::Clone(void* pArg)
 {
-	UIBG* pInst = new UIBG(*this);
+	auto pInst = make_shared<UIBG>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIBG");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

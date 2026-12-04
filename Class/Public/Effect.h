@@ -16,7 +16,7 @@ namespace Tool
 
 class Effect final : public AlphaObject
 {
-private:
+public:
 	Effect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Effect(const Effect& Prototype);
 
@@ -41,8 +41,8 @@ private:
 	HRESULT						BindShaderResources();
 
 public:
-	static Effect*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<Effect>				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~Effect() override;
 };
 

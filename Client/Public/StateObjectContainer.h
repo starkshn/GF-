@@ -32,7 +32,7 @@ public:
 
 	enum NAVMESH_IDX  { S1, S2, S3, S_BOSS, S_END};
 
-protected:
+public:
 	StateObjectContainer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectContainer(const StateObjectContainer& Prototype);
 
@@ -101,7 +101,7 @@ protected:
 	HRESULT					ReadyNavMesh();
 
 public:
-	virtual GameObject*	Clone(void* pArg) override;
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~StateObjectContainer() override;
 };
 

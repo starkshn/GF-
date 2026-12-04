@@ -94,27 +94,27 @@ HRESULT BossEye::BindShaderResources()
 	return S_OK;
 }
 
-BossEye* BossEye::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossEye> BossEye::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	BossEye* pInstance = new BossEye(pDevice, pContext);
+	auto pInstance = make_shared<BossEye>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBossEye");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* BossEye::Clone(void* pArg)
+shared_ptr<GameObject> BossEye::Clone(void* pArg)
 {
-	BossEye* pInstance = new BossEye(*this);
+	auto pInstance = make_shared<BossEye>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossEye");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

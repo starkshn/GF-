@@ -82,27 +82,27 @@ HRESULT PlayerBullet::BindShaderResources()
 	return S_OK;
 }
 
-PlayerBullet* PlayerBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<PlayerBullet> PlayerBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	PlayerBullet* pInstance = new PlayerBullet(pDevice, pContext);
+	auto pInstance = make_shared<PlayerBullet>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CPlayerBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* PlayerBullet::Clone(void* pArg)
+shared_ptr<GameObject> PlayerBullet::Clone(void* pArg)
 {
-	PlayerBullet* pInstance = new PlayerBullet(*this);
+	auto pInstance = make_shared<PlayerBullet>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))	
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayerBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

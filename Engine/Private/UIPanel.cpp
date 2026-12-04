@@ -27,6 +27,7 @@ HRESULT UIPanel::Initialize(void* pArg)
 
 HRESULT UIPanel::AddChild(UIElement* pUI, string strName, _float fSX, _float fSY)
 {
+	if (!pUI) return E_FAIL;
 	if (showType != pUI->GetShowType())
 	{
 		SHOW_ERROR_MESSAGE("CUIPanel::AddChild Error! Mismatch ShowType!");
@@ -66,8 +67,7 @@ HRESULT UIPanel::AddChild(UIElement* pUI, string strName, _float fSX, _float fSY
 
 	pCom->SetTransformState(Transform::STATE_POS, XMVectorSet(fCSX - ViewportDesc.Width * 0.5f, -fCSY + ViewportDesc.Height * 0.5f, 0.f, 1.f));
 
-	childUI.insert({ strName, pUI });
-	SafeAddRef(pUI);
+	childUI.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
 
 	return S_OK;
 }
@@ -76,7 +76,7 @@ UIElement* UIPanel::GetChildUI(string strName)
 {
 	auto iter = childUI.find(strName);
 	if (iter != childUI.end())
-		return iter->second;
+		return iter->second.get();
 	return nullptr;
 }
 
@@ -135,7 +135,7 @@ void UIPanel::SetBossPos(_fvector vBossPos, _bool bInRange)
 	{
 		if (iter->second->GetObjectTag() == "UIMiniMapBossPos")
 		{
-			pBossMini = iter->second;
+			pBossMini = iter->second.get();
 			break;
 		}
 	}
@@ -168,7 +168,7 @@ void UIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
 	{
 		if (iter->second->GetObjectTag() == "UIMiniMapDoor")
 		{
-			pDoor = iter->second;
+			pDoor = iter->second.get();
 			break;
 		}
 	}
@@ -191,14 +191,4 @@ void UIPanel::SetDoorPos(_fvector vBossPos, _bool bInRange)
 	}
 }
 
-UIPanel::~UIPanel()
-{
-
-	for_each(childUI.begin(), childUI.end(), [](auto& Pair) 
-		{
-			if (Pair.second) 
-				SafeRelease(Pair.second);
-		});
-
-	childUI.clear();
-}
+UIPanel::~UIPanel() = default;

@@ -12,7 +12,7 @@ namespace Client
 
 class MonsterBody02 final : public MonsterBodyBase
 {
-private:
+public:
 	MonsterBody02(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBody02(const MonsterBody02& Prototype);
 
@@ -44,8 +44,8 @@ private:
 	void						CheckAlertPointSoundName() override;
 
 public:
-	static MonsterBody02*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg) override;
+	static shared_ptr<MonsterBody02>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg) override;
 	~MonsterBody02() override;
 };
 

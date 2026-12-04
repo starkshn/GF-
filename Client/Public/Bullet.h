@@ -4,7 +4,7 @@
 
 class Bullet : public Projectile
 {
-protected:
+public:
 	Bullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Bullet(const Bullet& Prototype);
 
@@ -21,8 +21,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	Bullet*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject*	Clone(void* pArg) override;
+	static	shared_ptr<Bullet>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Bullet() override;
 };
 

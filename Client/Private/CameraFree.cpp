@@ -30,10 +30,12 @@ HRESULT CameraFree::Initialize(void* pArg)
 	if (FAILED(__super::Initialize(pArg)))
 		return E_FAIL;
 
-	player = dynamic_cast<Player*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A")));
+	auto playerObject = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, levelIndex, TEXT("A"));
+    player = playerObject ? dynamic_pointer_cast<Player>(playerObject->shared_from_this()) : nullptr;
+    if (!player) return E_FAIL;
 	playerTransform = static_cast<Transform*>(player->GetComponent(TEXT("Com_Transform")));
 
-	SafeAddRef(player);
+
 	// Component lifetime belongs to its GameObject.
 
 	return S_OK;
@@ -67,7 +69,7 @@ void CameraFree::PriorityUpdate(_float fTimeDelta)
 
 void CameraFree::Update(_float fTimeDelta)
 {
-	
+
 }
 
 void CameraFree::LateUpdate(_float fTimeDelta)
@@ -226,27 +228,27 @@ void CameraFree::UpdateCinematic(_float fTimeDelta)
 	}
 }
 
-CameraFree* CameraFree::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<CameraFree> CameraFree::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	CameraFree* pInstance = new CameraFree(pDevice, pContext);
+	auto pInstance = make_shared<CameraFree>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CCamera_Free");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* CameraFree::Clone(void* pArg)
+shared_ptr<GameObject> CameraFree::Clone(void* pArg)
 {
-	CameraFree* pInstance = new CameraFree(*this);
+	auto pInstance = make_shared<CameraFree>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CCamera_Free");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
@@ -255,6 +257,6 @@ GameObject* CameraFree::Clone(void* pArg)
 CameraFree::~CameraFree()
 {
 
-	SafeRelease(player);
+	ResetRef(player);
 	playerTransform = nullptr;
 }

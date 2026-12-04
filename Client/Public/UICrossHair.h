@@ -7,7 +7,7 @@ namespace Client
 
 class UICrossHair final : public UIElement
 {
-private:
+public:
 	UICrossHair(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UICrossHair(const UICrossHair& Prototype);
 
@@ -30,8 +30,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UICrossHair*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UICrossHair*	Clone(void* pArg);
+	static shared_ptr<UICrossHair>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UICrossHair() override;
 };
 

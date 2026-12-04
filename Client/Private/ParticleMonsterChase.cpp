@@ -106,27 +106,27 @@ HRESULT ParticleMonsterChase::BindShaderResources()
     return S_OK;
 }
 
-ParticleMonsterChase* ParticleMonsterChase::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleMonsterChase> ParticleMonsterChase::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleMonsterChase* pInstance = new ParticleMonsterChase(pDevice, pContext);
+    auto pInstance = make_shared<ParticleMonsterChase>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterChase");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleMonsterChase::Clone(void* pArg)
+shared_ptr<GameObject> ParticleMonsterChase::Clone(void* pArg)
 {
-    ParticleMonsterChase* pInstance = new ParticleMonsterChase(*this);
+    auto pInstance = make_shared<ParticleMonsterChase>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterChase");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -274,12 +274,14 @@ HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoType
 	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, pProtoType);
 }
 
-BaseObject* GameInstance::ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIdx, const _wstring& strProtoTypeTag, void* pArg)
+shared_ptr<GameObject> GameInstance::CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg)
 {
-	if (nullptr == prototypeManager)
-		return nullptr;
+    return prototypeManager ? prototypeManager->CloneGameObject(levelIndex, tag, arg) : nullptr;
+}
 
-	return prototypeManager->ClonePrototype(eType, iLevelIdx, strProtoTypeTag, pArg);
+HRESULT GameInstance::AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
+{
+    return prototypeManager ? prototypeManager->AddPrototype(levelIndex, tag, prototype) : E_FAIL;
 }
 
 HRESULT GameInstance::AddGameObjectToLayer(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
@@ -901,6 +903,7 @@ GameInstance::~GameInstance()
 	SafeRelease(renderer);
 	ResetRef(renderTargetManager);
 	SafeRelease(inputDevice);
+	SafeRelease(uiManager);
 	SafeRelease(objectManager);
 	SafeRelease(prototypeManager);
 	SafeRelease(levelManager);

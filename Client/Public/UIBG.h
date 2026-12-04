@@ -16,7 +16,7 @@ public:
 		UI_BG_TYPE eBGType;
 	} UI_BG_DESC;
 
-private:
+public:
 	UIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIBG(const UIBG& Prototype);
 
@@ -38,8 +38,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UIBG*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIBG*			Clone(void* pArg);
+	static shared_ptr<UIBG>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~UIBG() override;
 };
 

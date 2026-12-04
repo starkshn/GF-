@@ -22,7 +22,7 @@ public:
 
 	} TOOL_PLAYER_BODY_DESC;
 
-private:
+public:
 	ToolPlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolPlayerBody(const ToolPlayerBody& Prototype);
 
@@ -53,8 +53,8 @@ private:
 	HRESULT						BindShaderResources();
 
 public:
-	static ToolPlayerBody*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<ToolPlayerBody>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~ToolPlayerBody() override;
 };
 

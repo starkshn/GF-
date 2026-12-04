@@ -25,8 +25,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            particleWallHits[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleWallHits[i]);
+            particleWallHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -42,8 +41,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleMonsterSpawns[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleMonsterSpawns[i]);
+            particleMonsterSpawns[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
     
@@ -58,8 +56,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            particleMonsterHits[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleMonsterHits[i]);
+            particleMonsterHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
     
@@ -74,8 +71,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 50; ++i)
         {
-            particleProjectileHits[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleProjectileHits[i]);
+            particleProjectileHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -89,8 +85,7 @@ HRESULT ParticleManager::Initialize()
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
         
-        particleBossRock = static_cast<Particle*>(*(iter++));
-        SafeAddRef(particleBossRock);
+        particleBossRock = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
     }
 
     // ParticleBossRockDust
@@ -102,8 +97,7 @@ HRESULT ParticleManager::Initialize()
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        particleBossRockDust = static_cast<Particle*>(*(iter++));
-        SafeAddRef(particleBossRockDust);
+        particleBossRockDust = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
     }
 
     // ParticleBossRockCol
@@ -117,8 +111,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockCol[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleBossRockCol[i]);
+            particleBossRockCol[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -134,8 +127,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockColDust[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleBossRockColDust[i]);
+            particleBossRockColDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -151,8 +143,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockColDustLighting[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleBossRockColDustLighting[i]);
+            particleBossRockColDustLighting[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -165,8 +156,7 @@ HRESULT ParticleManager::Initialize()
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        particleBossSmash = static_cast<Particle*>(*(iter++));
-        SafeAddRef(particleBossSmash);
+        particleBossSmash = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
     }
 
 
@@ -181,8 +171,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 3; ++i)
         {
-            particleBossSmashDust[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleBossSmashDust[i]);
+            particleBossSmashDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -197,8 +186,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            particleMonsterDeads[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleMonsterDeads[i]);
+            particleMonsterDeads[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
    
@@ -211,8 +199,7 @@ HRESULT ParticleManager::Initialize()
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        particleBossWalk = static_cast<Particle*>(*(iter++));
-        SafeAddRef(particleBossWalk);
+        particleBossWalk = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
     }
 
 
@@ -227,8 +214,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleFollowLightingDust[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleFollowLightingDust[i]);
+            particleFollowLightingDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -243,8 +229,7 @@ HRESULT ParticleManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleMonsterChase[i] = static_cast<Particle*>(*(iter++));
-            SafeAddRef(particleMonsterChase[i]);
+            particleMonsterChase[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
         }
     }
 
@@ -723,63 +708,5 @@ void ParticleManager::DeActivateParticle(PARTICLE_TYPE eType)
     }
 }
 
-ParticleManager::~ParticleManager()
-{
-
-
-    for (_int i = 0; i < 30; ++i)
-    {
-        if (particleWallHits[i])
-            SafeRelease(particleWallHits[i]);
-
-        if (particleMonsterHits[i])
-            SafeRelease(particleMonsterHits[i]);
-
-        if (particleMonsterChase[i])
-            SafeRelease(particleMonsterChase[i]);
-    }
-
-    for (_int i = 0; i < 50; ++i)
-    {
-        if (particleProjectileHits[i])
-            SafeRelease(particleProjectileHits[i]);
-    }
-
-    for (_int i = 0; i < 20; ++i)
-    {
-        if (particleMonsterSpawns[i])
-            SafeRelease(particleMonsterSpawns[i]);
-
-        if (particleFollowLightingDust[i])
-            SafeRelease(particleFollowLightingDust[i]);
-    }
-
-    for (_int i = 0; i < 11; ++i)
-    {
-        if (particleBossRockCol[i])
-            SafeRelease(particleBossRockCol[i]);
-
-        if (particleBossRockColDust[i])
-            SafeRelease(particleBossRockColDust[i]);
-
-        if (particleBossRockColDustLighting[i])
-            SafeRelease(particleBossRockColDustLighting[i]);
-
-    }
-
-    for (_int i = 0; i < 10; ++i)
-    {
-        if (particleMonsterDeads[i])
-            SafeRelease(particleMonsterDeads[i]);
-    }
-
-    for (_int i = 0; i < 3; ++i)
-        if (particleBossSmashDust[i])
-            SafeRelease(particleBossSmashDust[i]);
-
-    SafeRelease(particleBossRock);
-    SafeRelease(particleBossRockDust);
-    SafeRelease(particleBossSmash);
-    SafeRelease(particleBossWalk);
-}
+ParticleManager::~ParticleManager() = default;
 

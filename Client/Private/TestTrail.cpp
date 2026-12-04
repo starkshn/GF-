@@ -39,19 +39,20 @@ void TestTrail::PriorityUpdate(_float fTimeDelta)
 
 void TestTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
                 // m_pVIBufferTrailCom->UpdateTrailTime(fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
                 
             }
@@ -139,27 +140,27 @@ HRESULT TestTrail::BindShaderResources()
     return S_OK;
 }
 
-TestTrail* TestTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestTrail> TestTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    TestTrail* pInstance = new TestTrail(pDevice, pContext);
+    auto pInstance = make_shared<TestTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTestTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* TestTrail::Clone(void* pArg)
+shared_ptr<GameObject> TestTrail::Clone(void* pArg)
 {
-    TestTrail* pInstance = new TestTrail(*this);
+    auto pInstance = make_shared<TestTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTestTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

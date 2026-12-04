@@ -198,7 +198,7 @@ private:
 
 	// Picking Object
 private:
-	ColFloor*				colFloor = nullptr;
+	shared_ptr<ColFloor>				colFloor = nullptr;
 	Transform*				colFloorTransform = nullptr;
 
 	ColBoundingBox*		colFloorBoundingBox = nullptr;
@@ -238,7 +238,7 @@ private:
 	Transform*				playerTransform = nullptr;
 	Model*					playerModel = nullptr;
 
-	GameObject*			currentPickedObject = nullptr;
+	shared_ptr<GameObject>			currentPickedObject = nullptr;
 	Transform*				currentPickedObjectTransform = nullptr;
 	_bool					followCameraPos = false;
 
@@ -367,7 +367,7 @@ private:
 
 	// Temp Water
 private:
-	TempWater*				tempWater = nullptr;
+	shared_ptr<TempWater>				tempWater = nullptr;
 
 	_int					tempWaterCntZ = 0;
 	_int					tempWaterCntX = 0;

@@ -55,15 +55,15 @@ public:
 
 private:
 	GameInstance*				gameInstance = nullptr;
-	map<string, UIPanel*>		panels[(_int)UI_SHOW_TYPE::UI_END];
-	map<string, UIElement*>	elements;
+	map<string, shared_ptr<UIPanel>>		panels[(_int)UI_SHOW_TYPE::UI_END];
+	map<string, shared_ptr<UIElement>>	elements;
 
 
-	map<string, UIElement*>	elementsVertical;
+	map<string, shared_ptr<UIElement>>	elementsVertical;
 
 
 private:
-	vector<UIParent*>			playerUIs;
+	vector<shared_ptr<UIParent>>			playerUIs;
 
 
 public:

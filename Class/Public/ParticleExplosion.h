@@ -16,7 +16,7 @@ namespace Tool
 
 class ParticleExplosion final : public GameObject
 {
-private:
+public:
 	ParticleExplosion(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleExplosion(const ParticleExplosion& Prototype);
 
@@ -38,8 +38,8 @@ private:
 	HRESULT					BindShaderResources();
 
 public:
-	static ParticleExplosion*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<ParticleExplosion>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~ParticleExplosion() override;
 };
 

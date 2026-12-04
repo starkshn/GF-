@@ -17,7 +17,7 @@ public:
 
 	} PROJECTILE_TRAIL_DESC;
 	
-private:
+public:
 	ProjectileTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ProjectileTrail(const ProjectileTrail& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	PROJECTILE_TRAIL_TYPE		trailType = PROJECTILE_TRAIL_TYPE::TYPE_END;
 
 public:
-	static ProjectileTrail*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<ProjectileTrail>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~ProjectileTrail() override;
 };
 

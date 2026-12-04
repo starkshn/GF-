@@ -20,7 +20,7 @@ public:
 	enum TEXTURETYPE { TYPE_DIFFUSE, TYPE_MASK, TYPE_BRUSH, TYPE_END };
 
 
-private:
+public:
 	ToolTerrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolTerrain(const ToolTerrain& Prototype);
 
@@ -46,8 +46,8 @@ public:
 	_bool					Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _float& fDistance);
 
 public:
-	static	ToolTerrain*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject*	Clone(void* pArg) override;
+	static	shared_ptr<ToolTerrain>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) override;
 	~ToolTerrain() override;
 };
 

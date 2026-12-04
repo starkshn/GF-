@@ -41,19 +41,20 @@ void SwordTrail::PriorityUpdate(_float fTimeDelta)
 
 void SwordTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
 
             }
@@ -141,27 +142,27 @@ HRESULT SwordTrail::BindShaderResources()
     return S_OK;
 }
 
-SwordTrail* SwordTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<SwordTrail> SwordTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    SwordTrail* pInstance = new SwordTrail(pDevice, pContext);
+    auto pInstance = make_shared<SwordTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CSwordTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* SwordTrail::Clone(void* pArg)
+shared_ptr<GameObject> SwordTrail::Clone(void* pArg)
 {
-    SwordTrail* pInstance = new SwordTrail(*this);
+    auto pInstance = make_shared<SwordTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CSwordTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

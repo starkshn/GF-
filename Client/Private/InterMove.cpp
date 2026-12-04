@@ -224,27 +224,27 @@ HRESULT InterMove::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-InterMove* InterMove::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<InterMove> InterMove::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    InterMove* pInstance = new InterMove(pDevice, pContext);
+    auto pInstance = make_shared<InterMove>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CInterMove");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* InterMove::Clone(void* pArg)
+shared_ptr<GameObject> InterMove::Clone(void* pArg)
 {
-    InterMove* pInstance = new InterMove(*this);
+    auto pInstance = make_shared<InterMove>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CInterMove");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

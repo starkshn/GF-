@@ -16,7 +16,7 @@ namespace Client
 
 class ParticlePlayerGunFire final : public Particle
 {
-private:
+public:
 	ParticlePlayerGunFire(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticlePlayerGunFire(const ParticlePlayerGunFire& Prototype);
 
@@ -39,8 +39,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticlePlayerGunFire*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticlePlayerGunFire>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticlePlayerGunFire() override;
 };
 

@@ -26,7 +26,7 @@ public:
 
 	} TRIGGER_DESC;
 	
-protected:
+public:
 	Trigger(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Trigger(const Trigger& Prototype);
 

@@ -125,27 +125,27 @@ HRESULT TestModelWeapon::BindShaderResources()
 	return S_OK;
 }
 
-TestModelWeapon* TestModelWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestModelWeapon> TestModelWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TestModelWeapon* pInstance = new TestModelWeapon(pDevice, pContext);
+	auto pInstance = make_shared<TestModelWeapon>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTestModelWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* TestModelWeapon::Clone(void* pArg)
+shared_ptr<GameObject> TestModelWeapon::Clone(void* pArg)
 {
-	TestModelWeapon* pInstance = new TestModelWeapon(*this);
+	auto pInstance = make_shared<TestModelWeapon>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModelWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

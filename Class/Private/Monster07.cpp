@@ -145,27 +145,27 @@ HRESULT Monster07::Bind_ShaderResources()
 	return S_OK;
 }
 
-Monster07* Monster07::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Monster07> Monster07::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Monster07* pInst = new Monster07(pDevice, pContext);
+	auto pInst = make_shared<Monster07>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMonster07");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* Monster07::Clone(void* pArg)
+shared_ptr<GameObject> Monster07::Clone(void* pArg)
 {
-	Monster07* pInst = new Monster07(*this);
+	auto pInst = make_shared<Monster07>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster07");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

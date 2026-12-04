@@ -135,27 +135,27 @@ HRESULT TestModelBody::BindShaderResources()
     return S_OK;
 }
 
-TestModelBody* TestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestModelBody> TestModelBody::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    TestModelBody* pInstance = new TestModelBody(pDevice, pContext);
+    auto pInstance = make_shared<TestModelBody>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTestModelBody");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* TestModelBody::Clone(void* pArg)
+shared_ptr<GameObject> TestModelBody::Clone(void* pArg)
 {
-    TestModelBody* pInstance = new TestModelBody(*this);
+    auto pInstance = make_shared<TestModelBody>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModelBody");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

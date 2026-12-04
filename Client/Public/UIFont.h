@@ -19,7 +19,7 @@ public:
 	} UI_FONT_DESC;
 
 
-private:
+public:
 	UIFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIFont(const UIFont& Prototype);
 
@@ -68,8 +68,8 @@ private:
 
 
 public:
-	static UIFont*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIFont*		Clone(void* pArg);
+	static shared_ptr<UIFont>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~UIFont() override;
 };
 

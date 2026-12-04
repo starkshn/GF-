@@ -7,7 +7,7 @@ namespace Client
 
 class UIHPVertical final : public UIElement
 {
-private:
+public:
 	UIHPVertical(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIHPVertical(const UIHPVertical& Prototype);
 
@@ -31,8 +31,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UIHPVertical*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIHPVertical*	Clone(void* pArg);
+	static shared_ptr<UIHPVertical>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UIHPVertical() override;
 };
 

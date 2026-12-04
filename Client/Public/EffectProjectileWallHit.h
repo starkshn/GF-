@@ -7,7 +7,7 @@ namespace Client
 
 class EffectProjectileWallHit final : public Effect
 {
-private:
+public:
 	EffectProjectileWallHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectProjectileWallHit(const EffectProjectileWallHit& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectProjectileWallHit*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<EffectProjectileWallHit>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~EffectProjectileWallHit() override;
 };
 

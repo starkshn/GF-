@@ -56,27 +56,27 @@ HRESULT Bullet::BindShaderResources()
 	return S_OK;
 }
 
-Bullet* Bullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Bullet> Bullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Bullet* pInstance = new Bullet(pDevice, pContext);
+	auto pInstance = make_shared<Bullet>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* Bullet::Clone(void* pArg)
+shared_ptr<GameObject> Bullet::Clone(void* pArg)
 {
-	Bullet* pInstance = new Bullet(*this);
+	auto pInstance = make_shared<Bullet>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

@@ -41,19 +41,20 @@ void PiercingTrail::PriorityUpdate(_float fTimeDelta)
 
 void PiercingTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
 
             }
@@ -62,7 +63,8 @@ void PiercingTrail::Update(_float fTimeDelta)
         if (!IsActive())
         {
             viBufferTrailCom->ResetTrailBuffers();
-            owner = nullptr;
+            SetOwner(nullptr);
+            ResetRef(activeOwner);
         }
     }
 }
@@ -141,27 +143,27 @@ HRESULT PiercingTrail::BindShaderResources()
     return S_OK;
 }
 
-PiercingTrail* PiercingTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<PiercingTrail> PiercingTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    PiercingTrail* pInstance = new PiercingTrail(pDevice, pContext);
+    auto pInstance = make_shared<PiercingTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CPiercingTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* PiercingTrail::Clone(void* pArg)
+shared_ptr<GameObject> PiercingTrail::Clone(void* pArg)
 {
-    PiercingTrail* pInstance = new PiercingTrail(*this);
+    auto pInstance = make_shared<PiercingTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CPiercingTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

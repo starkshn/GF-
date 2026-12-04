@@ -157,27 +157,27 @@ HRESULT ToolPlayerWeapon::BindShaderResources()
 	return S_OK;
 }
 
-ToolPlayerWeapon* ToolPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolPlayerWeapon> ToolPlayerWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolPlayerWeapon* pInstance = new ToolPlayerWeapon(pDevice, pContext);
+	auto pInstance = make_shared<ToolPlayerWeapon>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CToolPlayerWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* ToolPlayerWeapon::Clone(void* pArg)
+shared_ptr<GameObject> ToolPlayerWeapon::Clone(void* pArg)
 {
-	ToolPlayerWeapon* pInstance = new ToolPlayerWeapon(*this);
+	auto pInstance = make_shared<ToolPlayerWeapon>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CToolPlayerWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

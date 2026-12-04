@@ -12,7 +12,7 @@ namespace Client
 
 class MonsterBody06 final : public MonsterBodyBase
 {
-private:
+public:
 	MonsterBody06(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBody06(const MonsterBody06& Prototype);
 
@@ -41,8 +41,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static MonsterBody06*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg) override;
+	static shared_ptr<MonsterBody06>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg) override;
 	~MonsterBody06() override;
 };
 

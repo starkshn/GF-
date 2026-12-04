@@ -22,7 +22,7 @@ public:
 		_float3 vExtents;
 	} WALL_AABB_DESC;
 
-private:
+public:
 	WallAABB(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	WallAABB(const WallAABB& Prototype);
 
@@ -50,8 +50,8 @@ private:
 	Collider*				colliderCom = nullptr;
 
 public:
-	static WallAABB*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<WallAABB>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~WallAABB() override;
 };
 

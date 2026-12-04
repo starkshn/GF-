@@ -83,27 +83,27 @@ HRESULT InterMoveEndPos::ReadyComponents()
 
 
 
-InterMoveEndPos* InterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<InterMoveEndPos> InterMoveEndPos::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    InterMoveEndPos* pInstance = new InterMoveEndPos(pDevice, pContext);
+    auto pInstance = make_shared<InterMoveEndPos>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CInterMoveEndPos");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* InterMoveEndPos::Clone(void* pArg)
+shared_ptr<GameObject> InterMoveEndPos::Clone(void* pArg)
 {
-    InterMoveEndPos* pInstance = new InterMoveEndPos(*this);
+    auto pInstance = make_shared<InterMoveEndPos>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CInterMoveEndPos");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

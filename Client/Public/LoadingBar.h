@@ -15,7 +15,7 @@ namespace Client
 
 class LoadingBar final : public UIObject
 {
-private:
+public:
 	LoadingBar(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	LoadingBar(const LoadingBar& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	Texture*				textureCom = nullptr;
 
 public:
-	static LoadingBar*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<LoadingBar>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~LoadingBar() override;
 };
 

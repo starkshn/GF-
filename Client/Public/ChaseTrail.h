@@ -7,7 +7,7 @@ namespace Client
 
 class ChaseTrail final : public EffectTrail
 {
-private:
+public:
 	ChaseTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ChaseTrail(const ChaseTrail& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static ChaseTrail* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<ChaseTrail> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~ChaseTrail() override;
 };
 

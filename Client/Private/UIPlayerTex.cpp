@@ -91,27 +91,27 @@ HRESULT UIPlayerTex::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIPlayerTex* UIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIPlayerTex> UIPlayerTex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIPlayerTex* pInst = new UIPlayerTex(pDevice, pContext);
+	auto pInst = make_shared<UIPlayerTex>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIPlayerTex");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIPlayerTex* UIPlayerTex::Clone(void* pArg)
+shared_ptr<GameObject> UIPlayerTex::Clone(void* pArg)
 {
-	UIPlayerTex* pInst = new UIPlayerTex(*this);
+	auto pInst = make_shared<UIPlayerTex>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIPlayerTex");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

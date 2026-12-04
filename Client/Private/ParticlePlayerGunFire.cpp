@@ -110,27 +110,27 @@ HRESULT ParticlePlayerGunFire::BindShaderResources()
     return S_OK;
 }
 
-ParticlePlayerGunFire* ParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticlePlayerGunFire> ParticlePlayerGunFire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticlePlayerGunFire* pInstance = new ParticlePlayerGunFire(pDevice, pContext);
+    auto pInstance = make_shared<ParticlePlayerGunFire>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticlePlayerGunFire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticlePlayerGunFire::Clone(void* pArg)
+shared_ptr<GameObject> ParticlePlayerGunFire::Clone(void* pArg)
 {
-    ParticlePlayerGunFire* pInstance = new ParticlePlayerGunFire(*this);
+    auto pInstance = make_shared<ParticlePlayerGunFire>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticlePlayerGunFire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

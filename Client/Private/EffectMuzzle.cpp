@@ -211,27 +211,27 @@ HRESULT EffectMuzzle::BindShaderResources()
     return S_OK;
 }
 
-EffectMuzzle* EffectMuzzle::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectMuzzle> EffectMuzzle::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectMuzzle* pInstance = new EffectMuzzle(pDevice, pContext);
+    auto pInstance = make_shared<EffectMuzzle>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectMuzzle");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectMuzzle::Clone(void* pArg)
+shared_ptr<GameObject> EffectMuzzle::Clone(void* pArg)
 {
-    EffectMuzzle* pInstance = new EffectMuzzle(*this);
+    auto pInstance = make_shared<EffectMuzzle>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectMuzzle");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

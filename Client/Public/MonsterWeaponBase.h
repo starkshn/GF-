@@ -21,7 +21,7 @@ class MonsterWeaponBase : public StateObjectWeapon
 public:
 	enum MONSTER_PROJECTILE_TYPE { MPT_01, MPT_02, MPT_END};
 
-protected:
+public:
 	MonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterWeaponBase(const MonsterWeaponBase& Prototype);
 

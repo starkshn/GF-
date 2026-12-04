@@ -119,16 +119,18 @@ HRESULT TestModel::ReadyPartObjects()
 	TestModelBodyDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 	TestModelBodyDesc.pState = &state;
 
-	partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), &TestModelBodyDesc));
+	partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), &TestModelBodyDesc);
+	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
 	if (nullptr == partObjects[PART_BODY]) return E_FAIL;
 
 
 	TestModelWeapon::TESTMODELWEAPON_DESC TestModelWeaponDesc = {};
 	TestModelWeaponDesc.pParentMatrix = transformCom->GetWorldMatrixPtr();
 	TestModelWeaponDesc.pState = &state;
-	TestModelWeaponDesc.pSocketMatrix = static_cast<TestModelBody*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("SWORD");
+	TestModelWeaponDesc.pSocketMatrix = static_cast<TestModelBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("SWORD");
 
-	partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), &TestModelWeaponDesc));
+	partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), &TestModelWeaponDesc);
+	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
 	if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
 
 	return S_OK;
@@ -136,27 +138,27 @@ HRESULT TestModel::ReadyPartObjects()
 
 
 
-TestModel* TestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TestModel> TestModel::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TestModel* pInst = new TestModel(pDevice, pContext);
+	auto pInst = make_shared<TestModel>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTestModel");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* TestModel::Clone(void* pArg)
+shared_ptr<GameObject> TestModel::Clone(void* pArg)
 {
-	TestModel* pInst = new TestModel(*this);
+	auto pInst = make_shared<TestModel>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTestModel");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

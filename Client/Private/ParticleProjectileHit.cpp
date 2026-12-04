@@ -103,27 +103,27 @@ HRESULT ParticleProjectileHit::BindShaderResources()
     return S_OK;
 }
 
-ParticleProjectileHit* ParticleProjectileHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleProjectileHit> ParticleProjectileHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleProjectileHit* pInstance = new ParticleProjectileHit(pDevice, pContext);
+    auto pInstance = make_shared<ParticleProjectileHit>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleProjectileHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleProjectileHit::Clone(void* pArg)
+shared_ptr<GameObject> ParticleProjectileHit::Clone(void* pArg)
 {
-    ParticleProjectileHit* pInstance = new ParticleProjectileHit(*this);
+    auto pInstance = make_shared<ParticleProjectileHit>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleProjectileHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

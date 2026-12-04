@@ -83,14 +83,14 @@ void ToolMainCamera::PriorityUpdate(_float fTimeDelta)
 
 	_long MouseMove = {};
 
-	if (MouseMove = gameInstance->Get_DIMouseMove(DIMS_X))
+	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
 	{
 		if (blockCamMove) return;
 
 		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
 	}
 
-	if (MouseMove = gameInstance->Get_DIMouseMove(DIMS_Y))
+	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
 	{
 		if (blockCamMove) return;
 
@@ -114,27 +114,27 @@ HRESULT ToolMainCamera::Render()
 	return S_OK;
 }
 
-ToolMainCamera* ToolMainCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolMainCamera> ToolMainCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolMainCamera* pInstance = new ToolMainCamera(pDevice, pContext);
+	auto pInstance = make_shared<ToolMainCamera>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Main_Camera");
-		Safe_Release(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* ToolMainCamera::Clone(void* pArg)
+shared_ptr<GameObject> ToolMainCamera::Clone(void* pArg)
 {
-	ToolMainCamera* pInstance = new ToolMainCamera(*this);
+	auto pInstance = make_shared<ToolMainCamera>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Main_Camera");
-		Safe_Release(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

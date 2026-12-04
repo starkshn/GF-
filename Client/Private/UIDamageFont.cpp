@@ -164,27 +164,27 @@ HRESULT UIDamageFont::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIDamageFont* UIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIDamageFont> UIDamageFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIDamageFont* pInst = new UIDamageFont(pDevice, pContext);
+	auto pInst = make_shared<UIDamageFont>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIDamageFont");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIDamageFont* UIDamageFont::Clone(void* pArg)
+shared_ptr<GameObject> UIDamageFont::Clone(void* pArg)
 {
-	UIDamageFont* pInst = new UIDamageFont(*this);
+	auto pInst = make_shared<UIDamageFont>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIDamageFont");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

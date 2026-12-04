@@ -24,7 +24,7 @@ public:
 		const _float4x4* pSocketMatrix;
 	}	TESTWEAPON_DESC;
 
-private:
+public:
 	TestPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestPlayerWeapon(const TestPlayerWeapon& Prototype);
 
@@ -49,8 +49,8 @@ private:
 	HRESULT							BindShaderResources();
 
 public:
-	static TestPlayerWeapon*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<TestPlayerWeapon>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~TestPlayerWeapon() override;
 
 

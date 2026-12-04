@@ -15,7 +15,7 @@ public:
 
 
 	} MUZZLE_EFFECT_DESC;
-private:
+public:
 	EffectMuzzle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectMuzzle(const EffectMuzzle& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectMuzzle* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectMuzzle> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectMuzzle() override;
 };
 

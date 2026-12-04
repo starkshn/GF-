@@ -425,7 +425,7 @@ void MonsterManager::FindDeadMonsters()
                 UIParent* pUI = static_cast<UIParent*>(pObj);
                 if (nullptr != pUI)
                 {
-                    if (GameObject* pUIOwner = pUI->GetUIOwner())
+                    if (auto pUIOwner = pUI->GetUIOwner())
                     {
                         if (pUIOwner->GetRemoveFromLayerNextTick() && !pUI->GetRemoveFromLayerNextTick())
                         {

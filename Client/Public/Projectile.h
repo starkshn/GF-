@@ -30,7 +30,7 @@ public:
 	} PROJECTILE_DESC;
 
 
-protected:
+public:
 	Projectile(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Projectile(const Projectile& Prototype);
 

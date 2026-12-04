@@ -120,27 +120,27 @@ HRESULT Monster04Fire::BindShaderResources()
     return S_OK;
 }
 
-Monster04Fire* Monster04Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Monster04Fire> Monster04Fire::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Monster04Fire* pInstance = new Monster04Fire(pDevice, pContext);
+    auto pInstance = make_shared<Monster04Fire>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMonster04Fire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Monster04Fire::Clone(void* pArg)
+shared_ptr<GameObject> Monster04Fire::Clone(void* pArg)
 {
-    Monster04Fire* pInstance = new Monster04Fire(*this);
+    auto pInstance = make_shared<Monster04Fire>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster04Fire");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

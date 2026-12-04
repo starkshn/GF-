@@ -115,27 +115,27 @@ HRESULT EffectRoarNoise::BindShaderResources()
     return S_OK;
 }
 
-EffectRoarNoise* EffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectRoarNoise> EffectRoarNoise::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectRoarNoise* pInstance = new EffectRoarNoise(pDevice, pContext);
+    auto pInstance = make_shared<EffectRoarNoise>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectRoarNoise");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectRoarNoise::Clone(void* pArg)
+shared_ptr<GameObject> EffectRoarNoise::Clone(void* pArg)
 {
-    EffectRoarNoise* pInstance = new EffectRoarNoise(*this);
+    auto pInstance = make_shared<EffectRoarNoise>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectRoarNoise");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

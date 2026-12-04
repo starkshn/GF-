@@ -15,7 +15,7 @@ namespace Tool
 
 class Monster09 final : public GameObject
 {
-private:
+public:
 	Monster09(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster09(const Monster09& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	ColBoundingBox*		boundingBox = nullptr;
 
 public:
-	static Monster09*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<Monster09>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~Monster09() override;
 };
 

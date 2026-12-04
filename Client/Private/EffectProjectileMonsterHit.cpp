@@ -115,27 +115,27 @@ HRESULT EffectProjectileMonsterHit::BindShaderResources()
     return S_OK;
 }
 
-EffectProjectileMonsterHit* EffectProjectileMonsterHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectProjectileMonsterHit> EffectProjectileMonsterHit::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectProjectileMonsterHit* pInstance = new EffectProjectileMonsterHit(pDevice, pContext);
+    auto pInstance = make_shared<EffectProjectileMonsterHit>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectProjectileMonsterHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectProjectileMonsterHit::Clone(void* pArg)
+shared_ptr<GameObject> EffectProjectileMonsterHit::Clone(void* pArg)
 {
-    EffectProjectileMonsterHit* pInstance = new EffectProjectileMonsterHit(*this);
+    auto pInstance = make_shared<EffectProjectileMonsterHit>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectProjectileMonsterHit");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

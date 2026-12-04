@@ -23,7 +23,7 @@ public:
 		const _float4x4* pSocketMatrix;
 	}	TOOL_PLAYER_WEAPON_DESC;
 
-private:
+public:
 	ToolPlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolPlayerWeapon(const ToolPlayerWeapon& Prototype);
 	
@@ -51,8 +51,8 @@ private:
 	HRESULT							BindShaderResources();
 
 public:
-	static ToolPlayerWeapon*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ToolPlayerWeapon>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ToolPlayerWeapon() override;
 };
 

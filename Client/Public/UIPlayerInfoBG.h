@@ -7,7 +7,7 @@ namespace Client
 
 class UIPlayerInfoBG final : public UIPanel
 {
-private:
+public:
 	UIPlayerInfoBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerInfoBG(const UIPlayerInfoBG& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static UIPlayerInfoBG* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIPlayerInfoBG* Clone(void* pArg);
+	static shared_ptr<UIPlayerInfoBG> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~UIPlayerInfoBG() override;
 };
 

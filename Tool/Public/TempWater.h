@@ -15,7 +15,7 @@ namespace Tool
 
 class TempWater final : public GameObject
 {
-private:
+public:
 	TempWater(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TempWater(const TempWater& Prototype);
 
@@ -32,7 +32,7 @@ private:
 	HRESULT					Bind_ShaderResources();
 
 public:
-	void					Reset_Vtx_Cnt(_int iCntX, _int iCntZ);
+	void					ResetVtxCnt(_int iCntX, _int iCntZ);
 
 	
 	void					Set_Light_Direction(_fvector vLDir) { lightDir = vLDir;  }
@@ -49,8 +49,8 @@ private:
 	_vector					ambientMaterial = { 1.f, 1.f, 1.f };
 
 public:
-	static TempWater*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<TempWater>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~TempWater() override;
 };
 

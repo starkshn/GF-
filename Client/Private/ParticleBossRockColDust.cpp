@@ -107,27 +107,27 @@ HRESULT ParticleBossRockColDust::BindShaderResources()
     return S_OK;
 }
 
-ParticleBossRockColDust* ParticleBossRockColDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleBossRockColDust> ParticleBossRockColDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleBossRockColDust* pInstance = new ParticleBossRockColDust(pDevice, pContext);
+    auto pInstance = make_shared<ParticleBossRockColDust>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossRockColDust");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleBossRockColDust::Clone(void* pArg)
+shared_ptr<GameObject> ParticleBossRockColDust::Clone(void* pArg)
 {
-    ParticleBossRockColDust* pInstance = new ParticleBossRockColDust(*this);
+    auto pInstance = make_shared<ParticleBossRockColDust>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossRockColDust");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance; return nullptr;

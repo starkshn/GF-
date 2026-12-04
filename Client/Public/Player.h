@@ -51,7 +51,7 @@ private:
 		BACK = LEFT << 3,
 	};
 
-private:
+public:
 	Player(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Player(const Player& Prototype);
 
@@ -186,8 +186,8 @@ private:
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	static Player*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Player>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Player() override;
 };
 

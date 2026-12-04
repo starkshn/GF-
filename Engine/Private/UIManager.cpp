@@ -38,8 +38,7 @@ HRESULT UIManager::AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eSho
 		return E_FAIL;
 	}
 
-	panels[(_int)eShowType].insert({strName, pPanel});
-	SafeAddRef(pPanel);
+	panels[(_int)eShowType].insert({ strName, static_pointer_cast<UIPanel>(pPanel->shared_from_this()) });
 	return S_OK;
 }
 
@@ -49,7 +48,7 @@ UIPanel* UIManager::GetPanelUI(string strName)
 	{
 		auto iter = panels[i].find(strName);
 		if (iter != panels[i].end())
-			return iter->second;
+			return iter->second.get();
 	}
 	return nullptr;
 }
@@ -93,8 +92,7 @@ HRESULT UIManager::AddElementUI(string strName, UIElement* pUI)
 		return E_FAIL;
 	}
 
-	elements.insert({strName, pUI});
-	SafeAddRef(pUI);
+	elements.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
 	return S_OK;
 }
 
@@ -102,7 +100,7 @@ UIElement* UIManager::GetElementUI(string strName)
 {
 	auto iter = elements.find(strName);
 	if (iter != elements.end())
-		return iter->second;
+		return iter->second.get();
 	return nullptr;
 }
 
@@ -112,28 +110,26 @@ void UIManager::CheckDeadUI()
 	{
 		for (auto iter = panels[i].begin(); iter != panels[i].end(); )
 		{
-			if (UIParent* pUI = static_cast<UIParent*>(iter->second))
+			if (UIParent* pUI = static_cast<UIParent*>(iter->second.get()))
 			{
 				if (pUI->GetRemoveFromLayerNextTick())
 				{
 					_int iCurLevel = gameInstance->GetCurrentLevelIndex();
 
 					UIPanel* pCurRemovePanel = static_cast<UIPanel*>(pUI);
-					map<string, UIElement*>& ChildContainer = pCurRemovePanel->GetChildUIContainer();
+					map<string, shared_ptr<UIElement>>& ChildContainer = pCurRemovePanel->GetChildUIContainer();
 
 					for (auto citer = ChildContainer.begin(); citer != ChildContainer.end(); )
 					{
-						if (UIElement* pChildUI = static_cast<UIElement*>(citer->second))
+						if (UIElement* pChildUI = static_cast<UIElement*>(citer->second.get()))
 						{
 							// m_Panels[i].erase(iter->first);
-							SafeRelease(pChildUI);
 							gameInstance->RemoveObject(iCurLevel, pChildUI);
 						}
 
 						citer = ChildContainer.erase(citer); // ¹Ýº¹ÀÚ
 					}
 
-					SafeRelease(pUI);
 					gameInstance->RemoveObject(iCurLevel, pUI);
 
 					iter = panels[i].erase(iter);
@@ -154,12 +150,12 @@ void UIManager::CheckDeadUI()
 
 void UIManager::AddPlayerUI(UIParent* pPlayerUI)
 {
-	playerUIs.push_back(pPlayerUI);
+	if (pPlayerUI) playerUIs.push_back(static_pointer_cast<UIParent>(pPlayerUI->shared_from_this()));
 }
 
 void UIManager::SetPlayerUIVisible(_bool visible)
 {
-    for (auto* playerUI : playerUIs)
+    for (const auto& playerUI : playerUIs)
     {
         if (visible)
             playerUI->ActiveRender();
@@ -170,7 +166,7 @@ void UIManager::SetPlayerUIVisible(_bool visible)
 
 void UIManager::AddElementVertical(string strName, UIElement* pUI)
 {
-	elementsVertical.insert({ strName, pUI });
+	elementsVertical.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
 	// SafeAddRef(pUI);
 }
 
@@ -181,7 +177,7 @@ UIElement* UIManager::GetElementVertical()
 		if ((iter->second)->IsActiveRender())
 			continue;
 		else
-			return iter->second;
+			return iter->second.get();
 	}
 	return nullptr;
 }
@@ -216,7 +212,7 @@ void UIManager::SetDamageFont(_int iDamage, _int iColor, _float fSX, _float fSY)
 	{
 		if (iter->second->GetUIType() == UI_TYPE::UI_DAMAGE_FONT && !iter->second->IsActiveRender())
 			if (iter->second)
-				Damages.push_back(iter->second);
+				Damages.push_back(iter->second.get());
 
 		if (Damages.size() == iNums)
 			break;
@@ -257,23 +253,4 @@ UIManager* UIManager::Create()
 	return pInst;
 }
 
-UIManager::~UIManager()
-{
-	gameInstance = nullptr;
-
-	/*for (_int i = 0; i < (_int)UI_TYPE::UI_END; ++i)
-	{
-		for_each(m_Panels[i].begin(), m_Panels[i].end(), [](auto& Pair) 
-			{
-				if (Pair.second)
-					SafeRelease(Pair.second);
-			});
-		
-		m_Panels[i].clear();
-	}*/
-
-	/*for (auto iter = m_ElementsVertical.begin(); iter != m_ElementsVertical.end(); ++iter)
-	{
-		SafeRelease(*iter);
-	}*/
-}
+UIManager::~UIManager() = default;

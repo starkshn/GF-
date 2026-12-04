@@ -14,7 +14,7 @@ public:
 
 	} CONTAINER_OBJECT_DESC;
 
-protected:
+public:
 	ContainerObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ContainerObject(const ContainerObject& Prototype);
 
@@ -32,10 +32,10 @@ public:
 
 	/* 이 객체를 구성하기위한 부품(몸, 헤드, 무기, 이펙트, 사운드) 객체들 */
 protected:
-	vector<GameObject*>		partObjects;
+	vector<shared_ptr<GameObject>>		partObjects;
 
 public:
-	virtual GameObject*		Clone(void* pArg) abstract;
+	virtual shared_ptr<GameObject>		Clone(void* pArg) abstract;
 	~ContainerObject() override;
 	
 };

@@ -160,27 +160,27 @@ void TempWater::Reset_Vtx_Cnt(_int iCntX, _int iCntZ)
 	viBufferCom->ResetVtxCnt(iCntX, iCntZ);
 }
 
-TempWater* TempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TempWater> TempWater::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	TempWater* pInst = new TempWater(pDevice, pContext);
+	auto pInst = make_shared<TempWater>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTempWater");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* TempWater::Clone(void* pArg)
+shared_ptr<GameObject> TempWater::Clone(void* pArg)
 {
-	TempWater* pInst = new TempWater(*this);
+	auto pInst = make_shared<TempWater>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTempWater");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

@@ -18,7 +18,7 @@ public:
 		_float		fFar{ 0.f };
 	} CAMERA_DESC;
 
-protected:
+public:
 	Camera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Camera(const Camera& Prototype);
 
@@ -46,7 +46,7 @@ protected:
 
 
 public:
-	virtual GameObject*	Clone(void* pArg) abstract;
+	virtual shared_ptr<GameObject>	Clone(void* pArg) abstract;
 	~Camera() override;
 };
 

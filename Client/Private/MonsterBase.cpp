@@ -723,7 +723,7 @@ _vector MonsterBase::GetSocketWorldPos()
 {
 	if (partObjects[PART_WEAPON])
 	{
-		_matrix SocketWorldMatrix = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON])->GetSocketWorldMatrix();
+		_matrix SocketWorldMatrix = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON].get())->GetSocketWorldMatrix();
 		return SocketWorldMatrix.r[3];
 	}
 	return _vector{};

@@ -21,7 +21,7 @@ public:
 		
 	} BACKGROUND_DESC;
 
-private:
+public:
 	BackGround(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BackGround(const BackGround& Prototype);
 
@@ -44,8 +44,8 @@ private:
 
 
 public:
-	static BackGround*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<BackGround>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~BackGround() override;
 };
 

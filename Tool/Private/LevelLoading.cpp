@@ -57,7 +57,7 @@ LevelLoading* LevelLoading::Create(ID3D11Device* pDevice, ID3D11DeviceContext* p
 	if (FAILED(pInst->Initialize(eNextLevelID)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Loading");
-		Safe_Release(pInst);
+		SafeRelease(pInst);
 	}
 
 	return pInst;
@@ -67,5 +67,5 @@ LevelLoading::~LevelLoading()
 {
 
 	// CLevel_Loading이 들고 있기 때문에 release반드시 해주어야 한다. 안하면 당연히 leak 발생한다.
-	Safe_Release(loader);
+	SafeRelease(loader);
 }

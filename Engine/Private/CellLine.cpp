@@ -76,26 +76,26 @@ HRESULT CellLine::Render()
 }
 #endif
 
-CellLine* CellLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<CellLine> CellLine::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    CellLine* pInstance = new CellLine(pDevice, pContext);
+    auto pInstance = make_shared<CellLine>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CCellLine");
-        SafeRelease(pInstance);
+        return nullptr;
     }
     return pInstance;
 }
 
-GameObject* CellLine::Clone(void* pArg)
+shared_ptr<GameObject> CellLine::Clone(void* pArg)
 {
-    CellLine* pInstance = new CellLine(*this);
+    auto pInstance = make_shared<CellLine>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CCellLine");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -8,7 +8,7 @@ namespace Client
 
 class EffectBulletTrail final : public Effect
 {
-private:
+public:
 	EffectBulletTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectBulletTrail(const EffectBulletTrail& Prototype);
 
@@ -25,8 +25,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectBulletTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<EffectBulletTrail>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~EffectBulletTrail() override;
 };
 

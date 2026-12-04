@@ -7,7 +7,7 @@ namespace Client
 
 class PlayerBullet final : public Bullet
 {
-private:
+public:
 	PlayerBullet(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerBullet(const PlayerBullet& Prototype);
 
@@ -27,8 +27,8 @@ private:
 	virtual HRESULT			BindShaderResources() override;
 
 public:
-	static	PlayerBullet*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject*	Clone(void* pArg) override;
+	static	shared_ptr<PlayerBullet>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) override;
 	~PlayerBullet() override;
 };
 

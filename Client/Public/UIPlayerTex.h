@@ -7,7 +7,7 @@ namespace Client
 
 class UIPlayerTex final : public UIElement
 {
-private:
+public:
 	UIPlayerTex(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIPlayerTex(const UIPlayerTex& Prototype);
 
@@ -25,8 +25,8 @@ private:
 
 
 public:
-	static UIPlayerTex*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIPlayerTex*	Clone(void* pArg);
+	static shared_ptr<UIPlayerTex>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UIPlayerTex() override;
 };
 

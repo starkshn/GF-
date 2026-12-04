@@ -7,7 +7,7 @@ namespace Client
 
 class TestPanel final : public UIPanel
 {
-private:
+public:
 	TestPanel(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestPanel(const TestPanel& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	HRESULT					ReadyComponents(void* pArg);
 
 public:
-	static TestPanel*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual TestPanel*		Clone(void* pArg);
+	static shared_ptr<TestPanel>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~TestPanel() override;
 	
 };

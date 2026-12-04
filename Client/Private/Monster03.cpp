@@ -202,7 +202,8 @@ HRESULT Monster03::ReadyPartObjects()
         Desc.iNumModels = 1;
         Desc.iLevelIndex = levelIndex;
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody03"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody03"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
@@ -214,10 +215,11 @@ HRESULT Monster03::ReadyPartObjects()
         Desc.pOwner = this;
         Desc.pState = &state;
         Desc.pParentMatrix = transformCom->GetWorldMatrixPtr();
-        Desc.pSocketMatrix = static_cast<MonsterBody03*>(partObjects[PART_BODY])->GetBoneCombiedMatrix("Bip001 Prop1");
+        Desc.pSocketMatrix = static_cast<MonsterBody03*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 Prop1");
         Desc.iLevelIndex = levelIndex;
 
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon03"), &Desc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon03"), &Desc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -229,7 +231,7 @@ void Monster03::CheckTrailAlertPoint()
 {
     if (false == strcmp("ATTACK01_START", currentAlertPointName.c_str()))
     {
-        MonsterWeaponBase* pWeapon = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON]);
+        MonsterWeaponBase* pWeapon = static_cast<MonsterWeaponBase*>(partObjects[PART_WEAPON].get());
         if (pWeapon)
         {
             if (FAILED(pWeapon->FireProjectile(MonsterWeaponBase::MPT_01)))
@@ -242,27 +244,27 @@ void Monster03::CheckTrailAlertPoint()
     }
 }
 
-Monster03* Monster03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Monster03> Monster03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Monster03* pInstance = new Monster03(pDevice, pContext);
+    auto pInstance = make_shared<Monster03>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMonster03");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Monster03::Clone(void* pArg)
+shared_ptr<GameObject> Monster03::Clone(void* pArg)
 {
-    Monster03* pInstance = new Monster03(*this);
+    auto pInstance = make_shared<Monster03>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CMonster03");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

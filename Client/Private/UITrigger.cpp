@@ -191,27 +191,27 @@ HRESULT UITrigger::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-UITrigger* UITrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UITrigger> UITrigger::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    UITrigger* pInstance = new UITrigger(pDevice, pContext);
+    auto pInstance = make_shared<UITrigger>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CUITrigger");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* UITrigger::Clone(void* pArg)
+shared_ptr<GameObject> UITrigger::Clone(void* pArg)
 {
-    UITrigger* pInstance = new UITrigger(*this);
+    auto pInstance = make_shared<UITrigger>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CUITrigger");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

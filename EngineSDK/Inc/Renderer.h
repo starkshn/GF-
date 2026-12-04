@@ -10,29 +10,28 @@ class GameInstance;
 class Shader;
 class VIBufferRect;
 
-class Renderer final : public BaseObject
+class ENGINE_API Renderer final : public BaseObject
 {
 public:
 	enum RENDER_GROUP { RG_PRIORITY, RG_HEIGHT, RG_SHADOW, RG_NONBLEND, RG_NONPICKING, RG_NONLIGHT, RG_BLEND, RG_UI, RG_GLOW, RG_OUTER, RG_DISTORTION, RG_END, };
 	
-private:
+public:
 	Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	
 public:
 	HRESULT					Initialize();
 	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject);
 	HRESULT					RenderFrame();
+    void ClearRenderObjects();
+private:
+    HRESULT RenderPasses();
+public:
 
 
 #ifdef _DEBUG
 
 public:
-	HRESULT AddDebugComponent(class Component* pDebugCom) 
-	{
-		debugComponents.push_back(pDebugCom);
-		SafeAddRef(pDebugCom);
-		return S_OK;
-	}
+	HRESULT AddDebugComponent(class Component* pDebugCom);
 
 #endif
 
@@ -100,7 +99,8 @@ private:
 	VIBufferRect*			viBuffer = nullptr;
 
 private:
-	list< GameObject*>		renderObjects[RG_END];
+	vector<shared_ptr<GameObject>> renderOwners;
+    list<shared_ptr<GameObject>>		renderObjects[RG_END];
 	_float4x4				worldMatrix = {};
 	_float4x4				viewMatrix = {};
 	_float4x4				projMatrix = {};
@@ -118,7 +118,7 @@ private:
 #ifdef _DEBUG
 
 private:
-	list<Component*>		debugComponents;
+	list<shared_ptr<Component>>		debugComponents;
 	HRESULT					RenderRTVDebug();
 
 #endif 

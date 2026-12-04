@@ -7,7 +7,7 @@ namespace Client
 
 class EffectRoarNoise final : public Effect
 {
-private:
+public:
 	EffectRoarNoise(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectRoarNoise(const EffectRoarNoise& Prototype);
 
@@ -28,8 +28,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectRoarNoise*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<EffectRoarNoise>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~EffectRoarNoise() override;
 };
 

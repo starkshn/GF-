@@ -14,7 +14,7 @@ namespace Tool
 
 class ToolBossStage final : public GameObject
 {
-private:
+public:
 	ToolBossStage(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolBossStage(const ToolBossStage& Prototype);
 
@@ -35,8 +35,8 @@ private:
 	Model* modelCom = nullptr;
 
 public:
-	static ToolBossStage* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<ToolBossStage> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~ToolBossStage() override;
 };
 

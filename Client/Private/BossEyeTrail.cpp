@@ -41,19 +41,20 @@ void BossEyeTrail::PriorityUpdate(_float fTimeDelta)
 
 void BossEyeTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix MyWorld = transformCom->GetWorldMatrix();
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(MyWorld * WorldMatrix, fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
 
             }
@@ -142,27 +143,27 @@ HRESULT BossEyeTrail::BindShaderResources()
     return S_OK;
 }
 
-BossEyeTrail* BossEyeTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossEyeTrail> BossEyeTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    BossEyeTrail* pInstance = new BossEyeTrail(pDevice, pContext);
+    auto pInstance = make_shared<BossEyeTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CBossEyeTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* BossEyeTrail::Clone(void* pArg)
+shared_ptr<GameObject> BossEyeTrail::Clone(void* pArg)
 {
-    BossEyeTrail* pInstance = new BossEyeTrail(*this);
+    auto pInstance = make_shared<BossEyeTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CBossEyeTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

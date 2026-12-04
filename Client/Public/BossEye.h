@@ -7,7 +7,7 @@ namespace Client
 
 class BossEye final : public MonsterWeaponBase
 {
-private:
+public:
 	BossEye(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	BossEye(const BossEye& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual		HRESULT				BindShaderResources() override;
 
 public:
-	static BossEye* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<BossEye> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~BossEye() override;
 };
 

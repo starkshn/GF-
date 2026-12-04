@@ -33,6 +33,11 @@ public:
 		return owner;
 	}
 
+public:
+    void SetLifetimeOwner(const shared_ptr<GameObject>& object) { lifetimeOwner = object; }
+    shared_ptr<GameObject> GetLifetimeOwner() const { return lifetimeOwner.lock(); }
+private:
+    weak_ptr<GameObject> lifetimeOwner;
 protected:
 	ComPtr<ID3D11Device>				device = nullptr;
 	ComPtr<ID3D11DeviceContext>		deviceContext = nullptr;

@@ -13,7 +13,7 @@ public:
 
 	} PARTOBJECT_DESC;
 	
-protected:
+public:
 	PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PartObject(const PartObject& Prototype);
 

@@ -16,7 +16,7 @@ namespace Client
 
 class ParticleMonsterDead final : public Particle
 {
-private:
+public:
 	ParticleMonsterDead(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleMonsterDead(const ParticleMonsterDead& Prototype);
 
@@ -33,8 +33,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleMonsterDead* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<ParticleMonsterDead> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~ParticleMonsterDead() override;
 };
 

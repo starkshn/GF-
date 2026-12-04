@@ -28,7 +28,7 @@ public:
 
 	}	PLAYER_WEAPON_DESC;
 
-private:
+public:
 	PlayerWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerWeapon(const PlayerWeapon& Prototype);
 
@@ -73,8 +73,8 @@ private:
 	HRESULT							BindShaderResources();
 
 public:
-	static PlayerWeapon*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<PlayerWeapon>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~PlayerWeapon() override;
 
 

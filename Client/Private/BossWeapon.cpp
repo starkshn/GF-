@@ -133,27 +133,27 @@ HRESULT BossWeapon::BindShaderResources()
 	return S_OK;
 }
 
-BossWeapon* BossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BossWeapon> BossWeapon::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	BossWeapon* pInstance = new BossWeapon(pDevice, pContext);
+	auto pInstance = make_shared<BossWeapon>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CBossWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* BossWeapon::Clone(void* pArg)
+shared_ptr<GameObject> BossWeapon::Clone(void* pArg)
 {
-	BossWeapon* pInstance = new BossWeapon(*this);
+	auto pInstance = make_shared<BossWeapon>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CBossWeapon");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

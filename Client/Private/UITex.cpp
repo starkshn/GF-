@@ -445,27 +445,27 @@ HRESULT UITex::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UITex* UITex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UITex> UITex::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UITex* pInst = new UITex(pDevice, pContext);
+	auto pInst = make_shared<UITex>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUITex");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UITex* UITex::Clone(void* pArg)
+shared_ptr<GameObject> UITex::Clone(void* pArg)
 {
-	UITex* pInst = new UITex(*this);
+	auto pInst = make_shared<UITex>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUITex");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

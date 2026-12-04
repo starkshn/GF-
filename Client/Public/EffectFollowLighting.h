@@ -7,7 +7,7 @@ namespace Client
 
 class EffectFollowLighting final : public Effect
 {
-private:
+public:
 	EffectFollowLighting(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectFollowLighting(const EffectFollowLighting& Prototype);
 
@@ -24,8 +24,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectFollowLighting* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectFollowLighting> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectFollowLighting() override;
 };
 

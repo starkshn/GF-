@@ -39,18 +39,19 @@ void ChaseTrail::PriorityUpdate(_float fTimeDelta)
 
 void ChaseTrail::Update(_float fTimeDelta)
 {
+    auto activeOwner = GetOwner();
     if (IsActive())
     {
         __super::Update(fTimeDelta);
 
-        if (owner)
+        if (activeOwner)
         {
-            if (PartObject* pPartObj = dynamic_cast<PartObject*>(owner))
+            if (PartObject* pPartObj = dynamic_cast<PartObject*>(activeOwner.get()))
             {
                 _matrix WorldMatrix = pPartObj->GetSocketWorldMatrix();
                 viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
             }
-            else if (GameObject* pObj = dynamic_cast<GameObject*>(owner))
+            else if (GameObject* pObj = dynamic_cast<GameObject*>(activeOwner.get()))
             {
                 _matrix WorldMatrix = static_cast<Transform*>(pObj->GetComponent(TEXT("Com_Transform")))->GetWorldMatrix();
                 viBufferTrailCom->AddVertices(WorldMatrix, fTimeDelta);
@@ -139,27 +140,27 @@ HRESULT ChaseTrail::BindShaderResources()
     return S_OK;
 }
 
-ChaseTrail* ChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ChaseTrail> ChaseTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ChaseTrail* pInstance = new ChaseTrail(pDevice, pContext);
+    auto pInstance = make_shared<ChaseTrail>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CChaseTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ChaseTrail::Clone(void* pArg)
+shared_ptr<GameObject> ChaseTrail::Clone(void* pArg)
 {
-    ChaseTrail* pInstance = new ChaseTrail(*this);
+    auto pInstance = make_shared<ChaseTrail>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CChaseTrail");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

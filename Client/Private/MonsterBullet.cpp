@@ -84,27 +84,27 @@ HRESULT MonsterBullet::BindShaderResources()
 	return S_OK;
 }
 
-MonsterBullet* MonsterBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<MonsterBullet> MonsterBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	MonsterBullet* pInstance = new MonsterBullet(pDevice, pContext);
+	auto pInstance = make_shared<MonsterBullet>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* MonsterBullet::Clone(void* pArg)
+shared_ptr<GameObject> MonsterBullet::Clone(void* pArg)
 {
-	MonsterBullet* pInstance = new MonsterBullet(*this);
+	auto pInstance = make_shared<MonsterBullet>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterBullet");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

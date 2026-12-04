@@ -62,7 +62,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     if (nullptr == pGameInst)
         return FALSE;
 
-    Safe_AddRef(pGameInst);
 
     if (FAILED(pGameInst->AddTimer(TEXT("Timer_Default"))))
         return E_FAIL;
@@ -100,8 +99,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
         }
     }
 
-    Safe_Release(pGameInst);
-    Safe_Release(pMainApp);
+    pGameInst = nullptr;
+    SafeRelease(pMainApp);
 
     return (int)msg.wParam;
 }

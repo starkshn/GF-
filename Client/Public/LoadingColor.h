@@ -15,7 +15,7 @@ namespace Client
 
 class LoadingColor final : public UIObject
 {
-private:
+public:
 	LoadingColor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	LoadingColor(const LoadingColor& Prototype);
 
@@ -49,8 +49,8 @@ private:
 
 
 public:
-	static LoadingColor* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<LoadingColor> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~LoadingColor() override;
 };
 

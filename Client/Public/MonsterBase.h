@@ -60,7 +60,7 @@ public:
 		
 	};
 
-protected:
+public:
 	MonsterBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	MonsterBase(const MonsterBase& Prototype);
 

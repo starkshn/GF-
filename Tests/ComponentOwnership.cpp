@@ -22,7 +22,7 @@ class ProbeObject final : public GameObject
 public:
     ProbeObject(ID3D11Device* device, ID3D11DeviceContext* context) : GameObject(device, context) {}
     ~ProbeObject() override = default;
-    GameObject* Clone(void*) override { return nullptr; }
+    shared_ptr<GameObject> Clone(void*) override { return nullptr; }
     void Own(unique_ptr<Component> component) { components.emplace(L"Probe", move(component)); }
 };
 
@@ -53,18 +53,16 @@ int main()
     ResetRef(b);
     for (int i = 0; i < 32; ++i)
     {
-        auto object = make_unique<ProbeObject>(device.Get(), context.Get());
-        // GameObject itself still has legacy ownership; hand off before Initialize.
-        auto legacy = object.release();
-        HRESULT result = legacy->Initialize(nullptr);
-        auto transform = legacy->GetComponent(L"Com_Transform");
-        bool duplicateRejected = FAILED(legacy->Initialize(nullptr));
-        SafeRelease(legacy);
-        if (FAILED(result) || !transform || !duplicateRejected || legacy) return 7;
+        auto object = make_shared<ProbeObject>(device.Get(), context.Get());
+        HRESULT result = object->Initialize(nullptr);
+        auto transform = object->GetComponent(L"Com_Transform");
+        bool duplicateRejected = FAILED(object->Initialize(nullptr));
+        ResetRef(object);
+        if (FAILED(result) || !transform || !duplicateRejected || object) return 7;
     }
     for (int i = 0; i < 32; ++i)
     {
-        auto object = make_unique<ProbeObject>(device.Get(), context.Get());
+        auto object = make_shared<ProbeObject>(device.Get(), context.Get());
         if (FAILED(object->Initialize(nullptr))) return 8;
         object->Own(CreateComponent<ProbeComponent>(device.Get(), context.Get(), destroyed));
         if (!object->GetComponent(L"Probe")) return 9;

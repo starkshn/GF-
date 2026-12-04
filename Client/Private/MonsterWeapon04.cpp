@@ -96,27 +96,27 @@ HRESULT MonsterWeapon04::BindShaderResources()
 	return S_OK;
 }
 
-MonsterWeapon04* MonsterWeapon04::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<MonsterWeapon04> MonsterWeapon04::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	MonsterWeapon04* pInstance = new MonsterWeapon04(pDevice, pContext);
+	auto pInstance = make_shared<MonsterWeapon04>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterWeapon04");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* MonsterWeapon04::Clone(void* pArg)
+shared_ptr<GameObject> MonsterWeapon04::Clone(void* pArg)
 {
-	MonsterWeapon04* pInstance = new MonsterWeapon04(*this);
+	auto pInstance = make_shared<MonsterWeapon04>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterWeapon04");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

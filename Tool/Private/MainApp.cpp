@@ -5,7 +5,6 @@
 MainApp::MainApp()
     : gameInstance{ GameInstance::GetInstance() }
 {
-    Safe_AddRef(gameInstance);
 }
 
 HRESULT MainApp::Initialize()
@@ -64,7 +63,7 @@ MainApp* MainApp::Create()
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
-        Safe_Release(pInst);
+        SafeRelease(pInst);
     }
 
     return pInst;
@@ -76,9 +75,9 @@ MainApp::~MainApp()
     // 부모 멤버를 먼저 정리한다.
 
     // 내 맴버를 정리한다.
-    Safe_Release(gameInstance);
-    Safe_Release(device);
-    Safe_Release(deviceContext);
+    gameInstance = nullptr;
+    SafeRelease(device);
+    SafeRelease(deviceContext);
     
-    GameInstance::Release_Engine();
+    GameInstance::ReleaseEngine();
 }

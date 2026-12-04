@@ -16,7 +16,7 @@ namespace Client
 
 class ParticleBossSmash final : public Particle
 {
-private:
+public:
 	ParticleBossSmash(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossSmash(const ParticleBossSmash& Prototype);
 
@@ -33,8 +33,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleBossSmash*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticleBossSmash>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticleBossSmash() override;
 };
 

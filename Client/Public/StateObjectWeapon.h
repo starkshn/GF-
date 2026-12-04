@@ -28,7 +28,7 @@ public:
 
 	} STATE_OBJECT_WEAPON_DESC;
 
-protected:
+public:
 	StateObjectWeapon(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	StateObjectWeapon(const StateObjectWeapon& Prototype);
 

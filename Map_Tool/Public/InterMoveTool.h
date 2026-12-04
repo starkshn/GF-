@@ -13,7 +13,7 @@ namespace Tool
 
 class InterMoveTool : public GameObject
 {
-private:
+public:
 	InterMoveTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterMoveTool(const InterMoveTool& Prototype);
 
@@ -38,8 +38,8 @@ private:
 	_bool					used = false;
 
 public:
-	static InterMoveTool* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<InterMoveTool> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~InterMoveTool() override;
 };
 

@@ -15,7 +15,7 @@ namespace Client
 
 class EffectSphere1004 final : public Effect
 {
-private:
+public:
 	EffectSphere1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectSphere1004(const EffectSphere1004& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectSphere1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectSphere1004> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectSphere1004() override;
 };
 

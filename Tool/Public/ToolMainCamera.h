@@ -9,7 +9,7 @@ public:
 		_float fMouseSensor = {};
 	} TOOL_MAIN_CAM_DESC;
 
-private:
+public:
 	ToolMainCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolMainCamera(const ToolMainCamera& Prototype);
 
@@ -27,8 +27,8 @@ private:
 	_bool						blockCamMove = false;
 
 public:
-	static ToolMainCamera*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg) override;
+	static shared_ptr<ToolMainCamera>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg) override;
 	~ToolMainCamera() override;
 };
 

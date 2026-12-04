@@ -20,7 +20,7 @@ class Terrain final : public GameObject
 public:
 	enum TEXTURETYPE { TYPE_DIFFUSE, TYPE_MASK, TYPE_BRUSH, TYPE_END };
 
-private:
+public:
 	Terrain(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Terrain(const Terrain& Prototype);
 
@@ -45,8 +45,8 @@ private:
 	HRESULT					Bind_ShaderResources();
 
 public:
-	static	Terrain*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual	GameObject*	Clone(void* pArg) override;
+	static	shared_ptr<Terrain>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual	shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Terrain() override;
 };
 

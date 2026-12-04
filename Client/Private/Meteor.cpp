@@ -194,27 +194,27 @@ HRESULT Meteor::BindShaderResources()
 	return S_OK;
 }
 
-Meteor* Meteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Meteor> Meteor::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Meteor* pInstance = new Meteor(pDevice, pContext);
+	auto pInstance = make_shared<Meteor>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMeteor");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* Meteor::Clone(void* pArg)
+shared_ptr<GameObject> Meteor::Clone(void* pArg)
 {
-	Meteor* pInstance = new Meteor(*this);
+	auto pInstance = make_shared<Meteor>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMeteor");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

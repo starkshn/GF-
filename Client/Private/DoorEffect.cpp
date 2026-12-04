@@ -188,27 +188,27 @@ HRESULT DoorEffect::BindShaderResources()
     return S_OK;
 }
 
-DoorEffect* DoorEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<DoorEffect> DoorEffect::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    DoorEffect* pInstance = new DoorEffect(pDevice, pContext);
+    auto pInstance = make_shared<DoorEffect>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CDoorEffect");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* DoorEffect::Clone(void* pArg)
+shared_ptr<GameObject> DoorEffect::Clone(void* pArg)
 {
-    DoorEffect* pInstance = new DoorEffect(*this);
+    auto pInstance = make_shared<DoorEffect>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CDoorEffect");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

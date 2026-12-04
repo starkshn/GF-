@@ -14,7 +14,7 @@ namespace Client
 
 class Stage01 final : public GameObject
 {
-private:
+public:
 	Stage01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Stage01(const Stage01& Prototype);
 
@@ -35,8 +35,8 @@ private:
 	Model* modelCom = nullptr;
 
 public:
-	static Stage01*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<Stage01>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~Stage01() override;
 };
 

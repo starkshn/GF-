@@ -28,8 +28,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            effectProjectileWallHits[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectProjectileWallHits[i]);
+            effectProjectileWallHits[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
     
@@ -45,8 +44,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 30; ++i)
         {
-            effectProjectileWallHitFronts[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectProjectileWallHitFronts[i]);
+            effectProjectileWallHitFronts[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -61,8 +59,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectProjectileWallHitSpots[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectProjectileWallHitSpots[i]);
+            effectProjectileWallHitSpots[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -77,8 +74,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectProjectileMonsterHits[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectProjectileMonsterHits[i]);
+            effectProjectileMonsterHits[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -93,8 +89,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectBullets[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectBullets[i]);
+            effectBullets[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -109,8 +104,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectBulletTrails[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectBulletTrails[i]);
+            effectBulletTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
     
@@ -125,8 +119,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 3; ++i)
         {
-            effectBossRockAlert[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectBossRockAlert[i]);
+            effectBossRockAlert[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -141,8 +134,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 3; ++i)
         {
-            effectBossRockAlertFinal[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectBossRockAlertFinal[i]);
+            effectBossRockAlertFinal[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -158,8 +150,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectFollowLightings[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectFollowLightings[i]);
+            effectFollowLightings[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -175,8 +166,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectCircle1004[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectCircle1004[i]);
+            effectCircle1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -192,8 +182,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectHit1004[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectHit1004[i]);
+            effectHit1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -209,8 +198,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectSphere1004[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectSphere1004[i]);
+            effectSphere1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -223,8 +211,7 @@ HRESULT EffectManager::Initialize()
         auto GameObjects = pLayer->GetGameObjectList();
         auto iter = GameObjects.begin();
 
-        effectTestTrail = static_cast<Effect*>(*(iter++));
-        SafeAddRef(effectTestTrail);
+        effectTestTrail = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
     }
 
 
@@ -239,8 +226,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectSwordTrails[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectSwordTrails[i]);
+            effectSwordTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -256,8 +242,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectPiercingTrails[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectPiercingTrails[i]);
+            effectPiercingTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -273,8 +258,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectPiercingSwingTrails[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectPiercingSwingTrails[i]);
+            effectPiercingSwingTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -306,8 +290,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 5; ++i)
         {
-            effectMonster03Fire[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectMonster03Fire[i]);
+            effectMonster03Fire[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -323,8 +306,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 5; ++i)
         {
-            effectMonster04Fire[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectMonster04Fire[i]);
+            effectMonster04Fire[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -341,8 +323,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer01Trail[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer01Trail[i]);
+                effectPlayer01Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -357,8 +338,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer02Trail[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer02Trail[i]);
+                effectPlayer02Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -373,8 +353,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer03Trail[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer03Trail[i]);
+                effectPlayer03Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -389,8 +368,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer04Trail[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer04Trail[i]);
+                effectPlayer04Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
     }
@@ -409,8 +387,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 20; ++i)
             {
-                effectMonster03Trail[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectMonster03Trail[i]);
+                effectMonster03Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
 
             // 04
@@ -424,8 +401,7 @@ HRESULT EffectManager::Initialize()
 
                 for (_int i = 0; i < 20; ++i)
                 {
-                    effectMonster04Trail[i] = static_cast<Effect*>(*(iter++));
-                    SafeAddRef(effectMonster04Trail[i]);
+                    effectMonster04Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
                 }
             }
         }
@@ -446,8 +422,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer01Muzzle[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer01Muzzle[i]);
+                effectPlayer01Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -464,8 +439,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer02Muzzle[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer02Muzzle[i]);
+                effectPlayer02Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -482,8 +456,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer03Muzzle[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer03Muzzle[i]);
+                effectPlayer03Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -499,8 +472,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer04Muzzle[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectPlayer04Muzzle[i]);
+                effectPlayer04Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
     }
@@ -518,8 +490,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 5; ++i)
             {
-                effectBulletHit03[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectBulletHit03[i]);
+                effectBulletHit03[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
 
@@ -534,8 +505,7 @@ HRESULT EffectManager::Initialize()
 
             for (_int i = 0; i < 10; ++i)
             {
-                effectBulletHit04[i] = static_cast<Effect*>(*(iter++));
-                SafeAddRef(effectBulletHit04[i]);
+                effectBulletHit04[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
             }
         }
     }
@@ -552,8 +522,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 2; ++i)
         {
-            effectBossEye[i] = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectBossEye[i]);
+            effectBossEye[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -569,8 +538,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 1; ++i)
         {
-            effectDoor = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectDoor);
+            effectDoor = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -586,8 +554,7 @@ HRESULT EffectManager::Initialize()
 
         for (_int i = 0; i < 1; ++i)
         {
-            effectRoarNoise = static_cast<Effect*>(*(iter++));
-            SafeAddRef(effectRoarNoise);
+            effectRoarNoise = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
         }
     }
 
@@ -616,12 +583,12 @@ void EffectManager::CheckOwner()
 
     for (_int i = 0; i < 50; ++i)
     {
-        if (effectBullets[i]->GetOwner())
+        if (auto effectOwner = effectBullets[i]->GetOwner())
         {
-            PlayerBullet* pBullet = static_cast<PlayerBullet*>(effectBullets[i]->GetOwner());
+            PlayerBullet* pBullet = dynamic_cast<PlayerBullet*>(effectOwner.get());
             if (pBullet && pBullet->IsFire())
             {
-                Collider* pCol = static_cast<Collider*>(effectBullets[i]->GetOwner()->GetComponent(TEXT("Com_Collider")));
+                Collider* pCol = static_cast<Collider*>(effectOwner->GetComponent(TEXT("Com_Collider")));
                 if (pCol->IsEndCollision())
                 {
                     effectBullets[i]->ForceDeActive();
@@ -630,12 +597,12 @@ void EffectManager::CheckOwner()
             }
         }
 
-        if (effectBulletTrails[i]->GetOwner())
+        if (auto effectOwner = effectBulletTrails[i]->GetOwner())
         {
-            PlayerBullet* pBullet = static_cast<PlayerBullet*>(effectBulletTrails[i]->GetOwner());
+            PlayerBullet* pBullet = dynamic_cast<PlayerBullet*>(effectOwner.get());
             if (pBullet && pBullet->IsFire())
             {
-                Collider* pCol = static_cast<Collider*>(effectBulletTrails[i]->GetOwner()->GetComponent(TEXT("Com_Collider")));
+                Collider* pCol = static_cast<Collider*>(effectOwner->GetComponent(TEXT("Com_Collider")));
                 if (pCol->IsEndCollision())
                 {
                     effectBulletTrails[i]->ForceDeActive();
@@ -1613,74 +1580,4 @@ void EffectManager::CalNormalWallHitFront(Transform* pCom, HIT_RESULT Hit)
     }
 }
 
-EffectManager::~EffectManager()
-{
-
-    for (_int i = 0; i < 50; ++i)
-    {
-        if (effectProjectileWallHitSpots[i])
-            SafeRelease(effectProjectileWallHitSpots[i]);
-
-        if (effectBulletTrails[i])
-            SafeRelease(effectBulletTrails[i]);
-
-        if (effectBullets[i])
-            SafeRelease(effectBullets[i]);
-    }
-
-
-    for (_int i = 0; i < 30; ++i)
-    {
-        if (effectProjectileWallHits[i])
-            SafeRelease(effectProjectileWallHits[i]);
-
-        if (effectProjectileWallHitFronts[i])
-            SafeRelease(effectProjectileWallHitFronts[i]);
-    }
-
-
-    for (_int i = 0; i < 20; ++i)
-    {
-        if (effectFollowLightings[i])
-            SafeRelease(effectFollowLightings[i]);
-
-        if (effectCircle1004[i])
-            SafeRelease(effectCircle1004[i]);
-
-        if (effectHit1004[i])
-            SafeRelease(effectHit1004[i]);
-
-        if (effectProjectileMonsterHits[i])
-            SafeRelease(effectProjectileMonsterHits[i]);
-    }
-    
-
-    for (_int i = 0; i < 10; ++i)
-    {
-        if (effectSphere1004[i])
-            SafeRelease(effectSphere1004[i]);
-    }
-
-    for (_int i = 0; i < 3; ++i)
-    {
-        if (effectBossRockAlert[i])
-            SafeRelease(effectBossRockAlert[i]);
-
-        if (effectBossRockAlertFinal[i])
-            SafeRelease(effectBossRockAlertFinal[i]);
-    }
-
-
-    if (effectTestTrail)
-        SafeRelease(effectTestTrail);
-
-    for (_int i = 0; i < 2; ++i)
-    {
-        if (effectBossEye[i])
-            SafeRelease(effectBossEye[i]);
-    }
-
-    SafeRelease(effectDoor);
-
-    SafeRelease(effectRoarNoise);
-}
+EffectManager::~EffectManager() = default;

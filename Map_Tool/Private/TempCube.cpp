@@ -80,27 +80,27 @@ HRESULT TempCube::Ready_Components()
     return S_OK;
 }
 
-TempCube* TempCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<TempCube> TempCube::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    TempCube* pInst = new TempCube(pDevice, pContext);
+    auto pInst = make_shared<TempCube>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CTempCube");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* TempCube::Clone(void* pArg)
+shared_ptr<GameObject> TempCube::Clone(void* pArg)
 {
-    TempCube* pInst = new TempCube(*this);
+    auto pInst = make_shared<TempCube>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CTempCube");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

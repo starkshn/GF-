@@ -7,6 +7,9 @@
 #include "LoadingBar.h"
 #include "UIObject.h"
 #include "LoadingColor.h"
+#include "EffectManager.h"
+#include "ParticleManager.h"
+#include "MonsterManager.h"
 
 #ifdef _DEBUG
 #include "imgui.h"
@@ -363,4 +366,7 @@ MainApp::~MainApp()
     SafeRelease(deviceContext);
     
     GameInstance::ReleaseEngine();
+    EffectManager::DestroyInstance();
+    ParticleManager::DestroyInstance();
+    MonsterManager::DestroyInstance();
 }

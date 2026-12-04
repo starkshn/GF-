@@ -16,7 +16,7 @@ namespace Client
 
 class TestEffect final : public GameObject
 {
-private:
+public:
 	TestEffect(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	TestEffect(const TestEffect& Prototype);
 
@@ -44,8 +44,8 @@ private:
 	Texture* textureColorCom = nullptr;
 
 public:
-	static TestEffect* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<TestEffect> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~TestEffect() override;
 };
 

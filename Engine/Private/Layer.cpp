@@ -10,7 +10,7 @@ Layer::Layer()
     gameObjects.clear();
 }
 
-HRESULT Layer::AddGameObject(GameObject* pGameObject)
+HRESULT Layer::AddGameObject(const shared_ptr<GameObject>& pGameObject)
 {
     if (nullptr == pGameObject)
         return E_FAIL;
@@ -45,14 +45,14 @@ GameObject* Layer::GetGameObject(const string& strObjectTag)
 {
     for (auto& pGameObj : gameObjects)
         if (false == strcmp(strObjectTag.c_str(), pGameObj->GetObjectTag().c_str()))
-            return pGameObj;
+            return pGameObj.get();
 
     return nullptr;
 }
 
 GameObject* Layer::GetGameObjectBack()
 {
-    return gameObjects.empty() ? nullptr : gameObjects.back();
+    return gameObjects.empty() ? nullptr : gameObjects.back().get();
 }
 
 GameObject* Layer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
@@ -65,7 +65,7 @@ GameObject* Layer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _f
             ColBoundingBox* pBB = dynamic_cast<ColBoundingBox*>(pComp);
             if (nullptr != pBB && pBB->Check_Picking(vRayOrigin, vRayDir, fDist, vPickingPos))
             {
-                return pGameObj;
+                return pGameObj.get();
             }
         }
         else
@@ -78,7 +78,7 @@ GameObject* Layer::GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _f
                 fDist = 10000.f;
                 if (pCol->Intersect(vRayOrigin, vRayDir, fDist, vPickingPos))
                 {
-                    return pGameObj;
+                    return pGameObj.get();
                 }
             }
                 
@@ -110,7 +110,7 @@ Component* Layer::GetComponent(_uint iPartObjectIndex, const _wstring& strPartCo
     for (_uint i = 0; i < iObjectIndex; ++i)
         ++iter;
 
-    return static_cast<ContainerObject*>(*iter)->GetComponent(iPartObjectIndex, strPartComponentTag);
+    return static_cast<ContainerObject*>(iter->get())->GetComponent(iPartObjectIndex, strPartComponentTag);
 }
 
 _bool Layer::CheckIntersect(const Collider* pSrc)
@@ -165,13 +165,12 @@ _bool Layer::CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& 
 
 _bool Layer::RemoveFromLayer(GameObject* pRemoveObject)
 {
-    auto iter = find_if(gameObjects.begin(), gameObjects.end(), [pRemoveObject](const GameObject* pObject) { return pRemoveObject == pObject; });
+    auto iter = find_if(gameObjects.begin(), gameObjects.end(), [pRemoveObject](const shared_ptr<GameObject>& pObject) { return pRemoveObject == pObject.get(); });
 
     // Ã£¾Ò´Ù.
     if (iter != gameObjects.end())
     {
-        SafeRelease((*iter));
-        gameObjects.remove(*iter);
+        gameObjects.erase(iter);
         return true;
     }
 
@@ -180,7 +179,7 @@ _bool Layer::RemoveFromLayer(GameObject* pRemoveObject)
 
 void Layer::ActiveMonsters()
 {
-    for_each(gameObjects.begin(), gameObjects.end(), [](GameObject* pGameObject)
+    for_each(gameObjects.begin(), gameObjects.end(), [](const shared_ptr<GameObject>& pGameObject)
     {
         if (false == pGameObject->GetActive()) 
             pGameObject->SetActive(true); 
@@ -195,9 +194,14 @@ Layer* Layer::Create()
 Layer::~Layer()
 {
 
-    for (auto& pGameObj : gameObjects)
-        if (nullptr != pGameObj)
-            SafeRelease(pGameObj);
+
 
     gameObjects.clear();
+}
+
+list<GameObject*> Layer::GetGameObjectList()
+{
+    list<GameObject*> result;
+    for (const auto& object : gameObjects) result.push_back(object.get());
+    return result;
 }

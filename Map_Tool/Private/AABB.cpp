@@ -71,27 +71,27 @@ HRESULT AABB::ReadyComponents()
     return S_OK;
 }
 
-AABB* AABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<AABB> AABB::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    AABB* pInstance = new AABB(pDevice, pContext);
+    auto pInstance = make_shared<AABB>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CAABB");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* AABB::Clone(void* pArg)
+shared_ptr<GameObject> AABB::Clone(void* pArg)
 {
-    AABB* pInstance = new AABB(*this);
+    auto pInstance = make_shared<AABB>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CAABB");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

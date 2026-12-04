@@ -109,27 +109,27 @@ HRESULT ParticleMonsterDead::BindShaderResources()
     return S_OK;
 }
 
-ParticleMonsterDead* ParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleMonsterDead> ParticleMonsterDead::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleMonsterDead* pInstance = new ParticleMonsterDead(pDevice, pContext);
+    auto pInstance = make_shared<ParticleMonsterDead>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleMonsterDead");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleMonsterDead::Clone(void* pArg)
+shared_ptr<GameObject> ParticleMonsterDead::Clone(void* pArg)
 {
-    ParticleMonsterDead* pInstance = new ParticleMonsterDead(*this);
+    auto pInstance = make_shared<ParticleMonsterDead>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleMonsterDead");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

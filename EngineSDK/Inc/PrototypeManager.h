@@ -23,8 +23,9 @@ namespace Engine
 {
 
 class BaseObject;
+class GameObject;
 
-class PrototypeManager final : public BaseObject
+class ENGINE_API PrototypeManager final : public BaseObject
 {
 private:
 	PrototypeManager();
@@ -32,11 +33,13 @@ private:
 public:
 	HRESULT								Initialize(_uint iNumLevels);
 	HRESULT								AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, BaseObject* pPrototype);
-	BaseObject*								ClonePrototype(Engine::PROTOTYPE eType, _uint iLevelIndex, const _wstring& strPrototypeTag, void* pArg);
+	shared_ptr<GameObject> CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg);
+    HRESULT AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype);
 	unique_ptr<Component> CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
 	void								Clear(_uint iLevelIdx);
 
 private:
+    vector<map<_wstring, shared_ptr<GameObject>>> objectPrototypes;
 	_uint								numLevels = { 0 };
 
 	// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.

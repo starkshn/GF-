@@ -70,27 +70,27 @@ HRESULT Spawner::ReadyComponents()
     return S_OK;
 }
 
-Spawner* Spawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Spawner> Spawner::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Spawner* pInstance = new Spawner(pDevice, pContext);
+    auto pInstance = make_shared<Spawner>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CSpawner");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Spawner::Clone(void* pArg)
+shared_ptr<GameObject> Spawner::Clone(void* pArg)
 {
-    Spawner* pInstance = new Spawner(*this);
+    auto pInstance = make_shared<Spawner>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CSpawner");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -21,7 +21,7 @@ public:
 		ATTACK_STAB = 1,	
 	};
 
-private:
+public:
 	Monster04(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Monster04(const Monster04& Prototype);
 
@@ -44,8 +44,8 @@ private:
 	virtual HRESULT			ReadyPartObjects() override;
 
 public:
-	static Monster04*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg) override;
+	static shared_ptr<Monster04>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg) override;
 	~Monster04() override;
 };
 

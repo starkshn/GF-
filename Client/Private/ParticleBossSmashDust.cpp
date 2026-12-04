@@ -118,27 +118,27 @@ HRESULT ParticleBossSmashDust::BindShaderResources()
     return S_OK;
 }
 
-ParticleBossSmashDust* ParticleBossSmashDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ParticleBossSmashDust> ParticleBossSmashDust::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    ParticleBossSmashDust* pInstance = new ParticleBossSmashDust(pDevice, pContext);
+    auto pInstance = make_shared<ParticleBossSmashDust>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CParticleBossSmashDust");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* ParticleBossSmashDust::Clone(void* pArg)
+shared_ptr<GameObject> ParticleBossSmashDust::Clone(void* pArg)
 {
-    ParticleBossSmashDust* pInstance = new ParticleBossSmashDust(*this);
+    auto pInstance = make_shared<ParticleBossSmashDust>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CParticleBossSmashDust");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance; return nullptr;

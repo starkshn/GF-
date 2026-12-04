@@ -19,7 +19,7 @@ namespace Client
 
 class Particle abstract : public GameObject
 {
-protected:
+public:
 	Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	Particle(const Particle& Prototype);
 

@@ -20,7 +20,7 @@ public:
 
 	} INTER_MOVE_DESC;
 
-private:
+public:
 	InterMove(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	InterMove(const InterMove& Prototype);
 
@@ -59,8 +59,8 @@ private:
 	virtual HRESULT			ReadyComponents(void* pArg) override;
 
 public:
-	static InterMove*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<InterMove>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~InterMove() override;
 };
 

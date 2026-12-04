@@ -14,7 +14,7 @@ namespace Client
 
 class EffectTrail : public Effect
 {
-protected:
+public:
 	EffectTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectTrail(const EffectTrail& Prototype);
 
@@ -34,8 +34,8 @@ protected:
 	VIBufferTrail*				viBufferTrailCom = nullptr;
 
 public:
-	static EffectTrail*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<EffectTrail>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~EffectTrail() override;
 	
 };

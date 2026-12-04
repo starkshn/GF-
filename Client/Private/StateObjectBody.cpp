@@ -33,7 +33,6 @@ HRESULT StateObjectBody::Initialize(void* pArg)
         owner = pDesc->pOwner;
         numModels = pDesc->iNumModels;
 
-        SafeAddRef(owner);
     }
 
     if (FAILED(__super::Initialize(pDesc)))
@@ -164,5 +163,5 @@ StateObjectBody::~StateObjectBody()
 {
 
     if (nullptr != owner)
-        SafeRelease(owner);
+        owner = nullptr;
 }

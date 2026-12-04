@@ -15,7 +15,7 @@ namespace Tool
 
 class ColFloor final : public GameObject
 {
-private:
+public:
 	ColFloor(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ColFloor(const ColFloor& Prototype);
 
@@ -35,8 +35,8 @@ private:
 	ColBoundingBox* boundingBox = nullptr;
 
 public:
-	static ColFloor*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*	Clone(void* pArg);
+	static shared_ptr<ColFloor>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~ColFloor() override;
 	
 };

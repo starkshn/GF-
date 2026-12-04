@@ -144,28 +144,28 @@ HRESULT BackGround::Bind_ShaderResources()
     return S_OK;
 }
 
-BackGround* BackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<BackGround> BackGround::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    BackGround* pInst = new BackGround(pDevice, pContext);
+    auto pInst = make_shared<BackGround>(pDevice, pContext);
 
     if (FAILED(pInst->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CBackGround");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
 }
 
-GameObject* BackGround::Clone(void* pArg)
+shared_ptr<GameObject> BackGround::Clone(void* pArg)
 {
     // 복사 생성자를 명시적으로 호출한다.
-    BackGround* pInst = new BackGround(*this);
+    auto pInst = make_shared<BackGround>(*this);
 
     if (FAILED(pInst->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CBackGround");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

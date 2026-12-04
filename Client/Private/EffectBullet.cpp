@@ -119,27 +119,27 @@ HRESULT EffectBullet::BindShaderResources()
     return S_OK;
 }
 
-EffectBullet* EffectBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<EffectBullet> EffectBullet::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    EffectBullet* pInstance = new EffectBullet(pDevice, pContext);
+    auto pInstance = make_shared<EffectBullet>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CEffectBullet");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* EffectBullet::Clone(void* pArg)
+shared_ptr<GameObject> EffectBullet::Clone(void* pArg)
 {
-    EffectBullet* pInstance = new EffectBullet(*this);
+    auto pInstance = make_shared<EffectBullet>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CEffectBullet");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

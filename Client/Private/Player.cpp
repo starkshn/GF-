@@ -1022,12 +1022,12 @@ void Player::UpdateCurrentEndAnimation()
 
 PlayerBody* Player::GetPlayerBody()
 {
-    return static_cast<PlayerBody*>(partObjects[PART_BODY]);
+    return static_cast<PlayerBody*>(partObjects[PART_BODY].get());
 }
 
 PlayerWeapon* Player::GetPlayerWeapon()
 {
-    return static_cast<PlayerWeapon*>(partObjects[PART_WEAPON]);
+    return static_cast<PlayerWeapon*>(partObjects[PART_WEAPON].get());
 }
 
 _uint Player::GetCurrentModelIndex()
@@ -1043,7 +1043,7 @@ void Player::ReadyToPlayPutAnimation(_uint iNextDrawModelIndex)
 
 void Player::ActivateGunMuzzleEffect(_uint iGunFireCount)
 {
-    dynamic_cast<PlayerWeapon*>(partObjects[PART_WEAPON])->ActivateGunMuzzleEffect(GetCurrentModelIndex());
+    dynamic_cast<PlayerWeapon*>(partObjects[PART_WEAPON].get())->ActivateGunMuzzleEffect(GetCurrentModelIndex());
 }
 
 
@@ -1498,7 +1498,8 @@ HRESULT Player::ReadyPartObjects()
         Desc.strObjectTag = "PLAYER_BODY";
         Desc.iLevelIndex = levelIndex;
 
-        partObjects[PART_BODY] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), &Desc));
+        partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), &Desc);
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_BODY]) 
             return E_FAIL;
     }
@@ -1512,7 +1513,7 @@ HRESULT Player::ReadyPartObjects()
         PlayerWeaponDesc.iNumModels = 4;
 
         vector<const _float4x4*> pSocketMatrices;
-        PlayerBody* pBody = static_cast<PlayerBody*>(partObjects[PART_BODY]);
+        PlayerBody* pBody = static_cast<PlayerBody*>(partObjects[PART_BODY].get());
         PlayerWeaponDesc.pSocketMatrix = pBody->GetModelSocketMatrix("Bip001 Prop1", 0);
 
         pSocketMatrices.push_back(pBody->GetModelSocketMatrix("Bip001 Prop1", 0));
@@ -1527,7 +1528,8 @@ HRESULT Player::ReadyPartObjects()
         PlayerWeaponDesc.iLevelIndex = levelIndex;
 
         
-        partObjects[PART_WEAPON] = static_cast<PartObject*>(gameInstance->ClonePrototype(PROTOTYPE::PROTO_GAMEOBJ, LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), &PlayerWeaponDesc));
+        partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), &PlayerWeaponDesc);
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -1535,27 +1537,27 @@ HRESULT Player::ReadyPartObjects()
     return S_OK;
 }
 
-Player* Player::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<Player> Player::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Player* pInstance = new Player(pDevice, pContext);
+    auto pInstance = make_shared<Player>(pDevice, pContext);
 
     if (FAILED(pInstance->InitializePrototype()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CPlayer");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
 }
 
-GameObject* Player::Clone(void* pArg)
+shared_ptr<GameObject> Player::Clone(void* pArg)
 {
-    Player* pInstance = new Player(*this);
+    auto pInstance = make_shared<Player>(*this);
 
     if (FAILED(pInstance->Initialize(pArg)))
     {
         SHOW_ERROR_MESSAGE("Failed to Cloned : CPlayer");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -147,27 +147,27 @@ HRESULT ToolCamera::Bind_ShaderResources()
 	return S_OK;
 }
 
-ToolCamera* ToolCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<ToolCamera> ToolCamera::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	ToolCamera* pInst = new ToolCamera(pDevice, pContext);
+	auto pInst = make_shared<ToolCamera>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CTool_Camera");
-		Safe_Release(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-GameObject* ToolCamera::Clone(void* pArg)
+shared_ptr<GameObject> ToolCamera::Clone(void* pArg)
 {
-	ToolCamera* pInst = new ToolCamera(*this);
+	auto pInst = make_shared<ToolCamera>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CTool_Camera");
-		Safe_Release(pInst);
+		return nullptr;
 	}
 
 	return pInst;
@@ -176,5 +176,4 @@ GameObject* ToolCamera::Clone(void* pArg)
 ToolCamera::~ToolCamera()
 {
 
-	Safe_Release(shaderCom);
 }

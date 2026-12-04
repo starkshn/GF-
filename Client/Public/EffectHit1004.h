@@ -8,7 +8,7 @@ namespace Client
 
 class EffectHit1004 final : public Effect
 {
-private:
+public:
 	EffectHit1004(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	EffectHit1004(const EffectHit1004& Prototype);
 
@@ -27,8 +27,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static EffectHit1004* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<EffectHit1004> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~EffectHit1004() override;
 };
 

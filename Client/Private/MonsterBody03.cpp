@@ -362,27 +362,27 @@ HRESULT MonsterBody03::BindShaderResources()
 	return S_OK;
 }
 
-MonsterBody03* MonsterBody03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<MonsterBody03> MonsterBody03::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	MonsterBody03* pInstance = new MonsterBody03(pDevice, pContext);
+	auto pInstance = make_shared<MonsterBody03>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterBody03");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* MonsterBody03::Clone(void* pArg)
+shared_ptr<GameObject> MonsterBody03::Clone(void* pArg)
 {
-	MonsterBody03* pInstance = new MonsterBody03(*this);
+	auto pInstance = make_shared<MonsterBody03>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterBody03");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

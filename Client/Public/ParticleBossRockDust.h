@@ -15,7 +15,7 @@ namespace Client
 
 class ParticleBossRockDust final : public Particle
 {
-private:
+public:
 	ParticleBossRockDust(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ParticleBossRockDust(const ParticleBossRockDust& Prototype);
 
@@ -32,8 +32,8 @@ private:
 	virtual HRESULT					BindShaderResources() override;
 
 public:
-	static ParticleBossRockDust*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*			Clone(void* pArg);
+	static shared_ptr<ParticleBossRockDust>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>			Clone(void* pArg);
 	~ParticleBossRockDust() override;
 };
 

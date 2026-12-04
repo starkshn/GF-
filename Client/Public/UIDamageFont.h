@@ -20,7 +20,7 @@ public:
 
 	} UI_DAMAGE_FONT_DESC;
 
-private:
+public:
 	UIDamageFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	UIDamageFont(const UIDamageFont& Prototype);
 
@@ -48,8 +48,8 @@ private:
 	Texture*				textureComs[12] = {};
 
 public:
-	static UIDamageFont*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual UIDamageFont*	Clone(void* pArg);
+	static shared_ptr<UIDamageFont>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>	Clone(void* pArg);
 	~UIDamageFont() override;
 
 };

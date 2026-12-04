@@ -108,8 +108,10 @@ void UIHPBar::Update(_float fTimeDelta)
 				_float fSizeX = GetSizeX() / 2;
 				vWorldPos.m128_f32[0] -= fSizeX;
 				
-				_int iMax = static_cast<MonsterBase*>(pOwner->GetUIOwner())->GetMaxHP();
-				_int iCurHP = static_cast<MonsterBase*>(pOwner->GetUIOwner())->GetCurHP();
+				auto monster = dynamic_pointer_cast<MonsterBase>(pOwner->GetUIOwner());
+                if (!monster) { DeActiveRender(); return; }
+                _int iMax = monster->GetMaxHP();
+				_int iCurHP = monster->GetCurHP();
 				_int iHMax = iMax / 2;
 				_int iHHMax = iHMax / 2;
 
@@ -305,27 +307,27 @@ HRESULT UIHPBar::ReadyComponents(void* pArg)
 	return S_OK;
 }
 
-UIHPBar* UIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<UIHPBar> UIHPBar::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	UIHPBar* pInst = new UIHPBar(pDevice, pContext);
+	auto pInst = make_shared<UIHPBar>(pDevice, pContext);
 
 	if (FAILED(pInst->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIHPBar");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;
 }
 
-UIHPBar* UIHPBar::Clone(void* pArg)
+shared_ptr<GameObject> UIHPBar::Clone(void* pArg)
 {
-	UIHPBar* pInst = new UIHPBar(*this);
+	auto pInst = make_shared<UIHPBar>(*this);
 
 	if (FAILED(pInst->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CUIHPBar");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

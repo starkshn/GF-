@@ -395,27 +395,27 @@ void MonsterBody02::CheckAlertPointSoundName()
 
 }
 
-MonsterBody02* MonsterBody02::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+shared_ptr<MonsterBody02> MonsterBody02::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	MonsterBody02* pInstance = new MonsterBody02(pDevice, pContext);
+	auto pInstance = make_shared<MonsterBody02>(pDevice, pContext);
 
 	if (FAILED(pInstance->InitializePrototype()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CMonsterBody02");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
 }
 
-GameObject* MonsterBody02::Clone(void* pArg)
+shared_ptr<GameObject> MonsterBody02::Clone(void* pArg)
 {
-	MonsterBody02* pInstance = new MonsterBody02(*this);
+	auto pInstance = make_shared<MonsterBody02>(*this);
 
 	if (FAILED(pInstance->Initialize(pArg)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Cloned : CMonsterBody02");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

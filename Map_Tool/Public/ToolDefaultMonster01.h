@@ -15,7 +15,7 @@ namespace Tool
 
 class ToolDefaultMonster01 final : public GameObject
 {
-private:
+public:
 	ToolDefaultMonster01(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	ToolDefaultMonster01(const ToolDefaultMonster01& Prototype);
 
@@ -37,8 +37,8 @@ private:
 	ColBoundingBox*		boundingBox = nullptr;
 
 public:
-	static ToolDefaultMonster01* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject* Clone(void* pArg);
+	static shared_ptr<ToolDefaultMonster01> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject> Clone(void* pArg);
 	~ToolDefaultMonster01() override;
 
 };

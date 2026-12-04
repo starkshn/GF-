@@ -15,7 +15,7 @@ class Player;
 class PlayerBody final : public StateObjectBody
 {
 
-private:
+public:
 	PlayerBody(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	PlayerBody(const PlayerBody& Prototype);
 
@@ -79,8 +79,8 @@ private:
 	virtual HRESULT				BindShaderResources() override;
 
 public:
-	static PlayerBody*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual GameObject*		Clone(void* pArg);
+	static shared_ptr<PlayerBody>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	virtual shared_ptr<GameObject>		Clone(void* pArg);
 	~PlayerBody() override;
 };
 
