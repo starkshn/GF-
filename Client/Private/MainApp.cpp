@@ -20,6 +20,7 @@
 
 bool Client::g_bSettingsMode = false;
 bool Client::g_bGameInputEnabled = false;
+float Client::g_mouseSensitivity = 0.25f;
 
 MainApp::MainApp()
     : gameInstance{ GameInstance::GetInstance() }
@@ -133,6 +134,9 @@ HRESULT MainApp::Render()
     ImGui::SetNextWindowSize(ImVec2(280.f, 0.f), ImGuiCond_Always);
     ImGui::Begin("Render options", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
     ImGui::Text("Tab: %s | Esc: Exit", g_bSettingsMode ? "Return to game" : "Mouse / settings");
+    ImGui::Text("%ls", fps);
+    ImGui::SetNextItemWidth(100.f);
+    ImGui::SliderFloat("Mouse sensitivity", &g_mouseSensitivity, 0.05f, 1.f, "%.2f");
     bool distortion = gameInstance->IsDistortionEnabled();
     bool glow = gameInstance->IsGlowEnabled();
     if (ImGui::Checkbox("Distortion", &distortion))
@@ -156,7 +160,7 @@ HRESULT MainApp::Render()
         ImGui::UpdatePlatformWindows();
         ImGui::RenderPlatformWindowsDefault();
 
-        deviceContext->OMSetRenderTargets(1, &gameRenderTarget, gameDepthStencil.Get());
+        deviceContext->OMSetRenderTargets(1, gameRenderTarget.GetAddressOf(), gameDepthStencil.Get());
         deviceContext->RSSetViewports(viewportCount, gameViewports);
         ResetRef(gameRenderTarget);
         ResetRef(gameDepthStencil);

@@ -144,14 +144,14 @@ void CameraFree::UpdateDebugModeCamera(_float fTimeDelta)
 	{
 		if (blockCamMove) return;
 
-		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
+		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * mouseSensor * g_mouseSensitivity / 60.f);
 	}
 
 	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
 	{
 		if (blockCamMove) return;
 
-		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * fTimeDelta * mouseSensor);
+		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * mouseSensor * g_mouseSensitivity / 60.f);
 	}
 
 	__super::Compute_PipeLine_Matrices();

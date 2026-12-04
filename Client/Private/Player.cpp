@@ -651,7 +651,7 @@ void Player::KeyMove(_float fTimeDelta)
         LockCursorToCenter();
 
     // Mouse deltas already contain movement accumulated during this frame.
-    const _float mouseRotationScale = mouseSensor / 60.f;
+    const _float mouseRotationScale = mouseSensor * g_mouseSensitivity / 60.f;
     _long MouseMove = {};
 
     if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
