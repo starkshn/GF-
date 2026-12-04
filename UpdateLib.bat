@@ -1,25 +1,22 @@
-// 명령어			옵션		원본 파일의 위치					사본 파일을 저장할 위치
-	
-
-xcopy			/y/s	.\Engine\Public\*.*							.\EngineSDK\Inc\
-xcopy			/y		.\Engine\Bin\Engine.lib						.\EngineSDK\Lib\
-
-xcopy			/y		.\Engine\Bin\Engine.dll						.\Client\Bin\
-xcopy			/y		.\Engine\Bin\Engine.dll						.\Tool\Bin\
-xcopy			/y		.\Engine\Bin\Engine.dll						.\Map_Tool\Bin\
-xcopy			/y		.\Engine\Bin\Engine.dll						.\Class\Bin\
-
-xcopy			/y		.\Engine\Bin\assimp-vc143-mt.dll			.\Client\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mt.dll			.\Tool\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mt.dll			.\Map_Tool\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mt.dll			.\Class\Bin\
-
-
-xcopy			/y		.\Engine\Bin\assimp-vc143-mtd.dll			.\Client\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mtd.dll			.\Tool\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mtd.dll			.\Map_Tool\Bin\
-xcopy			/y		.\Engine\Bin\assimp-vc143-mtd.dll			.\Class\Bin\
-
-
-xcopy			/y/s	.\Engine\Bin\ShaderFiles\*.*		.\EngineSDK\hlsl\
-
+@echo off
+setlocal
+set "configuration=%~1"
+if not defined configuration set "configuration=Debug"
+if /I not "%configuration%"=="Debug" if /I not "%configuration%"=="Release" exit /b 2
+pushd "%~dp0"
+set "engineOutput=Engine\Bin\x64\%configuration%"
+if not exist "%engineOutput%\Engine.dll" (
+  echo Build Engine x64 %configuration% first.
+  popd
+  exit /b 1
+)
+xcopy /y /s "Engine\Public\*.*" "EngineSDK\Inc\" >nul
+xcopy /y /s "Engine\Bin\ShaderFiles\*.*" "EngineSDK\hlsl\" >nul
+if not exist "EngineSDK\Lib\x64\%configuration%" mkdir "EngineSDK\Lib\x64\%configuration%"
+copy /y "%engineOutput%\Engine.lib" "EngineSDK\Lib\x64\%configuration%\Engine.lib" >nul
+for %%P in (Client Tool Map_Tool Class) do (
+  if not exist "%%P\Bin\x64\%configuration%" mkdir "%%P\Bin\x64\%configuration%"
+  copy /y "%engineOutput%\Engine.dll" "%%P\Bin\x64\%configuration%\Engine.dll" >nul
+  for %%D in (assimp-vc143-mt.dll assimp-vc143-mtd.dll fmodL.dll) do copy /y "Engine\Bin\%%D" "%%P\Bin\x64\%configuration%\%%D" >nul
+)
+popd

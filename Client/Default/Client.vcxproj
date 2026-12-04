@@ -71,10 +71,10 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>../Bin\</OutDir>
+    <OutDir>$(ProjectDir)..\Bin\$(Platform)\$(Configuration)\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>../Bin\</OutDir>
+    <OutDir>$(ProjectDir)..\Bin\$(Platform)\$(Configuration)\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -467,7 +467,7 @@
       <AdditionalIncludeDirectories>$(ProjectDir)..\..\Engine\Public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(ProjectDir)..\..\Engine\Bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\..\Engine\Bin\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -476,8 +476,20 @@
     </ProjectReference>
   </ItemGroup>
   <Target Name="CopyEngineRuntime" AfterTargets="Build" Condition="'$(Platform)' == 'x64'">
-    <Copy SourceFiles="$(ProjectDir)..\..\Engine\Bin\Engine.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)..\..\Engine\Bin\$(Platform)\$(Configuration)\Engine.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <EngineDependency Include="$(ProjectDir)..\..\Engine\Bin\*.dll" Exclude="$(ProjectDir)..\..\Engine\Bin\Engine.dll" />
+      <AppDependency Include="$(ProjectDir)..\Bin\*.dll" Exclude="$(ProjectDir)..\Bin\Engine.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(EngineDependency)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(AppDependency)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
+  <PropertyGroup>
+    <IntDir>$(ProjectDir)..\Obj\$(Platform)\$(Configuration)\</IntDir>
+    <LocalDebuggerCommand>$(TargetPath)</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)..\Bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

@@ -16,7 +16,7 @@
       <PreprocessorDefinitions>WIN32;_WINDOWS;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
     </ClCompile>
-    <Link><AdditionalLibraryDirectories>$(ProjectDir)..\Engine\Bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories><AdditionalDependencies>Engine.lib;d3d11.lib;%(AdditionalDependencies)</AdditionalDependencies><SubSystem>Console</SubSystem><OptimizeReferences>true</OptimizeReferences></Link>
+    <Link><AdditionalLibraryDirectories>$(ProjectDir)..\Engine\Bin\$(Platform)\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories><AdditionalDependencies>Engine.lib;d3d11.lib;%(AdditionalDependencies)</AdditionalDependencies><SubSystem>Console</SubSystem><OptimizeReferences>true</OptimizeReferences></Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'"><ClCompile><PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary></ClCompile></ItemDefinitionGroup>
   <ItemGroup>
@@ -24,6 +24,11 @@
     <ClCompile Include="..\Engine\Private\RenderTarget.cpp" />
     <ClCompile Include="..\Engine\Private\RenderTargetManager.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\Default\Engine.vcxproj">
+      <Project>{5BF88F97-AC3B-401A-8137-A8A9F892B087}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Target Name="CopyRuntime" AfterTargets="Build"><Copy SourceFiles="$(ProjectDir)..\Engine\Bin\Engine.dll;$(ProjectDir)..\Client\Bin\assimp-vc143-mt.dll;$(ProjectDir)..\Client\Bin\assimp-vc143-mtd.dll;$(ProjectDir)..\Client\Bin\fmodL.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" /></Target>
+  <Target Name="CopyRuntime" AfterTargets="Build"><Copy SourceFiles="$(ProjectDir)..\Engine\Bin\$(Platform)\$(Configuration)\Engine.dll;$(ProjectDir)..\Client\Bin\assimp-vc143-mt.dll;$(ProjectDir)..\Client\Bin\assimp-vc143-mtd.dll;$(ProjectDir)..\Client\Bin\fmodL.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" /></Target>
 </Project>
