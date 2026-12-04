@@ -249,14 +249,14 @@ HRESULT GraphicDevice::Ready_DepthStencilView(_uint iWinCX, _uint iWinCY)
 	return S_OK;
 }
 
-GraphicDevice * GraphicDevice::Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, ID3D11Device ** ppDevice, ID3D11DeviceContext ** ppDeviceContextOut)
+unique_ptr<GraphicDevice> GraphicDevice::Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, ID3D11Device ** ppDevice, ID3D11DeviceContext ** ppDeviceContextOut)
 {
-	GraphicDevice*		pInst = new GraphicDevice();
+	auto pInst = make_unique<GraphicDevice>();
 
 	if (FAILED(pInst->Initialize(hWnd, isWindowed, iWinSizeX, iWinSizeY, ppDevice, ppDeviceContextOut)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CGraphic_Device");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

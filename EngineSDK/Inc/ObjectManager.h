@@ -17,6 +17,7 @@ class ENGINE_API ObjectManager : public BaseObject
 {
 public:
 	ObjectManager();
+	DISABLE_COPY(ObjectManager)
 
 public:
 	HRESULT							Initialize(_uint iNumLevels);
@@ -47,11 +48,11 @@ public:
 
 private:
 	_uint							numLevel = 0;
-	map<const _wstring, Layer*>*	layers = nullptr;
+	vector<map<_wstring, unique_ptr<Layer>>> layers;
 	GameInstance*					gameInstance = nullptr;
 
 public:
-	static ObjectManager*			Create(_uint iNumLevels);
+	static unique_ptr<ObjectManager> Create(_uint iNumLevels);
 	~ObjectManager() override;
 
 };

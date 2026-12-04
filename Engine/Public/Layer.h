@@ -14,7 +14,7 @@ class Collider;
 
 class ENGINE_API Layer final : public BaseObject
 {
-private:
+public:
 	Layer();
 
 public :
@@ -46,7 +46,7 @@ private:
 	list<shared_ptr<GameObject>>	gameObjects{};
 
 public:
-	static Layer*				Create();
+	static unique_ptr<Layer> Create();
 	~Layer() override;
 };
 

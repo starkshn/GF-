@@ -130,7 +130,7 @@ private:
 
 	
 public:
-	static	Renderer*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<Renderer> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~Renderer() override;
 };
 

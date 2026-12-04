@@ -17,7 +17,7 @@ namespace Client
 
 class MainApp final : public BaseObject
 {
-private:
+public:
 	MainApp();
 
 public:
@@ -55,7 +55,7 @@ private:
 	GameObject*				back = nullptr;
 
 public:
-	static MainApp*		Create();
+	static unique_ptr<MainApp> Create();
 	~MainApp() override;
 };
 

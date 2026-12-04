@@ -2499,14 +2499,14 @@ void LevelTool::SaveMoveEndPosInfo()
 }
 
 
-LevelTool* LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<LevelTool> LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	LevelTool* pInst = new LevelTool(pDevice, pContext);
+	auto pInst = make_unique<LevelTool>(pDevice, pContext);
 
 	if (FAILED(pInst->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Tool");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

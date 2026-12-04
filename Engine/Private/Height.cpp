@@ -89,14 +89,14 @@ _float Height::ComputeHeight(_fvector vWorldPos)
 	return _float();
 }
 
-Height* Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<Height> Height::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Height* pInstance = new Height(pDevice, pContext);
+	auto pInstance = make_unique<Height>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CHeight");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

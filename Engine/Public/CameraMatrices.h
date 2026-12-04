@@ -21,7 +21,7 @@ public:
 
 	typedef D3D_TRANSFORM_STATE DTS;
 
-private:
+public:
 	CameraMatrices();
 
 public:
@@ -48,7 +48,7 @@ private:
 	_float4				camPos = {};		// 카메라 위치는 얻어오는 경우가 굉장히 빈번하다.
 
 public:
-	static CameraMatrices*	Create();
+	static unique_ptr<CameraMatrices> Create();
 	~CameraMatrices() override;
 };
 

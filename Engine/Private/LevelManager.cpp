@@ -8,17 +8,19 @@ LevelManager::LevelManager()
 {
 }
 
-HRESULT LevelManager::OpenLevel(_int iLevelIndex, Level* pNewLevel)
+HRESULT LevelManager::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
 {
     /* 오브젝트 매니져에 추가 해놓은 기존 레벨용 객체들을 삭제한다. */
     /* 컴포넌트 매니져에 추가 해놓은 기존 레벨용 객체들을 삭제한다. */
 
+    if (!pNewLevel) return E_INVALIDARG;
+
     if (nullptr != currentLevel)
         gameInstance->Clear(currentLevelID);
 
-    SafeRelease(currentLevel);
+    ResetRef(currentLevel);
 
-    currentLevel = pNewLevel;
+    currentLevel = move(pNewLevel);
     currentLevelID = iLevelIndex;
 
     return S_OK;
@@ -42,17 +44,17 @@ Level* LevelManager::GetCurrentLevel()
 {
     if (nullptr == currentLevel)
         return nullptr;
-    return currentLevel;
+    return currentLevel.get();
 }
 
-LevelManager* LevelManager::Create()
+unique_ptr<LevelManager> LevelManager::Create()
 {
-    return new LevelManager();
+    return make_unique<LevelManager>();
 }
 
 LevelManager::~LevelManager()
 {
 
     gameInstance = nullptr;
-    SafeRelease(currentLevel);
+    ResetRef(currentLevel);
 }

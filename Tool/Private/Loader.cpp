@@ -159,14 +159,14 @@ HRESULT Loader::Loading_Level_Tool()
 
 
 
-Loader* Loader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID)
+unique_ptr<Loader> Loader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID)
 {
-    Loader* pInst = new Loader(pDevice, pContext);
+    auto pInst = make_unique<Loader>(pDevice, pContext);
 
     if (FAILED(pInst->Initialize(eNextLevelID)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLoader");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

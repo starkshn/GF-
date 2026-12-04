@@ -186,9 +186,9 @@ void Layer::ActiveMonsters()
     });
 }
 
-Layer* Layer::Create()
+unique_ptr<Layer> Layer::Create()
 {
-    return new Layer;
+    return make_unique<Layer>();
 }
 
 Layer::~Layer()

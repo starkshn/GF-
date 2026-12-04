@@ -12,7 +12,7 @@ namespace Engine
 
 class GraphicDevice final : public BaseObject
 {
-private:
+public:
 	GraphicDevice();
 
 public:
@@ -81,7 +81,7 @@ private:
 	HRESULT Ready_DepthStencilView(_uint iWinCX, _uint iWinCY);		// DSV
 
 public:
-	static GraphicDevice* Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, _Out_ ID3D11Device** ppDevice,
+	static unique_ptr<GraphicDevice> Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, _Out_ ID3D11Device** ppDevice,
 		_Out_ ID3D11DeviceContext** ppDeviceContextOut);
 	~GraphicDevice() override;
 };

@@ -93,14 +93,14 @@ D3D11_VIEWPORT Picking::GetViewPortDesc()
 }
 
 
-Picking* Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd)
+unique_ptr<Picking> Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd)
 {
-    Picking* pInstance = new Picking(pDevice, pContext);
+    auto pInstance = make_unique<Picking>(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize(hwnd)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CPicking");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -63,7 +63,7 @@ public:
 		MAXCHANNEL
 	};
 
-private:
+public:
 	explicit SoundManager();
 
 public:
@@ -108,7 +108,7 @@ private:
 	CHANNELID id = {};
 
 public:
-	static SoundManager* Create();
+	static unique_ptr<SoundManager> Create();
 	~SoundManager() override;
 };
 }

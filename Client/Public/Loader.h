@@ -17,7 +17,7 @@ namespace Client
 
 class Loader final : public BaseObject
 {
-private:
+public:
 	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -97,7 +97,7 @@ private:
 	int totalSteps = 1;
 
 public:
-	static Loader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
+	static unique_ptr<Loader> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
 	~Loader() override;
 };
 

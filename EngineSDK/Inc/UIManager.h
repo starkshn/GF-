@@ -67,7 +67,7 @@ private:
 
 
 public:
-	static UIManager*			Create();
+	static unique_ptr<UIManager> Create();
 	~UIManager() override;
 };
 

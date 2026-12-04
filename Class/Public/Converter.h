@@ -11,7 +11,7 @@ class Converter final : public Engine::BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(Converter);
 
-private:
+public:
 	Converter();
 	
 public:
@@ -64,6 +64,7 @@ private:
 	_bool		trans = false;
 
 private:
+	public:
 	~Converter() override;
 };
 

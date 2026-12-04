@@ -27,12 +27,12 @@ HRESULT LightManager::Initialize()
 
 HRESULT LightManager::AddLight(const LIGHT_DESC& LightDesc)
 {
-    Light* pLight = Light::Create(device, deviceContext, LightDesc);
+    auto pLight = Light::Create(device, deviceContext, LightDesc);
 
     if (nullptr == pLight)
         return E_FAIL;
 
-    lights.push_back(pLight);
+    lights.push_back(move(pLight));
 
     return S_OK;
 }
@@ -109,7 +109,7 @@ void LightManager::UpdatePointLightRange(const string& strLightName, _float fRan
 
 Light* LightManager::FindLight(const string& strLightName)
 {
-    auto iter = find_if(lights.begin(), lights.end(), [&](Light* pLight)->_bool
+    auto iter = find_if(lights.begin(), lights.end(), [&](const unique_ptr<Light>& pLight)->_bool
         {
             if (false == strcmp(strLightName.c_str(), pLight->GetLightDesc()->strLightName.c_str()))
                 return true;
@@ -119,25 +119,25 @@ Light* LightManager::FindLight(const string& strLightName)
     
     if (iter == lights.end())
         return nullptr;
-    return *iter;
+    return iter->get();
 }
 
 void LightManager::Clear(_uint iLevelID)
 {
     for (auto& pLight : lights)
-        SafeRelease(pLight);
+        ResetRef(pLight);
 
     lights.clear();
 }
 
-LightManager* LightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<LightManager> LightManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    LightManager* pInstance = new LightManager(pDevice, pContext);
+    auto pInstance = make_unique<LightManager>(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLightManager");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;
@@ -147,7 +147,7 @@ LightManager::~LightManager()
 {
 
     for (auto& pLight : lights)
-        SafeRelease(pLight);
+        ResetRef(pLight);
 
     lights.clear();
 

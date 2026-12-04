@@ -118,14 +118,14 @@ void Frustum::MakePlanes(const _float3* pPoints, _float4* pPlanes)
 		XMLoadFloat3(&pPoints[2])));
 }
 
-Frustum* Frustum::Create()
+unique_ptr<Frustum> Frustum::Create()
 {
-	Frustum* pInstance = new Frustum();
+	auto pInstance = make_unique<Frustum>();
 
 	if (FAILED(pInstance->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CFrustum");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

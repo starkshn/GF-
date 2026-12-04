@@ -20,7 +20,7 @@ class ColFloor;
 
 class LevelTool final : public Level
 {
-private:
+public:
 	LevelTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -47,7 +47,7 @@ private:
 	HRESULT					ReadyLayerSkyBox(const _wstring& strLayerTag);
 
 public:
-	static LevelTool*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LevelTool> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LevelTool() override;
 };
 

@@ -6,7 +6,7 @@ namespace Engine
 
 class CustomFont final : public BaseObject
 {
-private:
+public:
 	CustomFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -21,7 +21,7 @@ private:
 
 public:
 
-	static CustomFont*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath);
+	static unique_ptr<CustomFont> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath);
 	~CustomFont() override;
 };
 

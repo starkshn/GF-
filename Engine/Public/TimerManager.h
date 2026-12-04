@@ -1,13 +1,14 @@
 #pragma once
 
 #include "BaseObject.h"
+#include "Timer.h"
 
 namespace Engine
 {
 
 class TimerManager final : public BaseObject
 {
-private:
+public:
 	TimerManager(void);
 
 public:
@@ -19,14 +20,14 @@ public:
 
 
 private:
-	map<const _wstring, class Timer*>			mapTimer;
+	map<const _wstring, unique_ptr<Timer>>			mapTimer;
 
 private:
 	class Timer*		FindTimer(const _wstring& strTimerTag);
 
 
 public:
-	static TimerManager* Create();
+	static unique_ptr<TimerManager> Create();
 	~TimerManager() override;
 };
 

@@ -8,7 +8,7 @@ class GameInstance;
 
 class Frustum final : public BaseObject
 {
-private:
+public:
 	Frustum();
 
 public:
@@ -34,7 +34,7 @@ private:
 	void			MakePlanes(const _float3* pPoints, _Out_ _float4* pPlanes);
 
 public:
-	static Frustum* Create();
+	static unique_ptr<Frustum> Create();
 	~Frustum() override;
 };
 

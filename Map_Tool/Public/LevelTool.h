@@ -81,7 +81,7 @@ public:
 
 	
 
-private:
+public:
 	LevelTool(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -396,7 +396,7 @@ private:
 	_float					p = 50.f;
 
 public:
-	static LevelTool*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LevelTool> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LevelTool() override;
 };
 

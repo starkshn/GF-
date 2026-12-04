@@ -54,7 +54,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     // ===============================================================================
     // 초기화
     // ===============================================================================
-    MainApp* pMainApp = nullptr;
+    unique_ptr<MainApp> pMainApp;
     pMainApp = MainApp::Create();
     if (nullptr == pMainApp)
         return FALSE;
@@ -101,7 +101,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     }
 
     pGameInst = nullptr;
-    SafeRelease(pMainApp);
+    ResetRef(pMainApp);
 
     return (int) msg.wParam;
 }

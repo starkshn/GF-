@@ -14,11 +14,11 @@ class GameInstance;
 
 class LevelManager : public BaseObject
 {
-private:
+public:
 							LevelManager();
 
 public:
-	HRESULT					OpenLevel(_int iLevelIndex, Level* pNewLevel);
+	HRESULT					OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
 	void					Update(const _float& fTimeDelta);
 	HRESULT					Render();
 
@@ -28,11 +28,11 @@ public:
 
 private:
 	_int					currentLevelID = { -1 };
-	Level*					currentLevel = { nullptr };
+	unique_ptr<Level>					currentLevel;
 	GameInstance*			gameInstance = { nullptr };
 
 public:
-	static LevelManager*	Create();
+	static unique_ptr<LevelManager> Create();
 	~LevelManager() override;
 };
 

@@ -23,7 +23,7 @@ public:
 		MONSTER_DEAD, BOSS_ROCK_COL, BOSS_ROCK_COL_DUST, BOSS_ROCK_COL_DUST_LIGHTING, FOLLOW_LIGHTING_DUST, MONSTER_CHASE, TYPE_END, 
 	};
 
-private:
+public:
 	ParticleManager();
 
 public:

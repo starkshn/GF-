@@ -923,14 +923,14 @@ HRESULT LevelBoss::ReadyLayerUI()
     return S_OK;
 }
 
-LevelBoss* LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<LevelBoss> LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	LevelBoss* pInst = new LevelBoss(pDevice, pContext);
+	auto pInst = make_unique<LevelBoss>(pDevice, pContext);
 
 	if (FAILED(pInst->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CLevelBoss");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

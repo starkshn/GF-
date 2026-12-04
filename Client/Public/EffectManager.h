@@ -69,7 +69,7 @@ public:
 		TYPE_END, 
 	};
 
-private:
+public:
 	EffectManager();
 
 public:

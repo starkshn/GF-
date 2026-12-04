@@ -8,7 +8,7 @@ class GameInstance;
 
 class Picking final : public BaseObject
 {
-private:
+public:
 	Picking(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -29,7 +29,7 @@ private:
 	GameInstance*			gameInstance = nullptr;
 
 public:
-	static Picking*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd);
+	static unique_ptr<Picking> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd);
 	~Picking() override;
 };
 

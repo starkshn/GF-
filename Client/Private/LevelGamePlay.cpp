@@ -4169,14 +4169,14 @@ HRESULT LevelGamePlay::ReadUITrigger(string strFilePath, const _wstring& strUITr
     return S_OK;
 }
 
-LevelGamePlay* LevelGamePlay::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<LevelGamePlay> LevelGamePlay::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    LevelGamePlay* pInst = new LevelGamePlay(pDevice, pContext);
+    auto pInst = make_unique<LevelGamePlay>(pDevice, pContext);
 
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLevel_GamePlay");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

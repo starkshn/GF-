@@ -70,14 +70,14 @@ BaseObject* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& s
 	return iter->second;
 }
 
-PrototypeManager* PrototypeManager::Create(_uint iNumLevels)
+unique_ptr<PrototypeManager> PrototypeManager::Create(_uint iNumLevels)
 {
-	PrototypeManager* pInst = new PrototypeManager();
+	auto pInst = make_unique<PrototypeManager>();
 
 	if (FAILED(pInst->Initialize(iNumLevels)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CPrototype_Manager");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

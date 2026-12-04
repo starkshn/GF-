@@ -19,14 +19,14 @@ void Shadow::Update()
 {
 }
 
-Shadow* Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<Shadow> Shadow::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-	Shadow* pInstance = new Shadow(pDevice, pContext);
+	auto pInstance = make_unique<Shadow>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CShadow");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

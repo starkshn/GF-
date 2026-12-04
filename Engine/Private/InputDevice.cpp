@@ -230,14 +230,14 @@ void Engine::InputDevice::Update_InputDev(void)
 
 }
 
-InputDevice * InputDevice::Create(HINSTANCE hInst, HWND hWnd)
+unique_ptr<InputDevice> InputDevice::Create(HINSTANCE hInst, HWND hWnd)
 {
-	InputDevice*		pInstance = new InputDevice();
+	auto pInstance = make_unique<InputDevice>();
 
 	if (FAILED(pInstance->Initialize(hInst, hWnd)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CInput_Device");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

@@ -10,7 +10,7 @@ public:
 	enum D3D_TRANSFORM_STATE { D3DTS_VIEW, D3DTS_PROJ, D3DTS_END, };
 
 
-private:
+public:
 	Shadow(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -32,7 +32,7 @@ private:
 	ID3D11DeviceContext*		deviceContext = nullptr;
 
 public:
-	static Shadow*				Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<Shadow> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~Shadow() override;
 };
 

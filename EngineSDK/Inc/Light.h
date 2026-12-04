@@ -9,7 +9,7 @@ class VIBufferRect;
 
 class Light final : public BaseObject
 {
-private:
+public:
 	Light(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -38,7 +38,7 @@ private:
 	_float					curActivetime = 0.f;
 
 public:
-	static Light*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const LIGHT_DESC& LightDesc);
+	static unique_ptr<Light> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const LIGHT_DESC& LightDesc);
 	~Light() override;
 };
 

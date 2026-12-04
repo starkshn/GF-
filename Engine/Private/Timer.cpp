@@ -35,14 +35,14 @@ void Engine::Timer::Update_Timer(void)
 	lastTime = frameTime;
 }
 
-Engine::Timer* Engine::Timer::Create(void)
+unique_ptr<Engine::Timer> Engine::Timer::Create(void)
 {
-	Timer*		pInstance = new Timer;
+	auto pInstance = make_unique<Timer>();
 
 	if (FAILED(pInstance->Ready_Timer()))
 	{
 		SHOW_ERROR_MESSAGE("Failed To Created : CTimer");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 	return pInstance;
 }

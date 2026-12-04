@@ -326,14 +326,14 @@ HRESULT MainApp::LoadFonts()
     return gameInstance->AddFont(TEXT("Font_147"), TEXT("../Bin/Resources/Fonts/146ex.spritefont"));
 }
 
-MainApp* MainApp::Create()
+unique_ptr<MainApp> MainApp::Create()
 {
-    MainApp* pInst = new MainApp();
+    auto pInst = make_unique<MainApp>();
     
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

@@ -7,7 +7,7 @@ namespace Client
 
 class LevelLogo final : public Level
 {
-private:
+public:
 	LevelLogo(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -19,7 +19,7 @@ private:
 	HRESULT					ReadyLayerBackGround(const _wstring& strLayerTag);
 
 public:
-	static LevelLogo*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LevelLogo> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LevelLogo() override;
 };
 

@@ -15,11 +15,11 @@ HRESULT FontManager::AddFont(const _wstring& strFontTag, const _tchar* pFontFile
     if (nullptr != FindFont(strFontTag))
         return E_FAIL;
 
-    CustomFont* pFont = CustomFont::Create(device, deviceContext, pFontFilePath);
+    auto pFont = CustomFont::Create(device, deviceContext, pFontFilePath);
     if (nullptr == pFont)
         return E_FAIL;
 
-    fonts.emplace(strFontTag, pFont);
+    fonts.emplace(strFontTag, move(pFont));
 
     return S_OK;
 }
@@ -41,19 +41,19 @@ CustomFont* FontManager::FindFont(const _wstring& strFontTag)
     if (iter == fonts.end())
         return nullptr;
 
-    return iter->second;
+    return iter->second.get();
 }
 
-FontManager* FontManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<FontManager> FontManager::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    return new FontManager(pDevice, pContext);
+    return make_unique<FontManager>(pDevice, pContext);
 }
 
 FontManager::~FontManager()
 {
 
     for (auto& Pair : fonts)
-        SafeRelease(Pair.second);
+        ResetRef(Pair.second);
 
     fonts.clear();
 

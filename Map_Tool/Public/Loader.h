@@ -21,7 +21,7 @@ namespace Tool
 
 class Loader final : public Engine::BaseObject
 {
-private:
+public:
 	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -74,7 +74,7 @@ private:
 	_tchar					loadingText[MAX_PATH] = {};
 
 public:
-	static Loader*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
+	static unique_ptr<Loader> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
 	~Loader() override;
 };
 

@@ -17,7 +17,7 @@ class MonsterManager : public BaseObject
 {
 	DECLARE_SINGLETON_ACCESS(MonsterManager)
 
-private:
+public:
 	MonsterManager();
 
 public:

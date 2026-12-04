@@ -22,11 +22,11 @@ HRESULT TimerManager::AddTimer(const _wstring& strTimerTag)
 	if (nullptr != FindTimer(strTimerTag))
 		return E_FAIL;
 
-	Timer* pTimer = Timer::Create();
+	auto pTimer = Timer::Create();
 	if (nullptr == pTimer)
 		return E_FAIL;
 
-	mapTimer.emplace(strTimerTag, pTimer);
+	mapTimer.emplace(strTimerTag, move(pTimer));
 
 	return S_OK;
 }
@@ -44,22 +44,22 @@ void TimerManager::UpdateTimeDelta(const _wstring& strTimerTag)
 Timer* TimerManager::FindTimer(const _wstring& strTimerTag)
 {
 	auto	iter = mapTimer.find(strTimerTag);
-	
+
 	if (iter == mapTimer.end())
 		return nullptr;
 
-	return iter->second;
+	return iter->second.get();
 }
 
-TimerManager * TimerManager::Create()
+unique_ptr<TimerManager> TimerManager::Create()
 {
-	return new TimerManager();	
+	return make_unique<TimerManager>();
 }
 
 TimerManager::~TimerManager()
 {
 
 	for (auto& Pair : mapTimer)
-		SafeRelease(Pair.second);
+		ResetRef(Pair.second);
 	mapTimer.clear();
 }

@@ -240,14 +240,14 @@ void UIManager::AllOff()
 }
 
 
-UIManager* UIManager::Create()
+unique_ptr<UIManager> UIManager::Create()
 {
-	UIManager* pInst = new UIManager{};
+	auto pInst = make_unique<UIManager>();
 
 	if (FAILED(pInst->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CUIManager");
-		SafeRelease(pInst);
+		return nullptr;
 	}
 
 	return pInst;

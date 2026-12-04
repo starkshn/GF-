@@ -55,14 +55,14 @@ HRESULT Light::Render(Shader* pShader, VIBufferRect* pVIBuffer)
 	return pVIBuffer->Render();;
 }
 
-Light* Light::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const LIGHT_DESC& LightDesc)
+unique_ptr<Light> Light::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const LIGHT_DESC& LightDesc)
 {
-	Light* pInstance = new Light(pDevice, pContext);
+	auto pInstance = make_unique<Light>(pDevice, pContext);
 
 	if (FAILED(pInstance->Initialize(LightDesc)))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CLight");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

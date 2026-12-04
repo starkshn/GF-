@@ -1,12 +1,13 @@
 #pragma once
 #include "BaseObject.h"
+#include "CustomFont.h"
 
 namespace Engine
 {
 
 class FontManager final : public BaseObject
 {
-private:
+public:
 	FontManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -17,7 +18,7 @@ private:
 	ID3D11Device*			device = { nullptr };
 	ID3D11DeviceContext*	deviceContext = { nullptr };
 
-	map<const _wstring, class CustomFont*>			fonts;
+	map<const _wstring, unique_ptr<CustomFont>>			fonts;
 
 
 private:
@@ -26,7 +27,7 @@ private:
 
 
 public:
-	static FontManager*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<FontManager> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~FontManager() override;
 
 };

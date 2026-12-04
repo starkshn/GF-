@@ -1023,14 +1023,14 @@ HRESULT Renderer::SetUpViewPort(_uint iWidth, _uint iHeight)
     return S_OK;
 }
 
-Renderer* Renderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<Renderer> Renderer::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    Renderer* pInst = new Renderer(pDevice, pContext);
+    auto pInst = make_unique<Renderer>(pDevice, pContext);
 
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CRenderer");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

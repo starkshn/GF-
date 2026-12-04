@@ -14,7 +14,7 @@ namespace Tool
 
 class MainApp final : public BaseObject
 {
-private:
+public:
 	MainApp();
 
 public:
@@ -31,7 +31,7 @@ private:
 	ID3D11DeviceContext*	deviceContext = { nullptr };
 
 public:
-	static MainApp*		Create();
+	static unique_ptr<MainApp> Create();
 	~MainApp() override;
 };
 

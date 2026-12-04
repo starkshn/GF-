@@ -13,11 +13,11 @@ ObjectManager::ObjectManager()
 
 HRESULT ObjectManager::Initialize(_uint iNumLevels)
 {
-    if (nullptr != layers)
+    if (!layers.empty())
         return E_FAIL;
 
     // 동적 배열이기 때문에 전달 받은 인자 수 == 레벨 수 만큼 동적 할당 해준다.
-    layers = new LAYERS[iNumLevels];
+    layers = vector<map<_wstring, unique_ptr<Layer>>>(iNumLevels);
 
     numLevel = iNumLevels;
 
@@ -39,12 +39,13 @@ HRESULT ObjectManager::AddGameObjectToLayer(_uint iPrototypeLevelIdx, const _wst
     // layer가 없는 경우 바로 return 하는게 아니라 레이어를 생성하고 추가를 해주어야한다.
     if (nullptr == pLayer)
     {
-        pLayer = Layer::Create();
+        auto layer = Layer::Create();
+        pLayer = layer.get();
 
         pLayer->AddGameObject(pGameObj);
 
         // Layer를 넘겨주어야 한다. (GameObject가 아니라)
-        layers[iLevelIdx].emplace(strLayerTag, pLayer);
+        layers[iLevelIdx].emplace(strLayerTag, move(layer));
     }
     // Layer가 있는 경우 해당 레이어 바로 오브젝트 추가 해준다.
     else pLayer->AddGameObject(pGameObj);
@@ -82,7 +83,7 @@ void ObjectManager::Clear(_uint iLevelIdx)
     for (auto& pair : layers[iLevelIdx])
     {
         if (nullptr != pair.second)
-            SafeRelease(pair.second);
+            ResetRef(pair.second);
     }
 
     layers[iLevelIdx].clear();
@@ -162,12 +163,13 @@ HRESULT ObjectManager::SpawnObjectAtPickingPos(_uint iPrototypeLevelIdx, const _
 
     if (nullptr == pLayer)
     {
-        pLayer = Layer::Create();
+        auto layer = Layer::Create();
+        pLayer = layer.get();
 
         pLayer->AddGameObject(pGameObj);
 
         // Layer를 넘겨주어야 한다. (GameObject가 아니라)
-        layers[iLevelIdx].emplace(strLayerTag, pLayer);
+        layers[iLevelIdx].emplace(strLayerTag, move(layer));
     }
     // Layer가 있는 경우 해당 레이어 바로 오브젝트 추가 해준다.
     else 
@@ -191,12 +193,13 @@ HRESULT ObjectManager::SpawnObject(_uint iPrototypeLevelIdx, const _wstring& str
 
     if (nullptr == pLayer)
     {
-        pLayer = Layer::Create();
+        auto layer = Layer::Create();
+        pLayer = layer.get();
 
         pLayer->AddGameObject(pGameObj);
 
         // Layer를 넘겨주어야 한다. (GameObject가 아니라)
-        layers[iLevelIdx].emplace(strLayerTag, pLayer);
+        layers[iLevelIdx].emplace(strLayerTag, move(layer));
     }
     // Layer가 있는 경우 해당 레이어 바로 오브젝트 추가 해준다.
     else
@@ -216,7 +219,7 @@ Layer* ObjectManager::FindLayer(_uint iLevelIdx, const _wstring& strLayerTag)
     if (iter == layers[iLevelIdx].end())
         return nullptr;
 
-    return iter->second;
+    return iter->second.get();
 }
 
 GameObject* ObjectManager::GetPickedGameObject(_uint iLevelID, _fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos)
@@ -234,7 +237,7 @@ GameObject* ObjectManager::GetPickedGameObject(_uint iLevelID, _fvector vRayOrig
 
 _bool ObjectManager::RemoveObject(_uint iLevelID, GameObject* pRemoveObject)
 {
-    for (auto Pair : layers[iLevelID])
+    for (auto& Pair : layers[iLevelID])
     {
         if (Pair.second->RemoveFromLayer(pRemoveObject))
             return true;
@@ -243,14 +246,14 @@ _bool ObjectManager::RemoveObject(_uint iLevelID, GameObject* pRemoveObject)
     return false;
 }
 
-ObjectManager* ObjectManager::Create(_uint iNumLevels)
+unique_ptr<ObjectManager> ObjectManager::Create(_uint iNumLevels)
 {
-    ObjectManager* pInst = new ObjectManager{};
+    auto pInst = make_unique<ObjectManager>();
 
     if (FAILED(pInst->Initialize(iNumLevels)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CObject_Manager");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;
@@ -263,11 +266,11 @@ ObjectManager::~ObjectManager()
     {
         // Layer Release 작업 진행한다.
         for (auto& pair : layers[i])
-            SafeRelease(pair.second);
+            ResetRef(pair.second);
 
          layers[i].clear();
     }
-    SafeDeleteArray(layers);
+    layers.clear();
 
     gameInstance = nullptr;
 }

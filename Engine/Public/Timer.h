@@ -7,7 +7,7 @@ namespace Engine
 
 class Timer final : public BaseObject
 {
-private:
+public:
 	Timer(void);
 
 public:
@@ -27,7 +27,7 @@ private:
 	_float					timeDelta = {};
 
 public:
-	static Timer* Create(void);
+	static unique_ptr<Timer> Create(void);
 	~Timer() override;
 
 };

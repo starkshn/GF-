@@ -32,14 +32,14 @@ HRESULT CustomFont::Render(const _tchar* pText, const _float2& vPosition, _fvect
     return S_OK;
 }
 
-CustomFont* CustomFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath)
+unique_ptr<CustomFont> CustomFont::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath)
 {
-    CustomFont* pInstance = new CustomFont(pDevice, pContext);
+    auto pInstance = make_unique<CustomFont>(pDevice, pContext);
 
     if (FAILED(pInstance->Initialize(pFontFilePath)))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CCustomFont");
-        SafeRelease(pInstance);
+        return nullptr;
     }
 
     return pInstance;

@@ -245,12 +245,12 @@ HRESULT GameInstance::AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, GameO
 	return renderer->AddRenderObject(eRenderGroup, pRenderObject);
 }
 
-HRESULT GameInstance::OpenLevel(_int iLevelIndex, Level* pNewLevel)
+HRESULT GameInstance::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
 {
 	if (nullptr == levelManager)
 		return E_FAIL;
 	
-	return levelManager->OpenLevel(iLevelIndex, pNewLevel);
+	return levelManager->OpenLevel(iLevelIndex, move(pNewLevel));
 }
 
 Level* GameInstance::GetCurrentLevel()
@@ -820,7 +820,7 @@ void GameInstance::ReleaseEngine()
     if (!instance)
         return;
     // Join the loading thread while all engine services are still available.
-    SafeRelease(instance->levelManager);
+    ResetRef(instance->levelManager);
     ResetRef(instance);
 }
 
@@ -900,23 +900,23 @@ _uint GameInstance::GetNowEffectID()
 GameInstance::~GameInstance()
 {
 
-	SafeRelease(renderer);
+	ResetRef(renderer);
 	ResetRef(renderTargetManager);
-	SafeRelease(inputDevice);
-	SafeRelease(uiManager);
-	SafeRelease(objectManager);
-	SafeRelease(prototypeManager);
-	SafeRelease(levelManager);
-	SafeRelease(timerManager);
-	SafeRelease(graphicDevice);
-	SafeRelease(cameraMatrices);
-	SafeRelease(lightManager);
-	SafeRelease(fontManager);
-	SafeRelease(picking);
-	SafeRelease(height);
-	SafeRelease(shadow);
-	SafeRelease(frustum);
-	SafeRelease(soundManager);
+	ResetRef(inputDevice);
+	ResetRef(uiManager);
+	ResetRef(objectManager);
+	ResetRef(prototypeManager);
+	ResetRef(levelManager);
+	ResetRef(timerManager);
+	ResetRef(graphicDevice);
+	ResetRef(cameraMatrices);
+	ResetRef(lightManager);
+	ResetRef(fontManager);
+	ResetRef(picking);
+	ResetRef(height);
+	ResetRef(shadow);
+	ResetRef(frustum);
+	ResetRef(soundManager);
 }
 
 unique_ptr<Component> GameInstance::CloneComponent(_uint levelIndex, const _wstring& tag, void* arg)

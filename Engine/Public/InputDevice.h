@@ -100,7 +100,7 @@ struct tKeyInfo
 
 class InputDevice : public BaseObject
 {
-private:
+public:
 	InputDevice(void);
 	
 public:
@@ -155,7 +155,7 @@ private:
 
 
 public:
-	static InputDevice*	Create(HINSTANCE hInst, HWND hWnd);
+	static unique_ptr<InputDevice> Create(HINSTANCE hInst, HWND hWnd);
 	~InputDevice() override;
 
 };

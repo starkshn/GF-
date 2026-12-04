@@ -1,5 +1,6 @@
 #pragma once
 #include "BaseObject.h"
+#include "Light.h"
 
 namespace Engine
 {
@@ -11,7 +12,7 @@ class VIBufferRect;
 
 class LightManager final : public BaseObject
 {
-private:
+public:
 	LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -39,10 +40,10 @@ public:
 private:
 	ID3D11Device*			device = nullptr;
 	ID3D11DeviceContext*	deviceContext = nullptr;
-	list<Light*>			lights;
+	list<unique_ptr<Light>>			lights;
 
 public:
-	static LightManager*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LightManager> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LightManager() override;
 };
 

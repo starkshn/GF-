@@ -18,7 +18,7 @@ class CameraFree;
 
 class LevelGamePlay final : public Level
 {
-private:
+public:
 	LevelGamePlay(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -163,7 +163,7 @@ private:
 	HRESULT					ReadUITrigger(string strFilePath, const _wstring& strUITriggerLayerTag, string strUITriggerObjTag);
 
 public:
-	static LevelGamePlay* Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LevelGamePlay> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LevelGamePlay() override;
 };
 

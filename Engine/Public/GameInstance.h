@@ -80,7 +80,7 @@ public:
 
 	// For Level MGR
 public:
-	HRESULT						OpenLevel(_int iLevelIndex, Level* pNewLevel);
+	HRESULT						OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
 	Level*						GetCurrentLevel();
 	_uint						GetCurrentLevelIndex();
 
@@ -202,7 +202,7 @@ public:
 	void						SetUpShadowTransformMatrix(Shadow::D3D_TRANSFORM_STATE eState, _fmatrix TransformMatrix);
 
 #ifdef _DEBUG
-public:	
+public:
 	HRESULT						AddDebugComponent(class Component* pDebugCom);
 
 #endif
@@ -261,26 +261,26 @@ public:/* For SoundManager*/
 
 
 
-	
+
 private:
-	GraphicDevice*			graphicDevice = { nullptr };
-	InputDevice*				inputDevice = { nullptr };
-	TimerManager*				timerManager = { nullptr };	
-	LevelManager*				levelManager = { nullptr };
-	PrototypeManager*			prototypeManager = nullptr;
-	ObjectManager*			objectManager = nullptr;
-	Renderer*					renderer = nullptr;
-	CameraMatrices*					cameraMatrices = nullptr;
-	LightManager*				lightManager = nullptr;
-	FontManager*				fontManager = nullptr;
+	unique_ptr<GraphicDevice>			graphicDevice;
+	unique_ptr<InputDevice>				inputDevice;
+	unique_ptr<TimerManager>				timerManager;
+	unique_ptr<LevelManager>				levelManager;
+	unique_ptr<PrototypeManager>			prototypeManager;
+	unique_ptr<ObjectManager>			objectManager;
+	unique_ptr<Renderer>					renderer;
+	unique_ptr<CameraMatrices>					cameraMatrices;
+	unique_ptr<LightManager>				lightManager;
+	unique_ptr<FontManager>				fontManager;
 	unique_ptr<RenderTargetManager>		renderTargetManager;
-	Picking*					picking = nullptr;
-	Height*					height = nullptr;
-	Shadow*					shadow = nullptr;
-	Frustum*					frustum = nullptr;
-	UIManager*					uiManager = nullptr;
-	SoundManager*				soundManager = nullptr;
-	
+	unique_ptr<Picking>					picking;
+	unique_ptr<Height>					height;
+	unique_ptr<Shadow>					shadow;
+	unique_ptr<Frustum>					frustum;
+	unique_ptr<UIManager>					uiManager;
+	unique_ptr<SoundManager>				soundManager;
+
 public:
 	static void					ReleaseEngine();
 };

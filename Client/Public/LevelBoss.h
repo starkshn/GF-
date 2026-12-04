@@ -14,7 +14,7 @@ namespace Client
 
 class LevelBoss final : public Level
 {
-private:
+public:
 	LevelBoss(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -49,7 +49,7 @@ private:
 	HRESULT					ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect);
 	
 public:
-	static LevelBoss*		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<LevelBoss> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~LevelBoss() override;
 };
 

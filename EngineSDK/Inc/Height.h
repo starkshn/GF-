@@ -12,7 +12,7 @@ public:
 	// ºä, Á÷±³
 	enum D3D_TRANSFORM_STATE { D3DTS_VIEW, D3DTS_PROJ, D3DTS_END,};
 	
-private:
+public:
 	Height(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -36,7 +36,7 @@ private:
 	_float*					heights = nullptr;
 
 public:
-	static Height*			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	static unique_ptr<Height> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 	~Height() override;
 };
 

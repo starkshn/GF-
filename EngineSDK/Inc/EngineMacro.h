@@ -22,27 +22,21 @@ namespace Engine
 #define DECLARE_SINGLETON_ACCESS(CLASSNAME)								\
 			DISABLE_COPY(CLASSNAME)										\
 			private:												\
-			static CLASSNAME*	instance;						\
+			static unique_ptr<CLASSNAME>	instance;						\
 			public:													\
 			static CLASSNAME*	GetInstance( void );				\
 			static unsigned int DestroyInstance( void );			
 
 #define DEFINE_SINGLETON_ACCESS(CLASSNAME)								\
-			CLASSNAME*	CLASSNAME::instance = nullptr;			\
+			unique_ptr<CLASSNAME> CLASSNAME::instance;			\
 			CLASSNAME*	CLASSNAME::GetInstance( void )	{			\
 			if(nullptr == instance) {							\
-				instance = new CLASSNAME;						\
+				instance = make_unique<CLASSNAME>();						\
 				}													\
-				return instance;									\
+				return instance.get();									\
 			}														\
-			unsigned int CLASSNAME::DestroyInstance( void ) {		\
-				unsigned int iRefCnt = {0};							\
-				if (nullptr != instance) {						\
-				iRefCnt = instance->Release();					\
-				if(0 == iRefCnt)									\
-					instance = nullptr;							\
-				}													\
-				return iRefCnt;										\
-			}
+            unsigned int CLASSNAME::DestroyInstance(void) { \
+                ResetRef(instance); \
+                return 0; \
+            }
 }
-

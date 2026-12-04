@@ -9,7 +9,7 @@ class Loader;
 
 class LevelLoading final : public Level
 {
-private:
+public:
 	LevelLoading(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
 public:
@@ -19,10 +19,10 @@ public:
 
 private:
 	LEVELID					nextLevelID = LEVEL_END;
-	Loader*				loader = nullptr;
+	unique_ptr<Loader>				loader;
 
 public:
-	static LevelLoading*	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
+	static unique_ptr<LevelLoading> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
 	~LevelLoading() override;
 };
 

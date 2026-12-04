@@ -23,14 +23,14 @@ void CameraMatrices::Update()
 	XMStoreFloat4(&camPos, XMLoadFloat4(reinterpret_cast<_float4*>(&transformInverseMatrices[DTS::D3DTS_VIEW].m[3])));
 }
 
-CameraMatrices* CameraMatrices::Create()
+unique_ptr<CameraMatrices> CameraMatrices::Create()
 {
-	CameraMatrices* pInstance = new CameraMatrices();
+	auto pInstance = make_unique<CameraMatrices>();
 
 	if (FAILED(pInstance->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CPipeLine");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;

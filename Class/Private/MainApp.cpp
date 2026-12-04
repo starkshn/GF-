@@ -58,14 +58,14 @@ HRESULT MainApp::SetUp_StartLevel(const LEVELID eLevelID)
     return S_OK;
 }
 
-MainApp* MainApp::Create()
+unique_ptr<MainApp> MainApp::Create()
 {
-    MainApp* pInst = new MainApp();
+    auto pInst = make_unique<MainApp>();
     
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CMainApp");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

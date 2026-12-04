@@ -27,7 +27,7 @@ class GameObject;
 
 class ENGINE_API PrototypeManager final : public BaseObject
 {
-private:
+public:
 	PrototypeManager();
 
 public:
@@ -50,7 +50,7 @@ private:
 	BaseObject*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
 
 public:
-	static PrototypeManager*			Create(_uint iNumLevels);
+	static unique_ptr<PrototypeManager> Create(_uint iNumLevels);
 	~PrototypeManager() override;
 };
 

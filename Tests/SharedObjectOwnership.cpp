@@ -61,7 +61,7 @@ int main()
         CHECK(!observed.expired() && destroyed == i);
         renderer->ClearRenderObjects();
         CHECK(observed.expired() && destroyed == i + 1);
-        SafeRelease(layer);
+        ResetRef(layer);
     }
     {
         auto parent = make_shared<ProbeObject>(device.Get(), context.Get(), destroyed);
@@ -101,7 +101,7 @@ int main()
         CHECK(destroyed == before + 1);
         prototypes->Clear(0);
         CHECK(first->GetComponent(L"Com_Transform"));
-        SafeRelease(prototypes);
+        ResetRef(prototypes);
     }
 #ifdef _DEBUG
     {

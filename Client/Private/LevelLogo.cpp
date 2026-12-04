@@ -59,14 +59,14 @@ HRESULT LevelLogo::ReadyLayerBackGround(const _wstring& strLayerTag)
     return S_OK;
 }
 
-LevelLogo* LevelLogo::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
+unique_ptr<LevelLogo> LevelLogo::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {
-    LevelLogo* pInst = new LevelLogo(pDevice, pContext);
+    auto pInst = make_unique<LevelLogo>(pDevice, pContext);
 
     if (FAILED(pInst->Initialize()))
     {
         SHOW_ERROR_MESSAGE("Failed to Created : CLevel_Logo");
-        SafeRelease(pInst);
+        return nullptr;
     }
 
     return pInst;

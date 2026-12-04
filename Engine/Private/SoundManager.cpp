@@ -252,14 +252,14 @@ HRESULT SoundManager::LoadSoundFile()
 	return S_OK;
 }
 
-SoundManager* SoundManager::Create()
+unique_ptr<SoundManager> SoundManager::Create()
 {
-	SoundManager* pInstance = new SoundManager();
+	auto pInstance = make_unique<SoundManager>();
 
 	if (FAILED(pInstance->Ready_SoundMgr()))
 	{
 		SHOW_ERROR_MESSAGE("Failed to Created : CSoundManager");
-		SafeRelease(pInstance);
+		return nullptr;
 	}
 
 	return pInstance;
