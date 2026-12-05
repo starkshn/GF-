@@ -15,10 +15,17 @@ public:
     void Draw(Engine::GameInstance* gameInstance, bool* open);
 
 private:
+    enum class PreviewMode { Color, LightDepth, CameraDepth, WorldPosition, Count };
+    enum class PreviewPass { Always, Glow, Distortion, SceneBlur };
+    struct PreviewShader
+    {
+        ID3D11DeviceContext* context = nullptr;
+        ComPtr<ID3D11PixelShader> shader;
+    };
     static void BindPreviewShader(const ImDrawList* list, const ImDrawCmd* command);
-    void DrawImage(ID3D11ShaderResourceView* view, float width, float height, int mode);
+    void DrawImage(ID3D11ShaderResourceView* view, float width, float height, PreviewMode mode);
     ComPtr<ID3D11DeviceContext> context;
-    ComPtr<ID3D11PixelShader> pixelShader;
+    PreviewShader previewShaders[static_cast<int>(PreviewMode::Count)];
     float tileWidth = 240.f;
 };
 #endif
