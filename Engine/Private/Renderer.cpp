@@ -223,10 +223,10 @@ HRESULT Renderer::ConfigureRenderTargetGroups()
 
 HRESULT Renderer::CreateDepthStencilTextures()
 {
-    if (FAILED(CreateDepthStencilBuffer(viewportWidth / 2, viewportHeight / 2, glowDepthStencilView)))
+    if (FAILED(CreateDepthStencilTexture(viewportWidth / 2, viewportHeight / 2, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(CreateDepthStencilBuffer(g_iMaxWidth, g_iMaxHeight)))
+    if (FAILED(CreateDepthStencilTexture(g_iMaxWidth, g_iMaxHeight)))
         return E_FAIL;
 
     return S_OK;
@@ -350,7 +350,7 @@ HRESULT Renderer::RenderHeight()
     if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), shadowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
+    if (FAILED(SetViewport(g_iMaxWidth, g_iMaxHeight)))
         return E_FAIL;
 
     for (auto& pRenderObject : renderObjects[RG_HEIGHT])
@@ -366,7 +366,7 @@ HRESULT Renderer::RenderHeight()
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(viewportWidth, viewportHeight)))
+    if (FAILED(SetViewport(viewportWidth, viewportHeight)))
         return E_FAIL;
 
     return S_OK;
@@ -377,7 +377,7 @@ HRESULT Renderer::RenderShadow()
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Shadow, shadowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(g_iMaxWidth, g_iMaxHeight)))
+    if (FAILED(SetViewport(g_iMaxWidth, g_iMaxHeight)))
         return E_FAIL;
 
     for (auto& pRenderObj : renderObjects[RG_SHADOW])
@@ -393,7 +393,7 @@ HRESULT Renderer::RenderShadow()
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    if (FAILED(SetUpViewPort(viewportWidth, viewportHeight)))
+    if (FAILED(SetViewport(viewportWidth, viewportHeight)))
         return E_FAIL;
 
     return S_OK;
@@ -705,7 +705,7 @@ HRESULT Renderer::DownsampleGlow()
     _uint iNumViewPorts = 1;
     D3D11_VIEWPORT ViewPortDesc = {};
     deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
-    SetUpViewPort((_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2));
+    SetViewport((_uint)(ViewPortDesc.Width / 2), (_uint)(ViewPortDesc.Height / 2));
 
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowDownsample, glowDepthStencilView.Get())))
         return E_FAIL;
@@ -720,7 +720,7 @@ HRESULT Renderer::DownsampleGlow()
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    SetUpViewPort((_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height);
+    SetViewport((_uint)ViewPortDesc.Width, (_uint)ViewPortDesc.Height);
 
     return S_OK;
 }
@@ -731,7 +731,7 @@ HRESULT Renderer::BlurGlowHorizontal()
     D3D11_VIEWPORT ViewPortDesc = {};
     deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
-    SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
+    SetViewport(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowHorizontal, glowDepthStencilView.Get())))
         return E_FAIL;
@@ -746,7 +746,7 @@ HRESULT Renderer::BlurGlowHorizontal()
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    SetUpViewPort(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
+    SetViewport(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
 
     return S_OK;
 }
@@ -757,7 +757,7 @@ HRESULT Renderer::BlurGlowVertical()
     D3D11_VIEWPORT ViewPortDesc = {};
     deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
 
-    SetUpViewPort(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
+    SetViewport(_uint(ViewPortDesc.Width / 2), _uint(ViewPortDesc.Height / 2));
 
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::GlowVertical, glowDepthStencilView.Get())))
         return E_FAIL;
@@ -772,7 +772,7 @@ HRESULT Renderer::BlurGlowVertical()
     if (FAILED(gameInstance->EndRenderTargetGroup()))
         return E_FAIL;
 
-    SetUpViewPort(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
+    SetViewport(_uint(ViewPortDesc.Width), _uint(ViewPortDesc.Height));
 
     return S_OK;
 }
@@ -938,7 +938,7 @@ HRESULT Renderer::RenderRTVDebug()
 
 #endif
 
-HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight)
+HRESULT Renderer::CreateDepthStencilTexture(_uint iWidth, _uint iHeight)
 {
     if (nullptr == device)
         return E_FAIL;
@@ -970,7 +970,7 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight)
     return S_OK;
 }
 
-HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV)
+HRESULT Renderer::CreateDepthStencilTexture(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV)
 {
     if (nullptr == device)
         return E_FAIL;
@@ -1005,7 +1005,7 @@ HRESULT Renderer::CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ComPtr<I
     return S_OK;
 }
 
-HRESULT Renderer::SetUpViewPort(_uint iWidth, _uint iHeight)
+HRESULT Renderer::SetViewport(_uint iWidth, _uint iHeight)
 {
     D3D11_VIEWPORT  Desc = {};
     ZeroMemory(&Desc, sizeof D3D11_VIEWPORT);

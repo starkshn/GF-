@@ -25,7 +25,7 @@ HRESULT LoadingBar::Initialize(void* pArg)
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
 
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
@@ -70,7 +70,7 @@ HRESULT LoadingBar::Render()
 {
     if (GetActive())
     {
-        if (FAILED(Bind_ShaderResources()))
+        if (FAILED(BindShaderResources()))
             return E_FAIL;
 
         shaderCom->ApplyPass(SpriteEffectsPass::Textured);
@@ -81,7 +81,7 @@ HRESULT LoadingBar::Render()
     return S_OK;
 }
 
-HRESULT LoadingBar::Ready_Components()
+HRESULT LoadingBar::CreateComponents()
 {
     {
         if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
@@ -103,7 +103,7 @@ HRESULT LoadingBar::Ready_Components()
     return S_OK;
 }
 
-HRESULT LoadingBar::Bind_ShaderResources()
+HRESULT LoadingBar::BindShaderResources()
 {
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;

@@ -138,7 +138,7 @@ public:
 
 public:
 	HRESULT Initialize(HINSTANCE hInst, HWND hWnd);
-	void	Update_InputDev(void);
+	void	Update(void);
 
 private:
 	ComPtr<IDirectInput8> inputSDK;

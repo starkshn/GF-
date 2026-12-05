@@ -30,14 +30,14 @@ HRESULT GraphicDevice::Initialize(HWND hWnd, _bool isWindowed, _uint iWinSizeX, 
 
 	/* 스왑체인객체를 생성하였고 생성한 스왑체인 객체가 백버퍼를 내장한다. 백버퍼를 생성하기 위한 ID3D11Texture2D 만든거야. */
 	/* 스왑체인 객체를 만들면서 백버퍼에 해당하는 ID3D11Texture2D객체를 만들어 스왑체인 객체가 내장한다. */
-	if (FAILED(Ready_SwapChain(hWnd, isWindowed, iWinSizeX, iWinSizeY)))
+	if (FAILED(CreateSwapChain(hWnd, isWindowed, iWinSizeX, iWinSizeY)))
 		return E_FAIL;
 
 	/* 스왑체인이 들고 있는 텍스쳐(ID3D11Texture2D) 2D를 가져와서 이를 바탕으로 백버퍼 렌더타겟 뷰를 만든다.*/
-	if (FAILED(Ready_BackBufferRenderTargetView()))
+	if (FAILED(CreateBackBufferView()))
 		return E_FAIL;
 
-	if (FAILED(Ready_DepthStencilView(iWinSizeX, iWinSizeY)))
+	if (FAILED(CreateDepthStencilTexture(iWinSizeX, iWinSizeY)))
 		return E_FAIL;
 
 	/* 장치에 바인드 해놓을 렌더타겟들과 뎁스스텐실뷰를 세팅한다. */
@@ -111,7 +111,7 @@ HRESULT GraphicDevice::Present()
 }
 
 
-HRESULT GraphicDevice::Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY)
+HRESULT GraphicDevice::CreateSwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY)
 {
 	ComPtr<IDXGIDevice> pDevice;
 	device->QueryInterface(__uuidof(IDXGIDevice), (void**)&pDevice);
@@ -180,7 +180,7 @@ HRESULT GraphicDevice::Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX
 }
 
 
-HRESULT GraphicDevice::Ready_BackBufferRenderTargetView()
+HRESULT GraphicDevice::CreateBackBufferView()
 {
 	if (nullptr == device)
 		return E_FAIL;
@@ -203,7 +203,7 @@ HRESULT GraphicDevice::Ready_BackBufferRenderTargetView()
 }
 
 // 깊이 버퍼
-HRESULT GraphicDevice::Ready_DepthStencilView(_uint iWinCX, _uint iWinCY)
+HRESULT GraphicDevice::CreateDepthStencilTexture(_uint iWinCX, _uint iWinCY)
 {
 	if (nullptr == device)
 		return E_FAIL;

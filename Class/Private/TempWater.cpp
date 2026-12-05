@@ -27,7 +27,7 @@ HRESULT TempWater::Initialize(void* pArg)
 	if (__super::Initialize(pArg))
 		return E_FAIL;
 
-	if (FAILED(Ready_Components()))
+	if (FAILED(CreateComponents()))
 		return E_FAIL;
 
 
@@ -63,7 +63,7 @@ void TempWater::LateUpdate(_float fTimeDelta)
 
 HRESULT TempWater::Render()
 {
-	if(FAILED(Bind_ShaderResources()))
+	if(FAILED(BindShaderResources()))
 		return E_FAIL;
 
 	// 0 default, 1 wireframe
@@ -76,7 +76,7 @@ HRESULT TempWater::Render()
 	return S_OK;
 }
 
-HRESULT TempWater::Ready_Components()
+HRESULT TempWater::CreateComponents()
 {
 	// Com_Shader
 	{
@@ -102,7 +102,7 @@ HRESULT TempWater::Ready_Components()
 static _float fTest = 0.1f;
 
 
-HRESULT TempWater::Bind_ShaderResources()
+HRESULT TempWater::BindShaderResources()
 {
 	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;

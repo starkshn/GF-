@@ -34,7 +34,7 @@ private:
 	_uint					state = { STATE_IDLE };
 	
 private:
-	HRESULT					Ready_Components();
+	HRESULT					CreateComponents();
 	HRESULT					Ready_PartObjects();
 
 public:

@@ -35,7 +35,7 @@ HRESULT BackGround::Initialize(void* pArg)
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
    
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
@@ -80,7 +80,7 @@ HRESULT BackGround::Render()
 {
     if (GetActive())
     {
-        if (FAILED(Bind_ShaderResources()))
+        if (FAILED(BindShaderResources()))
             return E_FAIL;
 
         // 어떤 pass를 사용할 것인지 설정해주고 IASetInputLayout을 설정
@@ -97,7 +97,7 @@ HRESULT BackGround::Render()
     return S_OK;
 }
 
-HRESULT BackGround::Ready_Components()
+HRESULT BackGround::CreateComponents()
 {
     // Loader에서 원형객체들을 다 만들어 두었다. 컴포넌트 포함해서
     // 이제 원형으로 부터 사본을 만드는데 사본 초기화 함수 호출시 Ready_Components가 불려지며 아래 컴포넌트들을 Add_Component 함수로 추가한다.
@@ -127,7 +127,7 @@ HRESULT BackGround::Ready_Components()
     return S_OK;
 }
 
-HRESULT BackGround::Bind_ShaderResources()
+HRESULT BackGround::BindShaderResources()
 {
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;

@@ -32,7 +32,7 @@ HRESULT TestPlayer::Initialize(void* pArg)
     if (FAILED(__super::Initialize(&Desc)))
         return E_FAIL;
 
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     if (FAILED(Ready_PartObjects()))
@@ -97,7 +97,7 @@ HRESULT TestPlayer::Render()
     return S_OK;
 }
 
-HRESULT TestPlayer::Ready_Components()
+HRESULT TestPlayer::CreateComponents()
 {
     // TOOD : 241024 일단 아무것도 안한다.
     return S_OK;

@@ -26,7 +26,7 @@ HRESULT ToolCamera::Initialize(void* pArg)
 	if (__super::Initialize(pArg))
 		return E_FAIL;
 
-	if (Ready_Components())
+	if (CreateComponents())
 		return E_FAIL;
 
 	transformCom->SetSpeed(20.f);
@@ -113,13 +113,13 @@ void ToolCamera::LateUpdate(_float fTimeDelta)
 
 HRESULT ToolCamera::Render()
 {
-	if (Bind_ShaderResources())
+	if (BindShaderResources())
 		return E_FAIL;
 	
 	return S_OK;
 }
 
-HRESULT ToolCamera::Ready_Components()
+HRESULT ToolCamera::CreateComponents()
 {
 	if (FAILED(AddComponent(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
 		return E_FAIL;
@@ -130,7 +130,7 @@ HRESULT ToolCamera::Ready_Components()
 	return S_OK;
 }
 
-HRESULT ToolCamera::Bind_ShaderResources()
+HRESULT ToolCamera::BindShaderResources()
 {
 	if (FAILED(shaderCom->BindMatrix("g_ViewMatrix", &viewMatrix)))
 		return E_FAIL;

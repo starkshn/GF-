@@ -94,7 +94,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
 #pragma endregion
 
 #pragma region FrameLimit60
-        if (g_limitFrameRate)
+        if (limitFrameRate)
             WaitForNextFrame(60);
 
         pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
@@ -207,14 +207,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         if (wParam == VK_TAB)
         {
-            Client::g_bSettingsMode = !Client::g_bSettingsMode;
+            Client::settingsMode = !Client::settingsMode;
             return 0;
         }
     }
     if (message == WM_ACTIVATEAPP && !wParam)
     {
-        Client::g_bSettingsMode = true;
-        Client::g_bGameInputEnabled = false;
+        Client::settingsMode = true;
+        Client::gameInputEnabled = false;
         ClipCursor(nullptr);
         while (ShowCursor(TRUE) < 0) {}
     }

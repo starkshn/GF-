@@ -76,9 +76,9 @@ private:
 private:
 	/* 스왑체인에게 필수적으로 필요한 데이터는 백버퍼가 필요하여 백버퍼를 생성하기위한 정보를 던져준다. */
 	/* 스왑체인을 만들었다 == 백버퍼(텍스쳐)가 생성된다. */
-	HRESULT Ready_SwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY);
-	HRESULT Ready_BackBufferRenderTargetView();						// RTV
-	HRESULT Ready_DepthStencilView(_uint iWinCX, _uint iWinCY);		// DSV
+	HRESULT CreateSwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY);
+	HRESULT CreateBackBufferView();						// RTV
+	HRESULT CreateDepthStencilTexture(_uint iWinCX, _uint iWinCY);		// DSV
 
 public:
 	static unique_ptr<GraphicDevice> Create(HWND hWnd, _bool isWindowed, _uint iWinSizeX, _uint iWinSizeY, _Out_ ID3D11Device** ppDevice,

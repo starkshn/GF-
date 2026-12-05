@@ -2,8 +2,8 @@
 
 namespace Client
 {
-    extern bool g_bSettingsMode;
-    extern bool g_bGameInputEnabled;
-    extern float g_mouseSensitivity;
-    extern bool g_limitFrameRate;
+    extern bool settingsMode;
+    extern bool gameInputEnabled;
+    extern float mouseSensitivity;
+    extern bool limitFrameRate;
 }

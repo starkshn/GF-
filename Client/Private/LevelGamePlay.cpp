@@ -451,7 +451,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
     MonsterManager::GetInstance()->Update(fTimeDelta);
 
     static _bool temp = false;
-    if (g_bGameInputEnabled && (GetKeyState(VK_RETURN) & 0x8000))
+    if (gameInputEnabled && (GetKeyState(VK_RETURN) & 0x8000))
     {
         auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
         pObj->SetActive(true);

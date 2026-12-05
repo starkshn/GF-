@@ -343,7 +343,7 @@ void Player::InitGunUI()
 
 void Player::HandleInput(_float fTimeDelta)
 {
-    if (g_bGameInputEnabled)
+    if (gameInputEnabled)
         KeyMove(fTimeDelta);
     else
     {
@@ -353,7 +353,7 @@ void Player::HandleInput(_float fTimeDelta)
             SetForceState(IDLE);
     }
 
-    if (!dash && g_bGameInputEnabled)
+    if (!dash && gameInputEnabled)
     {
         KeyFire(fTimeDelta);
         KeyReload(fTimeDelta);
@@ -366,7 +366,7 @@ void Player::HandleInput(_float fTimeDelta)
         UpdateDash(fTimeDelta);
     }
 
-    if (g_bGameInputEnabled)
+    if (gameInputEnabled)
         KeySkillMid(fTimeDelta);
     UpdateDashUI(fTimeDelta);
 
@@ -651,7 +651,7 @@ void Player::KeyMove(_float fTimeDelta)
         LockCursorToCenter();
 
     // Mouse deltas already contain movement accumulated during this frame.
-    const _float mouseRotationScale = mouseSensor * g_mouseSensitivity / 60.f;
+    const _float mouseRotationScale = mouseSensor * mouseSensitivity / 60.f;
     _long MouseMove = {};
 
     if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
@@ -954,7 +954,7 @@ void Player::KeySkillMid(_float fTimeDelta)
 
 void Player::LockCursorToCenter()
 {
-    if (!g_bGameInputEnabled || GetForegroundWindow() != g_hWnd)
+    if (!gameInputEnabled || GetForegroundWindow() != g_hWnd)
         return;
 
     // 클라이언트 영역의 가운데 위치 계산

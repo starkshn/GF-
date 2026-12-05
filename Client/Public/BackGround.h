@@ -34,8 +34,8 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	HRESULT					Ready_Components();
-	HRESULT					Bind_ShaderResources();	// <- Render에서 하나하나 바인딩 하는거 보기 흉하니까 따로 빼두자 240930(정)
+	HRESULT					CreateComponents();
+	HRESULT					BindShaderResources();	// <- Render에서 하나하나 바인딩 하는거 보기 흉하니까 따로 빼두자 240930(정)
 
 private:
 	Shader*				shaderCom = nullptr;

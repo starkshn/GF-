@@ -10,7 +10,7 @@ Timer::Timer(void)
 }
 
 
-HRESULT Timer::Ready_Timer(void)
+HRESULT Timer::Initialize(void)
 {
 	QueryPerformanceCounter(&frameTime);			// 1077
 	QueryPerformanceCounter(&lastTime);			// 1085
@@ -21,7 +21,7 @@ HRESULT Timer::Ready_Timer(void)
 	return S_OK;
 }
 
-void Engine::Timer::Update_Timer(void)
+void Engine::Timer::Update(void)
 {
 	QueryPerformanceCounter(&frameTime);			// 1500
 
@@ -39,7 +39,7 @@ unique_ptr<Engine::Timer> Engine::Timer::Create(void)
 {
 	auto pInstance = make_unique<Timer>();
 
-	if (FAILED(pInstance->Ready_Timer()))
+	if (FAILED(pInstance->Initialize()))
 	{
 		SHOW_ERROR_MESSAGE("Failed To Created : CTimer");
 		return nullptr;

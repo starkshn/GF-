@@ -26,8 +26,8 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	HRESULT					Ready_Components();
-	HRESULT					Bind_ShaderResources();
+	HRESULT					CreateComponents();
+	HRESULT					BindShaderResources();
 
 public:
 	_vector					Get_Pos() { return transformCom->GetTransformState(Transform::STATE_POS); }

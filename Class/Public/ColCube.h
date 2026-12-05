@@ -26,7 +26,7 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	HRESULT					Ready_Components();
+	HRESULT					CreateComponents();
 
 
 private:

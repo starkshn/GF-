@@ -124,7 +124,7 @@ void GameInstance::UpdateEngine(_float fTimeDelta)
 		height->Update();
 	}
 
-	inputDevice->Update_InputDev();
+	inputDevice->Update();
 
 
 	objectManager->PriorityUpdate(fTimeDelta);
@@ -552,11 +552,11 @@ HRESULT GameInstance::BindTextureToShader(Shader* pShader, const _char* pConstan
 	return renderTargetManager->BindTextureToShader(pShader, pConstantName, strRenderTargetTag);
 }
 
-HRESULT GameInstance::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDest)
+HRESULT GameInstance::CopyRenderTexture(const _wstring& strTargetTag, ID3D11Texture2D* pDest)
 {
 	if (nullptr == renderTargetManager)
 		return E_FAIL;
-	return renderTargetManager->CopyRTResource(strTargetTag, pDest);
+	return renderTargetManager->CopyRenderTexture(strTargetTag, pDest);
 }
 
 #ifdef _DEBUG

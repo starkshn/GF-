@@ -63,7 +63,7 @@ void DebugCamera::UpdateImGameModeCamera(_float fTimeDelta)
 
 void DebugCamera::UpdateDebugModeCamera(_float fTimeDelta)
 {
-	if (!g_bGameInputEnabled)
+	if (!gameInputEnabled)
 		return;
 
 	if (gameInstance->KeyPressing(KEY::W))
@@ -114,14 +114,14 @@ void DebugCamera::UpdateDebugModeCamera(_float fTimeDelta)
 	{
 		if (blockCamMove) return;
 
-		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * mouseSensor * g_mouseSensitivity / 60.f);
+		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * mouseSensor * mouseSensitivity / 60.f);
 	}
 
 	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
 	{
 		if (blockCamMove) return;
 
-		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * mouseSensor * g_mouseSensitivity / 60.f);
+		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * mouseSensor * mouseSensitivity / 60.f);
 	}
 
 	__super::Compute_PipeLine_Matrices();

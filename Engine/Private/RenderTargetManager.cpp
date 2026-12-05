@@ -91,7 +91,7 @@ HRESULT RenderTargetManager::BindTextureToShader(Shader* pShader, const _char* p
     return pRT->BindTextureToShader(pShader, pConstantName);
 }
 
-HRESULT RenderTargetManager::CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDst)
+HRESULT RenderTargetManager::CopyRenderTexture(const _wstring& strTargetTag, ID3D11Texture2D* pDst)
 {
     RenderTarget* pRT = FindRenderTarget(strTargetTag);
 

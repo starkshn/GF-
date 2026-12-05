@@ -22,7 +22,7 @@ public:
 	HRESULT										BeginRenderTargetGroup(const _wstring& strMRTTag, ID3D11DepthStencilView* pDSV = nullptr, _bool bIsClear = true);
 	HRESULT										EndRenderTargetGroup();
 	HRESULT										BindTextureToShader(Shader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag);
-	HRESULT										CopyRTResource(const _wstring& strTargetTag, ID3D11Texture2D* pDst);
+	HRESULT										CopyRenderTexture(const _wstring& strTargetTag, ID3D11Texture2D* pDst);
 
 #ifdef _DEBUG
 

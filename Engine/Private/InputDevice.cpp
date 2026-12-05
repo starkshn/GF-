@@ -115,7 +115,7 @@ HRESULT Engine::InputDevice::Initialize(HINSTANCE hInst, HWND hWnd)
 	return S_OK;
 }
 
-void Engine::InputDevice::Update_InputDev(void)
+void Engine::InputDevice::Update(void)
 {
 	// m_pKeyBoard->GetDeviceState(256, m_byKeyState);
 	// m_pMouse->GetDeviceState(sizeof(m_tMouseState), &m_tMouseState);

@@ -41,8 +41,8 @@ private:
 	Navigation*			navigationComS3 = nullptr;
 
 private:
-	HRESULT					Ready_Components();
-	HRESULT					Bind_ShaderResources();
+	HRESULT					CreateComponents();
+	HRESULT					BindShaderResources();
 
 public:
 	static	shared_ptr<Terrain>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);

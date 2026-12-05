@@ -28,8 +28,8 @@ public:
 	virtual HRESULT			Render() override;
 
 private:
-	HRESULT					Ready_Components();
-	HRESULT					Bind_ShaderResources();
+	HRESULT					CreateComponents();
+	HRESULT					BindShaderResources();
 
 public:
 	void					ResetVtxCnt(_int iCntX, _int iCntZ);

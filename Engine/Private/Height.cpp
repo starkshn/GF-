@@ -43,7 +43,7 @@ HRESULT Height::Initialize()
 
 void Height::Update()
 {
-	if (FAILED(gameInstance->CopyRTResource(TEXT("TargetHeight"), texture.Get())))
+	if (FAILED(gameInstance->CopyRenderTexture(TEXT("TargetHeight"), texture.Get())))
 		return;
 
 	D3D11_MAPPED_SUBRESOURCE SubRes{};

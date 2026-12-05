@@ -29,7 +29,7 @@ HRESULT BossTool::Initialize(void* pArg)
 	if (__super::Initialize(pArg))
 		return E_FAIL;
 
-	if (FAILED(Ready_Components()))
+	if (FAILED(CreateComponents()))
 		return E_FAIL;
 
 	transformCom->SetSpeed(1.f);
@@ -49,7 +49,7 @@ void BossTool::PriorityUpdate(_float fTimeDelta)
 void BossTool::Update(_float fTimeDelta)
 {
 	modelCom->UpdateAnimation(fTimeDelta);
-	boundingBox->Update_Bouding_Box(transformCom);
+	boundingBox->UpdateBounds(transformCom);
 }
 
 void BossTool::LateUpdate(_float fTimeDelta)
@@ -59,7 +59,7 @@ void BossTool::LateUpdate(_float fTimeDelta)
 
 HRESULT BossTool::Render()
 {
-	if (FAILED(Bind_ShaderResources()))
+	if (FAILED(BindShaderResources()))
 		return E_FAIL;
 
 	// 현재 모델이 사용하고 있는 전체 메쉬수를 가지고 온다.
@@ -85,14 +85,14 @@ HRESULT BossTool::Render()
 		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
 		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
-		if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+		if (FAILED(boundingBox->DrawBounds(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 			return E_FAIL;
 	}
 
 	return S_OK;
 }
 
-HRESULT BossTool::Ready_Components()
+HRESULT BossTool::CreateComponents()
 {
 	// Com_Shader
 	{
@@ -115,7 +115,7 @@ HRESULT BossTool::Ready_Components()
 	return S_OK;
 }
 
-HRESULT BossTool::Bind_ShaderResources()
+HRESULT BossTool::BindShaderResources()
 {
 	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;

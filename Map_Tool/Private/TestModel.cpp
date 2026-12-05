@@ -57,7 +57,7 @@ void TestModel::Update(_float fTimeDelta)
 {
 	__super::Update(fTimeDelta);
 
-	boundingBox->Update_Bouding_Box(transformCom);
+	boundingBox->UpdateBounds(transformCom);
 	colliderCom[COLL_AABB]->Update(transformCom->GetWorldMatrix());
 }
 
@@ -78,7 +78,7 @@ HRESULT TestModel::Render()
 		_float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
 		_float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
-		if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+		if (FAILED(boundingBox->DrawBounds(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
 			return E_FAIL;
 	}
 

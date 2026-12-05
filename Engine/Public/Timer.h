@@ -11,11 +11,11 @@ public:
 	Timer(void);
 
 public:
-	_float	Get_TimeDelta(void) const { return timeDelta; }
+	_float	GetTimeDelta(void) const { return timeDelta; }
 
 public:
-	HRESULT	Ready_Timer(void);
-	void	Update_Timer(void);
+	HRESULT	Initialize(void);
+	void	Update(void);
 
 private:
 	LARGE_INTEGER			frameTime = {};

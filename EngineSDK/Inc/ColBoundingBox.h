@@ -23,8 +23,8 @@ public:
 	virtual HRESULT						Initialize(void* pArg) override;
 
 public:
-	void								Update_Bouding_Box(Transform* pTransform);
-	HRESULT								Render_Bounding_Box(Transform* pTransform, _matrix viewMat, _matrix projMat);
+	void								UpdateBounds(Transform* pTransform);
+	HRESULT								DrawBounds(Transform* pTransform, _matrix viewMat, _matrix projMat);
 
 public:
 	_bool								Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);

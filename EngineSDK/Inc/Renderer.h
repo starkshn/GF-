@@ -124,9 +124,9 @@ private:
 #endif
 
 private:
-	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight);
-	HRESULT					CreateDepthStencilBuffer(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV);
-	HRESULT					SetUpViewPort(_uint iWidth, _uint iHeight);
+	HRESULT					CreateDepthStencilTexture(_uint iWidth, _uint iHeight);
+	HRESULT					CreateDepthStencilTexture(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV);
+	HRESULT					SetViewport(_uint iWidth, _uint iHeight);
 
 
 public:

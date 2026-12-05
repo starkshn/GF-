@@ -49,7 +49,7 @@ HRESULT ColBoundingBox::Initialize(void* pArg)
     return S_OK;
 }
 
-void ColBoundingBox::Update_Bouding_Box(Transform* pTransform)
+void ColBoundingBox::UpdateBounds(Transform* pTransform)
 {
     _float3 vScale = pTransform->ComputeScaled();
     _vector vPos = pTransform->GetTransformState(Transform::STATE_POS);
@@ -59,7 +59,7 @@ void ColBoundingBox::Update_Bouding_Box(Transform* pTransform)
     boundingBox.Extents = { 0.5f * vScale.x, 0.5f * vScale.y, 0.5f * vScale.z };
 }
 
-HRESULT ColBoundingBox::Render_Bounding_Box(Transform* pTransform, _matrix viewMat, _matrix projMat)
+HRESULT ColBoundingBox::DrawBounds(Transform* pTransform, _matrix viewMat, _matrix projMat)
 {
     if (FAILED(pTransform->BindShaderResource(shaderCom.get(), "g_WorldMatrix")))
         return E_FAIL;

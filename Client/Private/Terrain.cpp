@@ -25,7 +25,7 @@ HRESULT Terrain::Initialize(void* pArg)
 	if (FAILED(__super::Initialize(nullptr)))
 		return E_FAIL;
 
-	if (FAILED(Ready_Components()))
+	if (FAILED(CreateComponents()))
 		return E_FAIL;
 
 	return S_OK;
@@ -78,7 +78,7 @@ HRESULT Terrain::Render()
 	return S_OK;
 }
 
-HRESULT Terrain::Ready_Components()
+HRESULT Terrain::CreateComponents()
 {
 	/* Com_Shader */
 	if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxNorTex_Terrain_Brush"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
@@ -118,7 +118,7 @@ HRESULT Terrain::Ready_Components()
 	return S_OK;
 }
 
-HRESULT Terrain::Bind_ShaderResources()
+HRESULT Terrain::BindShaderResources()
 {
 	if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
 		return E_FAIL;

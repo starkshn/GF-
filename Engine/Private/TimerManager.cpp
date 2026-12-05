@@ -12,7 +12,7 @@ _float TimerManager::GetTimeDelta(const _wstring& strTimerTag)
 	if (nullptr == pInstance)
 		return 0.f;
 
-	return pInstance->Get_TimeDelta();
+	return pInstance->GetTimeDelta();
 }
 
 
@@ -37,7 +37,7 @@ void TimerManager::UpdateTimeDelta(const _wstring& strTimerTag)
 	if (nullptr == pInstance)
 		return;
 
-	pInstance->Update_Timer();
+	pInstance->Update();
 }
 
 

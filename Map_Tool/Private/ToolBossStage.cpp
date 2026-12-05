@@ -26,7 +26,7 @@ HRESULT ToolBossStage::Initialize(void* pArg)
     if (__super::Initialize(pArg))
         return E_FAIL;
 
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     transformCom->SetTransformState(Transform::STATE_POS, _fvector{ 7.f, 0.f, 28.f, 1.f });
@@ -49,7 +49,7 @@ void ToolBossStage::LateUpdate(_float fTimeDelta)
 
 HRESULT ToolBossStage::Render()
 {
-    if (FAILED(Bind_ShaderResources()))
+    if (FAILED(BindShaderResources()))
         return E_FAIL;
 
     _uint		iNumMeshes = modelCom->GetNumMeshes();
@@ -69,7 +69,7 @@ HRESULT ToolBossStage::Render()
     return S_OK;
 }
 
-HRESULT ToolBossStage::Ready_Components()
+HRESULT ToolBossStage::CreateComponents()
 {
     // Com_Shader
     {
@@ -87,7 +87,7 @@ HRESULT ToolBossStage::Ready_Components()
     return S_OK;
 }
 
-HRESULT ToolBossStage::Bind_ShaderResources()
+HRESULT ToolBossStage::BindShaderResources()
 {
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;

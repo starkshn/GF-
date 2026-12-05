@@ -43,7 +43,7 @@ HRESULT Picking::Initialize(HWND hWnd)
 
 void Picking::Update()
 {
-    if (FAILED(gameInstance->CopyRTResource(TEXT("WorldPositionTexture"), pickingTexture.Get())))
+    if (FAILED(gameInstance->CopyRenderTexture(TEXT("WorldPositionTexture"), pickingTexture.Get())))
         return;
 }
 

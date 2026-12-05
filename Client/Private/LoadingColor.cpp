@@ -25,7 +25,7 @@ HRESULT LoadingColor::Initialize(void* pArg)
     if (FAILED(__super::Initialize(pArg)))
         return E_FAIL;
 
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     //// 스크린 상의 사이즈 설정
@@ -70,7 +70,7 @@ HRESULT LoadingColor::Render()
 {
     if (GetActive())
     {
-        if (FAILED(Bind_ShaderResources()))
+        if (FAILED(BindShaderResources()))
             return E_FAIL;
 
         shaderCom->ApplyPass(LoadingBarPass::Default);
@@ -81,7 +81,7 @@ HRESULT LoadingColor::Render()
     return S_OK;
 }
 
-HRESULT LoadingColor::Ready_Components()
+HRESULT LoadingColor::CreateComponents()
 {
     {
         if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), TEXT("Com_Shader"), reinterpret_cast<Component**>(&shaderCom))))
@@ -103,7 +103,7 @@ HRESULT LoadingColor::Ready_Components()
     return S_OK;
 }
 
-HRESULT LoadingColor::Bind_ShaderResources()
+HRESULT LoadingColor::BindShaderResources()
 {
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;

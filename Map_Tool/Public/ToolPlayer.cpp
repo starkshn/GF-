@@ -28,7 +28,7 @@ HRESULT ToolPlayer::Initialize(void* pArg)
     if (__super::Initialize(pArg))
         return E_FAIL;
 
-    if (FAILED(Ready_Components()))
+    if (FAILED(CreateComponents()))
         return E_FAIL;
 
     transformCom->SetSpeed(1.f);
@@ -45,7 +45,7 @@ void ToolPlayer::Update(_float fTimeDelta)
 {
     modelComs[currentModelIndex]->UpdateAnimation(fTimeDelta);
 
-    boundingBox->Update_Bouding_Box(transformCom);
+    boundingBox->UpdateBounds(transformCom);
 
     colliderCom->Update(transformCom->GetWorldMatrix());
 
@@ -60,7 +60,7 @@ void ToolPlayer::LateUpdate(_float fTimeDelta)
 
 HRESULT ToolPlayer::Render()
 {
-    if (FAILED(Bind_ShaderResources()))
+    if (FAILED(BindShaderResources()))
         return E_FAIL;
 
     // 현재 모델이 사용하고 있는 전체 메쉬수를 가지고 온다.
@@ -86,7 +86,7 @@ HRESULT ToolPlayer::Render()
         _float4x4 viewMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_VIEW);
         _float4x4 projMatrix = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::DTS::D3DTS_PROJ);
 
-        if (FAILED(boundingBox->Render_Bounding_Box(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
+        if (FAILED(boundingBox->DrawBounds(transformCom, XMLoadFloat4x4(&viewMatrix), XMLoadFloat4x4(&projMatrix))))
             return E_FAIL;
     }
 
@@ -99,7 +99,7 @@ HRESULT ToolPlayer::Render()
     return S_OK;
 }
 
-HRESULT ToolPlayer::Ready_Components()
+HRESULT ToolPlayer::CreateComponents()
 {
     // Com_Shader
     {
@@ -170,7 +170,7 @@ HRESULT ToolPlayer::Ready_Components()
     return S_OK;
 }
 
-HRESULT ToolPlayer::Bind_ShaderResources()
+HRESULT ToolPlayer::BindShaderResources()
 {
     if (FAILED(transformCom->BindShaderResource(shaderCom, "g_WorldMatrix")))
         return E_FAIL;
