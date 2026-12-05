@@ -191,6 +191,4 @@ unique_ptr<Component> VIBufferParticleRect::Clone(void* pArg)
     return pInstance;
 }
 
-VIBufferParticleRect::~VIBufferParticleRect()
-{
-}
+VIBufferParticleRect::~VIBufferParticleRect() = default;

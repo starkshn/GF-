@@ -136,7 +136,4 @@ shared_ptr<GameObject> ParticlePlayerGunFire::Clone(void* pArg)
     return pInstance;
 }
 
-ParticlePlayerGunFire::~ParticlePlayerGunFire()
-{
-
-}
+ParticlePlayerGunFire::~ParticlePlayerGunFire() = default;

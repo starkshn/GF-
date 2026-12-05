@@ -141,7 +141,4 @@ shared_ptr<GameObject> EffectRoarNoise::Clone(void* pArg)
     return pInstance;
 }
 
-EffectRoarNoise::~EffectRoarNoise()
-{
-
-}
+EffectRoarNoise::~EffectRoarNoise() = default;

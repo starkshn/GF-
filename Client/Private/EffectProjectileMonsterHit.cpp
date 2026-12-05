@@ -141,6 +141,4 @@ shared_ptr<GameObject> EffectProjectileMonsterHit::Clone(void* pArg)
     return pInstance;
 }
 
-EffectProjectileMonsterHit::~EffectProjectileMonsterHit()
-{
-}
+EffectProjectileMonsterHit::~EffectProjectileMonsterHit() = default;

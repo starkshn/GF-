@@ -155,6 +155,4 @@ unique_ptr<Component> VIBufferSkyBox::Clone(void* pArg)
     return pInstance;
 }
 
-VIBufferSkyBox::~VIBufferSkyBox()
-{
-}
+VIBufferSkyBox::~VIBufferSkyBox() = default;

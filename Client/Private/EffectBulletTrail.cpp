@@ -145,6 +145,4 @@ shared_ptr<GameObject> EffectBulletTrail::Clone(void* pArg)
     return pInstance;
 }
 
-EffectBulletTrail::~EffectBulletTrail()
-{
-}
+EffectBulletTrail::~EffectBulletTrail() = default;

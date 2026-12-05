@@ -110,6 +110,4 @@ shared_ptr<GameObject> MonsterBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-MonsterBullet::~MonsterBullet()
-{
-}
+MonsterBullet::~MonsterBullet() = default;

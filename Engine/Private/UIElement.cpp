@@ -30,6 +30,4 @@ HRESULT UIElement::Initialize(void* pArg)
     return S_OK;
 }
 
-UIElement::~UIElement()
-{
-}
+UIElement::~UIElement() = default;

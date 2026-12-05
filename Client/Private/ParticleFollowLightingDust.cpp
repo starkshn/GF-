@@ -135,6 +135,4 @@ shared_ptr<GameObject> ParticleFollowLightingDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-ParticleFollowLightingDust::~ParticleFollowLightingDust()
-{
-}
+ParticleFollowLightingDust::~ParticleFollowLightingDust() = default;

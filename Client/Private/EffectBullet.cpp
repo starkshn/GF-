@@ -145,6 +145,4 @@ shared_ptr<GameObject> EffectBullet::Clone(void* pArg)
     return pInstance;
 }
 
-EffectBullet::~EffectBullet()
-{
-}
+EffectBullet::~EffectBullet() = default;

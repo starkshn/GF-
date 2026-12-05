@@ -169,6 +169,4 @@ shared_ptr<GameObject> BossEyeTrail::Clone(void* pArg)
     return pInstance;
 }
 
-BossEyeTrail::~BossEyeTrail()
-{
-}
+BossEyeTrail::~BossEyeTrail() = default;

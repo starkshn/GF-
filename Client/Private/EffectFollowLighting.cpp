@@ -144,6 +144,4 @@ shared_ptr<GameObject> EffectFollowLighting::Clone(void* pArg)
     return pInstance;
 }
 
-EffectFollowLighting::~EffectFollowLighting()
-{
-}
+EffectFollowLighting::~EffectFollowLighting() = default;

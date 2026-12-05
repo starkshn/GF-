@@ -137,6 +137,4 @@ shared_ptr<GameObject> ParticleMonsterSpawn::Clone(void* pArg)
     return pInstance;
 }
 
-ParticleMonsterSpawn::~ParticleMonsterSpawn()
-{
-}
+ParticleMonsterSpawn::~ParticleMonsterSpawn() = default;

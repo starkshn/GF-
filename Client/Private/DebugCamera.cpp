@@ -153,6 +153,4 @@ shared_ptr<GameObject> DebugCamera::Clone(void* pArg)
 	return pInstance;
 }
 
-DebugCamera::~DebugCamera()
-{
-}
+DebugCamera::~DebugCamera() = default;

@@ -47,7 +47,5 @@ unique_ptr<Engine::Timer> Engine::Timer::Create(void)
 	return pInstance;
 }
 
-Engine::Timer::~Timer()
-{
-}
+Engine::Timer::~Timer() = default;
 

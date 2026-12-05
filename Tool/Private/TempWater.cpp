@@ -157,7 +157,4 @@ shared_ptr<GameObject> TempWater::Clone(void* pArg)
 	return pInst;
 }
 
-TempWater::~TempWater()
-{
-
-}
+TempWater::~TempWater() = default;

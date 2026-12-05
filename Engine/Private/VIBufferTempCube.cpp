@@ -310,6 +310,4 @@ unique_ptr<Component> VIBufferTempCube::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferTempCube::~VIBufferTempCube()
-{
-}
+VIBufferTempCube::~VIBufferTempCube() = default;

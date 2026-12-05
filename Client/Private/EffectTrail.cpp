@@ -135,6 +135,4 @@ shared_ptr<GameObject> EffectTrail::Clone(void* pArg)
     return pInstance;
 }
 
-EffectTrail::~EffectTrail()
-{
-}
+EffectTrail::~EffectTrail() = default;

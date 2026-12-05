@@ -56,6 +56,4 @@ void AlphaObject::ComputeViewZ()
     viewZ = XMVectorGetZ(vPos);
 }
 
-AlphaObject::~AlphaObject()
-{
-}
+AlphaObject::~AlphaObject() = default;

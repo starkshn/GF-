@@ -166,6 +166,4 @@ shared_ptr<GameObject> TestTrail::Clone(void* pArg)
     return pInstance;
 }
 
-TestTrail::~TestTrail()
-{
-}
+TestTrail::~TestTrail() = default;

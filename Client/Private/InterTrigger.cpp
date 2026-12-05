@@ -63,6 +63,4 @@ HRESULT InterTrigger::ReadyComponents(void* pArg)
     return S_OK;
 }
 
-InterTrigger::~InterTrigger()
-{
-}
+InterTrigger::~InterTrigger() = default;

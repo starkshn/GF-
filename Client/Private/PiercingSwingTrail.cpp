@@ -168,6 +168,4 @@ shared_ptr<GameObject> PiercingSwingTrail::Clone(void* pArg)
     return pInstance;
 }
 
-PiercingSwingTrail::~PiercingSwingTrail()
-{
-}
+PiercingSwingTrail::~PiercingSwingTrail() = default;

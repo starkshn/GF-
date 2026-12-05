@@ -220,6 +220,4 @@ shared_ptr<GameObject> Meteor::Clone(void* pArg)
 	return pInstance;
 }
 
-Meteor::~Meteor()
-{
-}
+Meteor::~Meteor() = default;

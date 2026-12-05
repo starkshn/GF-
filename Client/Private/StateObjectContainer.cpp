@@ -231,9 +231,7 @@ shared_ptr<GameObject> StateObjectContainer::Clone(void* pArg)
     return pInstance;
 }
 
-StateObjectContainer::~StateObjectContainer()
-{
-}
+StateObjectContainer::~StateObjectContainer() = default;
 
 
 #ifdef _DEBUG

@@ -164,6 +164,4 @@ unique_ptr<Component> VIBufferParticlePoint::Clone(void* pArg)
     return pInstance;
 }
 
-VIBufferParticlePoint::~VIBufferParticlePoint()
-{
-}
+VIBufferParticlePoint::~VIBufferParticlePoint() = default;

@@ -331,6 +331,4 @@ unique_ptr<LevelTool> LevelTool::Create(ID3D11Device* pDevice, ID3D11DeviceConte
 	return pInst;
 }
 
-LevelTool::~LevelTool()
-{
-}
+LevelTool::~LevelTool() = default;

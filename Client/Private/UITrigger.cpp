@@ -217,6 +217,4 @@ shared_ptr<GameObject> UITrigger::Clone(void* pArg)
     return pInstance;
 }
 
-UITrigger::~UITrigger()
-{
-}
+UITrigger::~UITrigger() = default;

@@ -149,6 +149,4 @@ shared_ptr<GameObject> EffectBossRockAlertFinal::Clone(void* pArg)
     return pInstance;
 }
 
-EffectBossRockAlertFinal::~EffectBossRockAlertFinal()
-{
-}
+EffectBossRockAlertFinal::~EffectBossRockAlertFinal() = default;

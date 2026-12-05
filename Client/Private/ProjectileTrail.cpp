@@ -301,6 +301,4 @@ shared_ptr<GameObject> ProjectileTrail::Clone(void* pArg)
     return pInstance;
 }
 
-ProjectileTrail::~ProjectileTrail()
-{
-}
+ProjectileTrail::~ProjectileTrail() = default;

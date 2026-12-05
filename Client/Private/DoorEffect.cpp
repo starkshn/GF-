@@ -214,7 +214,4 @@ shared_ptr<GameObject> DoorEffect::Clone(void* pArg)
     return pInstance;
 }
 
-DoorEffect::~DoorEffect()
-{
-
-}
+DoorEffect::~DoorEffect() = default;

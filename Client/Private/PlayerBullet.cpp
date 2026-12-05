@@ -108,6 +108,4 @@ shared_ptr<GameObject> PlayerBullet::Clone(void* pArg)
 	return pInstance;
 }
 
-PlayerBullet::~PlayerBullet()
-{
-}
+PlayerBullet::~PlayerBullet() = default;

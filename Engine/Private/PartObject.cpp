@@ -48,6 +48,4 @@ HRESULT PartObject::Render()
     return S_OK;
 }
 
-PartObject::~PartObject()
-{
-}
+PartObject::~PartObject() = default;

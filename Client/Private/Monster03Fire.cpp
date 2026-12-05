@@ -150,6 +150,4 @@ shared_ptr<GameObject> Monster03Fire::Clone(void* pArg)
     return pInstance;
 }
 
-Monster03Fire::~Monster03Fire()
-{
-}
+Monster03Fire::~Monster03Fire() = default;

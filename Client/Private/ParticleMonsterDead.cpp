@@ -135,6 +135,4 @@ shared_ptr<GameObject> ParticleMonsterDead::Clone(void* pArg)
     return pInstance;
 }
 
-ParticleMonsterDead::~ParticleMonsterDead()
-{
-}
+ParticleMonsterDead::~ParticleMonsterDead() = default;

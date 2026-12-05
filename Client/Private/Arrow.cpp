@@ -79,6 +79,4 @@ shared_ptr<GameObject> Arrow::Clone(void* pArg)
 	return pInstance;
 }
 
-Arrow::~Arrow()
-{
-}
+Arrow::~Arrow() = default;

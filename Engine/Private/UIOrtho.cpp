@@ -28,6 +28,4 @@ HRESULT UIOrtho::Initialize(void* pArg)
     return S_OK;
 }
 
-UIOrtho::~UIOrtho()
-{
-}
+UIOrtho::~UIOrtho() = default;

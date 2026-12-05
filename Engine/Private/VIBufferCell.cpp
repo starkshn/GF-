@@ -117,6 +117,4 @@ unique_ptr<Component> VIBufferCell::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferCell::~VIBufferCell()
-{
-}
+VIBufferCell::~VIBufferCell() = default;

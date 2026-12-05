@@ -173,7 +173,4 @@ shared_ptr<GameObject> ToolCamera::Clone(void* pArg)
 	return pInst;
 }
 
-ToolCamera::~ToolCamera()
-{
-
-}
+ToolCamera::~ToolCamera() = default;

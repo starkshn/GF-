@@ -207,6 +207,4 @@ shared_ptr<GameObject> BulletHit::Clone(void* pArg)
     return pInstance;
 }
 
-BulletHit::~BulletHit()
-{
-}
+BulletHit::~BulletHit() = default;

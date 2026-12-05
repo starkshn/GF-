@@ -166,6 +166,4 @@ shared_ptr<GameObject> EffectCircle1004::Clone(void* pArg)
     return pInstance;
 }
 
-EffectCircle1004::~EffectCircle1004()
-{
-}
+EffectCircle1004::~EffectCircle1004() = default;

@@ -227,7 +227,5 @@ HRESULT MonsterBodyBase::BindShaderResources()
     return S_OK;
 }
 
-MonsterBodyBase::~MonsterBodyBase()
-{
-}
+MonsterBodyBase::~MonsterBodyBase() = default;
 

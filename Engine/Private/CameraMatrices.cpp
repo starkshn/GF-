@@ -36,6 +36,4 @@ unique_ptr<CameraMatrices> CameraMatrices::Create()
 	return pInstance;
 }
 
-CameraMatrices::~CameraMatrices()
-{
-}
+CameraMatrices::~CameraMatrices() = default;

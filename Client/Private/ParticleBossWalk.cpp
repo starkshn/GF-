@@ -137,6 +137,4 @@ shared_ptr<GameObject> ParticleBossWalk::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-ParticleBossWalk::~ParticleBossWalk()
-{
-}
+ParticleBossWalk::~ParticleBossWalk() = default;

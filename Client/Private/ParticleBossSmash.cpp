@@ -132,6 +132,4 @@ shared_ptr<GameObject> ParticleBossSmash::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-ParticleBossSmash::~ParticleBossSmash()
-{
-}
+ParticleBossSmash::~ParticleBossSmash() = default;

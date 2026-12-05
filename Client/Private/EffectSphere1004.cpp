@@ -174,6 +174,4 @@ shared_ptr<GameObject> EffectSphere1004::Clone(void* pArg)
     return pInstance;
 }
 
-EffectSphere1004::~EffectSphere1004()
-{
-}
+EffectSphere1004::~EffectSphere1004() = default;

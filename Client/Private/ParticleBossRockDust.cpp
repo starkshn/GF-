@@ -132,6 +132,4 @@ shared_ptr<GameObject> ParticleBossRockDust::Clone(void* pArg)
     return pInstance; return nullptr;
 }
 
-ParticleBossRockDust::~ParticleBossRockDust()
-{
-}
+ParticleBossRockDust::~ParticleBossRockDust() = default;

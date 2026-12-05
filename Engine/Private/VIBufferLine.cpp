@@ -140,6 +140,4 @@ unique_ptr<Component> VIBufferLine::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferLine::~VIBufferLine()
-{
-}
+VIBufferLine::~VIBufferLine() = default;

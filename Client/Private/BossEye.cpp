@@ -120,6 +120,4 @@ shared_ptr<GameObject> BossEye::Clone(void* pArg)
 	return pInstance;
 }
 
-BossEye::~BossEye()
-{
-}
+BossEye::~BossEye() = default;

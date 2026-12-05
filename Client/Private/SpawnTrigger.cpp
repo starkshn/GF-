@@ -218,6 +218,4 @@ shared_ptr<GameObject> SpawnTrigger::Clone(void* pArg)
     return pInstance;
 }
 
-SpawnTrigger::~SpawnTrigger()
-{
-}
+SpawnTrigger::~SpawnTrigger() = default;

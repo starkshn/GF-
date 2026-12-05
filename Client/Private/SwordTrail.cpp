@@ -168,6 +168,4 @@ shared_ptr<GameObject> SwordTrail::Clone(void* pArg)
     return pInstance;
 }
 
-SwordTrail::~SwordTrail()
-{
-}
+SwordTrail::~SwordTrail() = default;

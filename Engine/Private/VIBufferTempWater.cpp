@@ -373,8 +373,4 @@ unique_ptr<Component> VIBufferTempWater::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferTempWater::~VIBufferTempWater()
-{
-
-
-}
+VIBufferTempWater::~VIBufferTempWater() = default;

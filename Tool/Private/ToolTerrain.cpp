@@ -242,7 +242,4 @@ shared_ptr<GameObject> ToolTerrain::Clone(void* pArg)
     return pInstance;
 }
 
-ToolTerrain::~ToolTerrain()
-{
-
-}
+ToolTerrain::~ToolTerrain() = default;

@@ -144,6 +144,4 @@ shared_ptr<GameObject> ParticleMonsterHit::Clone(void* pArg)
     return pInstance;
 }
 
-ParticleMonsterHit::~ParticleMonsterHit()
-{
-}
+ParticleMonsterHit::~ParticleMonsterHit() = default;

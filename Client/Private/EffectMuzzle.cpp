@@ -237,6 +237,4 @@ shared_ptr<GameObject> EffectMuzzle::Clone(void* pArg)
     return pInstance;
 }
 
-EffectMuzzle::~EffectMuzzle()
-{
-}
+EffectMuzzle::~EffectMuzzle() = default;

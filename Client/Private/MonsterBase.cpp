@@ -858,6 +858,4 @@ HRESULT MonsterBase::ReadyPartObjects()
 	return S_OK;
 }
 
-MonsterBase::~MonsterBase()
-{
-}
+MonsterBase::~MonsterBase() = default;

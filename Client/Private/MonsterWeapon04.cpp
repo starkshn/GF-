@@ -122,6 +122,4 @@ shared_ptr<GameObject> MonsterWeapon04::Clone(void* pArg)
 	return pInstance;
 }
 
-MonsterWeapon04::~MonsterWeapon04()
-{
-}
+MonsterWeapon04::~MonsterWeapon04() = default;

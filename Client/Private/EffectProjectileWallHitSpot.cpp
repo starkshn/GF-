@@ -139,6 +139,4 @@ shared_ptr<GameObject> EffectProjectileWallHitSpot::Clone(void* pArg)
     return pInstance;
 }
 
-EffectProjectileWallHitSpot::~EffectProjectileWallHitSpot()
-{
-}
+EffectProjectileWallHitSpot::~EffectProjectileWallHitSpot() = default;

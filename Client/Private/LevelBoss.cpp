@@ -936,8 +936,4 @@ unique_ptr<LevelBoss> LevelBoss::Create(ID3D11Device* pDevice, ID3D11DeviceConte
 	return pInst;
 }
 
-LevelBoss::~LevelBoss()
-{
-
-	
-}
+LevelBoss::~LevelBoss() = default;

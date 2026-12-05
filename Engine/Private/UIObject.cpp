@@ -50,6 +50,4 @@ HRESULT UIObject::Initialize(void* pArg)
     return S_OK;
 }
 
-UIObject::~UIObject()
-{
-}
+UIObject::~UIObject() = default;

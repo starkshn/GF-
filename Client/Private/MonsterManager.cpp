@@ -652,6 +652,4 @@ void MonsterManager::Clear()
     // m_pUILayers
 }
 
-MonsterManager::~MonsterManager()
-{
-}
+MonsterManager::~MonsterManager() = default;

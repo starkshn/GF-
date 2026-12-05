@@ -238,6 +238,4 @@ unique_ptr<Component> VIBufferTrail::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferTrail::~VIBufferTrail()
-{
-}
+VIBufferTrail::~VIBufferTrail() = default;

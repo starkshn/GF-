@@ -297,6 +297,4 @@ unique_ptr<Component> VIBufferColCube::Clone(void* pArg)
 	return pInstance;
 }
 
-VIBufferColCube::~VIBufferColCube()
-{
-}
+VIBufferColCube::~VIBufferColCube() = default;

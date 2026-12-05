@@ -166,6 +166,4 @@ shared_ptr<GameObject> ChaseTrail::Clone(void* pArg)
     return pInstance;
 }
 
-ChaseTrail::~ChaseTrail()
-{
-}
+ChaseTrail::~ChaseTrail() = default;

@@ -250,6 +250,4 @@ shared_ptr<GameObject> InterMove::Clone(void* pArg)
     return pInstance;
 }
 
-InterMove::~InterMove()
-{
-}
+InterMove::~InterMove() = default;

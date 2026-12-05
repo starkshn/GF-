@@ -4183,7 +4183,5 @@ unique_ptr<LevelGamePlay> LevelGamePlay::Create(ID3D11Device* pDevice, ID3D11Dev
     return pInst;
 }
 
-LevelGamePlay::~LevelGamePlay()
-{
-}
+LevelGamePlay::~LevelGamePlay() = default;
 

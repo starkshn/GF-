@@ -157,6 +157,4 @@ shared_ptr<GameObject> EffectHit1004::Clone(void* pArg)
     return pInstance;
 }
 
-EffectHit1004::~EffectHit1004()
-{
-}
+EffectHit1004::~EffectHit1004() = default;
