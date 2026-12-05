@@ -7,8 +7,6 @@
 #include "Client.h"
 #include "MainApp.h"
 #include "GameInstance.h"
-#include <chrono>
-#include <thread>
 
 #ifdef _DEBUG
 #include "imgui.h"
@@ -27,7 +25,6 @@ ATOM                MyRegisterClass(HINSTANCE hInstance);
 BOOL                InitInstance(HINSTANCE, int);
 LRESULT CALLBACK    WndProc(HWND, UINT, WPARAM, LPARAM);
 INT_PTR CALLBACK    About(HWND, UINT, WPARAM, LPARAM);
-static void WaitForNextFrame(int framesPerSecond);
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int       nCmdShow)
 {
@@ -40,7 +37,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    unique_ptr<MainApp> pMainApp;
+    unique_ptr<MainApp> app;
 
     // Initialize global strings
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
@@ -53,20 +50,23 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
         return FALSE;
     }
 
-    pMainApp = MainApp::Create();
-    if (nullptr == pMainApp)
+    app = MainApp::Create();
+    if (nullptr == app)
         return FALSE;
 
-    GameInstance* pGameInst = GameInstance::GetInstance();
-    if (nullptr == pGameInst)
+    GameInstance* gameInstance = GameInstance::GetInstance();
+    if (nullptr == gameInstance)
         return FALSE;
 
 
-    if (FAILED(pGameInst->AddTimer(TEXT("FrameTimer"))))
+    if (FAILED(gameInstance->AddTimer(TEXT("LoopTimer"))))
+        return E_FAIL;
+    if (FAILED(gameInstance->AddTimer(TEXT("FrameTimer"))))
         return E_FAIL;
 
     HACCEL hAccelTable = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDC_CLIENT));
     MSG msg = {};
+    float elapsedTime = 0.f;
 
     while (msg.message != WM_QUIT)
     {
@@ -87,56 +87,31 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
 
 #pragma region FrameLimitOff
         /*
-        pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
-        pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
-        pMainApp->Render();
+        gameInstance->UpdateTimeDelta(TEXT("FrameTimer"));
+        app->Update(gameInstance->GetTimeDelta(TEXT("FrameTimer")));
+        app->Render();
         */
 #pragma endregion
 
 #pragma region FrameLimit60
-        if (limitFrameRate)
-            WaitForNextFrame(60);
+        gameInstance->UpdateTimeDelta(TEXT("LoopTimer"));
+        elapsedTime += gameInstance->GetTimeDelta(TEXT("LoopTimer"));
 
-        pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
-        pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
-        pMainApp->Render();
+        // Original timer accumulation: keep checking until 1/60 second has passed.
+        if (limitFrameRate && elapsedTime < 1.f / 60.f)
+            continue;
+
+        elapsedTime = 0.f;
+        gameInstance->UpdateTimeDelta(TEXT("FrameTimer"));
+        app->Update(gameInstance->GetTimeDelta(TEXT("FrameTimer")));
+        app->Render();
 #pragma endregion
     }
 
-    pGameInst = nullptr;
-    ResetRef(pMainApp);
+    gameInstance = nullptr;
+    ResetRef(app);
 
     return (int) msg.wParam;
-}
-
-static void WaitForNextFrame(int framesPerSecond)
-{
-    using Clock = chrono::steady_clock;
-    const auto frameInterval = chrono::duration_cast<Clock::duration>(chrono::duration<double>(1.0 / framesPerSecond));
-    static auto nextFrameTime = Clock::now() + frameInterval;
-    static unique_ptr<void, decltype(&CloseHandle)> timer(CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE), &CloseHandle);
-    if (!timer)
-        timer.reset(CreateWaitableTimerExW(nullptr, nullptr, 0, TIMER_MODIFY_STATE | SYNCHRONIZE));
-
-    // Wait only for the time left until the next frame.
-    const double remainingSeconds = chrono::duration<double>(nextFrameTime - Clock::now()).count();
-    if (remainingSeconds > 0.0)
-    {
-        // Windows timer: 10,000,000 ticks per second; negative means relative time.
-        constexpr long long timerTicksPerSecond = 10000000;
-        LARGE_INTEGER waitTime = {};
-        waitTime.QuadPart = -(max)(1LL, static_cast<long long>(remainingSeconds * timerTicksPerSecond));
-        if (timer && SetWaitableTimer(timer.get(), &waitTime, 0, nullptr, nullptr, FALSE))
-            WaitForSingleObject(timer.get(), INFINITE);
-        else
-            this_thread::sleep_until(nextFrameTime);
-    }
-
-    // Keep the schedule. Start fresh if rendering took too long or the limit was off.
-    const auto now = Clock::now();
-    nextFrameTime += frameInterval;
-    if (nextFrameTime <= now)
-        nextFrameTime = now + frameInterval;
 }
 
 ATOM MyRegisterClass(HINSTANCE hInstance)
