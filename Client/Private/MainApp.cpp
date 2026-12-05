@@ -173,12 +173,23 @@ HRESULT MainApp::Render()
     }
 #endif
 
-    ++numDraw;
-    if (timeAcc >= 0.5f)
+    if (fpsLimitMode != g_limitFrameRate)
     {
-        swprintf_s(fps, TEXT("FPS : %.1f | %.1f ms | %s"), numDraw / timeAcc, timeAcc * 1000.f / numDraw, g_limitFrameRate ? L"60 FPS limit" : L"Unlimited");
+        // Do not mix limited and unlimited frames in the same average.
+        fpsLimitMode = g_limitFrameRate;
         numDraw = 0;
         timeAcc = 0.f;
+        swprintf_s(fps, TEXT("FPS : -- | %s | Measuring..."), fpsLimitMode ? L"60 FPS limit" : L"Unlimited");
+    }
+    else
+    {
+        ++numDraw;
+        if (timeAcc >= 0.5f)
+        {
+            swprintf_s(fps, TEXT("FPS : %.1f | %.1f ms | %s"), numDraw / timeAcc, timeAcc * 1000.f / numDraw, fpsLimitMode ? L"60 FPS limit" : L"Unlimited");
+            numDraw = 0;
+            timeAcc = 0.f;
+        }
     }
 
     gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(14.f, 14.f), XMVectorSet(0.f, 0.f, 0.f, 1.f));

@@ -90,6 +90,17 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
         if (!IsWindow(g_hWnd))
             continue;
 
+#pragma region OriginalLoopWithoutFrameLimit
+        // Reference only. The active loop below already updates and renders once.
+        /*
+        pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
+        pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
+        pMainApp->Render();
+        */
+#pragma endregion
+
+#pragma region FrameLoopWithOptional60FpsLimit
+        // F8: skip the wait to measure actual unlimited FPS.
         if (g_limitFrameRate)
         {
             const auto remaining = nextFrameTime - FrameClock::now();
@@ -110,6 +121,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
         pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
         pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
         pMainApp->Render();
+#pragma endregion
     }
 
     pGameInst = nullptr;

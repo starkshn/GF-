@@ -30,3 +30,9 @@ Debug x64, 1280 x 720, 같은 시작 장면과 렌더 설정, 숨김 창으로 �
 - 임시 계측 코드와 환경 변수 분기는 제거했다.
 - F8은 Debug/Release 공통, 체크박스는 Debug에서 제공한다.
 
+
+## 제한 없는 기본 코드와 표시 비교
+- Client.cpp에 OriginalLoopWithoutFrameLimit region을 추가하고 대기 없는 Update/Render 기본 코드를 주석으로 보존했다. 실제 실행 코드는 바로 아래 FrameLoopWithOptional60FpsLimit region에 있다.
+- F8로 제한을 해제하면 Unlimited와 실제 측정 FPS를 표시한다. 제한 중 무제한 FPS를 추정하는 방식은 사용하지 않는다.
+- 모드를 변경하면 기존 평균 집계를 지우고 Measuring 상태를 거쳐 0.5초간 새 모드에서 측정한다. 전환 순간의 서로 다른 모드 프레임이 평균에 섞이지 않도록 한다.
+- Debug/Release 전체 솔루션 빌드 통과. 이 추가 변경에서 실행 화면 재촬영이나 새 성능 비교는 수행하지 않았다.
