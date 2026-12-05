@@ -66,9 +66,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
 
     HACCEL hAccelTable = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDC_CLIENT));
     MSG msg = {};
-    using FrameClock = std::chrono::steady_clock;
-    const auto frameInterval = std::chrono::duration_cast<FrameClock::duration>(std::chrono::duration<double>(1.0 / 60.0));
+    using FrameClock = chrono::steady_clock;
+    const auto frameInterval = chrono::duration_cast<FrameClock::duration>(chrono::duration<double>(1.0 / 60.0));
     auto nextFrameTime = FrameClock::now() + frameInterval;
+    unique_ptr<void, decltype(&CloseHandle)> frameTimer(CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_MODIFY_STATE | SYNCHRONIZE), &CloseHandle);
+    if (!frameTimer)
+        frameTimer.reset(CreateWaitableTimerExW(nullptr, nullptr, 0, TIMER_MODIFY_STATE | SYNCHRONIZE));
 
     while (msg.message != WM_QUIT)
     {
@@ -87,9 +90,23 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
         if (!IsWindow(g_hWnd))
             continue;
 
-        std::this_thread::sleep_until(nextFrameTime);
+        if (g_limitFrameRate)
+        {
+            const auto remaining = nextFrameTime - FrameClock::now();
+            if (remaining > FrameClock::duration::zero())
+            {
+                LARGE_INTEGER dueTime = {};
+                dueTime.QuadPart = -(max)(1LL, chrono::duration_cast<chrono::duration<long long, ratio<1, 10000000>>>(remaining).count());
+                if (frameTimer && SetWaitableTimer(frameTimer.get(), &dueTime, 0, nullptr, nullptr, FALSE))
+                    WaitForSingleObject(frameTimer.get(), INFINITE);
+                else
+                    this_thread::sleep_until(nextFrameTime);
+            }
+        }
         const auto frameStartTime = FrameClock::now();
-        nextFrameTime = frameStartTime + frameInterval;
+        nextFrameTime += frameInterval;
+        if (!g_limitFrameRate || nextFrameTime <= frameStartTime)
+            nextFrameTime = frameStartTime + frameInterval;
         pGameInst->UpdateTimeDelta(TEXT("FrameTimer"));
         pMainApp->Update(pGameInst->GetTimeDelta(TEXT("FrameTimer")));
         pMainApp->Render();

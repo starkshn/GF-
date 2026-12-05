@@ -51,6 +51,7 @@ private:
 
 	_bool distortionKeyDown = false;
 	_bool glowKeyDown = false;
+	_bool frameLimitKeyDown = false;
 	GameObject*				back = nullptr;
 
 public:

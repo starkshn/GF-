@@ -21,6 +21,7 @@
 bool Client::g_bSettingsMode = false;
 bool Client::g_bGameInputEnabled = false;
 float Client::g_mouseSensitivity = 0.25f;
+bool Client::g_limitFrameRate = true;
 
 MainApp::MainApp()
     : gameInstance{ GameInstance::GetInstance() }
@@ -78,6 +79,10 @@ void MainApp::Update(_float fTimeDelta)
         gameInstance->SetDistortionEnabled(!gameInstance->IsDistortionEnabled());
     if (focused && glowKey && !glowKeyDown)
         gameInstance->SetGlowEnabled(!gameInstance->IsGlowEnabled());
+    const bool frameLimitKey = (GetAsyncKeyState(VK_F8) & 0x8000) != 0;
+    if (focused && frameLimitKey && !frameLimitKeyDown)
+        g_limitFrameRate = !g_limitFrameRate;
+    frameLimitKeyDown = frameLimitKey;
     distortionKeyDown = distortionKey;
     glowKeyDown = glowKey;
 
@@ -135,6 +140,7 @@ HRESULT MainApp::Render()
     ImGui::Begin("Render options", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
     ImGui::Text("Tab: %s | Esc: Exit", g_bSettingsMode ? "Return to game" : "Mouse / settings");
     ImGui::Text("%ls", fps);
+    ImGui::Checkbox("Limit to 60 FPS (F8)", &g_limitFrameRate);
     ImGui::SetNextItemWidth(100.f);
     ImGui::SliderFloat("Mouse sensitivity", &g_mouseSensitivity, 0.05f, 1.f, "%.2f");
     bool distortion = gameInstance->IsDistortionEnabled();
@@ -170,7 +176,7 @@ HRESULT MainApp::Render()
     ++numDraw;
     if (timeAcc >= 0.5f)
     {
-        swprintf_s(fps, TEXT("FPS : %.1f | %.1f ms"), numDraw / timeAcc, timeAcc * 1000.f / numDraw);
+        swprintf_s(fps, TEXT("FPS : %.1f | %.1f ms | %s"), numDraw / timeAcc, timeAcc * 1000.f / numDraw, g_limitFrameRate ? L"60 FPS limit" : L"Unlimited");
         numDraw = 0;
         timeAcc = 0.f;
     }
