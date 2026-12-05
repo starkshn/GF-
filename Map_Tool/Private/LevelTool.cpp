@@ -256,11 +256,6 @@ string LevelTool::ReadBoneHierachyFromXML(const _char* pFilePath, BONE& pRootBon
 	{
 		// 언더바 앞부분만 추출: "1201_Right"
 		result = stem.substr(0, pos);
-		std::cout << "Parsed string: " << result << std::endl;
-	}
-	else
-	{
-		std::cout << "No underscore found." << std::endl;
 	}
 
 
@@ -463,7 +458,6 @@ HRESULT LevelTool::ReadyLayerParticles(const _wstring& strLayerTag)
 
 void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 {
-	cout << iCntX << ' ' << iCntZ << endl;
 
 	if (nullptr == tempWater)
 	{

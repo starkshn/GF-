@@ -239,7 +239,6 @@ HRESULT LevelTool::ReadyLayerTerrain(const _wstring& strLayerTag)
 
 void LevelTool::ResetVtxCnt(_int iCntX, _int iCntZ)
 {
-	cout << iCntX << ' ' << iCntZ << endl;
 
 	pObj = gameInstance->FindLastObjectInLayer(LEVEL_TOOL, LEVEL_TOOL, TEXT("Layer_TempWater"));
 

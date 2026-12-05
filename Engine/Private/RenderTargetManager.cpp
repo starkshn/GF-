@@ -73,8 +73,7 @@ HRESULT RenderTargetManager::EndRenderTargetGroup()
     // 그리는게 끝났으면 원래대로 되돌려준다.
     deviceContext->OMSetRenderTargets(1, previousRenderTargetView.GetAddressOf(), previousDepthStencilView.Get());
 
-    // BeginMRT를 호출하면 자동적으로 Ref 카운트가 증가 하기 때문에 EndMRT에서 내려준다.
-    // - 내려주지 않으면 무한히 증가한다.
+    // 이전 출력 뷰를 복원했으므로 임시로 보관한 COM 참조를 내려놓는다.
     ResetRef(previousDepthStencilView);
     ResetRef(previousRenderTargetView);
 

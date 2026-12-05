@@ -167,7 +167,6 @@ void UIManager::SetPlayerUIVisible(_bool visible)
 void UIManager::AddElementVertical(string strName, UIElement* pUI)
 {
 	elementsVertical.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
-	// SafeAddRef(pUI);
 }
 
 UIElement* UIManager::GetElementVertical()

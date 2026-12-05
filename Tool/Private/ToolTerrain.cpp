@@ -62,7 +62,6 @@ void ToolTerrain::Update(_float fTimeDelta)
         _float fDis = 0;
         Picking(ptMousePos.x, ptMousePos.y, vPickPos, fDis);
 
-        cout << ptMousePos.x << ' ' << ptMousePos.y << endl;
     }
     
 }

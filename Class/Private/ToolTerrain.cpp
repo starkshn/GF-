@@ -176,7 +176,6 @@ _bool ToolTerrain::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& 
                 {
                     _float4 vTempPos;
                     XMStoreFloat4(&vTempPos, vColPos);
-                    cout << vTempPos.x << ' ' << vTempPos.y << ' ' << vTempPos.z << ' ' << endl;
                 }
 
                 *ppObj = this;
@@ -195,7 +194,6 @@ _bool ToolTerrain::Check_Picking(_fvector vRayOrigin, _fvector vRayDir, _float& 
                 {
                     _float4 vTempPos;
                     XMStoreFloat4(&vTempPos, vColPos);
-                    cout << vTempPos.x << ' ' << vTempPos.y << ' ' << vTempPos.z << ' ' << endl;
                 }
 
                 *ppObj = this;
@@ -282,7 +280,6 @@ _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _flo
                 // TODO
                 // - TempCube 스폰한다.
 
-                cout << vTempPos.x << ' ' << vTempPos.y << ' ' << vTempPos.z << ' ' << endl;
 
                 // m_pGameInstance->Add_GameObject_To_Layer(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempCube"), _uint(LEVEL_TOOL), strLayerTag, nullptr)))
 
@@ -297,7 +294,6 @@ _bool ToolTerrain::Picking(_int iScreenX, _int iScreenY, _float4& vPickPos, _flo
                 _vector vColPos = vRayOrigin + vRayDir * fDist;
                 _float4 vTempPos;
                 XMStoreFloat4(&vTempPos, vColPos);
-                cout << vTempPos.x << ' ' << vTempPos.y << ' ' << vTempPos.z << ' ' << endl;
 
                 gameInstance->SpawnObjectAtPickingPos(_uint(LEVEL_TOOL), TEXT("Prototype_GameObject_TempCube"), _uint(LEVEL_TOOL), TEXT("Layer_TempCube"), XMFLOAT3{ vTempPos.x, vTempPos.y, vTempPos.z }, nullptr);
 
