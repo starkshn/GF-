@@ -59,7 +59,7 @@ void MonsterWeapon06::LateUpdate(_float fTimeDelta)
 {
 	if (colliderCom->Intersect(otherCol))
 	{
-		auto pOwner = otherCol->GetComOwner();
+		auto pOwner = otherCol->GetCollisionOwner();
 		if (pOwner)
 		{
 			if ("Player" == pOwner->GetObjectTag())
@@ -131,6 +131,4 @@ shared_ptr<GameObject> MonsterWeapon06::Clone(void* pArg)
 	return pInstance;
 }
 
-MonsterWeapon06::~MonsterWeapon06()
-{
-}
+MonsterWeapon06::~MonsterWeapon06() = default;

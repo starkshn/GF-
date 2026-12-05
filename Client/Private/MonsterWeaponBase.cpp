@@ -88,7 +88,7 @@ HRESULT MonsterWeaponBase::CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvec
         pBullet->Fire();
         Collider* pCol = static_cast<Collider*>(pBullet->GetComponent(TEXT("Com_Collider")));
         if (pCol)
-            pCol->SetComOwner(pBullet);
+            pCol->SetCollisionOwner(pBullet);
         else
         {
             SHOW_ERROR_MESSAGE("CMonsterWeaponBase::CreateProjectile Error!!!");
@@ -141,6 +141,4 @@ HRESULT MonsterWeaponBase::ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType,
     return S_OK;
 }
 
-MonsterWeaponBase::~MonsterWeaponBase()
-{
-}
+MonsterWeaponBase::~MonsterWeaponBase() = default;

@@ -72,7 +72,7 @@ void BossWeapon::LateUpdate(_float fTimeDelta)
 
 		if (colliderCom->Intersect(pCom))
 		{
-			Player* pPlayer = static_cast<Player*>(pCom->GetComOwner());
+			Player* pPlayer = static_cast<Player*>(pCom->GetCollisionOwner());
 			if (pPlayer)
 			{
 				pPlayer->SetDamage(20);
@@ -159,6 +159,4 @@ shared_ptr<GameObject> BossWeapon::Clone(void* pArg)
 	return pInstance;
 }
 
-BossWeapon::~BossWeapon()
-{
-}
+BossWeapon::~BossWeapon() = default;

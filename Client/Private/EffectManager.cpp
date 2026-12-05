@@ -23,12 +23,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 30; ++i)
         {
-            effectProjectileWallHits[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectProjectileWallHits[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
     
@@ -39,12 +42,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 30; ++i)
         {
-            effectProjectileWallHitFronts[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectProjectileWallHitFronts[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -54,12 +60,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectProjectileWallHitSpots[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectProjectileWallHitSpots[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -69,12 +78,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectProjectileMonsterHits[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectProjectileMonsterHits[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -84,12 +96,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectBullets[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectBullets[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -99,12 +114,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 50; ++i)
         {
-            effectBulletTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectBulletTrails[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
     
@@ -114,12 +132,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 3; ++i)
         {
-            effectBossRockAlert[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectBossRockAlert[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -129,12 +150,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 3; ++i)
         {
-            effectBossRockAlertFinal[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectBossRockAlertFinal[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -145,12 +169,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectFollowLightings[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectFollowLightings[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -161,12 +188,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectCircle1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectCircle1004[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -177,12 +207,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            effectHit1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectHit1004[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -193,12 +226,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectSphere1004[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectSphere1004[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -208,10 +244,13 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
-        effectTestTrail = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+        if (iter == GameObjects.end())
+            return E_FAIL;
+        effectTestTrail = static_pointer_cast<Effect>(*iter);
+        ++iter;
     }
 
 
@@ -221,12 +260,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectSwordTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectSwordTrails[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -237,12 +279,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectPiercingTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectPiercingTrails[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -253,12 +298,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
         {
-            effectPiercingSwingTrails[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectPiercingSwingTrails[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -269,7 +317,7 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
@@ -285,12 +333,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 5; ++i)
         {
-            effectMonster03Fire[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectMonster03Fire[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -301,12 +352,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 5; ++i)
         {
-            effectMonster04Fire[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectMonster04Fire[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -318,12 +372,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer01Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer01Trail[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -333,12 +390,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer02Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer02Trail[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -348,12 +408,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer03Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer03Trail[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -363,12 +426,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 30; ++i)
             {
-                effectPlayer04Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer04Trail[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
     }
@@ -382,12 +448,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 20; ++i)
             {
-                effectMonster03Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectMonster03Trail[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
 
             // 04
@@ -396,12 +465,15 @@ HRESULT EffectManager::Initialize()
                 if (nullptr == pLayer)
                     return E_FAIL;
 
-                auto GameObjects = pLayer->GetGameObjectList();
+                const auto& GameObjects = pLayer->GetObjects();
                 auto iter = GameObjects.begin();
 
                 for (_int i = 0; i < 20; ++i)
                 {
-                    effectMonster04Trail[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                    if (iter == GameObjects.end())
+                        return E_FAIL;
+                    effectMonster04Trail[i] = static_pointer_cast<Effect>(*iter);
+                    ++iter;
                 }
             }
         }
@@ -417,12 +489,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer01Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer01Muzzle[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -434,12 +509,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer02Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer02Muzzle[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -451,12 +529,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer03Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer03Muzzle[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -467,12 +548,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < iCnt; ++i)
             {
-                effectPlayer04Muzzle[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectPlayer04Muzzle[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
     }
@@ -485,12 +569,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 5; ++i)
             {
-                effectBulletHit03[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectBulletHit03[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
 
@@ -500,12 +587,15 @@ HRESULT EffectManager::Initialize()
             if (nullptr == pLayer)
                 return E_FAIL;
 
-            auto GameObjects = pLayer->GetGameObjectList();
+            const auto& GameObjects = pLayer->GetObjects();
             auto iter = GameObjects.begin();
 
             for (_int i = 0; i < 10; ++i)
             {
-                effectBulletHit04[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+                if (iter == GameObjects.end())
+                    return E_FAIL;
+                effectBulletHit04[i] = static_pointer_cast<Effect>(*iter);
+                ++iter;
             }
         }
     }
@@ -517,12 +607,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 2; ++i)
         {
-            effectBossEye[i] = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectBossEye[i] = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -533,12 +626,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 1; ++i)
         {
-            effectDoor = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectDoor = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 
@@ -549,12 +645,15 @@ HRESULT EffectManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 1; ++i)
         {
-            effectRoarNoise = static_pointer_cast<Effect>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            effectRoarNoise = static_pointer_cast<Effect>(*iter);
+            ++iter;
         }
     }
 

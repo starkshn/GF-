@@ -1475,7 +1475,7 @@ HRESULT Player::ReadyComponents()
         if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        colliderCom->SetComOwner(this);
+        colliderCom->SetCollisionOwner(this);
     }
 
     /* Com_Navigation */
@@ -1501,7 +1501,7 @@ HRESULT Player::ReadyPartObjects()
         Desc.iLevelIndex = levelIndex;
 
         partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerBody"), &Desc);
-        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_BODY]) 
             return E_FAIL;
     }
@@ -1531,7 +1531,7 @@ HRESULT Player::ReadyPartObjects()
 
         
         partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_PlayerWeapon"), &PlayerWeaponDesc);
-        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -1565,6 +1565,4 @@ shared_ptr<GameObject> Player::Clone(void* pArg)
     return pInstance;
 }
 
-Player::~Player()
-{
-}
+Player::~Player() = default;

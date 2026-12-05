@@ -222,7 +222,7 @@ HRESULT Monster01::ReadyComponents()
         if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        colliderCom->SetComOwner(this);
+        colliderCom->SetCollisionOwner(this);
     }
 
     if (FAILED(ReadyNavMesh()))
@@ -243,7 +243,7 @@ HRESULT Monster01::ReadyPartObjects()
         Desc.iNumModels = 1;
 
         partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterBody01"), &Desc);
-        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
     }
@@ -258,7 +258,7 @@ HRESULT Monster01::ReadyPartObjects()
         Desc.pSocketMatrix = static_cast<MonsterBody01*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 Prop1");
 
         partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_GLOBAL, TEXT("Prototype_GameObject_MonsterWeapon01"), &Desc);
-        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -292,6 +292,4 @@ shared_ptr<GameObject> Monster01::Clone(void* pArg)
     return pInstance;
 }
 
-Monster01::~Monster01()
-{
-}
+Monster01::~Monster01() = default;

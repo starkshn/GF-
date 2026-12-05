@@ -28,15 +28,6 @@ public:
 	HRESULT						BindTextureToShader(Shader* pShader, const _char* pConstantName);
 	HRESULT						CopyResource(ID3D11Texture2D* pDst);
 
-#ifdef _DEBUG
-
-public:
-	HRESULT						ReadyRTVDebug(_float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
-	HRESULT						RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer);
-
-public:
-
-#endif
 
 private:
 	ComPtr<ID3D11Device>				device;
@@ -45,13 +36,6 @@ private:
 	ComPtr<ID3D11RenderTargetView>		renderTargetView;
 	ComPtr<ID3D11ShaderResourceView>	shaderResourceView;
 	_float4						clearColor = {};
-
-#ifdef _DEBUG
-
-	_float4x4					worldMatrix = {};
-
-#endif
-
 
 public:
 	static shared_ptr<RenderTarget>		Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _uint iWidth, _uint iHeight, DXGI_FORMAT ePixelFormat, const _float4& vClearColor);

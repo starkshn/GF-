@@ -37,7 +37,7 @@ HRESULT GameObject::Initialize(void* pArg)
     if (FAILED(transformCom->InitializePrototype()))
         return E_FAIL;
 
-    transformCom->SetLifetimeOwner(weak_from_this().lock());
+    transformCom->SetComponentOwner(weak_from_this().lock());
     components.emplace(TEXT("Com_Transform"), move(transformOwner));
 
     // 임시 코드
@@ -94,7 +94,7 @@ HRESULT GameObject::AddComponent(_uint iPrototypeLevelIdx, const _wstring& strPr
         return E_FAIL;
 
     // 컨테이너에 추가 해준다.
-    pComp->SetLifetimeOwner(weak_from_this().lock());
+    pComp->SetComponentOwner(weak_from_this().lock());
     components.emplace(strComponentTag, move(component));
 
     // 이중 포인터이기 때문에 *ppOut으로 이중 포인터의 주소에다가 pComp(일중 포인터) 대입.
@@ -147,10 +147,6 @@ _bool GameObject::IsObjInCam(_uint iGlobal)
 
 GameObject::~GameObject()
 {
-
-    gameInstance = nullptr;
-
-    transformCom = nullptr;
-
+    // Destroy components while the owner's other members still exist.
     components.clear();
 }

@@ -47,7 +47,7 @@ private:
 	vector<map<_wstring, unique_ptr<Component>>> prototypes;
 
 private:
-	BaseObject*								FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
+	Component*								FindComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
 
 public:
 	static unique_ptr<PrototypeManager> Create(_uint iNumLevels);

@@ -24,13 +24,6 @@ public:
 	HRESULT										BindTextureToShader(Shader* pShader, const _char* pConstantName, const _wstring& strRenderTargetTag);
 	HRESULT										CopyRenderTexture(const _wstring& strTargetTag, ID3D11Texture2D* pDst);
 
-#ifdef _DEBUG
-
-public:
-	HRESULT										ReadyRTVDebug(const _wstring& strTargetTags, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
-	HRESULT										RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect);
-
-#endif
 
 private:
 	ComPtr<ID3D11Device>								device;

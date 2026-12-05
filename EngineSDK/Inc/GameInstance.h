@@ -148,8 +148,6 @@ public:
 #ifdef _DEBUG
 	ID3D11ShaderResourceView* GetRenderTargetShaderResourceView(const _wstring& textureName);
 	_bool IsSceneBlurEnabled() const;
-	HRESULT						ReadyRTVDebug(const _wstring& strTargetTag, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY);
-	HRESULT						RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBuffer);
 #endif
 
 	void SetSceneBlurEnabled(_bool enabled);
@@ -225,8 +223,6 @@ public:
 	void						AddPlayerUI(UIParent* pUI);
 	void SetPlayerUIVisible(_bool visible);
 
-
-
 	HRESULT						AddElementUIToManagerVertical(string strName, UIElement* pUI);
 	UIElement*					GetVerticalUI();
 
@@ -258,9 +254,6 @@ public:/* For SoundManager*/
 
 	void StopSound(_uint eID);
 	_uint GetNowEffectID();
-
-
-
 
 private:
 	unique_ptr<GraphicDevice>			graphicDevice;

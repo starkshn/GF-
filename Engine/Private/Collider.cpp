@@ -150,15 +150,15 @@ _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
 {
     if (bounding->Intersect(pSrc->type, pSrc->bounding.get(), HitResult))
     {
-        if (this->owner && pSrc->owner)
+        if (this->collisionOwner && pSrc->collisionOwner)
         {
-            string strSrcObjTag = this->owner->GetObjectTag();
-            string strOtherObjTag = pSrc->owner->GetObjectTag();
+            string strSrcObjTag = this->collisionOwner->GetObjectTag();
+            string strOtherObjTag = pSrc->collisionOwner->GetObjectTag();
 
             if (strSrcObjTag == "WallAABB")
             {
                 // TODO..??
-                HitResult.pOther = (void*)(this->owner);
+                HitResult.pOther = (void*)(this->collisionOwner);
 
                 if (strOtherObjTag == "PlayerBullet")
                     const_cast<Collider*>(pSrc)->SetEndCollision();
@@ -166,7 +166,7 @@ _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
             }
             else if (strSrcObjTag == "Monster")
             {
-                HitResult.pOther = (void*)(this->owner);
+                HitResult.pOther = (void*)(this->collisionOwner);
 
                 if (strOtherObjTag == "PlayerBullet")
                     const_cast<Collider*>(pSrc)->SetEndCollision();
@@ -174,7 +174,7 @@ _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
             }
             else if (strSrcObjTag == "Player")
             {
-                HitResult.pOther = (void*)(this->owner);
+                HitResult.pOther = (void*)(this->collisionOwner);
 
                 if (strOtherObjTag == "MonsterBullet")
                     const_cast<Collider*>(pSrc)->SetEndCollision();
@@ -187,7 +187,7 @@ _bool Collider::Intersect(const Collider* pSrc, HIT_RESULT& HitResult)
         {
             if (!IsEndCollision())
             {
-                HitResult.pOther = (void*)(pSrc->owner);
+                HitResult.pOther = (void*)(pSrc->collisionOwner);
                 SetEndCollision();
             }
             return true;
@@ -203,7 +203,7 @@ _bool Collider::IntersectOnlyProjectile(Collider* pProjectileColiider, HIT_RESUL
         if (pProjectileColiider->IsEndCollision())
             return false;
 
-        HitResult.pOther = this->owner;
+        HitResult.pOther = this->collisionOwner;
         pProjectileColiider->SetEndCollision();
         return true;
     }

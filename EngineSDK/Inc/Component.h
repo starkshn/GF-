@@ -27,22 +27,22 @@ public:
 #endif
 
 public:
-	void						SetComOwner(GameObject* pOwner) { owner = pOwner; }
-	GameObject*				GetComOwner()
+	void						SetCollisionOwner(GameObject* pOwner) { collisionOwner = pOwner; }
+	GameObject*				GetCollisionOwner()
 	{
-		return owner;
+		return collisionOwner;
 	}
 
 public:
-    void SetLifetimeOwner(const shared_ptr<GameObject>& object) { lifetimeOwner = object; }
-    shared_ptr<GameObject> GetLifetimeOwner() const { return lifetimeOwner.lock(); }
+    void SetComponentOwner(const shared_ptr<GameObject>& object) { componentOwner = object; }
+    shared_ptr<GameObject> GetComponentOwner() const { return componentOwner.lock(); }
 private:
-    weak_ptr<GameObject> lifetimeOwner;
+    weak_ptr<GameObject> componentOwner;
 protected:
 	ComPtr<ID3D11Device>				device = nullptr;
 	ComPtr<ID3D11DeviceContext>		deviceContext = nullptr;
 	GameInstance*				gameInstance = nullptr;
-	GameObject*				owner = nullptr;
+	GameObject*				collisionOwner = nullptr;
 
 public:
 	virtual unique_ptr<Component>			Clone(void* pArg) abstract;

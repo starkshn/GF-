@@ -80,12 +80,6 @@ void ObjectManager::Clear(_uint iLevelIdx)
     if (iLevelIdx >= numLevel)
         return;
 
-    for (auto& pair : layers[iLevelIdx])
-    {
-        if (nullptr != pair.second)
-            ResetRef(pair.second);
-    }
-
     layers[iLevelIdx].clear();
 }
 
@@ -261,16 +255,6 @@ unique_ptr<ObjectManager> ObjectManager::Create(_uint iNumLevels)
 
 ObjectManager::~ObjectManager()
 {
-
-    for (_uint i = 0; i < numLevel; ++i)
-    {
-        // Layer Release 작업 진행한다.
-        for (auto& pair : layers[i])
-            ResetRef(pair.second);
-
-         layers[i].clear();
-    }
-    layers.clear();
-
-    gameInstance = nullptr;
+    for (auto& levelLayers : layers)
+        levelLayers.clear();
 }

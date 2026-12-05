@@ -93,7 +93,7 @@ void BossRock::LateUpdate(_float fTimeDelta)
 			{
 				if (colliderRange->Intersect(pCom))
 				{
-					if ("Player" == pCom->GetComOwner()->GetObjectTag())
+					if ("Player" == pCom->GetCollisionOwner()->GetObjectTag())
 					{
 						Player* pPlayer = static_cast<Player*>(pObj);
 						pPlayer->SetDamage(20);

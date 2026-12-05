@@ -429,7 +429,7 @@ void PlayerWeapon::SpawnBullet(Projectile::PROJECTILE_DESC Desc)
     {
         pBullet->Fire();
         Collider* pCol = static_cast<Collider*>(pBullet->GetComponent(TEXT("Com_Collider")));
-        pCol->SetComOwner(pBullet);
+        pCol->SetCollisionOwner(pBullet);
         projectiles.push_back(pBullet);
     }
     else
@@ -482,7 +482,4 @@ shared_ptr<GameObject> PlayerWeapon::Clone(void* pArg)
     return pInstance;
 }
 
-PlayerWeapon::~PlayerWeapon()
-{
-
-}
+PlayerWeapon::~PlayerWeapon() = default;

@@ -100,28 +100,6 @@ HRESULT RenderTargetManager::CopyRenderTexture(const _wstring& strTargetTag, ID3
     return pRT->CopyResource(pDst);
 }
 
-#ifdef _DEBUG
-HRESULT RenderTargetManager::ReadyRTVDebug(const _wstring& strTargetTags, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
-{
-    RenderTarget* pRT = FindRenderTarget(strTargetTags);
-    if (nullptr == pRT)
-        return E_FAIL;
-
-    return pRT->ReadyRTVDebug(fScreenX, fScreenY, fSizeX, fSizeY);
-}
-
-HRESULT RenderTargetManager::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBufferRect)
-{
-    list<shared_ptr<RenderTarget>>* pMRTList = FindRenderTargetGroup(strMRTTag);
-    if (nullptr == pMRTList || pMRTList->empty() || pMRTList->size() > D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT)
-        return E_FAIL;
-
-    for (auto& pRT : *pMRTList)
-        pRT->RenderRTVDebug(pShader, pVIBufferRect);
-
-    return S_OK;
-}
-#endif
 
 RenderTarget* RenderTargetManager::FindRenderTarget(const _wstring& strTargetTag)
 {

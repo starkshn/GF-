@@ -714,7 +714,7 @@ HRESULT Boss::ReadyComponents()
         if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
             return E_FAIL;
 
-        colliderCom->SetComOwner(this);
+        colliderCom->SetCollisionOwner(this);
     }
 
     SetNavMeshIdx(StateObjectContainer::NAVMESH_IDX::S_BOSS);
@@ -736,7 +736,7 @@ HRESULT Boss::ReadyPartObjects()
         Desc.iNumModels = 1;
 
         partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossBody"), &Desc);
-        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetParentObject(shared_from_this());
 
         if (nullptr == partObjects[PART_BODY])
             return E_FAIL;
@@ -754,7 +754,7 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("Bip001 R Hand");
 
         partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossWeapon"), &Desc);
-        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_WEAPON])
             return E_FAIL;
     }
@@ -768,7 +768,7 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("3501_Head_eye_L");
 
         partObjects[PART_EFFECT] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc);
-        if (partObjects[PART_EFFECT]) partObjects[PART_EFFECT]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_EFFECT]) partObjects[PART_EFFECT]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_EFFECT])
             return E_FAIL;
     }
@@ -782,7 +782,7 @@ HRESULT Boss::ReadyPartObjects()
         Desc.pSocketMatrix = static_cast<BossBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("3501_Head_eye_R");
 
         partObjects[PART_EFFECT2] = gameInstance->CloneGameObject(LEVEL_BOSS, TEXT("Prototype_GameObject_BossEye"), &Desc);
-        if (partObjects[PART_EFFECT2]) partObjects[PART_EFFECT2]->SetLifetimeOwner(shared_from_this());
+        if (partObjects[PART_EFFECT2]) partObjects[PART_EFFECT2]->SetParentObject(shared_from_this());
         if (nullptr == partObjects[PART_EFFECT2])
             return E_FAIL;
     }
@@ -842,6 +842,4 @@ shared_ptr<GameObject> Boss::Clone(void* pArg)
     return pInstance;
 }
 
-Boss::~Boss()
-{
-}
+Boss::~Boss() = default;

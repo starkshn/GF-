@@ -28,8 +28,4 @@ HRESULT Component::Initialize(void* pArg)
     return S_OK;
 }
 
-Component::~Component()
-{
-
-    gameInstance = nullptr;
-}
+Component::~Component() = default;

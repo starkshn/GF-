@@ -191,17 +191,16 @@ unique_ptr<Layer> Layer::Create()
     return make_unique<Layer>();
 }
 
-Layer::~Layer()
-{
-
-
-
-    gameObjects.clear();
-}
+Layer::~Layer() = default;
 
 list<GameObject*> Layer::GetGameObjectList()
 {
     list<GameObject*> result;
     for (const auto& object : gameObjects) result.push_back(object.get());
     return result;
+}
+
+const list<shared_ptr<GameObject>>& Layer::GetObjects() const
+{
+    return gameObjects;
 }

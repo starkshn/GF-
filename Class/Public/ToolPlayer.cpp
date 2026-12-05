@@ -160,7 +160,7 @@ HRESULT ToolPlayer::ReadyPartObjects()
 	BodyDesc.pState = &state;
 
 	partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerBody"), &BodyDesc);
-	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
+	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetParentObject(shared_from_this());
 	if (nullptr == partObjects[PART_BODY]) return E_FAIL;
 
 
@@ -170,7 +170,7 @@ HRESULT ToolPlayer::ReadyPartObjects()
 	WeaponDesc.pSocketMatrix = static_cast<ToolPlayerBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("SWORD");
 
 	partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_ToolPlayerWeapon"), &WeaponDesc);
-	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
+	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetParentObject(shared_from_this());
 	if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
 
 	return S_OK;
@@ -203,6 +203,4 @@ shared_ptr<GameObject> ToolPlayer::Clone(void* pArg)
 	return pInst;
 }
 
-ToolPlayer::~ToolPlayer()
-{
-}
+ToolPlayer::~ToolPlayer() = default;

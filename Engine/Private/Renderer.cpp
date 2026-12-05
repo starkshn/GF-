@@ -44,9 +44,6 @@ HRESULT Renderer::Initialize()
     XMStoreFloat4x4(&viewMatrix, XMMatrixIdentity());
     XMStoreFloat4x4(&projMatrix, XMMatrixOrthographicLH(ViewPortDesc.Width, ViewPortDesc.Height, 0.f, 1.f));
 
-
-
-
     return S_OK;
 }
 
@@ -226,23 +223,21 @@ HRESULT Renderer::CreateDepthStencilTextures()
     if (FAILED(CreateDepthStencilTexture(viewportWidth / 2, viewportHeight / 2, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(CreateDepthStencilTexture(g_iMaxWidth, g_iMaxHeight)))
+    if (FAILED(CreateDepthStencilTexture(g_iMaxWidth, g_iMaxHeight, shadowDepthStencilView)))
         return E_FAIL;
 
     return S_OK;
 }
 
-HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject)
+HRESULT Renderer::AddRenderObject(RENDER_GROUP eRenderGroup, const shared_ptr<GameObject>& object)
 {
-    if (_uint(eRenderGroup) >= _uint(RG_END) || nullptr == pRenderObject)
+    if (_uint(eRenderGroup) >= _uint(RG_END) || nullptr == object)
         return E_FAIL;
 
-    auto object = pRenderObject->weak_from_this().lock();
-    if (!object) return E_FAIL;
-    auto owner = object->GetLifetimeOwner();
-    if (object->HasLifetimeOwner() && !owner) return E_FAIL;
-    if (owner) renderOwners.push_back(move(owner));
-    renderObjects[_uint(eRenderGroup)].push_back(move(object));
+    auto owner = object->GetParentObject();
+    if (object->HasParentObject() && !owner) return E_FAIL;
+    if (owner) renderParents.push_back(move(owner));
+    renderObjects[_uint(eRenderGroup)].push_back(object);
 
     return S_OK;
 }
@@ -253,7 +248,7 @@ void Renderer::ClearRenderObjects()
 #ifdef _DEBUG
     debugComponents.clear();
 #endif
-    renderOwners.clear();
+    renderParents.clear();
 }
 
 HRESULT Renderer::RenderFrame()
@@ -295,8 +290,6 @@ HRESULT Renderer::RenderPasses()
     if (FAILED(RenderDistortion()))
         return E_FAIL;
 
-
-
     // RenderFinal(수업 기준과 같다)
     if (FAILED(RenderScene()))
         return E_FAIL;
@@ -309,15 +302,6 @@ HRESULT Renderer::RenderPasses()
 
     if (FAILED(RenderUI()))
         return E_FAIL;
-
-
-
-#ifdef _DEBUG
-
-    if (FAILED(RenderRTVDebug()))
-        return E_FAIL;
-
-#endif
 
     return S_OK;
 }
@@ -887,89 +871,6 @@ HRESULT Renderer::RenderUI()
     return S_OK;
 }
 
-#ifdef _DEBUG
-
-HRESULT Renderer::RenderRTVDebug()
-{
-    /*if (FAILED(m_pShader->BindMatrix("g_ViewMatrix", &m_ViewMatrix)))
-        return E_FAIL;
-    if (FAILED(m_pShader->BindMatrix("g_ProjMatrix", &m_ProjMatrix)))
-        return E_FAIL;
-    if (FAILED(m_pVIBuffer->BindBufferDesc()))
-        return E_FAIL;*/
-
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::SurfaceData, m_pShader, m_pVIBuffer)))
-        return E_FAIL;*/
-
-    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Lighting, m_pShader, m_pVIBuffer)))
-    //    return E_FAIL;
-    //// if (FAILED(m_pGameInst->RenderRTVDebug(TEXT("MRTHeight"), m_pShader, m_pVIBuffer)))
-    //    // return E_FAIL;
-
-
-    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Shadow, m_pShader, m_pVIBuffer)))
-    //    return E_FAIL;
-
-    // Outer
-   /* if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Outline, m_pShader, m_pVIBuffer)))
-        return E_FAIL;*/
-
-    // Glow 디버그 렌더 타겟
-    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowSource, m_pShader, m_pVIBuffer)))
-    //    return E_FAIL;
-
-    // 아래 주석을 해제하면 단계적으로 디버그 렌더 타겟을 볼 수 있다.
-    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowDownsample, m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowHorizontal, m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowVertical, m_pShader, m_pVIBuffer))) return E_FAIL;
-    // if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::GlowResult, m_pShader, m_pVIBuffer))) return E_FAIL;
-
-    /*if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Distortion, m_pShader, m_pVIBuffer)))
-        return E_FAIL;*/
-
-    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::SceneColor, m_pShader, m_pVIBuffer)))
-    //    return E_FAIL;
-
-    //if (FAILED(m_pGameInst->RenderRTVDebug(Engine::RenderTargetGroupNames::Lighting, m_pShader, m_pVIBuffer)))
-    //    return E_FAIL;
-
-    return S_OK;
-}
-
-#endif
-
-HRESULT Renderer::CreateDepthStencilTexture(_uint iWidth, _uint iHeight)
-{
-    if (nullptr == device)
-        return E_FAIL;
-
-    ComPtr<ID3D11Texture2D> pDST;
-    D3D11_TEXTURE2D_DESC    TexDesc;
-    ZeroMemory(&TexDesc, sizeof D3D11_TEXTURE2D_DESC);
-
-    TexDesc.Width = iWidth;
-    TexDesc.Height = iHeight;
-    TexDesc.MipLevels = 1;
-    TexDesc.ArraySize = 1;
-    TexDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-    TexDesc.SampleDesc.Quality = 0;
-    TexDesc.SampleDesc.Count = 1;
-    TexDesc.Usage = D3D11_USAGE_DEFAULT;
-    TexDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-    TexDesc.CPUAccessFlags = 0;
-    TexDesc.MiscFlags = 0;
-
-    if (FAILED(device->CreateTexture2D(&TexDesc, nullptr, &pDST)))
-        return E_FAIL;
-
-    if (FAILED(device->CreateDepthStencilView(pDST.Get(), nullptr, &shadowDepthStencilView)))
-        return E_FAIL;
-
-    ResetRef(pDST);
-
-    return S_OK;
-}
-
 HRESULT Renderer::CreateDepthStencilTexture(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV)
 {
     if (nullptr == device)
@@ -1066,11 +967,11 @@ HRESULT Renderer::BindFullscreenMatrices()
 HRESULT Renderer::AddDebugComponent(Component* component)
 {
     if (!component) return E_FAIL;
-    auto owner = component->GetLifetimeOwner();
+    auto owner = component->GetComponentOwner();
     if (!owner) return E_FAIL;
-    auto parent = owner->GetLifetimeOwner();
-    if (owner->HasLifetimeOwner() && !parent) return E_FAIL;
-    if (parent) renderOwners.push_back(move(parent));
+    auto parent = owner->GetParentObject();
+    if (owner->HasParentObject() && !parent) return E_FAIL;
+    if (parent) renderParents.push_back(move(parent));
     debugComponents.emplace_back(owner, component);
     return S_OK;
 }

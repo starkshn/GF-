@@ -123,7 +123,7 @@ HRESULT TestModel::ReadyPartObjects()
 	TestModelBodyDesc.pState = &state;
 
 	partObjects[PART_BODY] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelBody"), &TestModelBodyDesc);
-	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetLifetimeOwner(shared_from_this());
+	if (partObjects[PART_BODY]) partObjects[PART_BODY]->SetParentObject(shared_from_this());
 	if (nullptr == partObjects[PART_BODY]) return E_FAIL;
 
 
@@ -133,7 +133,7 @@ HRESULT TestModel::ReadyPartObjects()
 	TestModelWeaponDesc.pSocketMatrix = static_cast<TestModelBody*>(partObjects[PART_BODY].get())->GetBoneCombiedMatrix("SWORD");
 
 	partObjects[PART_WEAPON] = gameInstance->CloneGameObject(LEVEL_TOOL, TEXT("Prototype_GameObject_TestModelWeapon"), &TestModelWeaponDesc);
-	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetLifetimeOwner(shared_from_this());
+	if (partObjects[PART_WEAPON]) partObjects[PART_WEAPON]->SetParentObject(shared_from_this());
 	if (nullptr == partObjects[PART_WEAPON]) return E_FAIL;
 
 	return S_OK;
@@ -167,6 +167,4 @@ shared_ptr<GameObject> TestModel::Clone(void* pArg)
 	return pInst;
 }
 
-TestModel::~TestModel()
-{
-}
+TestModel::~TestModel() = default;

@@ -23,7 +23,7 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 
 HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype)
 {
-	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindPrototype(iLevelIndex, strPrototypeTag) || objectPrototypes[iLevelIndex].count(strPrototypeTag))
+	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindComponentPrototype(iLevelIndex, strPrototypeTag) || objectPrototypes[iLevelIndex].count(strPrototypeTag))
 		return E_FAIL;
 
 	// 왜 insert를 안 쓰고 emplace를 썻나?
@@ -42,7 +42,7 @@ shared_ptr<GameObject> PrototypeManager::CloneGameObject(_uint levelIndex, const
 
 HRESULT PrototypeManager::AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
 {
-    if (!prototype || levelIndex >= objectPrototypes.size() || FindPrototype(levelIndex, tag)) return E_FAIL;
+    if (!prototype || levelIndex >= objectPrototypes.size() || FindComponentPrototype(levelIndex, tag)) return E_FAIL;
     return objectPrototypes[levelIndex].emplace(tag, prototype).second ? S_OK : E_FAIL;
 }
 
@@ -51,14 +51,11 @@ void PrototypeManager::Clear(_uint iLevelIdx)
 	if (iLevelIdx >= numLevels)
 		return;
 
-	for (auto& pair : prototypes[iLevelIdx])
-		ResetRef(pair.second);
-
 	prototypes[iLevelIdx].clear();
     objectPrototypes[iLevelIdx].clear();
 }
 
-BaseObject* PrototypeManager::FindPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag)
+Component* PrototypeManager::FindComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag)
 {
 	if (iLevelIndex >= numLevels)
 		return nullptr;
@@ -85,20 +82,13 @@ unique_ptr<PrototypeManager> PrototypeManager::Create(_uint iNumLevels)
 
 PrototypeManager::~PrototypeManager()
 {
-
-	for (_uint i = 0; i < numLevels; ++i)
-	{
-		for (auto& pair : prototypes[i])
-			ResetRef(pair.second);
-
-		prototypes[i].clear();
-	}
-
-	prototypes.clear();
+    // Release component prototypes before the member containers are destroyed.
+    for (auto& levelPrototypes : prototypes)
+        levelPrototypes.clear();
 }
 
 unique_ptr<Component> PrototypeManager::CloneComponent(_uint levelIndex, const _wstring& tag, void* arg)
 {
-    auto prototype = dynamic_cast<Component*>(FindPrototype(levelIndex, tag));
+    auto prototype = FindComponentPrototype(levelIndex, tag);
     return prototype ? prototype->Clone(arg) : nullptr;
 }

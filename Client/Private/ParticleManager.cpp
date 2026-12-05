@@ -20,12 +20,15 @@ HRESULT ParticleManager::Initialize()
 
     // WallHit
     {
-        auto WallHits = pLayer->GetGameObjectList();
+        const auto& WallHits = pLayer->GetObjects();
         auto iter = WallHits.begin();
 
         for (_int i = 0; i < 30; ++i)
         {
-            particleWallHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == WallHits.end())
+                return E_FAIL;
+            particleWallHits[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -36,12 +39,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleMonsterSpawns[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleMonsterSpawns[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
     
@@ -51,12 +57,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 30; ++i)
         {
-            particleMonsterHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleMonsterHits[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
     
@@ -66,12 +75,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 50; ++i)
         {
-            particleProjectileHits[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleProjectileHits[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -82,10 +94,13 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
         
-        particleBossRock = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+        if (iter == GameObjects.end())
+            return E_FAIL;
+        particleBossRock = static_pointer_cast<Particle>(*iter);
+        ++iter;
     }
 
     // ParticleBossRockDust
@@ -94,10 +109,13 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
-        particleBossRockDust = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+        if (iter == GameObjects.end())
+            return E_FAIL;
+        particleBossRockDust = static_pointer_cast<Particle>(*iter);
+        ++iter;
     }
 
     // ParticleBossRockCol
@@ -106,12 +124,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockCol[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleBossRockCol[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -122,12 +143,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockColDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleBossRockColDust[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -138,12 +162,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 11; ++i)
         {
-            particleBossRockColDustLighting[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleBossRockColDustLighting[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -153,10 +180,13 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
-        particleBossSmash = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+        if (iter == GameObjects.end())
+            return E_FAIL;
+        particleBossSmash = static_pointer_cast<Particle>(*iter);
+        ++iter;
     }
 
 
@@ -166,12 +196,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 3; ++i)
         {
-            particleBossSmashDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleBossSmashDust[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -181,12 +214,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 10; ++i)
         {
-            particleMonsterDeads[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleMonsterDeads[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
    
@@ -196,10 +232,13 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
-        particleBossWalk = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+        if (iter == GameObjects.end())
+            return E_FAIL;
+        particleBossWalk = static_pointer_cast<Particle>(*iter);
+        ++iter;
     }
 
 
@@ -209,12 +248,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleFollowLightingDust[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleFollowLightingDust[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 
@@ -224,12 +266,15 @@ HRESULT ParticleManager::Initialize()
         if (nullptr == pLayer)
             return E_FAIL;
 
-        auto GameObjects = pLayer->GetGameObjectList();
+        const auto& GameObjects = pLayer->GetObjects();
         auto iter = GameObjects.begin();
 
         for (_int i = 0; i < 20; ++i)
         {
-            particleMonsterChase[i] = static_pointer_cast<Particle>((*(iter++))->shared_from_this());
+            if (iter == GameObjects.end())
+                return E_FAIL;
+            particleMonsterChase[i] = static_pointer_cast<Particle>(*iter);
+            ++iter;
         }
     }
 

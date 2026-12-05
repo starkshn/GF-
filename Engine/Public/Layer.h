@@ -27,6 +27,7 @@ public:
 	GameObject*				GetGameObject(const string& strObjectTag);
 	GameObject*				GetGameObjectBack();
 	list<GameObject*> GetGameObjectList();
+	const list<shared_ptr<GameObject>>& GetObjects() const;
 	GameObject*				GetPickedGameObject(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos);
 	Component*					GetComponent(const _wstring& strComponentTag, _uint iObjectIndex = 0);
 	Component*					GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);

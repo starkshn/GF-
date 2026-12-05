@@ -9,12 +9,12 @@ class GameInstance;
 class ENGINE_API GameObject abstract : public BaseObject, public enable_shared_from_this<GameObject>
 {
 public:
-    void SetLifetimeOwner(const shared_ptr<GameObject>& owner) { lifetimeOwner = owner; hasLifetimeOwner = true; }
-    shared_ptr<GameObject> GetLifetimeOwner() const { return lifetimeOwner.lock(); }
-    bool HasLifetimeOwner() const { return hasLifetimeOwner; }
+    void SetParentObject(const shared_ptr<GameObject>& owner) { parentObject = owner; hasParentObject = true; }
+    shared_ptr<GameObject> GetParentObject() const { return parentObject.lock(); }
+    bool HasParentObject() const { return hasParentObject; }
 private:
-    weak_ptr<GameObject> lifetimeOwner;
-    bool hasLifetimeOwner = false;
+    weak_ptr<GameObject> parentObject;
+    bool hasParentObject = false;
 public:
 	typedef struct GameObjDesc : public Transform::TRANSFORM_DESC
 	{

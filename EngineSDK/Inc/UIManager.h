@@ -21,14 +21,14 @@ public:
 
 public:
 	// Panel 추가할 때 사용
-	HRESULT						AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eShowType);
+	HRESULT						AddPanelUI(string strName, const shared_ptr<UIPanel>& pPanel, UI_SHOW_TYPE eShowType);
 	UIPanel*					GetPanelUI(string strName);
 
 	// Panel의 자식으로 추가할 때 사용, UI 생성해서 추가한다.
 	HRESULT						AddChildToPanel(string strPanelName, string strAddUIName, UIElement* pUI, _float fSX, _float fSY);
 	UIElement*					GetChildUIFromPanel(string strPanelName, string strAddUIName);
 
-	HRESULT						AddElementUI(string strName, UIElement* pUI);
+	HRESULT						AddElementUI(string strName, const shared_ptr<UIElement>& pUI);
 	UIElement*					GetElementUI(string strName);
 
 public:
@@ -41,7 +41,7 @@ public:
 
 	
 public:
-	void						AddElementVertical(string strName, UIElement* pUI);
+	void						AddElementVertical(string strName, const shared_ptr<UIElement>& pUI);
 	UIElement*					 GetElementVertical();
 
 

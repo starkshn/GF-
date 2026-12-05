@@ -36,8 +36,6 @@ GameInstance::GameInstance()
 {
 }
 
-
-
 HRESULT GameInstance::InitializeEngine(const ENGINE_DESC& EngineDesc, ID3D11Device** ppDevice, ID3D11DeviceContext** ppContext)
 {
 	graphicDevice = GraphicDevice::Create(EngineDesc.hWnd, EngineDesc.isWindowed, EngineDesc.iViewportWidth, EngineDesc.iViewportHeight, ppDevice, ppContext);
@@ -178,8 +176,6 @@ void GameInstance::Clear(const _int iLevelID)
 	// m_pLightManager->Clear(iLevelID);
 }
 
-
-
 _float GameInstance::ComputeRandomNormal()
 {
 	return (_float)rand() / RAND_MAX;
@@ -239,10 +235,10 @@ _bool GameInstance::IsGlowEnabled() const
 
 HRESULT GameInstance::AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, GameObject* pRenderObject)
 {
-	if (nullptr == renderer)
+	if (nullptr == renderer || nullptr == pRenderObject)
 		return E_FAIL;
 
-	return renderer->AddRenderObject(eRenderGroup, pRenderObject);
+	return renderer->AddRenderObject(eRenderGroup, pRenderObject->weak_from_this().lock());
 }
 
 HRESULT GameInstance::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
@@ -559,23 +555,6 @@ HRESULT GameInstance::CopyRenderTexture(const _wstring& strTargetTag, ID3D11Text
 	return renderTargetManager->CopyRenderTexture(strTargetTag, pDest);
 }
 
-#ifdef _DEBUG
-HRESULT GameInstance::ReadyRTVDebug(const _wstring& strTargetTag, _float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
-{
-	if (nullptr == renderTargetManager)
-		return E_FAIL;
-
-	return 	renderTargetManager->ReadyRTVDebug(strTargetTag, fScreenX, fScreenY, fSizeX, fSizeY);
-}
-
-HRESULT GameInstance::RenderRTVDebug(const _wstring& strMRTTag, Shader* pShader, VIBufferRect* pVIBuffer)
-{
-	if (nullptr == renderTargetManager)
-		return E_FAIL;
-
-	return renderTargetManager->RenderRTVDebug(strMRTTag, pShader, pVIBuffer);
-}
-#endif
 
 void GameInstance::SetSceneBlurEnabled(_bool enabled)
 {
@@ -695,27 +674,36 @@ HRESULT GameInstance::AddDebugComponent(Component* pDebugCom)
 
 HRESULT GameInstance::AddPanelUIToManager(string strName, UIPanel* pUI)
 {
+    if (!pUI) return E_FAIL;
+    auto ui = static_pointer_cast<UIPanel>(pUI->weak_from_this().lock());
+    if (!ui) return E_FAIL;
 	if (uiManager->GetPanelUI(strName))
 		return E_FAIL;
 
-	if (FAILED(uiManager->AddPanelUI(strName, pUI, pUI->GetShowType())))
+	if (FAILED(uiManager->AddPanelUI(strName, ui, pUI->GetShowType())))
 		return E_FAIL;
 	return S_OK;
 }
 
 HRESULT GameInstance::AddElementUIToManager(string strName, UIElement* pUI)
 {
+    if (!pUI) return E_FAIL;
+    auto ui = static_pointer_cast<UIElement>(pUI->weak_from_this().lock());
+    if (!ui) return E_FAIL;
 	if (uiManager->GetElementUI(strName))
 		return E_FAIL;
 
-	if (FAILED(uiManager->AddElementUI(strName, pUI)))
+	if (FAILED(uiManager->AddElementUI(strName, ui)))
 		return E_FAIL;
 	return S_OK;
 }
 
 HRESULT GameInstance::AddElementUIToManagerVertical(string strName, UIElement* pUI)
 {
-	uiManager->AddElementVertical(strName, pUI);
+    if (!pUI) return E_FAIL;
+    auto ui = static_pointer_cast<UIElement>(pUI->weak_from_this().lock());
+    if (!ui) return E_FAIL;
+	uiManager->AddElementVertical(strName, ui);
 	return S_OK;
 }
 
@@ -889,13 +877,6 @@ _uint GameInstance::GetNowEffectID()
 {
 	return soundManager->Get_NowEffectID();
 }
-
-
-
-
-
-
-
 
 GameInstance::~GameInstance()
 {

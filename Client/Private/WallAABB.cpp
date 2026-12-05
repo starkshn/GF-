@@ -351,7 +351,7 @@ HRESULT WallAABB::ReadyComponents(void* pArg)
             ColliderDesc.vExtents = pDesc->vExtents;
             if (FAILED(AddComponent(LEVEL_GLOBAL, TEXT("Prototype_Component_Collider_AABB"), TEXT("Com_Collider"), reinterpret_cast<Component**>(&colliderCom), &ColliderDesc)))
                 return E_FAIL;
-            colliderCom->SetComOwner(this);
+            colliderCom->SetCollisionOwner(this);
         }
     }
 

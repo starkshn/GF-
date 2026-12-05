@@ -26,7 +26,7 @@ void UIManager::LateUpdate(const _float& fTimeDelta)
 {
 }
 
-HRESULT UIManager::AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eShowType)
+HRESULT UIManager::AddPanelUI(string strName, const shared_ptr<UIPanel>& pPanel, UI_SHOW_TYPE eShowType)
 {
 	if (!pPanel)
 		return E_FAIL;
@@ -38,7 +38,7 @@ HRESULT UIManager::AddPanelUI(string strName, UIPanel* pPanel, UI_SHOW_TYPE eSho
 		return E_FAIL;
 	}
 
-	panels[(_int)eShowType].insert({ strName, static_pointer_cast<UIPanel>(pPanel->shared_from_this()) });
+	panels[(_int)eShowType].insert({ strName, pPanel });
 	return S_OK;
 }
 
@@ -84,7 +84,7 @@ UIElement* UIManager::GetChildUIFromPanel(string strPanelName, string strAddUINa
 	return nullptr;
 }
 
-HRESULT UIManager::AddElementUI(string strName, UIElement* pUI)
+HRESULT UIManager::AddElementUI(string strName, const shared_ptr<UIElement>& pUI)
 {
 	if (GetElementUI(strName))
 	{
@@ -92,7 +92,7 @@ HRESULT UIManager::AddElementUI(string strName, UIElement* pUI)
 		return E_FAIL;
 	}
 
-	elements.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
+	elements.insert({ strName, pUI });
 	return S_OK;
 }
 
@@ -164,9 +164,9 @@ void UIManager::SetPlayerUIVisible(_bool visible)
     }
 }
 
-void UIManager::AddElementVertical(string strName, UIElement* pUI)
+void UIManager::AddElementVertical(string strName, const shared_ptr<UIElement>& pUI)
 {
-	elementsVertical.insert({ strName, static_pointer_cast<UIElement>(pUI->shared_from_this()) });
+	elementsVertical.insert({ strName, pUI });
 }
 
 UIElement* UIManager::GetElementVertical()

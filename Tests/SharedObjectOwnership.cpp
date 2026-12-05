@@ -24,7 +24,7 @@ public:
     void AddPart(const shared_ptr<GameObject>& part)
     {
         partObjects.push_back(part);
-        part->SetLifetimeOwner(shared_from_this());
+        part->SetParentObject(shared_from_this());
     }
     HRESULT Render() override { return failRender ? E_FAIL : S_OK; }
     bool failRender = false;
@@ -54,8 +54,8 @@ int main()
         auto raw = object.get();
         weak_ptr<GameObject> observed = object;
         CHECK(SUCCEEDED(layer->AddGameObject(object)));
-        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_NONBLEND, raw)));
-        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_SHADOW, raw)));
+        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_NONBLEND, object)));
+        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_SHADOW, object)));
         ResetRef(object);
         CHECK(layer->RemoveFromLayer(raw));
         CHECK(!observed.expired() && destroyed == i);
@@ -68,7 +68,7 @@ int main()
         auto part = make_shared<ProbeObject>(device.Get(), context.Get(), destroyed);
         weak_ptr<GameObject> parentWatch = parent, partWatch = part;
         parent->AddPart(part);
-        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_NONBLEND, part.get())));
+        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_NONBLEND, part)));
         ResetRef(parent);
         ResetRef(part);
         CHECK(!parentWatch.expired() && !partWatch.expired());
@@ -80,7 +80,7 @@ int main()
         auto part = make_shared<ProbeObject>(device.Get(), context.Get(), destroyed);
         parent->AddPart(part);
         ResetRef(parent);
-        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_NONBLEND, part.get())));
+        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_NONBLEND, part)));
     }
     {
         auto prototypes = PrototypeManager::Create(2);
@@ -117,8 +117,8 @@ int main()
 #endif
     {
         ProbeObject unowned(device.Get(), context.Get(), destroyed);
-        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_NONBLEND, &unowned)));
-        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_END, &unowned)));
+        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_NONBLEND, unowned.weak_from_this().lock())));
+        CHECK(FAILED(renderer->AddRenderObject(Renderer::RG_END, unowned.weak_from_this().lock())));
     }
     {
         auto parent = make_shared<ProbeObject>(device.Get(), context.Get(), destroyed);
@@ -126,7 +126,7 @@ int main()
         parent->AddPart(part);
         part->failRender = true;
         weak_ptr<GameObject> parentWatch = parent, partWatch = part;
-        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_PRIORITY, part.get())));
+        CHECK(SUCCEEDED(renderer->AddRenderObject(Renderer::RG_PRIORITY, part)));
         ResetRef(parent);
         ResetRef(part);
         CHECK(FAILED(renderer->RenderFrame()));

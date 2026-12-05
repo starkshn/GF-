@@ -20,7 +20,7 @@ public:
 
 public:
 	HRESULT					Initialize();
-	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, GameObject* pRenderObject);
+	HRESULT					AddRenderObject(RENDER_GROUP eRenderGroup, const shared_ptr<GameObject>& object);
 	HRESULT					RenderFrame();
     void ClearRenderObjects();
 private:
@@ -99,7 +99,7 @@ private:
 	unique_ptr<VIBufferRect> viBuffer;
 
 private:
-	vector<shared_ptr<GameObject>> renderOwners;
+	vector<shared_ptr<GameObject>> renderParents;
     list<shared_ptr<GameObject>>		renderObjects[RG_END];
 	_float4x4				worldMatrix = {};
 	_float4x4				viewMatrix = {};
@@ -113,18 +113,14 @@ private:
 
 	ComPtr<ID3D11DepthStencilView> glowDepthStencilView;
 
-
-
 #ifdef _DEBUG
 
 private:
 	list<shared_ptr<Component>>		debugComponents;
-	HRESULT					RenderRTVDebug();
 
 #endif
 
 private:
-	HRESULT					CreateDepthStencilTexture(_uint iWidth, _uint iHeight);
 	HRESULT					CreateDepthStencilTexture(_uint iWidth, _uint iHeight, ComPtr<ID3D11DepthStencilView>& pDSV);
 	HRESULT					SetViewport(_uint iWidth, _uint iHeight);
 

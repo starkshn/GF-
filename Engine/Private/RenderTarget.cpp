@@ -67,44 +67,6 @@ HRESULT RenderTarget::Clear()
 	return S_OK;
 }
 
-#ifdef _DEBUG
-
-HRESULT RenderTarget::ReadyRTVDebug(_float fScreenX, _float fScreenY, _float fSizeX, _float fSizeY)
-{
-	_uint iNumViewPorts = 1;
-	D3D11_VIEWPORT ViewPortDesc = {};
-
-	deviceContext->RSGetViewports(&iNumViewPorts, &ViewPortDesc);
-
-	XMStoreFloat4x4(&worldMatrix, XMMatrixIdentity());
-
-	worldMatrix._11 = fSizeX;
-	worldMatrix._22 = fSizeY;
-
-	worldMatrix._41 = fScreenX - ViewPortDesc.Width * 0.5f;
-	worldMatrix._42 = -fScreenY + ViewPortDesc.Height * 0.5f;
-
-	return S_OK;
-}
-
-HRESULT RenderTarget::RenderRTVDebug(Shader* pShader, VIBufferRect* pVIBuffer)
-{
-	if (FAILED(pShader->BindMatrix("g_WorldMatrix", &worldMatrix)))
-		return E_FAIL;
-
-	if (FAILED(pShader->BindSRV("g_Texture", shaderResourceView.Get())))
-		return E_FAIL;
-
-	pShader->ApplyPass(DeferredRenderingPass::DebugTexture);
-
-	pVIBuffer->Render();
-
-	return S_OK;
-}
-
-#endif 
-
-
 HRESULT RenderTarget::BindTextureToShader(Shader* pShader, const _char* pConstantName)
 {
 	return pShader->BindSRV(pConstantName, shaderResourceView.Get());
