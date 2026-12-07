@@ -544,7 +544,6 @@ HRESULT LevelGamePlay::Render()
 #ifdef _DEBUG
     SetWindowText(g_hWnd, TEXT("게임 플레이 레벨입니다."));
 
-    RenderImgui();
 
 #endif
 
@@ -3698,11 +3697,6 @@ void LevelGamePlay::InitializeImgui()
 
 void LevelGamePlay::RenderImgui()
 {
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 12.f, 150.f), ImGuiCond_Always, ImVec2(1.f, 0.f));
-    ImGui::SetNextWindowSize(ImVec2(280.f, 0.f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowCollapsed(true, ImGuiCond_FirstUseEver);
-    ImGui::Begin("Debug", nullptr, ImGuiWindowFlags_NoMove);
-
     if (ImGui::CollapsingHeader("Player"))
     {
         _uint iState = player->GetState();
@@ -3749,7 +3743,6 @@ void LevelGamePlay::RenderImgui()
         }
     }
 
-    ImGui::End();
 }
 #endif
 

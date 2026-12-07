@@ -45,10 +45,8 @@ void RenderTargetPreview::DrawImage(ID3D11ShaderResourceView* view, float width,
     drawList->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
 }
 
-void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
+void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance)
 {
-    if (!*open)
-        return;
     struct Target
     {
         const char* stage;
@@ -79,17 +77,7 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
         { "7. Scene blur", "Horizontal blur", Engine::RenderTextureNames::SceneBlurHorizontal, "Vertical blur writes directly to the screen", PreviewMode::Color, PreviewPass::SceneBlur }
     };
     const ImVec2 display = ImGui::GetIO().DisplaySize;
-    const float availableWidth = display.x > 700.f ? display.x - 320.f : display.x - 24.f;
-    const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
-    ImGui::SetNextWindowPos(ImVec2(mainViewport->WorkPos.x + 12.f, mainViewport->WorkPos.y + 12.f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSize(ImVec2(availableWidth, display.y - 24.f), ImGuiCond_FirstUseEver);
-    ImGui::SetNextWindowSizeConstraints(ImVec2(300, 220), ImVec2(FLT_MAX, FLT_MAX));
-    if (!ImGui::Begin("Render passes", open))
-    {
-        ImGui::End();
-        return;
-    }
-    ImGui::TextUnformatted("Tab: mouse | Drag title outside game | Hover: enlarge");
+    ImGui::TextUnformatted("Hover: enlarge | Drag title outside game");
     ImGui::SliderFloat("Preview width", &tileWidth, 160.f, 400.f, "%.0f px");
     ImGui::TextDisabled("Preview only. Final scene stays in the game viewport.");
     const bool glow = gameInstance->IsGlowEnabled();
@@ -163,6 +151,5 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance, bool* open)
         }
         first = end;
     }
-    ImGui::End();
 }
 #endif

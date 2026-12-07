@@ -131,6 +131,7 @@ public:
 private:
 
 	void					InitializeImgui();
+public:
 	void					RenderImgui();
 
 #endif

@@ -43,7 +43,7 @@ private:
 #ifdef _DEBUG
 private:
 	unique_ptr<RenderTargetPreview> renderTargetPreview;
-	bool showRenderTargets = true;
+	void RenderImgui();
 #endif
 	_float						timeAcc = {};
 	_tchar						fps[MAX_PATH] = TEXT("FPS : --");

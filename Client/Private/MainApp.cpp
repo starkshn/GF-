@@ -14,6 +14,7 @@
 #ifdef _DEBUG
 #include "imgui.h"
 #include "RenderTargetPreview.h"
+#include "LevelGamePlay.h"
 #include "imgui_impl_win32.h"
 #include "imgui_impl_dx11.h"
 #endif
@@ -133,25 +134,7 @@ HRESULT MainApp::Render()
 #endif
     gameInstance->Draw();
 #ifdef _DEBUG
-    const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
-    ImGui::SetNextWindowViewport(mainViewport->ID);
-    ImGui::SetNextWindowPos(ImVec2(mainViewport->Pos.x + mainViewport->Size.x - 12.f, mainViewport->Pos.y + 12.f), ImGuiCond_Always, ImVec2(1.f, 0.f));
-    ImGui::SetNextWindowSize(ImVec2(280.f, 0.f), ImGuiCond_Always);
-    ImGui::Begin("Render options", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-    ImGui::Text("Tab: %s | Esc: Exit", settingsMode ? "Return to game" : "Mouse / settings");
-    ImGui::Text("%ls", fps);
-    ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
-    ImGui::SetNextItemWidth(100.f);
-    ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
-    bool distortion = gameInstance->IsDistortionEnabled();
-    bool glow = gameInstance->IsGlowEnabled();
-    if (ImGui::Checkbox("Distortion", &distortion))
-        gameInstance->SetDistortionEnabled(distortion);
-    if (ImGui::Checkbox("Glow blur", &glow))
-        gameInstance->SetGlowEnabled(glow);
-    ImGui::Checkbox("Render pass previews", &showRenderTargets);
-    ImGui::End();
-    renderTargetPreview->Draw(gameInstance, &showRenderTargets);
+    RenderImgui();
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
     if (ImGui::GetIO().ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
@@ -202,6 +185,53 @@ HRESULT MainApp::Render()
 
     return S_OK;
 }
+
+#ifdef _DEBUG
+void MainApp::RenderImgui()
+{
+    const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(ImVec2(mainViewport->WorkPos.x + mainViewport->WorkSize.x - 12.f, mainViewport->WorkPos.y + 12.f), ImGuiCond_FirstUseEver, ImVec2(1.f, 0.f));
+    ImGui::SetNextWindowSize(ImVec2(430.f, 520.f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSizeConstraints(ImVec2(320.f, 240.f), ImVec2(FLT_MAX, FLT_MAX));
+    if (ImGui::Begin("Settings"))
+    {
+        ImGui::Text("Tab: %s | Esc: Exit", settingsMode ? "Return to game" : "Mouse / settings");
+        if (ImGui::BeginTabBar("SettingsTabs"))
+        {
+            if (ImGui::BeginTabItem("Options"))
+            {
+                ImGui::Text("%ls", fps);
+                ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
+                ImGui::SetNextItemWidth(120.f);
+                ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
+                bool toon = gameInstance->IsToonEnabled();
+                bool distortion = gameInstance->IsDistortionEnabled();
+                bool glow = gameInstance->IsGlowEnabled();
+                if (ImGui::Checkbox("Toon shading", &toon))
+                    gameInstance->SetToonEnabled(toon);
+                if (ImGui::Checkbox("Distortion", &distortion))
+                    gameInstance->SetDistortionEnabled(distortion);
+                if (ImGui::Checkbox("Glow blur", &glow))
+                    gameInstance->SetGlowEnabled(glow);
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Render passes"))
+            {
+                renderTargetPreview->Draw(gameInstance);
+                ImGui::EndTabItem();
+            }
+            auto* level = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurrentLevel());
+            if (level && ImGui::BeginTabItem("Gameplay"))
+            {
+                level->RenderImgui();
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
+        }
+    }
+    ImGui::End();
+}
+#endif
 
 HRESULT MainApp::SetUpStartLevel(const LEVELID eLevelID)
 {

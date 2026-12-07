@@ -12,7 +12,7 @@ class RenderTargetPreview
 public:
     ~RenderTargetPreview();
     HRESULT Initialize(ID3D11Device* device, ID3D11DeviceContext* context);
-    void Draw(Engine::GameInstance* gameInstance, bool* open);
+    void Draw(Engine::GameInstance* gameInstance);
 
 private:
     enum class PreviewMode { Color, LightDepth, CameraDepth, WorldPosition, Count };
