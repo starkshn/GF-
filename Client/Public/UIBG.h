@@ -5,42 +5,42 @@
 namespace Client
 {
 
-class UIBG final : public UIPanel
-{
-public:
-	enum UI_BG_TYPE { PLAYER_GUN_INFO, PLAYER_SKILL, PLAYER_SKILL_MID, MOSTER_HP, MINI_MAP, BOSS_HP, BG_END};
-
-public:
-	typedef struct ui_bg_desc : public UIParent::UI_DEFAULT_INFO
+	class UIBG final : public UIPanel
 	{
-		UI_BG_TYPE eBGType;
-	} UI_BG_DESC;
+	public:
+		enum UI_BG_TYPE { PLAYER_GUN_INFO, PLAYER_SKILL, PLAYER_SKILL_MID, MOSTER_HP, MINI_MAP, BOSS_HP, BG_END};
 
-public:
-	UIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	UIBG(const UIBG& Prototype);
+	public:
+		typedef struct ui_bg_desc : public UIParent::UI_DEFAULT_INFO
+		{
+			UI_BG_TYPE	eBGType;
+		} UI_BG_DESC;
 
-public:
-	virtual HRESULT			InitializePrototype() override;
-	virtual HRESULT			Initialize(void* pArg) override;
-	virtual void			PriorityUpdate(_float fTimeDelta) override;
-	virtual void			Update(_float fTimeDelta) override;
-	virtual void			LateUpdate(_float fTimeDelta) override;
-	virtual HRESULT			Render() override;
+	public:
+		UIBG(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		UIBG(const UIBG& Prototype);
 
-private:
-	UI_BG_TYPE				bgType = UI_BG_TYPE::BG_END;
+	public:
+		virtual HRESULT					InitializePrototype() override;
+		virtual HRESULT					Initialize(void* pArg) override;
+		virtual void					PriorityUpdate(_float fTimeDelta) override;
+		virtual void					Update(_float fTimeDelta) override;
+		virtual void					LateUpdate(_float fTimeDelta) override;
+		virtual HRESULT					Render() override;
 
-	_bool					dotRender = true;
+	private:
+		UI_BG_TYPE						bgType = UI_BG_TYPE::BG_END;
 
-private:
-	HRESULT					BindShaderResources();
-	HRESULT					ReadyComponents(void* pArg);
+		_bool							dotRender = true;
 
-public:
-	static shared_ptr<UIBG>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual shared_ptr<GameObject>			Clone(void* pArg);
-	~UIBG() override;
-};
+	private:
+		HRESULT							BindShaderResources();
+		HRESULT							ReadyComponents(void* pArg);
+
+	public:
+		static shared_ptr<UIBG>			Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		virtual shared_ptr<GameObject>	Clone(void* pArg);
+		~UIBG() override;
+	};
 
 }

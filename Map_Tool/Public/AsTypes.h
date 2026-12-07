@@ -7,10 +7,10 @@ using Color = XMFLOAT4;
 
 struct asBone
 {
-	string				name;
-	_int				index = -1;
-	_int				parent = -1;
-	_matrix				transform;
+	string	name;
+	_int	index = -1;
+	_int	parent = -1;
+	_matrix	transform;
 };
 
 
@@ -27,13 +27,13 @@ struct asMesh
 
 struct asMaterial
 {
-	string strName;
-	Color diffuse;
-	Color ambient;
-	Color specular;
-	Color emissive;
+	string	strName;
+	Color	diffuse;
+	Color	ambient;
+	Color	specular;
+	Color	emissive;
 
-	string diffuseMapFile;
-	string specularMapFile;
-	string normapMapFile;
+	string	diffuseMapFile;
+	string	specularMapFile;
+	string	normapMapFile;
 };

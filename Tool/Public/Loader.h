@@ -10,48 +10,48 @@
 namespace Engine
 {
 
-class GameInstance;
+	class GameInstance;
 
 }
 namespace Tool
 {
 
-class Loader final : public BaseObject
-{
-public:
-	Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	class Loader final : public BaseObject
+	{
+	public:
+		Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
-public:
-	HRESULT					Initialize(LEVELID eNextLevelID);
-	HRESULT					Loading();
+	public:
+		HRESULT						Initialize(LEVELID eNextLevelID);
+		HRESULT						Loading();
 
 #ifdef _DEBUG
-public:
-	void					Show_Debug();
+	public:
+		void						Show_Debug();
 #endif
 
-public:
-	_bool					IsFinished() const { return isFinished; }
+	public:
+		_bool						IsFinished() const { return isFinished; }
 
-	// Load Levels...
-private:
-	HRESULT					Loading_Level_Tool();
+		// Load Levels...
+	private:
+		HRESULT						Loading_Level_Tool();
 
-private:
-	ComPtr<ID3D11Device> device;
-	ComPtr<ID3D11DeviceContext> deviceContext;
-	LEVELID					nextLevelID = { LEVEL_END };
-	HANDLE					hThread = {};
-	CRITICAL_SECTION		criticalSection = { nullptr };
-	GameInstance*			gameInstance = nullptr;
+	private:
+		ComPtr<ID3D11Device>		device;
+		ComPtr<ID3D11DeviceContext>	deviceContext;
+		LEVELID						nextLevelID = { LEVEL_END };
+		HANDLE						hThread = {};
+		CRITICAL_SECTION			criticalSection = { nullptr };
+		GameInstance*				gameInstance = nullptr;
 
-private:
-	_bool					isFinished = { false };
-	_tchar					loadingText[MAX_PATH] = {};
+	private:
+		_bool						isFinished = { false };
+		_tchar						loadingText[MAX_PATH] = {};
 
-public:
-	static unique_ptr<Loader> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
-	~Loader() override;
-};
+	public:
+		static unique_ptr<Loader>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, LEVELID eNextLevelID);
+		~Loader() override;
+	};
 
 }

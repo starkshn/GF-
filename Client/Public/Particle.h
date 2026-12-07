@@ -9,56 +9,56 @@
 namespace Engine
 {
 
-class VIBufferParticleRect;
-class Texture;
-class Shader;
+	class VIBufferParticleRect;
+	class Texture;
+	class Shader;
 
 }
 namespace Client
 {
 
-class Particle abstract : public GameObject
-{
-public:
-	Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	Particle(const Particle& Prototype);
+	class Particle abstract : public GameObject
+	{
+	public:
+		Particle(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		Particle(const Particle& Prototype);
 
-public:
-	virtual HRESULT				InitializePrototype() override;
-	virtual HRESULT				Initialize(void* pArg) override;
-	virtual void				PriorityUpdate(_float fTimeDelta) override;
-	virtual void				Update(_float fTimeDelta) override;
-	virtual void				LateUpdate(_float fTimeDelta) override;
-	virtual HRESULT				Render() override;
+	public:
+		virtual HRESULT			InitializePrototype() override;
+		virtual HRESULT			Initialize(void* pArg) override;
+		virtual void			PriorityUpdate(_float fTimeDelta) override;
+		virtual void			Update(_float fTimeDelta) override;
+		virtual void			LateUpdate(_float fTimeDelta) override;
+		virtual HRESULT			Render() override;
 
-public:
-	_bool						IsActivate() { return activate; }
-	void						Activate();
-	void						DeActivate() { activate = false; }
+	public:
+		_bool					IsActivate() { return activate; }
+		void					Activate();
+		void					DeActivate() { activate = false; }
 
-public:
-	void						ResetParticles();
-	void						UpdateParticleWorldMatrix(_fmatrix WorldMatrix);
-	void						UpdateParticleWorldPos(_fvector vWorldPos);
+	public:
+		void					ResetParticles();
+		void					UpdateParticleWorldMatrix(_fmatrix WorldMatrix);
+		void					UpdateParticleWorldPos(_fvector vWorldPos);
 
-public:
-	void						SetPivot(_fvector vPivot);
+	public:
+		void					SetPivot(_fvector vPivot);
 
-protected:
-	Shader*					shaderCom = nullptr;
-	Texture*					textureCom = nullptr;
-	VIBufferParticlePoint*		viBufferCom = nullptr;
+	protected:
+		Shader*					shaderCom = nullptr;
+		Texture*				textureCom = nullptr;
+		VIBufferParticlePoint*	viBufferCom = nullptr;
 
-private:
-	_bool						activate = false;
-	_bool						isLoop = false;
+	private:
+		_bool					activate = false;
+		_bool					isLoop = false;
 
-private:
-	virtual HRESULT				ReadyComponents()		abstract;
-	virtual HRESULT				BindShaderResources()	abstract;
+	private:
+		virtual HRESULT			ReadyComponents()		abstract;
+		virtual HRESULT			BindShaderResources()	abstract;
 
-public:
-	~Particle() override;
-};
+	public:
+		~Particle() override;
+	};
 
 }

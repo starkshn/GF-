@@ -8,39 +8,39 @@
 namespace Engine
 {
 
-class Shader;
-class Model;
-class Collider;
+	class Shader;
+	class Model;
+	class Collider;
 
 }
 namespace Client
 {
 
-class MonsterWeaponBase : public StateObjectWeapon
-{
-public:
-	enum MONSTER_PROJECTILE_TYPE { MPT_01, MPT_02, MPT_END};
+	class MonsterWeaponBase : public StateObjectWeapon
+	{
+	public:
+		enum MONSTER_PROJECTILE_TYPE { MPT_01, MPT_02, MPT_END};
 
-public:
-	MonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	MonsterWeaponBase(const MonsterWeaponBase& Prototype);
+	public:
+		MonsterWeaponBase(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		MonsterWeaponBase(const MonsterWeaponBase& Prototype);
 
-public:
-	virtual HRESULT					InitializePrototype() override;
-	virtual HRESULT					Initialize(void* pArg) override;
+	public:
+		virtual HRESULT	InitializePrototype() override;
+		virtual HRESULT	Initialize(void* pArg) override;
 
-public:
-	_uint							GetOwnerLevelID();
+	public:
+		_uint			GetOwnerLevelID();
 
-	HRESULT							FireProjectile(MONSTER_PROJECTILE_TYPE eType);
-	HRESULT							CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvector vBulletDir);
-	HRESULT							ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType, MonsterBullet* pBullet);
+		HRESULT			FireProjectile(MONSTER_PROJECTILE_TYPE eType);
+		HRESULT			CreateProjectile(MONSTER_PROJECTILE_TYPE eType, _fvector vBulletDir);
+		HRESULT			ActiveProjectileEffect(MONSTER_PROJECTILE_TYPE eType, MonsterBullet* pBullet);
 
-protected:
-	Collider*						otherCol = nullptr;
+	protected:
+		Collider*		otherCol = nullptr;
 
-public:
-	~MonsterWeaponBase() override;
-};
+	public:
+		~MonsterWeaponBase() override;
+	};
 
 }

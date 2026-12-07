@@ -15,32 +15,32 @@ public:
 	Converter();
 
 public:
-	void		ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix);
+	void								ExportAssetFile(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType, _fmatrix PreTransformMatrix);
 
-	void		ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType);
-
-
-	void		ExportAnimToXML(const _char* pModelFilePath, const _char* pModelExportPath);
+	void								ExportAssetBonesToXML(const _char* pModelFilePath, const _char* pModelExportPath, Model::TYPE eModelType);
 
 
-private:
-	void		ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix PreTransformMatrix);
-	void		ReadBones(tinyxml2::XMLElement* pParent, const aiNode* pAINode, _int iParentIndex);
-
-	_int		Get_BoneIndex(const _char* pBoneName);
-
+	void								ExportAnimToXML(const _char* pModelFilePath, const _char* pModelExportPath);
 
 
 private:
-	const aiScene*			aiScene = nullptr;
-	Assimp::Importer		importer;
+	void								ReadBones(const aiNode* pAINode, _int iParentIndex, _fmatrix PreTransformMatrix);
+	void								ReadBones(tinyxml2::XMLElement* pParent, const aiNode* pAINode, _int iParentIndex);
+
+	_int								Get_BoneIndex(const _char* pBoneName);
+
+
 
 private:
-	_float4x4				preTransformMatrix = {};
+	const aiScene*						aiScene = nullptr;
+	Assimp::Importer					importer;
 
 private:
-	wstring		modelPath = L"../Bin/Resources/Assets/Models/";
-	wstring		texturePath = L"../Bin/Resources/Assets/Textures/";
+	_float4x4							preTransformMatrix = {};
+
+private:
+	wstring								modelPath = L"../Bin/Resources/Assets/Models/";
+	wstring								texturePath = L"../Bin/Resources/Assets/Textures/";
 
 
 private:
@@ -49,22 +49,22 @@ private:
 
 
 private:
-	vector<_int>			bonesSizeCheck;
-	unique_ptr<tinyxml2::XMLDocument> docBone;
-	tinyxml2::XMLElement*	boneRoot = nullptr;
+	vector<_int>						bonesSizeCheck;
+	unique_ptr<tinyxml2::XMLDocument>	docBone;
+	tinyxml2::XMLElement*				boneRoot = nullptr;
 
 
 private:
-	unique_ptr<tinyxml2::XMLDocument> docAnim;
-	tinyxml2::XMLElement* rootAnim = nullptr;
+	unique_ptr<tinyxml2::XMLDocument>	docAnim;
+	tinyxml2::XMLElement*				rootAnim = nullptr;
 
 
 
 private:
-	_bool		trans = false;
+	_bool								trans = false;
 
 private:
-	public:
+public:
 	~Converter() override;
 };
 

@@ -6,7 +6,7 @@
 
 namespace Engine
 {
-class GameInstance;
+	class GameInstance;
 }
 #ifdef _DEBUG
 class RenderTargetPreview;
@@ -15,49 +15,49 @@ class RenderTargetPreview;
 namespace Client
 {
 
-class MainApp final : public BaseObject
-{
-public:
-	MainApp();
+	class MainApp final : public BaseObject
+	{
+	public:
+		MainApp();
 
-public:
-	HRESULT					Initialize();
-	void					Update(_float fTimeDelta);
-	HRESULT					Render();
+	public:
+		HRESULT							Initialize();
+		void							Update(_float fTimeDelta);
+		HRESULT							Render();
 
-private:
-	HRESULT					SetUpStartLevel(const LEVELID eLevelID);
+	private:
+		HRESULT							SetUpStartLevel(const LEVELID eLevelID);
 
-private:
-	HRESULT					ReadyLoadUI();
+	private:
+		HRESULT							ReadyLoadUI();
 
-private:
-	HRESULT					GenerateTestNavigation();
-    HRESULT LoadFonts();
+	private:
+		HRESULT							GenerateTestNavigation();
+		HRESULT							LoadFonts();
 
-private:
-	GameInstance*			gameInstance = { nullptr };
-	ComPtr<ID3D11Device> device;
-	ComPtr<ID3D11DeviceContext> deviceContext;
+	private:
+		GameInstance*					gameInstance = { nullptr };
+		ComPtr<ID3D11Device>			device;
+		ComPtr<ID3D11DeviceContext>		deviceContext;
 
 #ifdef _DEBUG
-private:
-	unique_ptr<RenderTargetPreview> renderTargetPreview;
-	void RenderImgui();
+	private:
+		unique_ptr<RenderTargetPreview>	renderTargetPreview;
+		void							RenderImgui();
 #endif
-	_float						timeAcc = {};
-	_tchar						fps[MAX_PATH] = TEXT("FPS : --");
-	_uint						numDraw = {};
+		_float							timeAcc = {};
+		_tchar							fps[MAX_PATH] = TEXT("FPS : --");
+		_uint							numDraw = {};
 
-	_bool distortionKeyDown = false;
-	_bool glowKeyDown = false;
-	_bool frameLimitKeyDown = false;
-	_bool fpsLimitMode = true;
-	GameObject*				back = nullptr;
+		_bool							distortionKeyDown = false;
+		_bool							glowKeyDown = false;
+		_bool							frameLimitKeyDown = false;
+		_bool							fpsLimitMode = true;
+		GameObject*						back = nullptr;
 
-public:
-	static unique_ptr<MainApp> Create();
-	~MainApp() override;
-};
+	public:
+		static unique_ptr<MainApp>		Create();
+		~MainApp() override;
+	};
 
 }
