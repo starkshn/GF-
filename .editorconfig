@@ -1,0 +1,15 @@
+# Project-owned C++ only. Vendor subdirectories keep their own formatting.
+[{Engine,Client,Class,Map_Tool,Tool}/{Public,Private,Default}/*.{h,hpp,cpp,inl}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[EngineSDK/Inc/*.{h,hpp}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[Tests/*.cpp]
+indent_style = tab
+indent_size = 4
+tab_width = 4
