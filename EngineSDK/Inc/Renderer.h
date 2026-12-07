@@ -36,6 +36,8 @@ public:
 #endif
 
 public:
+	void SetToonEnabled(_bool enabled) { toonEnabled = enabled; }
+	_bool IsToonEnabled() const { return toonEnabled; }
 	void SetDistortionEnabled(_bool enabled) { distortionEnabled = enabled; }
 	_bool IsDistortionEnabled() const { return distortionEnabled; }
 	_bool IsSceneBlurEnabled() const { return adjustBlur; }
@@ -108,6 +110,7 @@ private:
 	_uint					viewportHeight;
 	ComPtr<ID3D11DepthStencilView> shadowDepthStencilView;
 	_bool					adjustBlur = false;
+	_bool toonEnabled = false;
 	_bool distortionEnabled = true;
 	_bool glowEnabled = true;
 

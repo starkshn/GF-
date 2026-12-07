@@ -72,6 +72,8 @@ public:
 	// For Renderer
 public:
 	HRESULT						AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, class GameObject* pRenderObject);
+	void SetToonEnabled(_bool enabled);
+	_bool IsToonEnabled() const;
 	void SetDistortionEnabled(_bool enabled);
 	_bool IsDistortionEnabled() const;
 	void SetGlowEnabled(_bool enabled);

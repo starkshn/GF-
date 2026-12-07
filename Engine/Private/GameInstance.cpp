@@ -211,6 +211,17 @@ void GameInstance::UpdateTimeDelta(const _wstring & strTimerTag)
 }
 
 
+void GameInstance::SetToonEnabled(_bool enabled)
+{
+	if (renderer)
+		renderer->SetToonEnabled(enabled);
+}
+
+_bool GameInstance::IsToonEnabled() const
+{
+	return renderer && renderer->IsToonEnabled();
+}
+
 void GameInstance::SetDistortionEnabled(_bool enabled)
 {
 	if (renderer)

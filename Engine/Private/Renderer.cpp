@@ -424,6 +424,10 @@ HRESULT Renderer::RenderSurfaceData()
 
 HRESULT Renderer::RenderLights()
 {
+    _int enableToon = toonEnabled ? 1 : 0;
+    if (FAILED(shader->BindRawValue("g_EnableToon", &enableToon, sizeof(enableToon))))
+        return E_FAIL;
+
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Lighting)))
         return E_FAIL;
 

@@ -19,6 +19,7 @@ float           g_fLightRange;
 vector          g_vLightDiffuse;
 vector          g_vLightAmbient;
 vector          g_vLightSpecular;
+int             g_EnableToon = 0;
 
 
 
@@ -124,7 +125,18 @@ PS_OUT_LIGHT PS_MAIN_LIGHT_DIRECTIONAL(PS_IN In)
     // - 만약 모델러가 이를 염두해두지 않고 그냥 -1~1로 했다면? 그래도 0~1로 클라쪽 쉐이더에서 정규화를 하니 상관없다.
     vector vNormal = vector(vNormalDesc.xyz * 2.f - 1.f, 0.f);
     
-    float vShade = saturate(dot(normalize(g_vLightDir) * -1.f, vNormal)) + (g_vLightAmbient * g_vMtrlAmbient);
+    float fDiffuse = saturate(dot(normalize(g_vLightDir) * -1.f, vNormal));
+    if (g_EnableToon != 0)
+    {
+        if (fDiffuse < 0.3f)
+            fDiffuse = 0.1f;
+        else if (fDiffuse < 0.7f)
+            fDiffuse = 0.5f;
+        else
+            fDiffuse = 1.f;
+    }
+
+    float vShade = fDiffuse + (g_vLightAmbient * g_vMtrlAmbient);
     
     Out.vShade = g_vLightDiffuse * saturate(vShade);
 
@@ -203,7 +215,18 @@ PS_OUT_LIGHT PS_MAIN_LIGHT_POINT(PS_IN In)
 	/* 픽셀과 빛이 가까우면 1에 가까운값으로 멀면 0에 가까운 값으로 범위를 벗어나면 다 0으로. */
     float fAtt = saturate((g_fLightRange - fDistance) / g_fLightRange);
 
-    vector vShade = fAtt * (saturate(dot(normalize(vLightDir) * -1.f, vNormal)) + (g_vLightAmbient * g_vMtrlAmbient));
+    float fDiffuse = saturate(dot(normalize(vLightDir) * -1.f, vNormal));
+    if (g_EnableToon != 0)
+    {
+        if (fDiffuse < 0.3f)
+            fDiffuse = 0.1f;
+        else if (fDiffuse < 0.7f)
+            fDiffuse = 0.5f;
+        else
+            fDiffuse = 1.f;
+    }
+
+    vector vShade = fAtt * (fDiffuse + (g_vLightAmbient * g_vMtrlAmbient));
 
     Out.vShade = g_vLightDiffuse * saturate(vShade);
 
