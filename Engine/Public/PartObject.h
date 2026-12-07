@@ -4,36 +4,36 @@
 namespace Engine
 {
 
-class ENGINE_API PartObject abstract : public GameObject
-{
-public:
-	typedef struct partobject_desc : public GAMEOBJECT_DESC
+	class ENGINE_API PartObject abstract : public GameObject
 	{
-		const _float4x4* pParentMatrix;			// 부모의 행렬을 전달받기 위해 가지고 있어준다.
+	public:
+		typedef struct partobject_desc : public GAMEOBJECT_DESC
+		{
+			const _float4x4*	pParentMatrix;			// 부모의 행렬을 전달받기 위해 가지고 있어준다.
 
-	} PARTOBJECT_DESC;
+		} PARTOBJECT_DESC;
 	
-public:
-	PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	PartObject(const PartObject& Prototype);
+	public:
+		PartObject(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		PartObject(const PartObject& Prototype);
 
-public:
-	virtual HRESULT		InitializePrototype() override;
-	virtual HRESULT		Initialize(void* pArg) override;
-	virtual void		PriorityUpdate(_float fTimeDelta) override;
-	virtual void		Update(_float fTimeDelta) override;
-	virtual void		LateUpdate(_float fTimeDelta) override;
-	virtual HRESULT		Render() override;
+	public:
+		virtual HRESULT		InitializePrototype() override;
+		virtual HRESULT		Initialize(void* pArg) override;
+		virtual void		PriorityUpdate(_float fTimeDelta) override;
+		virtual void		Update(_float fTimeDelta) override;
+		virtual void		LateUpdate(_float fTimeDelta) override;
+		virtual HRESULT		Render() override;
 
-	_matrix				GetSocketWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
+		_matrix				GetSocketWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
 
 
-protected:
-	const _float4x4*	parentMatrix = {};
-	_float4x4			worldMatrix = {};
+	protected:
+		const _float4x4*	parentMatrix = {};
+		_float4x4			worldMatrix = {};
 
-public:
-	~PartObject() override;
-};
+	public:
+		~PartObject() override;
+	};
 
 }

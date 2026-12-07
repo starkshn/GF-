@@ -46,7 +46,7 @@ namespace Engine
 	
 	typedef struct ENGINE_API vtx_pos
 	{
-		XMFLOAT3	vPosition;
+		XMFLOAT3								vPosition;
 
 		static const unsigned int				iNumElements = 1;
 		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
@@ -59,9 +59,9 @@ namespace Engine
 	typedef struct ENGINE_API hit_result
 	{
 
-		XMFLOAT3		vHitPos;
-		XMFLOAT3		vNormal;
-		void*			pOther;
+		XMFLOAT3	vHitPos;
+		XMFLOAT3	vNormal;
+		void*		pOther;
 
 	}	HIT_RESULT;
 
@@ -79,8 +79,8 @@ namespace Engine
 
 	typedef struct ENGINE_API vtxposcolor
 	{
-		XMFLOAT3	vPosition;
-		XMFLOAT3	vColor;
+		XMFLOAT3								vPosition;
+		XMFLOAT3								vColor;
 
 		static const unsigned int				iNumElements = 2;
 		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
@@ -89,8 +89,8 @@ namespace Engine
 
 	typedef struct ENGINE_API vtxpostex
 	{
-		XMFLOAT3	vPosition;
-		XMFLOAT2	vTexcoord;
+		XMFLOAT3								vPosition;
+		XMFLOAT2								vTexcoord;
 
 		static const unsigned int				iNumElements = 2;
 		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
@@ -100,9 +100,9 @@ namespace Engine
 
 	typedef struct ENGINE_API vtxpostextime
 	{
-		XMFLOAT3	vPosition;
-		XMFLOAT2	vTexcoord;
-		XMFLOAT2	fLifeTime;
+		XMFLOAT3								vPosition;
+		XMFLOAT2								vTexcoord;
+		XMFLOAT2								fLifeTime;
 
 		static const unsigned int				iNumElements = 3;
 		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
@@ -111,9 +111,9 @@ namespace Engine
 
 	typedef struct ENGINE_API vtxnortex
 	{
-		XMFLOAT3		vPosition;
-		XMFLOAT3		vNormal;
-		XMFLOAT2		vTexcoord;
+		XMFLOAT3								vPosition;
+		XMFLOAT3								vNormal;
+		XMFLOAT2								vTexcoord;
 
 		static const unsigned int				iNumElements = 3;
 		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
@@ -122,36 +122,36 @@ namespace Engine
 
 	typedef struct ENGINE_API vtxcube
 	{
-		XMFLOAT3		vPosition;
-		XMFLOAT3		vTexcoord;
+		XMFLOAT3								vPosition;
+		XMFLOAT3								vTexcoord;
 
-		static const unsigned int					iNumElements = { 2 };
-		static const D3D11_INPUT_ELEMENT_DESC		Elements[2];
+		static const unsigned int				iNumElements = { 2 };
+		static const D3D11_INPUT_ELEMENT_DESC	Elements[2];
 	}VTXCUBE;
 
 	typedef struct ENGINE_API vtxmesh
 	{
-		XMFLOAT3		vPosition;
-		XMFLOAT3		vNormal;
-		XMFLOAT2		vTexcoord;
-		XMFLOAT3		vTangent;
+		XMFLOAT3								vPosition;
+		XMFLOAT3								vNormal;
+		XMFLOAT2								vTexcoord;
+		XMFLOAT3								vTangent;
 
-		static const unsigned int					iNumElements = 4;
-		static const D3D11_INPUT_ELEMENT_DESC		Elements[iNumElements];
+		static const unsigned int				iNumElements = 4;
+		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
 
 	}	VTX_MESH;
 
 
 	typedef struct ENGINE_API vtxanimmesh
 	{
-		XMFLOAT3		vPosition;
-		XMFLOAT3		vNormal;
-		XMFLOAT2		vTexcoord;
-		XMFLOAT3		vTangent;
-		XMUINT4			vBlendIndices;
-		XMFLOAT4		vBlendWeights;
-		static const unsigned int					iNumElements = 6;
-		static const D3D11_INPUT_ELEMENT_DESC		Elements[iNumElements];
+		XMFLOAT3								vPosition;
+		XMFLOAT3								vNormal;
+		XMFLOAT2								vTexcoord;
+		XMFLOAT3								vTangent;
+		XMUINT4									vBlendIndices;
+		XMFLOAT4								vBlendWeights;
+		static const unsigned int				iNumElements = 6;
+		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
 	}	VTX_ANIMMESH;
 
 
@@ -168,60 +168,60 @@ namespace Engine
 
 	typedef struct ENGINE_API AI_NON_ANIM_INFO
 	{
-		_float3 vPosition;
-		_float3 vNormal;
-		_float2 vTexcoord;
-		_float3 vTangent;
+		_float3	vPosition;
+		_float3	vNormal;
+		_float2	vTexcoord;
+		_float3	vTangent;
 	} AI_NONANIM_VTX;
 
 
 	typedef struct ENGINE_API ai_nonanim_indices
 	{
-		_int iIndex0;
-		_int iIndex1;
-		_int iIndex2;
+		_int	iIndex0;
+		_int	iIndex1;
+		_int	iIndex2;
 	} AI_NONANIM_INDEX;
 
 
 	typedef struct ENGINE_API ai_bone_info
 	{
-		_int iParentIndex;
-		_int iNumChild;
-		_int iLenBoneName;
-		_char szBoneName[MAX_PATH];
-		_float4x4 TransformMatrix = {};
-		_float4x4 CombinedMatrix = {};
+		_int		iParentIndex;
+		_int		iNumChild;
+		_int		iLenBoneName;
+		_char		szBoneName[MAX_PATH];
+		_float4x4	TransformMatrix = {};
+		_float4x4	CombinedMatrix = {};
 
 	} AI_BONE_INFO;
 
 
 	typedef struct ENGINE_API ai_anim_info
 	{
-		_int iLenAnimName;
-		_char szAnimName[MAX_PATH];
-		_float fDuration;
-		_float fTickPerSecond;
-		_int iNumChannels;
+		_int	iLenAnimName;
+		_char	szAnimName[MAX_PATH];
+		_float	fDuration;
+		_float	fTickPerSecond;
+		_int	iNumChannels;
 
 	} AI_ANIMATION_INFO;
 
 
 	typedef struct ENGINE_API ai_anim_vtx_info
 	{
-		_int iLenAnimMeshName;
-		_char szAnimMeshName[MAX_PATH];
-		_int iAnimMeshMaterialIndex;
-		_int iAnimMeshVertices;
-		_int iAnimMeshNumFaces;
-		_int iNumBones;
+		_int	iLenAnimMeshName;
+		_char	szAnimMeshName[MAX_PATH];
+		_int	iAnimMeshMaterialIndex;
+		_int	iAnimMeshVertices;
+		_int	iAnimMeshNumFaces;
+		_int	iNumBones;
 	} AI_ANIM_MESH_INFO;
 	
 	typedef struct ENGINE_API ai_channel_info
 	{
-		_int		iLenChannelName;
-		_char		szChannelName[MAX_PATH];
-		_uint		iBoneIndex;
-		_uint		iNumKeyFrame;
+		_int	iLenChannelName;
+		_char	szChannelName[MAX_PATH];
+		_uint	iBoneIndex;
+		_uint	iNumKeyFrame;
 
 	} AI_CHANNEL_INFO;
 
@@ -237,11 +237,11 @@ namespace Engine
 	typedef struct ENGINE_API vtxinstance
 	{
 
-		XMFLOAT4 vRight;
-		XMFLOAT4 vUp;
-		XMFLOAT4 vLook;
-		XMFLOAT4 vTranslation;
-		XMFLOAT2 vLifeTime;
+		XMFLOAT4	vRight;
+		XMFLOAT4	vUp;
+		XMFLOAT4	vLook;
+		XMFLOAT4	vTranslation;
+		XMFLOAT2	vLifeTime;
 
 	} VTX_INSTANCE;
 
@@ -249,8 +249,8 @@ namespace Engine
 	typedef struct ENGINE_API vtx_rect_instance
 	{
 
-		static const unsigned int iNumElements = 7;
-		static const D3D11_INPUT_ELEMENT_DESC Elements[iNumElements];
+		static const unsigned int				iNumElements = 7;
+		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
 
 	} VTX_RECT_INSTANCE;
 
@@ -258,16 +258,16 @@ namespace Engine
 	typedef struct ENGINE_API vtx_point
 	{
 
-		XMFLOAT3		vPosition;
-		XMFLOAT2		vSize;
+		XMFLOAT3	vPosition;
+		XMFLOAT2	vSize;
 
 	} VTX_POINT;
 
 	typedef struct ENGINE_API vtx_point_instance
 	{
 
-		static const unsigned int					iNumElements = { 7 };
-		static const D3D11_INPUT_ELEMENT_DESC		Elements[iNumElements];
+		static const unsigned int				iNumElements = { 7 };
+		static const D3D11_INPUT_ELEMENT_DESC	Elements[iNumElements];
 
 	}	VTX_POINT_INSTANCE;
 

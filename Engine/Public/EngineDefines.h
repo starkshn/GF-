@@ -77,8 +77,8 @@ namespace Engine
 	//const unsigned int g_iMaxWidth	= 1280;
 	//const unsigned int g_iMaxHeight = 720;
 
-	const unsigned int g_iMaxWidth = 8192;
-	const unsigned int g_iMaxHeight = 4608;
+	const unsigned int	g_iMaxWidth = 8192;
+	const unsigned int	g_iMaxHeight = 4608;
 
 }
 

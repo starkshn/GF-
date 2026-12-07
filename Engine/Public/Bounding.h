@@ -9,41 +9,41 @@
 namespace Engine
 {
 
-class Bounding abstract : public BaseObject
-{
-public:
-	typedef struct bound_desc
+	class Bounding abstract : public BaseObject
 	{
+	public:
+		typedef struct bound_desc
+		{
 
-		_float3		vCenter;
+			_float3	vCenter;
 
-	} BOUND_DESC;
+		} BOUND_DESC;
 
-protected:
-	Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+	protected:
+		Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 
-public:
-	virtual HRESULT				Initialize();
-	virtual void				Update(_fmatrix WorldMatrix) abstract;
-	virtual void				Render(PrimitiveBatch<VertexPositionColor>* pBatchs) abstract;
-	virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding) abstract;
-	virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult) abstract;
-	virtual _bool				Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos) abstract;
+	public:
+		virtual HRESULT				Initialize();
+		virtual void				Update(_fmatrix WorldMatrix) abstract;
+		virtual void				Render(PrimitiveBatch<VertexPositionColor>* pBatchs) abstract;
+		virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding) abstract;
+		virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult) abstract;
+		virtual _bool				Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos) abstract;
 
 
-protected:
-	void						FillHitResult(Collider::COLLIDER_TYPE eTypeSrc, Collider::COLLIDER_TYPE eTypeDst, Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
+	protected:
+		void						FillHitResult(Collider::COLLIDER_TYPE eTypeSrc, Collider::COLLIDER_TYPE eTypeDst, Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
-private:
-	void						ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
+	private:
+		void						ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
-protected:
-	ComPtr<ID3D11Device> device;
-	ComPtr<ID3D11DeviceContext> deviceContext;
-	_bool						isCollsionEnter = false;
+	protected:
+		ComPtr<ID3D11Device>		device;
+		ComPtr<ID3D11DeviceContext>	deviceContext;
+		_bool						isCollsionEnter = false;
 
-public:
-	~Bounding() override;
-};
+	public:
+		~Bounding() override;
+	};
 
 }

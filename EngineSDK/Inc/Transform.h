@@ -12,94 +12,94 @@
 namespace Engine
 {
 
-class Shader;
-class Navigation;
+	class Shader;
+	class Navigation;
 
-class ENGINE_API Transform final : public Component
-{
-public:
-	enum STATE {STATE_RIGHT, STATE_UP, STATE_LOOK, STATE_POS, STATE_END, };
-
-	typedef struct TransformDesc
+	class ENGINE_API Transform final : public Component
 	{
-		_float	fSpeedPerSec{};
-		_float	fRotSpeedPerSec{};
+	public:
+		enum STATE {STATE_RIGHT, STATE_UP, STATE_LOOK, STATE_POS, STATE_END, };
 
-	} TRANSFORM_DESC;
+		typedef struct TransformDesc
+		{
+			_float	fSpeedPerSec{};
+			_float	fRotSpeedPerSec{};
 
-public:
-	Transform(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	Transform(const Transform& Prototype);
-	virtual ~Transform() override = default;
+		} TRANSFORM_DESC;
 
-public:
-	void					SetTransformState(STATE eState, _fvector vState)
-	{
-		XMStoreFloat4((_float4*)&worldMatrix.m[eState], vState);
-	}
+	public:
+		Transform(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		Transform(const Transform& Prototype);
+		virtual ~Transform() override = default;
 
-	// XMLoadFloat4x4 반환 타입에 __vectorcall이 붙어 있는데 해당 함수 호출 규칙은 가능한 경우 함수에 대한 인수를 레지스터에 전달 하도록 지정하는 호출 규약이다.
-	// https://learn.microsoft.com/ko-kr/cpp/cpp/vectorcall?view=msvc-170
-	_vector					GetTransformState(STATE eState) { return XMLoadFloat4x4(&worldMatrix).r[eState]; }
+	public:
+		void							SetTransformState(STATE eState, _fvector vState)
+		{
+			XMStoreFloat4((_float4*)&worldMatrix.m[eState], vState);
+		}
 
-	_matrix					GetWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
-	const _float4x4*		GetWorldMatrixPtr() { return &worldMatrix; }
-	_matrix					GetWorldMatrixInv() { return XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)); }
+		// XMLoadFloat4x4 반환 타입에 __vectorcall이 붙어 있는데 해당 함수 호출 규칙은 가능한 경우 함수에 대한 인수를 레지스터에 전달 하도록 지정하는 호출 규약이다.
+		// https://learn.microsoft.com/ko-kr/cpp/cpp/vectorcall?view=msvc-170
+		_vector							GetTransformState(STATE eState) { return XMLoadFloat4x4(&worldMatrix).r[eState]; }
 
-
-	_float3					ComputeScaled();
-
-public:
-	virtual HRESULT			InitializePrototype();
-	virtual HRESULT			Initialize(void* pArg);
-
-public:
-	HRESULT					BindShaderResource(Shader* pShader, const _char* pConstantName);
-
-public:
-	void					Scaling(_float fX, _float fY, _float fZ);
-	void					SetSpeed(_float fSP) { spPerSec = fSP; }
-	void					SetRotationSpeed(_float fSP) { rotSPPerSec = fSP; }
-
-public:
-	void					GoFoward(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoBackward(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoLeft(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoRight(_float fTimeDelta, Navigation* pNav = nullptr);
-
-	void					GoRightFoward(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoLeftFoward(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoRightBack(_float fTimeDelta, Navigation* pNav = nullptr);
-	void					GoLeftBack(_float fTimeDelta, Navigation* pNav = nullptr);
+		_matrix							GetWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
+		const _float4x4*				GetWorldMatrixPtr() { return &worldMatrix; }
+		_matrix							GetWorldMatrixInv() { return XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)); }
 
 
+		_float3							ComputeScaled();
 
-	void					FindPositionOnNavigation(_fvector vDir, Navigation* pNav, _float fTimeDelta);
+	public:
+		virtual HRESULT					InitializePrototype();
+		virtual HRESULT					Initialize(void* pArg);
 
-	void					LookAt(_fvector vAt); // vAt을 바라보는 함수
-	void					Turn(_fvector vAxis, _float fTimeDelta); // 기존 회전을 기준으로 추가로 정해진 속도로 회전한다.
-	void					Rotation(_fvector vAxis, _float fRadian); // 항등 상태를 기준으로 지정한 각도로 회전한다.
+	public:
+		HRESULT							BindShaderResource(Shader* pShader, const _char* pConstantName);
+
+	public:
+		void							Scaling(_float fX, _float fY, _float fZ);
+		void							SetSpeed(_float fSP) { spPerSec = fSP; }
+		void							SetRotationSpeed(_float fSP) { rotSPPerSec = fSP; }
+
+	public:
+		void							GoFoward(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoBackward(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoLeft(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoRight(_float fTimeDelta, Navigation* pNav = nullptr);
+
+		void							GoRightFoward(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoLeftFoward(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoRightBack(_float fTimeDelta, Navigation* pNav = nullptr);
+		void							GoLeftBack(_float fTimeDelta, Navigation* pNav = nullptr);
 
 
-	// For Tool_Camera
-	void					GoUp(_float fTimeDelta);
-	void					GoDown(_float fTimeDelta);
-	_float4x4				GetWorldMatrixToolCam() { return worldMatrix; }
 
-public:
-	_float					GetSpeed() { return spPerSec; }
+		void							FindPositionOnNavigation(_fvector vDir, Navigation* pNav, _float fTimeDelta);
+
+		void							LookAt(_fvector vAt); // vAt을 바라보는 함수
+		void							Turn(_fvector vAxis, _float fTimeDelta); // 기존 회전을 기준으로 추가로 정해진 속도로 회전한다.
+		void							Rotation(_fvector vAxis, _float fRadian); // 항등 상태를 기준으로 지정한 각도로 회전한다.
 
 
-private:
-	// row major 방식 openGL은 col major이다.
-	_float4x4				worldMatrix;			// _float4x4 typedef 걸려 있긴 한데 해당 자료형은 행렬 곱셈등을 지원 X
-	_float					spPerSec = 0.f;		// 초당 속도
-	_float					rotSPPerSec = 0.f;	// 초당 회전 속도
+		// For Tool_Camera
+		void							GoUp(_float fTimeDelta);
+		void							GoDown(_float fTimeDelta);
+		_float4x4						GetWorldMatrixToolCam() { return worldMatrix; }
 
-public:
-	static unique_ptr<Transform> Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-	virtual unique_ptr<Component>		Clone(void* pArg) override;
+	public:
+		_float							GetSpeed() { return spPerSec; }
 
-};
+
+	private:
+		// row major 방식 openGL은 col major이다.
+		_float4x4						worldMatrix;			// _float4x4 typedef 걸려 있긴 한데 해당 자료형은 행렬 곱셈등을 지원 X
+		_float							spPerSec = 0.f;		// 초당 속도
+		_float							rotSPPerSec = 0.f;	// 초당 회전 속도
+
+	public:
+		static unique_ptr<Transform>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		virtual unique_ptr<Component>	Clone(void* pArg) override;
+
+	};
 
 }

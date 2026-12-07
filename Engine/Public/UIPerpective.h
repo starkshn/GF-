@@ -5,9 +5,9 @@
 namespace Engine
 {
 
-class ENGINE_API UIPerpective abstract : public UIParent
-{
+	class ENGINE_API UIPerpective abstract : public UIParent
+	{
 	
-};
+	};
 
 }

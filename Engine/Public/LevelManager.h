@@ -9,31 +9,31 @@
 namespace Engine
 {
 
-class Level;
-class GameInstance;
+	class Level;
+	class GameInstance;
 
-class LevelManager : public BaseObject
-{
-public:
-							LevelManager();
+	class LevelManager : public BaseObject
+	{
+	public:
+		LevelManager();
 
-public:
-	HRESULT					OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
-	void					Update(const _float& fTimeDelta);
-	HRESULT					Render();
+	public:
+		HRESULT							OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
+		void							Update(const _float& fTimeDelta);
+		HRESULT							Render();
 
-public:
-	Level*					GetCurrentLevel();
-	_uint					GetCurrentLevelIndex() { return currentLevelID; }
+	public:
+		Level*							GetCurrentLevel();
+		_uint							GetCurrentLevelIndex() { return currentLevelID; }
 
-private:
-	_int					currentLevelID = { -1 };
-	unique_ptr<Level>					currentLevel;
-	GameInstance*			gameInstance = { nullptr };
+	private:
+		_int							currentLevelID = { -1 };
+		unique_ptr<Level>				currentLevel;
+		GameInstance*					gameInstance = { nullptr };
 
-public:
-	static unique_ptr<LevelManager> Create();
-	~LevelManager() override;
-};
+	public:
+		static unique_ptr<LevelManager>	Create();
+		~LevelManager() override;
+	};
 
 }
