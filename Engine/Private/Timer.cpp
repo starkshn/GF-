@@ -9,7 +9,6 @@ Timer::Timer(void)
 	ZeroMemory(&cpuTick, sizeof(LARGE_INTEGER));
 }
 
-
 HRESULT Timer::Initialize(void)
 {
 	QueryPerformanceCounter(&frameTime);			// 1077

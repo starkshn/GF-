@@ -12,12 +12,12 @@ namespace Engine
 #define ENGINE_API		_declspec(dllexport)
 #else
 #define ENGINE_API		_declspec(dllimport)
-#endif	
+#endif
 
 #define DISABLE_COPY(CLASSNAME)											\
 			private:												\
 			CLASSNAME(const CLASSNAME&) = delete;					\
-			CLASSNAME& operator = (const CLASSNAME&) = delete;		
+			CLASSNAME& operator = (const CLASSNAME&) = delete;
 
 #define DECLARE_SINGLETON_ACCESS(CLASSNAME)								\
 			DISABLE_COPY(CLASSNAME)										\
@@ -25,7 +25,7 @@ namespace Engine
 			static unique_ptr<CLASSNAME>	instance;						\
 			public:													\
 			static CLASSNAME*	GetInstance( void );				\
-			static unsigned int DestroyInstance( void );			
+			static unsigned int DestroyInstance( void );
 
 #define DEFINE_SINGLETON_ACCESS(CLASSNAME)								\
 			unique_ptr<CLASSNAME> CLASSNAME::instance;			\

@@ -16,14 +16,13 @@ namespace Engine
 	{
 	public:
 		Channel();
-
-	public:
+		~Channel() override;
+		static shared_ptr<Channel>	Create(AI_CHANNEL_INFO CHInfo);
+		static shared_ptr<Channel>	Create(const aiNodeAnim* pAIChannel, const Model* pModel);
 		HRESULT						Initialize(const aiNodeAnim* pAIChannel, const Model* pModel);
 		HRESULT						Initialize(AI_CHANNEL_INFO CHInfo);
-		void						UpdateTransformationMatrix(_float fCurrentTraackPosition, _uint* pKeyFrameIndex, const vector<unique_ptr<Bone>>& Bones);
-		void						UpdateTransformationMatrix(_float fCurrentTraackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<unique_ptr<Bone>>& Bones);
-
-	public:
+		void						UpdateTransformationMatrix(_float fCurTraackPosition, _uint* pKeyFrameIndex, const vector<unique_ptr<Bone>>& Bones);
+		void						UpdateTransformationMatrix(_float fCurTraackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<unique_ptr<Bone>>& Bones);
 		void						AddKeyFrame(KEYFRAME Keyframe) { keyFrames.push_back(Keyframe); }
 		vector<KEYFRAME>&			GetKeyFrameVector() { return keyFrames; }
 		KEYFRAME					GetFirstKeyFrame() { return keyFrames.front(); }
@@ -36,12 +35,6 @@ namespace Engine
 		_uint						numKeyFrames = {};
 		vector<KEYFRAME>			keyFrames;
 		_uint						boneIndex = {};
-
-	public:
-		static shared_ptr<Channel>	Create(AI_CHANNEL_INFO CHInfo);
-		static shared_ptr<Channel>	Create(const aiNodeAnim* pAIChannel, const Model* pModel);
-		~Channel() override;
-
 	};
 
 }

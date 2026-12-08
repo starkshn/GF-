@@ -9,27 +9,18 @@ namespace Engine
 	{
 	public:
 		Timer(void);
-
-	public:
-		_float						GetTimeDelta(void) const { return timeDelta; }
-
-	public:
+		~Timer() override;
+		static unique_ptr<Timer>	Create(void);
 		HRESULT						Initialize(void);
 		void						Update(void);
+		_float						GetTimeDelta(void) const { return timeDelta; }
 
 	private:
 		LARGE_INTEGER				frameTime = {};
 		LARGE_INTEGER				fixTime = {};
 		LARGE_INTEGER				lastTime = {};
 		LARGE_INTEGER				cpuTick = {};
-
-	private:
 		_float						timeDelta = {};
-
-	public:
-		static unique_ptr<Timer>	Create(void);
-		~Timer() override;
-
 	};
 
 }

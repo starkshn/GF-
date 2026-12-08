@@ -80,9 +80,9 @@ void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance)
     ImGui::TextUnformatted("Hover: enlarge | Drag title outside game");
     ImGui::SliderFloat("Preview width", &tileWidth, 160.f, 400.f, "%.0f px");
     ImGui::TextDisabled("Preview only. Final scene stays in the game viewport.");
-    const bool glow = gameInstance->IsGlowEnabled();
-    const bool distortion = gameInstance->IsDistortionEnabled();
-    const bool sceneBlur = gameInstance->IsSceneBlurEnabled();
+    const bool glow = gameInstance->IsActiveGlow();
+    const bool distortion = gameInstance->IsActiveDistortion();
+    const bool sceneBlur = gameInstance->IsActiveSceneBlur();
     const int count = sizeof(targets) / sizeof(targets[0]);
     for (int first = 0; first < count;)
     {

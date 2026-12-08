@@ -85,8 +85,8 @@ int main()
 	{
 		auto prototypes = PrototypeManager::Create(2);
 		auto prototype = make_shared<ProbeObject>(device.Get(), context.Get(), destroyed);
-		CHECK(SUCCEEDED(prototypes->AddPrototype(0, L"Probe", prototype)));
-		CHECK(FAILED(prototypes->AddPrototype(0, L"Probe", prototype)));
+		CHECK(SUCCEEDED(prototypes->RegisterObjectPrototype(0, L"Probe", prototype)));
+		CHECK(FAILED(prototypes->RegisterObjectPrototype(0, L"Probe", prototype)));
 		CHECK(!prototypes->CloneGameObject(2, L"Probe", nullptr));
 		CHECK(!prototypes->CloneGameObject(0, L"Missing", nullptr));
 		auto first = prototypes->CloneGameObject(0, L"Probe", nullptr);

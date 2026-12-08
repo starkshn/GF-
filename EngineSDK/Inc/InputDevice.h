@@ -102,61 +102,43 @@ namespace Engine
 	{
 	public:
 		InputDevice(void);
-
-	public:
-
+		~InputDevice() override;
+		static unique_ptr<InputDevice>	Create(HINSTANCE hInst, HWND hWnd);
+		HRESULT							Initialize(HINSTANCE hInst, HWND hWnd);
+		void							Update(void);
 		// Get
 		const KEY_STATE&				GetKeyState(KEY _eKEY) // 키입력 동기화 o
 		{
 			return vecKey[(int)_eKEY].eState;
 		}
-
 		const KEY_STATE&				GetMouseKeyState(MOUSE_KEY _eMouse)
 		{
 			return arrMouseKey[(int)_eMouse].eState;
 		}
-
 		_long							Get_DIMouseMove(MOUSE_MOVE eMouseMove)
 		{
 			return *(((_long*)&tMouseState) + (int)eMouseMove);
 		}
-
 		_byte							Get_DIKeyState(_ubyte byKeyID)
 		{
 			return byKeyState[byKeyID];
 		}
-
 		_byte							Get_DIMouseState(MOUSEKEYSTATE eMouse)
 		{
 			return tMouseState.rgbButtons[eMouse];
 		}
-
 		_long							Get_DIMouseMove(MOUSEMOVESTATE eMouseState)
 		{
 			return *(((_long*)&tMouseState) + eMouseState);
 		}
 
-	public:
-		HRESULT							Initialize(HINSTANCE hInst, HWND hWnd);
-		void							Update(void);
-
 	private:
 		ComPtr<IDirectInput8>			inputSDK;
 		ComPtr<IDirectInputDevice8>		keyBoard;
 		ComPtr<IDirectInputDevice8>		mouse;
-
-	private:
 		tKeyInfo						arrMouseKey[(int)MOUSE_KEY::LAST];
 		_byte							byKeyState[256] = {};		// 키보드에 있는 모든 키값을 저장하기 위한 변수
 		DIMOUSESTATE					tMouseState = {};
-
-	private:
 		vector<tKeyInfo>				vecKey; // 키 인포 타입을 저장 할 가변배열. // 벡터의 인덱스번호가 해당 키값.
-
-
-	public:
-		static unique_ptr<InputDevice>	Create(HINSTANCE hInst, HWND hWnd);
-		~InputDevice() override;
-
 	};
 }

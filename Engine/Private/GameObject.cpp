@@ -120,7 +120,7 @@ _bool GameObject::IsObjInCam(_uint iGlobal)
     if (!gameInstance)
         return false;
 
-    _uint iLevel = gameInstance->GetCurrentLevelIndex();
+    _uint iLevel = gameInstance->GetCurLevelIndex();
 
     auto pPlayer = gameInstance->FindLastObjectInLayer(iGlobal, iLevel, TEXT("A"));
     if (!pPlayer)
@@ -143,7 +143,6 @@ _bool GameObject::IsObjInCam(_uint iGlobal)
     else
         return false;
 }
-
 
 GameObject::~GameObject()
 {

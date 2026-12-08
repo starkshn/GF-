@@ -10,7 +10,6 @@ ObjectManager::ObjectManager()
 {
 }
 
-
 HRESULT ObjectManager::Initialize(_uint iNumLevels)
 {
     if (!layers.empty())

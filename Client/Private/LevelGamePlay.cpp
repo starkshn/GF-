@@ -59,7 +59,6 @@ HRESULT LevelGamePlay::Initialize()
     auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, LEVEL_GLOBAL, TEXT("Layer_Loading_UI"));
     pObj->SetActive(false);
 
-
     gameInstance->PlayBGM(TEXT("MainBGM.mp3"), 0.2f);
 
     // 로딩바 준비
@@ -85,7 +84,6 @@ HRESULT LevelGamePlay::Initialize()
         SHOW_ERROR_MESSAGE("ReadyPlayerInfoUI Error");
         return E_FAIL;
     }
-
 
     if (FAILED(ReadyPlayerGunUI()))
     {
@@ -559,9 +557,9 @@ HRESULT LevelGamePlay::ReadyLights()
 
     LightDesc.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
     LightDesc.vDirection = _float4{ 1.f, -1.f, 1.f, 0.f };
-    LightDesc.vDiffuse = _float4(0.7f, 0.7f, 0.7f, 1.f);
-    LightDesc.vAmbient = _float4(0.2f, 0.2f, 0.2f, 1.f);
-    LightDesc.vSpecular = _float4(0.1f, 0.1f, 0.1f, 0.0f);
+    LightDesc.vDiffuse = _float4(1.f, 1.f, 1.f, 1.f);
+    LightDesc.vAmbient = _float4(0.1f, 0.1f, 0.1f, 1.f);
+    LightDesc.vSpecular = _float4(0.15f, 0.15f, 0.15f, 0.0f);
 
     if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;
@@ -3708,7 +3706,7 @@ void LevelGamePlay::RenderImgui()
         ImGui::Text("Player State : %s", strCurPlayerState.c_str());
         ImGui::Text("Player Prev State : %s", strPrevPlayerState.c_str());
 
-        _uint iCurAnimIndex = playerModels[currentModelIndex]->GetCurrentAnimationIndex();
+        _uint iCurAnimIndex = playerModels[currentModelIndex]->GetCurAnimationIndex();
         string strCurAnimName = playerModels[currentModelIndex]->GetAnimationName(iCurAnimIndex);
         ImGui::Text("Player Anim Name %s", strCurAnimName.c_str());
 

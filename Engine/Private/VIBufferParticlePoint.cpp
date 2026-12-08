@@ -13,7 +13,6 @@ VIBufferParticlePoint::VIBufferParticlePoint(const VIBufferParticlePoint& Protot
 {
 }
 
-
 HRESULT VIBufferParticlePoint::InitializePrototype(const PARTICLE_DESC& ParticleDesc)
 {
     numVertexBuffers = 2;                                // 정점 버퍼의 개수는 2개로 설정한다.

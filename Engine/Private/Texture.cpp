@@ -12,6 +12,7 @@ Texture::Texture(const Texture& Prototype)
     Component(Prototype),
     numSRVs(Prototype.numSRVs),
     srVs{ Prototype.srVs }
+
 {
 }
 
@@ -66,7 +67,6 @@ HRESULT Texture::Initialize(void* pArg)
 {
     return S_OK;
 }
-
 
 HRESULT Texture::BindShaderResource(Shader* pShader, const _char* pConstantName, _uint iSRVIdx)
 {

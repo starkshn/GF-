@@ -29,29 +29,22 @@ namespace Engine
 	{
 	public:
 		PrototypeManager();
-		DISABLE_COPY(PrototypeManager)
-
-	public:
-		HRESULT											Initialize(_uint iNumLevels);
-		HRESULT											AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype);
+		~PrototypeManager() override;
 		shared_ptr<GameObject>							CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg);
-		HRESULT											AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype);
 		unique_ptr<Component>							CloneComponent(_uint levelIndex, const _wstring& tag, void* arg);
+		static unique_ptr<PrototypeManager>				Create(_uint iNumLevels);
+		HRESULT											Initialize(_uint iNumLevels);
+		HRESULT											RegisterComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype);
+		HRESULT											RegisterObjectPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype);
 		void											Clear(_uint iLevelIdx);
 
 	private:
+		DISABLE_COPY(PrototypeManager)
+		Component*										FindComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
 		vector<map<_wstring, shared_ptr<GameObject>>>	objectPrototypes;
 		_uint											numLevels = { 0 };
-
 		// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.
 		vector<map<_wstring, unique_ptr<Component>>>	prototypes;
-
-	private:
-		Component*										FindComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
-
-	public:
-		static unique_ptr<PrototypeManager>				Create(_uint iNumLevels);
-		~PrototypeManager() override;
 	};
 
 }

@@ -8,8 +8,8 @@ namespace Engine
 	{
 	public:
 		CustomFont(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-
-	public:
+		~CustomFont() override;
+		static unique_ptr<CustomFont>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath);
 		HRESULT							Initialize(const _tchar* pFontFilePath);
 		HRESULT							Render(const _tchar* pText, const _float2& vPosition, _fvector vColor, _float fRotation = 0.f, const _float2& vOrigin = _float2(0.f, 0.f));
 
@@ -18,11 +18,6 @@ namespace Engine
 		ComPtr<ID3D11DeviceContext>		deviceContext;
 		unique_ptr<SpriteFont>			font;
 		unique_ptr<SpriteBatch>			batch;
-
-	public:
-
-		static unique_ptr<CustomFont>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pFontFilePath);
-		~CustomFont() override;
 	};
 
 }

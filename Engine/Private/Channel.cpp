@@ -8,8 +8,6 @@ Channel::Channel()
 {
 }
 
-
-
 HRESULT Channel::Initialize(const aiNodeAnim* pAIChannel, const Model* pModel)
 {
 	strcpy_s(name, pAIChannel->mNodeName.data);
@@ -65,11 +63,11 @@ HRESULT Channel::Initialize(AI_CHANNEL_INFO CHInfo)
 	return S_OK;
 }
 
-void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pKeyFrameIndex, const vector<unique_ptr<Bone>>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurTrackPosition, _uint* pKeyFrameIndex, const vector<unique_ptr<Bone>>& Bones)
 {
 	// 처음재생하는 경우 fCurrentTrackPosition는 0이고 끝까지 다 재생후 처음으로 돌아오면 fCurrentTrackPosition는 0이다.
 	// 따라서 pKeyFrameIndex를 0으로 셋팅해준다. (처음부터 재생하기 위해서)
-	if (0.f == fCurrentTrackPosition)
+	if (0.f == fCurTrackPosition)
 		*pKeyFrameIndex = 0;
 
 	KEYFRAME	LastKeyFrame = keyFrames.back();		// 가장 뒤에 키프레임 가져온다.
@@ -79,7 +77,7 @@ void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pK
 
 	// fCurrentTraackPosition는 전체 트랙에서 현재 진행된 거리(시간, 이동량)을 의미한다. 아래에서 o부분에 해당함
 	// |-----|-----|--o--|-----|  o 가 만약 가장 마지막 키프레임 포지션에 도달 했다면, 재생이 다 끝났다면 가장 마지막 키프레임으로 할당한다.
-	if (fCurrentTrackPosition >= LastKeyFrame.vKeyFramePosition)
+	if (fCurTrackPosition >= LastKeyFrame.vKeyFramePosition)
 	{
 		vScale = LastKeyFrame.vScale; vRotation = LastKeyFrame.vRotation; vPosition = LastKeyFrame.vPosition;
 	}
@@ -87,10 +85,10 @@ void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pK
 	{
 		// |-----|-----|-----|-----|
 		// |-----|-----|---o-k-----|	o 가 k보다 같거나 크다면 현재 키프레임을 증가 시켜주어야한다.
-		while(fCurrentTrackPosition >= keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition)
+		while(fCurTrackPosition >= keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition)
 			++*pKeyFrameIndex;
 
-		_float fRatio = (fCurrentTrackPosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition) / (keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition);
+		_float fRatio = (fCurTrackPosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition) / (keyFrames[*pKeyFrameIndex + 1].vKeyFramePosition - keyFrames[*pKeyFrameIndex].vKeyFramePosition);
 
 		_float3	vS0, vS1, vP0, vP1;
 		_float4	vR0, vR1;
@@ -111,12 +109,12 @@ void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _uint* pK
 	Bones[boneIndex]->SetTransformationMatrix(XMMatrixAffineTransformation(XMLoadFloat3(&vScale), XMVectorSet(0.f, 0.f, 0.f, 1.f), XMLoadFloat4(&vRotation), XMVectorSetW(XMLoadFloat3(&vPosition), 1.f)));
 }
 
-void Channel::UpdateTransformationMatrix(_float fCurrentTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<unique_ptr<Bone>>& Bones)
+void Channel::UpdateTransformationMatrix(_float fCurTrackPosition, _float fInterpolateTime, _uint* pKeyFrameIndex, KEYFRAME TargetKeyFrame, const vector<unique_ptr<Bone>>& Bones)
 {
 	_float3		vScale, vPosition;
 	_float4		vRotation;
 
-	_float fRatio = fCurrentTrackPosition / fInterpolateTime;
+	_float fRatio = fCurTrackPosition / fInterpolateTime;
 
 	_float3	vS0, vS1, vP0, vP1;
 	_float4	vR0, vR1;
@@ -142,7 +140,6 @@ KEYFRAME Channel::GetSecondKeyFrame()
 		return keyFrames[1];
 	else return *keyFrames.begin();
 }
-
 
 shared_ptr<Channel> Channel::Create(AI_CHANNEL_INFO CHInfo)
 {

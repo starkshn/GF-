@@ -15,8 +15,6 @@ _float TimerManager::GetTimeDelta(const _wstring& strTimerTag)
 	return pInstance->GetTimeDelta();
 }
 
-
-
 HRESULT TimerManager::AddTimer(const _wstring& strTimerTag)
 {
 	if (nullptr != FindTimer(strTimerTag))
@@ -39,7 +37,6 @@ void TimerManager::UpdateTimeDelta(const _wstring& strTimerTag)
 
 	pInstance->Update();
 }
-
 
 Timer* TimerManager::FindTimer(const _wstring& strTimerTag)
 {

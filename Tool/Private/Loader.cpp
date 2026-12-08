@@ -80,11 +80,11 @@ HRESULT Loader::Loading_Level_Tool()
     /* For.Prototype_Component_Texture_Logo */
     {
         // TempWater Tex
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/water.jpg")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Water"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/water.jpg")))))
             return E_FAIL;
 
         // Terrain Tex
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Tile0.jpg")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Texture_Terrain"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Tile0.jpg")))))
             return E_FAIL;
     }
 
@@ -96,11 +96,11 @@ HRESULT Loader::Loading_Level_Tool()
     {
         // 실제 Shader 로드 코드
         {
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex_TempWater"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/ShaderVtxNorTexTempWater.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
 
 
-            if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
+            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Shader_VtxNorTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/TexturedSurface.hlsl"), VTX_NORTEX::Elements, VTX_NORTEX::iNumElements))))
                 return E_FAIL;
         }
     }
@@ -111,11 +111,11 @@ HRESULT Loader::Loading_Level_Tool()
     // 컴포넌트로 들어갈 VIBuffer_Rect 로드
     {
         // For. Prototype_Component_VIBuffer_TempWater
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), VIBufferTempWater::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_TempWater"), VIBufferTempWater::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         // For. Prototype_Component_VIBuffer_Terrain
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Height.bmp")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_VIBuffer_Terrain"), VIBufferTerrain::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Terrain/Height.bmp")))))
             return E_FAIL;
     }
 
@@ -133,18 +133,18 @@ HRESULT Loader::Loading_Level_Tool()
 
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Camera"), ToolMainCamera::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Camera"), ToolMainCamera::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
 
         // Water
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), TempWater::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_TempWater"), TempWater::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
 
 
         // Terrain
-        if (FAILED(gameInstance->AddPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), ToolTerrain::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_TOOL, TEXT("Prototype_GameObject_Terrain"), ToolTerrain::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
     }
 

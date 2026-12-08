@@ -575,12 +575,12 @@ void PlayerBody::ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iModel
             {
                 // m_pModelComs[iModelIndex]->InterpolationAnimationIndex();
                 // m_pModelComs[iModelIndex]->SetInterpolationWithSameAnim();
-                modelComs[iModelIndex]->ResetCurrentAnimation();
+                modelComs[iModelIndex]->ResetCurAnimation();
 
             }
             else
             {
-                modelComs[iModelIndex]->ResetCurrentAnimation();
+                modelComs[iModelIndex]->ResetCurAnimation();
             }
         }
         else
@@ -643,7 +643,7 @@ void PlayerBody::AnimationEnd(_uint iCurrentModelIndex)
         //    m_strCurrentEndAnimName = "FIRE";
         //}
 
-        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        modelComs[iCurrentModelIndex]->ResetCurAnimation();
         player->SetCurrentEndAnimationName("FIRE");
         currentEndAnimName = "FIRE";
 
@@ -657,13 +657,13 @@ void PlayerBody::AnimationEnd(_uint iCurrentModelIndex)
     }
     else if (GetAnimationIndexByAnimationName("PUT", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        modelComs[iCurrentModelIndex]->ResetCurAnimation();
         player->SetCurrentEndAnimationName("PUT");
         currentEndAnimName = "PUT";
     }
     else if (GetAnimationIndexByAnimationName("DRAW", iCurrentModelIndex) == iCurrentEndAnimIndex)
     {
-        modelComs[iCurrentModelIndex]->ResetCurrentAnimation();
+        modelComs[iCurrentModelIndex]->ResetCurAnimation();
         player->SetCurrentEndAnimationName("DRAW");
         currentEndAnimName = "DRAW";
     }
@@ -835,7 +835,7 @@ _bool PlayerBody::CanChangeAnimation()
 
     _int    iCurModelIdx = (_int)GetCurrentModelIndex();
     _int    iNextAnimIndex = (_int)GetAnimationIndexByState(*state, iCurModelIdx);
-    _int    iCurPlayingAnimIndex = modelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex();
+    _int    iCurPlayingAnimIndex = modelComs[GetCurrentModelIndex()]->GetCurAnimationIndex();
     _bool   bIsPlaying = modelComs[GetCurrentModelIndex()]->IsAnimationPlaying();
 
     // 변경할 애니매이션이 IDLE인경우

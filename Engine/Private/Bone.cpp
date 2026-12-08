@@ -55,7 +55,6 @@ void Bone::SetTransformMatrixRightVector(_fvector vRight)
 	memcpy(&transformaionMatrix._11, &vRightVector, sizeof(_float4));
 }
 
-
 unique_ptr<Bone> Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext, const aiNode* pAINode, _int iParentBoneIndex)
 {
 	auto pInstance = make_unique<Bone>(pDevivce, pContext);
@@ -68,7 +67,6 @@ unique_ptr<Bone> Bone::Create(ID3D11Device* pDevivce, ID3D11DeviceContext* pCont
 	return pInstance;
 }
 
-
 unique_ptr<Bone> Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatrix TransformMatrix, _fmatrix CombinedMatrix)
 {
 	auto pInstance = make_unique<Bone>();
@@ -80,7 +78,6 @@ unique_ptr<Bone> Bone::Create(const _char* szBoneName, _int iParentIndex, _fmatr
 	}
 	return pInstance;
 }
-
 
 unique_ptr<Bone> Bone::Clone()
 {

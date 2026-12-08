@@ -21,7 +21,7 @@ HRESULT PrototypeManager::Initialize(_uint iNumLevels)
 	return S_OK;
 }
 
-HRESULT PrototypeManager::AddPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype)
+HRESULT PrototypeManager::RegisterComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag, unique_ptr<Component> pPrototype)
 {
 	if (nullptr == pPrototype || iLevelIndex >= numLevels || nullptr != FindComponentPrototype(iLevelIndex, strPrototypeTag) || objectPrototypes[iLevelIndex].count(strPrototypeTag))
 		return E_FAIL;
@@ -40,7 +40,7 @@ shared_ptr<GameObject> PrototypeManager::CloneGameObject(_uint levelIndex, const
     return iter == objectPrototypes[levelIndex].end() ? nullptr : iter->second->Clone(arg);
 }
 
-HRESULT PrototypeManager::AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
+HRESULT PrototypeManager::RegisterObjectPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
 {
     if (!prototype || levelIndex >= objectPrototypes.size() || FindComponentPrototype(levelIndex, tag)) return E_FAIL;
     return objectPrototypes[levelIndex].emplace(tag, prototype).second ? S_OK : E_FAIL;

@@ -15,36 +15,36 @@ HRESULT LevelManager::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
 
     if (!pNewLevel) return E_INVALIDARG;
 
-    if (nullptr != currentLevel)
-        gameInstance->Clear(currentLevelID);
+    if (nullptr != curLevel)
+        gameInstance->Clear(curLevelID);
 
-    ResetRef(currentLevel);
+    ResetRef(curLevel);
 
-    currentLevel = move(pNewLevel);
-    currentLevelID = iLevelIndex;
+    curLevel = move(pNewLevel);
+    curLevelID = iLevelIndex;
 
     return S_OK;
 }
 
 void LevelManager::Update(const _float& fTimeDelta)
 {
-    if (nullptr != currentLevel)
-        currentLevel->Update(fTimeDelta);
+    if (nullptr != curLevel)
+        curLevel->Update(fTimeDelta);
 }
 
 HRESULT LevelManager::Render()
 {
-    if (nullptr != currentLevel)
-        currentLevel->Render();
+    if (nullptr != curLevel)
+        curLevel->Render();
 
     return S_OK;
 }
 
-Level* LevelManager::GetCurrentLevel()
+Level* LevelManager::GetCurLevel()
 {
-    if (nullptr == currentLevel)
+    if (nullptr == curLevel)
         return nullptr;
-    return currentLevel.get();
+    return curLevel.get();
 }
 
 unique_ptr<LevelManager> LevelManager::Create()
@@ -56,5 +56,5 @@ LevelManager::~LevelManager()
 {
 
     gameInstance = nullptr;
-    ResetRef(currentLevel);
+    ResetRef(curLevel);
 }

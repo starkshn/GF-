@@ -41,7 +41,7 @@ HRESULT BossBody::Initialize(void* pArg)
 
 	iIndex = GetAnimationIndexByAnimationName("IDLE");
 	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
-	modelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetCurAnimationIndex(iIndex);
 
 	iIndex = GetAnimationIndexByAnimationName("ACTIVE");
 	modelComs[0]->SetupAnimation(iIndex, Animation::ONCE);
@@ -368,7 +368,7 @@ void BossBody::AnimationEnd(_uint iCurrentModelIndex)
 			else
 				ResetAttackAlert(strName);
 
-			modelComs[0]->ResetCurrentAnimation();
+			modelComs[0]->ResetCurAnimation();
 			ownerMonster->SubState(MonsterBase::MONSTER_STATE::MS_ATTACK);
 			ownerMonster->AddState(MonsterBase::MONSTER_STATE::MS_IDLE);
 			prevPlayAnimIndex = GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_IDLE);

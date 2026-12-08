@@ -38,8 +38,6 @@ void MonsterManager::Update(_float fTimeDelta)
     UpdateMonsterHPUI();
     UpdateMiniMapDoor();
 
-
-
     static _float fAcc = 0.f;
     if (!deadSoundOnce)
     {
@@ -52,11 +50,9 @@ void MonsterManager::Update(_float fTimeDelta)
     }
 }
 
-
-
 void MonsterManager::FindAndSetLayers()
 {
-    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurLevelIndex();
 
     for (_int i = 0; i < 6; ++i)
         if (nullptr == monsterLayers[i])
@@ -72,7 +68,6 @@ void MonsterManager::UpdateMonsterLayers()
     FindAndSetLayers();
     CheckLayerSizes();
     FindDeadMonster();
-
 }
 
 void MonsterManager::UpdatePlayerBulletLayers()
@@ -138,9 +133,9 @@ void MonsterManager::FindDeadMonster()
                 }
 
                 // 안 죽은 경우 (pMonster nullptr이 아니고 && 죽지 않았고 && 다음틱에 사라질 예정이 아닌 경우
-                if (nullptr != pMonster && !pMonster->IsDead() && !pMonster->GetRemoveFromLayerNextTick())
+                if (nullptr != pMonster && !pMonster->IsDead() && !pMonster->IsRemoveFromLayerNextTick())
                 {
-                    _int iCurLevel = gameInstance->GetCurrentLevelIndex();
+                    _int iCurLevel = gameInstance->GetCurLevelIndex();
                     Transform* pPlayerTransformCom = static_cast<Transform*>(gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iCurLevel, TEXT("A"))->GetComponent(TEXT("Com_Transform")));
                     Transform* pMonsterTransformCom = static_cast<Transform*>(pMonster->GetComponent(TEXT("Com_Transform")));
 
@@ -236,7 +231,7 @@ void MonsterManager::FindDeadMonster()
 
     if (nullptr != bossLayer)
     {
-        _int iCurLevel = gameInstance->GetCurrentLevelIndex();
+        _int iCurLevel = gameInstance->GetCurLevelIndex();
 
         auto Objs = bossLayer->GetGameObjectList();
         auto pBoss = Objs.back();
@@ -297,9 +292,9 @@ void MonsterManager::RemoveMonsterFromLayer()
             auto Objs = monsterLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                if (pObj && pObj->GetRemoveFromLayerNextTick())
+                if (pObj && pObj->IsRemoveFromLayerNextTick())
                 {
-                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    _uint iLevelID = gameInstance->GetCurLevelIndex();
                     gameInstance->RemoveObject(iLevelID, pObj);
                 }
             }
@@ -334,7 +329,7 @@ void MonsterManager::CheckBulletLayerSizes()
 
 void MonsterManager::FindAndSetBulletLayers()
 {
-    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurLevelIndex();
 
     for (_int i = 0; i < 2; ++i)
         if (nullptr == bulletLayers[i])
@@ -356,7 +351,7 @@ void MonsterManager::FindDeadBullet()
                     Collider* pCol = static_cast<Collider*>(pBullet->GetComponent(TEXT("Com_Collider")));
                     if (pCol->IsEndCollision())
                     {
-                        _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                        _uint iLevelID = gameInstance->GetCurLevelIndex();
                         gameInstance->RemoveObject(iLevelID, pObj);
                     }
                 }
@@ -374,9 +369,9 @@ void MonsterManager::RemoveBulletFromLayer()
             auto Objs = bulletLayers[i]->GetGameObjectList();
             for (auto pObj : Objs)
             {
-                if (pObj && pObj->GetRemoveFromLayerNextTick())
+                if (pObj && pObj->IsRemoveFromLayerNextTick())
                 {
-                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    _uint iLevelID = gameInstance->GetCurLevelIndex();
                     gameInstance->RemoveObject(iLevelID, pObj);
                 }
             }
@@ -398,7 +393,7 @@ void MonsterManager::CheckUILayerSizes()
 
 void MonsterManager::FindAndSetUILayers()
 {
-    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+    _uint iLevelID = gameInstance->GetCurLevelIndex();
 
     for (_int i = 0; i < layerSize; ++i)
     {
@@ -427,7 +422,7 @@ void MonsterManager::FindDeadMonsters()
                 {
                     if (auto pUIOwner = pUI->GetUIOwner())
                     {
-                        if (pUIOwner->GetRemoveFromLayerNextTick() && !pUI->GetRemoveFromLayerNextTick())
+                        if (pUIOwner->IsRemoveFromLayerNextTick() && !pUI->IsRemoveFromLayerNextTick())
                         {
                             // SafeRelease(pUIOwner);
                             pUI->SetUIOwner(nullptr);
@@ -451,7 +446,7 @@ void MonsterManager::UpdateMiniMapDoor()
 
     if (activeUpdate)
     {
-        _uint iLevel = gameInstance->GetCurrentLevelIndex();
+        _uint iLevel = gameInstance->GetCurLevelIndex();
         auto pObj = gameInstance->FindLastObjectInLayer(LEVEL_GLOBAL, iLevel, TEXT("A"));
         if (pObj)
         {
@@ -586,7 +581,7 @@ void MonsterManager::Clear()
                 PlayerBullet* pBullet = static_cast<PlayerBullet*>(pObj);
                 if (nullptr != pBullet)
                 {
-                    _uint iLevelID = gameInstance->GetCurrentLevelIndex();
+                    _uint iLevelID = gameInstance->GetCurLevelIndex();
                     gameInstance->RemoveObject(iLevelID, pObj);   
                 }
             }

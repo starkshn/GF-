@@ -39,14 +39,14 @@ HRESULT MonsterBody05::Initialize(void* pArg)
 
 	iIndex = GetAnimationIndexByAnimationName("IDLE");
 	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
-	modelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetCurAnimationIndex(iIndex);
 
 	iIndex = GetAnimationIndexByAnimationName("ACTIVE");
 	modelComs[0]->SetupAnimation(iIndex, Animation::ONCE);
 
 	iIndex = GetAnimationIndexByAnimationName("DEACTIVE");
 	modelComs[0]->SetupAnimation(iIndex, Animation::LOOP);
-	modelComs[0]->SetCurrentAnimationIndex(iIndex);
+	modelComs[0]->SetCurAnimationIndex(iIndex);
 
 	prevTickState = MonsterBase::MONSTER_STATE::MS_DEACTIVE;
 	
@@ -204,7 +204,7 @@ void MonsterBody05::AnimationEnd(_uint iCurrentModelIndex)
 	{
 		if (MonsterBase::MONSTER_STATE::MS_ATTACK & *state)
 		{
-			modelComs[0]->ResetCurrentAnimation();
+			modelComs[0]->ResetCurAnimation();
 			ownerMonster->SubState(MonsterBase::MONSTER_STATE::MS_ATTACK);
 			ownerMonster->AddState(MonsterBase::MONSTER_STATE::MS_IDLE);
 			prevPlayAnimIndex = GetAnimationIndexByState(MonsterBase::MONSTER_STATE::MS_IDLE);

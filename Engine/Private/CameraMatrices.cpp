@@ -4,7 +4,6 @@ CameraMatrices::CameraMatrices()
 {
 }
 
-
 HRESULT CameraMatrices::Initialize()
 {
     return S_OK;

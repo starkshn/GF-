@@ -16,24 +16,18 @@ namespace Engine
 	{
 	public:
 		LevelManager();
-
-	public:
-		HRESULT							OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
+		~LevelManager() override;
+		static unique_ptr<LevelManager>	Create();
 		void							Update(const _float& fTimeDelta);
 		HRESULT							Render();
-
-	public:
-		Level*							GetCurrentLevel();
-		_uint							GetCurrentLevelIndex() { return currentLevelID; }
+		HRESULT							OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel);
+		Level*							GetCurLevel();
+		_uint							GetCurLevelIndex() { return curLevelID; }
 
 	private:
-		_int							currentLevelID = { -1 };
-		unique_ptr<Level>				currentLevel;
+		_int							curLevelID = { -1 };
+		unique_ptr<Level>				curLevel;
 		GameInstance*					gameInstance = { nullptr };
-
-	public:
-		static unique_ptr<LevelManager>	Create();
-		~LevelManager() override;
 	};
 
 }

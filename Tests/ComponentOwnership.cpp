@@ -134,7 +134,7 @@ int main()
 		auto prototypes = PrototypeManager::Create(1);
 		if (!prototypes) return 20;
 		auto original = VIBufferRect::Create(device.Get(), context.Get());
-		if (!original || FAILED(prototypes->AddPrototype(0, L"Rect", move(original)))) return 21;
+		if (!original || FAILED(prototypes->RegisterComponentPrototype(0, L"Rect", move(original)))) return 21;
 		auto clone = prototypes->CloneComponent(0, L"Rect", nullptr);
 		prototypes->Clear(0);
 		auto buffer = dynamic_cast<VIBufferRect*>(clone.get());
@@ -247,7 +247,7 @@ int main()
 		if (animation->GetAlertPointName() != "NONE") return 66;
 		if (secondModel->GetAnimation(0)->GetAlertPointName() != "NONE") return 67;
 
-		firstModel->ResetCurrentAnimation();
+		firstModel->ResetCurAnimation();
 		firstModel->SetupAnimation(0, Animation::LOOP);
 		firstModel->UpdateAnimation(0.52f);
 		if (animation->GetAlertPointName() != "ACTIVE") return 68;

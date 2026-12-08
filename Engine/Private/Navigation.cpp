@@ -84,15 +84,15 @@ HRESULT Navigation::Initialize(void* pArg)
         return S_OK;
 
     NAVIGATION_DESC* pDesc = static_cast<NAVIGATION_DESC*>(pArg);
-    currentCellIndex = pDesc->iStartIndex;
+    curCellIndex = pDesc->iStartIndex;
 
-    if (-1 == currentCellIndex)
+    if (-1 == curCellIndex)
     {
         _vector vWorldPos = XMLoadFloat3(&pDesc->vWorldPos);
         _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
 
-        currentCellIndex = FindCellIndex(vCheckLocalPos);
-        if (-1 == currentCellIndex)
+        curCellIndex = FindCellIndex(vCheckLocalPos);
+        if (-1 == curCellIndex)
             return E_FAIL;
     }
 
@@ -119,16 +119,16 @@ _bool Navigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& v
     _float3 vCellNormal;
 
     // 셀안에 있다면 true를 그냥 바로 반환한다.
-    if (cells[currentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
+    if (cells[curCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
         return true;
     // 안에 있던 셀에서 밖으로 나간 경우 처리 & 예외 처리를 진행해준다.
     else
     {
-        _vector vCurrentCellNormal = XMLoadFloat3(&vCellNormal);
-        vCurrentCellNormal = XMVector3Normalize(vCurrentCellNormal);
+        _vector vCurCellNormal = XMLoadFloat3(&vCellNormal);
+        vCurCellNormal = XMVector3Normalize(vCurCellNormal);
 
-        _float  fRad = (XMVectorGetX(XMVector3Dot(vLocalDstDir, vCurrentCellNormal)));      // Look벡터와 삼각형 라인의 법선 벡터와 내적한 결과값
-        _vector vCellNormalVector = vCurrentCellNormal * fRad;                              // vLookDir에 수선의 발을 내린 벡터
+        _float  fRad = (XMVectorGetX(XMVector3Dot(vLocalDstDir, vCurCellNormal)));      // Look벡터와 삼각형 라인의 법선 벡터와 내적한 결과값
+        _vector vCellNormalVector = vCurCellNormal * fRad;                              // vLookDir에 수선의 발을 내린 벡터
 
         // '플레이어 이동방향 벡터' - '삼각형 한 면의 수직인 정사영된 법선벡터' = '슬라이딩 벡터'가 나온다.
         _vector vSlide = XMVector3Normalize(vLocalDstDir - vCellNormalVector);              // 슬라이딩 벡터
@@ -156,7 +156,7 @@ _bool Navigation::IsInCell(_fvector vWorldPos, _fvector vDstworldDir, _float3& v
 
                 if (cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex, vCellNormal))
                 {
-                    currentCellIndex = iNeighborCellIndex;
+                    curCellIndex = iNeighborCellIndex;
                     return true;
                 }
             }
@@ -172,7 +172,7 @@ _bool Navigation::IsInCell(_fvector vWorldPos)
     _vector vCheckLocalPos = XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
     _int iNeighborCellIndex = -1;
 
-    if (cells[currentCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
+    if (cells[curCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
         return true;
     else
     {
@@ -192,7 +192,7 @@ _bool Navigation::IsInCell(_fvector vWorldPos)
 
                 if (cells[iNeighborCellIndex]->IsInCell(vCheckLocalPos, iNeighborCellIndex))
                 {
-                    currentCellIndex = iNeighborCellIndex;
+                    curCellIndex = iNeighborCellIndex;
                     return true;
                 }
             }
@@ -209,7 +209,7 @@ _bool Navigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, _
     XMStoreFloat3(&vCheckLocalPos, XMVector3TransformCoord(vWorldPos, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix))));
     _int iNeighborCellIndex = -1;
     vector<shared_ptr<Cell>> ClosetPointCells;
-    _int iCurCellIndex = GetCurrentCellIndex();
+    _int iCurCellIndex = GetCurCellIndex();
 
     for (auto& pCell : cells)
     {
@@ -289,7 +289,7 @@ _bool Navigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, _
         return false;
 
     XMStoreFloat3(&vResultDir, vRetDir);
-    currentCellIndex = iRetIndex;
+    curCellIndex = iRetIndex;
 
     return true;
 }
@@ -297,7 +297,7 @@ _bool Navigation::IsInOtherCell(_fvector vWorldPos, _fvector vWorldSlidingDir, _
 _vector Navigation::SetUpHeightOnNavigation(_fvector vPosition)
 {
     _vector vCheckLocalPos = XMVector3TransformCoord(vPosition, XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)));
-    vCheckLocalPos = XMVectorSetY(vPosition, ComputeCellHeight(currentCellIndex, vCheckLocalPos));
+    vCheckLocalPos = XMVectorSetY(vPosition, ComputeCellHeight(curCellIndex, vCheckLocalPos));
     return XMVector3TransformCoord(vCheckLocalPos, XMLoadFloat4x4(&worldMatrix));
 }
 
@@ -308,14 +308,14 @@ _int Navigation::FindCellIndex(_fvector vPos)
 
     for (auto& pCell : cells)
     {
-        currentCellIndex = pCell->IsInCell(vCheckLocalPos);
-        if (-1 == currentCellIndex)
+        curCellIndex = pCell->IsInCell(vCheckLocalPos);
+        if (-1 == curCellIndex)
             continue;
 
         break;
     }
 
-    return currentCellIndex;
+    return curCellIndex;
 }
 
 HRESULT Navigation::SetUpNeighbors()
@@ -349,7 +349,6 @@ _float Navigation::ComputeCellHeight(_int iCellIndex, _fvector vPosition)
 
     return cells[iCellIndex]->ComputeCellHeight(vPosition);
 }
-
 
 #ifdef _DEBUG
 

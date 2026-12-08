@@ -36,7 +36,7 @@ HRESULT Monster03::Initialize(void* pArg)
 		modelCom->SetupAnimation(i, Animation::PLAY_TYPE::LOOP);
 
 
-	modelCom->SetCurrentAnimationIndex(0);
+	modelCom->SetCurAnimationIndex(0);
 
 	return S_OK;
 }

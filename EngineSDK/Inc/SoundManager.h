@@ -9,9 +9,7 @@ namespace Engine
 {
 	class ENGINE_API SoundManager : public BaseObject
 	{
-
 	public:
-
 		enum CHANNELID
 		{
 			SOUND_EFFECT0,
@@ -62,21 +60,15 @@ namespace Engine
 			SOUND_BGM,
 			MAXCHANNEL
 		};
-
-	public:
 		explicit SoundManager();
-
-	public:
+		~SoundManager() override;
+		static unique_ptr<SoundManager>	Create();
 		HRESULT							Ready_SoundMgr();
-
-	public:
 		void							PlaySoundEffect(const TCHAR* pSoundKey, float fVolume);
 		void							PlayBGM(const TCHAR* pSoundKey, float fVolume);
 		void							PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate);
 		//void Play_Sound(const TCHAR* pSoundKey, _uint eID, float fVolume);
 		void							StopSound(_uint eID);
-		_uint							Get_NowEffectID();
-
 		void							Resume();
 		void							Pause();
 		void							StopBGM();
@@ -86,29 +78,19 @@ namespace Engine
 		void							SetBGMPitch(float fPitch);
 		void							UpdateBGM(const _float& fTimeDelta, const _float& fSpeed);
 		void							SetBGM(int iUpdate);
-
+		_uint							Get_NowEffectID();
 
 	private:
 		HRESULT							LoadSoundFile();
-
-	private:
 		_int							update = {};
 		float							bgmVolume = {};
 		// 사운드 리소스 정보를 갖는 객체
 		map<wstring, FMOD_SOUND*>		mapSound;
-
 		// FMOD_CHANNEL : 재생하고 있는 사운드를 관리할 객체
 		FMOD_CHANNEL*					channelArr[MAXCHANNEL];
-
 		FMOD_CHANNELGROUP*				masterGroup = {};
-
 		// 사운드 ,채널 객체 및 장치를 관리하는 객체
 		FMOD_SYSTEM*					system = {};
-
 		CHANNELID						id = {};
-
-	public:
-		static unique_ptr<SoundManager>	Create();
-		~SoundManager() override;
 	};
 }

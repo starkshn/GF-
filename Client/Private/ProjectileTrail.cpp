@@ -58,7 +58,7 @@ void ProjectileTrail::Update(_float fTimeDelta)
             return;
         }
 
-        if (activeOwner->GetRemoveFromLayerNextTick())
+        if (activeOwner->IsRemoveFromLayerNextTick())
         {
             DeActive();
             viBufferTrailCom->ResetTrailBuffers();

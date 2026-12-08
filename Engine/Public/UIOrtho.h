@@ -10,14 +10,10 @@ namespace Engine
 	public:
 		UIOrtho(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 		UIOrtho(const UIOrtho& Prototype);
-
-	public:
+		~UIOrtho() override;
+		virtual shared_ptr<GameObject>	Clone(void* pArg) abstract;
 		virtual HRESULT					InitializePrototype() override;
 		virtual HRESULT					Initialize(void* pArg) override;
-
-	public:
-		virtual shared_ptr<GameObject>	Clone(void* pArg) abstract;
-		~UIOrtho() override;
 	};
 
 }

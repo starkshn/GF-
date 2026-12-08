@@ -12,6 +12,7 @@ VIBuffer::VIBuffer(const VIBuffer& Prototype)
     vb(Prototype.vb),
     ib(Prototype.ib),
     vertexStride{ Prototype.vertexStride },
+
     numVertices{ Prototype.numVertices },
     numVertexBuffers{ Prototype.numVertexBuffers },
     indexStride{ Prototype.indexStride },
@@ -22,7 +23,6 @@ VIBuffer::VIBuffer(const VIBuffer& Prototype)
     vertexPos(Prototype.vertexPos)
 {
 }
-
 
 HRESULT VIBuffer::InitializePrototype()
 {

@@ -14,15 +14,9 @@ namespace Engine
 	public:
 		typedef struct bound_desc
 		{
-
 			_float3	vCenter;
-
 		} BOUND_DESC;
-
-	protected:
-		Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-
-	public:
+		~Bounding() override;
 		virtual HRESULT				Initialize();
 		virtual void				Update(_fmatrix WorldMatrix) abstract;
 		virtual void				Render(PrimitiveBatch<VertexPositionColor>* pBatchs) abstract;
@@ -30,8 +24,8 @@ namespace Engine
 		virtual _bool				Intersect(Collider::COLLIDER_TYPE eType, Bounding* pOtherBounding, HIT_RESULT& HitResult) abstract;
 		virtual _bool				Intersect(_fvector vRayOrigin, _fvector vRayDir, _float& fDist, _float4& vPickingPos) abstract;
 
-
 	protected:
+		Bounding(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 		void						FillHitResult(Collider::COLLIDER_TYPE eTypeSrc, Collider::COLLIDER_TYPE eTypeDst, Bounding* pSrc, Bounding* pDst, HIT_RESULT& HitResult);
 
 	private:
@@ -41,9 +35,6 @@ namespace Engine
 		ComPtr<ID3D11Device>		device;
 		ComPtr<ID3D11DeviceContext>	deviceContext;
 		_bool						isCollsionEnter = false;
-
-	public:
-		~Bounding() override;
 	};
 
 }

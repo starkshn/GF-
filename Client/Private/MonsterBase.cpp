@@ -86,7 +86,7 @@ HRESULT MonsterBase::Render()
 
 _bool MonsterBase::CheckActive()
 {
-	if (false == GetActive())
+	if (false == IsActive())
 		return false;
 	else
 	{

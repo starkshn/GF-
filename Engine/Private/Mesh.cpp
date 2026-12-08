@@ -5,6 +5,7 @@
 Mesh::Mesh(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
     VIBuffer{ pDevice, pContext }
+
 {
 
 }
@@ -275,8 +276,6 @@ HRESULT Mesh::InitializePrototype(_fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO
 	return S_OK;
 }
 
-
-
 HRESULT Mesh::Initialize(void* pArg)
 {
 	return S_OK;
@@ -329,7 +328,6 @@ _vector Mesh::FindHitPos(_fvector vOriginPos, _fvector vRayDir, _float fDist, _m
 
 	return XMLoadFloat3(&vHitPos);
 }
-
 
 HRESULT Mesh::ReadyVertexBufferForNonAnim(const aiMesh* pAIMesh, _fmatrix PreTransformMatrix)
 {
@@ -504,7 +502,6 @@ shared_ptr<Mesh> Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pConte
 	}
 	return pInstance;
 }
-
 
 shared_ptr<Mesh> Mesh::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, _fmatrix PreTransformMatrix, AI_ANIM_MESH_INFO AnimMeshInfo, vector<VTX_ANIMMESH>& vecVtxAnimMesh, vector<AI_NONANIM_INDEX>& vecAnimMeshIndex, vector<AI_BONEINDEX_OFFSETMATRX>& vecBoneIndexOffsetMatrix)
 {

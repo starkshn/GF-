@@ -113,7 +113,6 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 	return S_OK;
 }
 
-
 // 정점을 월드 상에 생성하는 함수.
 void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 {
@@ -210,7 +209,6 @@ void VIBufferTrail::ResetTrailBuffers()
 
 	usingCnt = 0;
 }
-
 
 unique_ptr<VIBufferTrail> VIBufferTrail::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 {

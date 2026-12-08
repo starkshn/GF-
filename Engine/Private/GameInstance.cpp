@@ -210,38 +210,37 @@ void GameInstance::UpdateTimeDelta(const _wstring & strTimerTag)
 	return timerManager->UpdateTimeDelta(strTimerTag);
 }
 
-
-void GameInstance::SetToonEnabled(_bool enabled)
+void GameInstance::SetActiveToon(_bool enabled)
 {
 	if (renderer)
-		renderer->SetToonEnabled(enabled);
+		renderer->SetActiveToon(enabled);
 }
 
-_bool GameInstance::IsToonEnabled() const
+_bool GameInstance::IsActiveToon() const
 {
-	return renderer && renderer->IsToonEnabled();
+	return renderer && renderer->IsActiveToon();
 }
 
-void GameInstance::SetDistortionEnabled(_bool enabled)
-{
-	if (renderer)
-		renderer->SetDistortionEnabled(enabled);
-}
-
-_bool GameInstance::IsDistortionEnabled() const
-{
-	return renderer && renderer->IsDistortionEnabled();
-}
-
-void GameInstance::SetGlowEnabled(_bool enabled)
+void GameInstance::SetActiveDistortion(_bool enabled)
 {
 	if (renderer)
-		renderer->SetGlowEnabled(enabled);
+		renderer->SetActiveDistortion(enabled);
 }
 
-_bool GameInstance::IsGlowEnabled() const
+_bool GameInstance::IsActiveDistortion() const
 {
-	return renderer && renderer->IsGlowEnabled();
+	return renderer && renderer->IsActiveDistortion();
+}
+
+void GameInstance::SetActiveGlow(_bool enabled)
+{
+	if (renderer)
+		renderer->SetActiveGlow(enabled);
+}
+
+_bool GameInstance::IsActiveGlow() const
+{
+	return renderer && renderer->IsActiveGlow();
 }
 
 HRESULT GameInstance::AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, GameObject* pRenderObject)
@@ -260,25 +259,25 @@ HRESULT GameInstance::OpenLevel(_int iLevelIndex, unique_ptr<Level> pNewLevel)
 	return levelManager->OpenLevel(iLevelIndex, move(pNewLevel));
 }
 
-Level* GameInstance::GetCurrentLevel()
+Level* GameInstance::GetCurLevel()
 {
 	if (nullptr == levelManager)
 		return nullptr;
 
-	return levelManager->GetCurrentLevel();
+	return levelManager->GetCurLevel();
 }
 
-_uint GameInstance::GetCurrentLevelIndex()
+_uint GameInstance::GetCurLevelIndex()
 {
-	return levelManager->GetCurrentLevelIndex();
+	return levelManager->GetCurLevelIndex();
 }
 
-HRESULT GameInstance::AddPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, unique_ptr<Component> pProtoType)
+HRESULT GameInstance::RegisterComponentPrototype(_uint iLevelIdx, const _wstring& strProtoTypeTag, unique_ptr<Component> pProtoType)
 {
 	if (nullptr == prototypeManager)
 		return E_FAIL;
 
-	return prototypeManager->AddPrototype(iLevelIdx, strProtoTypeTag, move(pProtoType));
+	return prototypeManager->RegisterComponentPrototype(iLevelIdx, strProtoTypeTag, move(pProtoType));
 }
 
 shared_ptr<GameObject> GameInstance::CloneGameObject(_uint levelIndex, const _wstring& tag, void* arg)
@@ -286,9 +285,9 @@ shared_ptr<GameObject> GameInstance::CloneGameObject(_uint levelIndex, const _ws
     return prototypeManager ? prototypeManager->CloneGameObject(levelIndex, tag, arg) : nullptr;
 }
 
-HRESULT GameInstance::AddPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
+HRESULT GameInstance::RegisterObjectPrototype(_uint levelIndex, const _wstring& tag, const shared_ptr<GameObject>& prototype)
 {
-    return prototypeManager ? prototypeManager->AddPrototype(levelIndex, tag, prototype) : E_FAIL;
+    return prototypeManager ? prototypeManager->RegisterObjectPrototype(levelIndex, tag, prototype) : E_FAIL;
 }
 
 HRESULT GameInstance::AddGameObjectToLayer(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, void* pArg)
@@ -545,9 +544,9 @@ ID3D11ShaderResourceView* GameInstance::GetRenderTargetShaderResourceView(const 
     return target ? target->GetShaderResourceView() : nullptr;
 }
 
-_bool GameInstance::IsSceneBlurEnabled() const
+_bool GameInstance::IsActiveSceneBlur() const
 {
-    return renderer && renderer->IsSceneBlurEnabled();
+    return renderer && renderer->IsActiveSceneBlur();
 }
 #endif
 
@@ -566,15 +565,13 @@ HRESULT GameInstance::CopyRenderTexture(const _wstring& strTargetTag, ID3D11Text
 	return renderTargetManager->CopyRenderTexture(strTargetTag, pDest);
 }
 
-
-void GameInstance::SetSceneBlurEnabled(_bool enabled)
+void GameInstance::SetActiveSceneBlur(_bool enabled)
 {
 	if (nullptr == renderer)
 		return;
 
-	return renderer->SetSceneBlurEnabled(enabled);
+	return renderer->SetActiveSceneBlur(enabled);
 }
-
 
 HRESULT GameInstance::SpawnObjectAtPickingPos(_uint iProtoTypeLevelIdx, const _wstring& strProtoTypeTag, _uint iLevelIdx, const _wstring& strLayerTag, _float3 vSpawnPos, string strName, void* pArg)
 {
@@ -813,7 +810,6 @@ D3D11_VIEWPORT GameInstance::GetViewPortDesc()
 	return picking->GetViewPortDesc();
 }
 
-
 void GameInstance::ReleaseEngine()
 {
     if (!instance)
@@ -822,7 +818,6 @@ void GameInstance::ReleaseEngine()
     ResetRef(instance->levelManager);
     ResetRef(instance);
 }
-
 
 void GameInstance::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 {

@@ -8,6 +8,7 @@
 Model::Model(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
     Component{ pDevice, pContext }
+
 {
 }
 
@@ -42,7 +43,6 @@ Model::Model(const Model& Prototype)
 
     modelName = Prototype.modelName;
 }
-
 
 _uint Model::GetBoneIndex(const _char* pBoneName) const
 {
@@ -120,12 +120,12 @@ void Model::SetAnimationName(_uint iAnimIndex, string strName)
     animations[iAnimIndex]->SetAnimName(strName);
 }
 
-void Model::SetCurrentAnimationIndex(_int iAnimIndex)
+void Model::SetCurAnimationIndex(_int iAnimIndex)
 {
     if (iAnimIndex >= numAnimations || animations[iAnimIndex]->IsUseless())
         return;
 
-    currentAnimIndex = iAnimIndex;
+    curAnimIndex = iAnimIndex;
 }
 
 void Model::SetInterpolationAnimationIndex(_int iFrom, _int iTo)
@@ -146,8 +146,8 @@ Animation* Model::GetAnimation(_int iAnimIndex)
 
 _int Model::GetNextValidAnimationIndex()
 {
-    _int iNextValidAnimIndex = currentAnimIndex + 1;
-    if (iNextValidAnimIndex >= animations.size()) return currentAnimIndex;
+    _int iNextValidAnimIndex = curAnimIndex + 1;
+    if (iNextValidAnimIndex >= animations.size()) return curAnimIndex;
 
     while (iNextValidAnimIndex < animations.size())
     {
@@ -156,13 +156,13 @@ _int Model::GetNextValidAnimationIndex()
         else ++iNextValidAnimIndex;
     }
 
-    return currentAnimIndex;
+    return curAnimIndex;
 }
 
 _int Model::GetPrevValidAnimationIndex()
 {
-    _int iNextValidAnimIndex = currentAnimIndex - 1;
-    if (iNextValidAnimIndex < 0) return currentAnimIndex;
+    _int iNextValidAnimIndex = curAnimIndex - 1;
+    if (iNextValidAnimIndex < 0) return curAnimIndex;
 
     while (iNextValidAnimIndex >= 0)
     {
@@ -171,7 +171,7 @@ _int Model::GetPrevValidAnimationIndex()
         else --iNextValidAnimIndex;
     }
 
-    return currentAnimIndex;
+    return curAnimIndex;
 }
 
 void Model::ReleaseLockAnim()
@@ -270,8 +270,8 @@ _bool Model::UpdateAnimation(_float fTimeDelta, _bool bIsPlayer)
 {
     if (InterpolationwithSameAnim)
     {
-        Animation* pTargetAnim = animations[currentAnimIndex].get();
-        _bool bRet = animations[currentAnimIndex]->UpdateTransformationMatricesInterpolateWithSameAnim(bones, pTargetAnim, fTimeDelta, bIsPlayer);
+        Animation* pTargetAnim = animations[curAnimIndex].get();
+        _bool bRet = animations[curAnimIndex]->UpdateTransformationMatricesInterpolateWithSameAnim(bones, pTargetAnim, fTimeDelta, bIsPlayer);
 
         if (!bRet)
         {
@@ -288,10 +288,10 @@ _bool Model::UpdateAnimation(_float fTimeDelta, _bool bIsPlayer)
         if (false == isInterpolationing)
         {
             if (false == bIsPlayer)
-                ResetCurrentAnimation();
+                ResetCurAnimation();
 
             // 보간이 끝났다면
-            currentAnimIndex = interpolateToIndex;
+            curAnimIndex = interpolateToIndex;
             interpolateAnimation = false;
             interpolateFromIndex = -1;
             interpolateToIndex = -1;
@@ -307,7 +307,7 @@ _bool Model::UpdateAnimation(_float fTimeDelta, _bool bIsPlayer)
     {
         // 표현하고자 하는 애니메이션에 따른, 뼈의 상태(TransformationMatrix)를 갱신해준다.
         if (!lockAnimation)
-            isPlayingAnim = animations[currentAnimIndex]->UpdateTransformationMatrices(bones, isLoop, fTimeDelta);
+            isPlayingAnim = animations[curAnimIndex]->UpdateTransformationMatrices(bones, isLoop, fTimeDelta);
 
         // 우리는 Ready_Bones에서 재귀적 호출로 mRootNode부터 모든 뼈들을 계층 구조로 만들어 주었다.
         // 이제 표현하고자 하는 애니매이션에 따라, 뼈의 상태(TransformationMatrix)를 갱신해 나가준다.
@@ -398,7 +398,7 @@ HRESULT Model::LoadAnimFile(LOADANIMTYPE eType, string strModelNameFrom)
 _bool Model::InterpolateAnimation(_float fTimeDelta, _bool bIsPlayer)
 {
     Animation* pTargetAnim = animations[interpolateToIndex].get();
-    return animations[currentAnimIndex]->UpdateTransformationMatricesInterpolate(bones, pTargetAnim, fTimeDelta, bIsPlayer);
+    return animations[curAnimIndex]->UpdateTransformationMatricesInterpolate(bones, pTargetAnim, fTimeDelta, bIsPlayer);
 }
 
 HRESULT Model::BindBoneMatrices(Shader* pShader, const _char* pConstantName, _uint iMeshIndex)
@@ -415,7 +415,6 @@ HRESULT Model::BindMaterial(Shader* pShader, const _char* pConstantName, _uint i
     // - A텍스쳐들 중에 eType에 해당하는 텍스쳐들 중에 iTextureIndex번째 텍스쳐를 바인딩한다.
     return pShader->BindSRV(pConstantName, materials[meshes[iMeshIndex]->GetMaterialIndex()][_uint(eType)][iTextureIndex].Get());
 }
-
 
 HRESULT Model::ReadyMeshes()
 {
@@ -862,7 +861,6 @@ HRESULT Model::LoadDatFile(const _char* pModelFilePath, TYPE eModelType, const v
     return S_OK;
 }
 
-
 // vector<vector<vector<ComPtr<ID3D11ShaderResourceView>>>>	m_Materials;
 // - Material이라는 벡터가 Texture들을 들고 있다 0 ~ 18 번째 종류까지
 // - 이 Texture(정확히는 Diffuse Map(Texture))들을 그리기 위한(쉐이딩 하기 위한) ShaderSRV를 Texture 벡터가 가지고 있는 형태이다.
@@ -1004,7 +1002,6 @@ HRESULT Model::ReadyBones(const aiNode* pAINode, _int iParentBoneIndex)
     return S_OK;
 }
 
-
 HRESULT Model::ReadyAnimations()
 {
     numAnimations = aiScene->mNumAnimations;
@@ -1032,7 +1029,6 @@ unique_ptr<Model> Model::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pCon
     }
     return pInstance;
 }
-
 
 unique_ptr<Component> Model::Clone(void* pArg)
 {

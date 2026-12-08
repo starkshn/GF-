@@ -6,8 +6,6 @@ SoundManager::SoundManager() : update(0)
 	system = nullptr;
 }
 
-
-
 HRESULT SoundManager::Ready_SoundMgr()
 {
 #ifdef _CLIENT
@@ -29,8 +27,6 @@ HRESULT SoundManager::Ready_SoundMgr()
 
 	return S_OK;
 }
-
-
 
 void SoundManager::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 {
@@ -143,7 +139,6 @@ void SoundManager::StopAll()
 	for (int i = 0; i < MAXCHANNEL; ++i)
 		FMOD_Channel_Stop(channelArr[i]);
 }
-
 
 void SoundManager::SetBGMVolume(float fVolume)
 {

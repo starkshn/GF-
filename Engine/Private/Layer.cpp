@@ -132,7 +132,7 @@ _bool Layer::CheckIntersect(const Collider* pSrcAABB, HIT_RESULT& HitResult)
             Collider* pOtherCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
             if (pOtherCol->IsEndCollision())
                 continue;
-            if (false == pOtherCol->IsActiveCol())
+            if (false == pOtherCol->IsActive())
                 continue;
             if (pOtherCol->Intersect(pSrcAABB, HitResult))
                 return true;
@@ -153,7 +153,7 @@ _bool Layer::CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& 
             Collider* pOtherCol = static_cast<Collider*>(pObj->GetComponent(TEXT("Com_Collider")));
             if (pOtherCol->IsEndCollision())
                 continue;
-            if (false == pOtherCol->IsActiveCol())
+            if (false == pOtherCol->IsActive())
                 continue;
             if (pOtherCol->IntersectOnlyProjectile(pProjectileCol, HitResult))
                 return true;
@@ -181,7 +181,7 @@ void Layer::ActiveMonsters()
 {
     for_each(gameObjects.begin(), gameObjects.end(), [](const shared_ptr<GameObject>& pGameObject)
     {
-        if (false == pGameObject->GetActive()) 
+        if (false == pGameObject->IsActive())
             pGameObject->SetActive(true); 
     });
 }

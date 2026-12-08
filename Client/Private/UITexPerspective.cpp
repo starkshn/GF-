@@ -57,7 +57,7 @@ void UITexPerspective::Update(_float fTimeDelta)
 	{
 		if (GetTargetObj())
 		{
-			auto pCurLevel = gameInstance->GetCurrentLevel();
+			auto pCurLevel = gameInstance->GetCurLevel();
 			if (!pCurLevel)
 				return;
 

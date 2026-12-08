@@ -24,7 +24,7 @@ HRESULT MainApp::Initialize()
     if (FAILED(SetUp_StartLevel(LEVEL_TOOL)))
         return E_FAIL;
 
-    gameInstance->SetSceneBlurEnabled(true);
+    gameInstance->SetActiveSceneBlur(true);
 
     return S_OK;
 }

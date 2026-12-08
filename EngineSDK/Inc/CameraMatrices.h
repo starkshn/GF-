@@ -18,38 +18,28 @@ namespace Engine
 		{
 			D3DTS_VIEW, D3DTS_PROJ, D3DTS_END,
 		};
-
 		typedef D3D_TRANSFORM_STATE DTS;
-
-	public:
 		CameraMatrices();
-
-	public:
+		~CameraMatrices() override;
+		static unique_ptr<CameraMatrices>	Create();
+		HRESULT								Initialize();
+		void								Update();
 		void								SetTransformMatrix(DTS eState, _fmatrix TransformMatrix) { XMStoreFloat4x4(&transformMatrices[eState], TransformMatrix); }
 		_matrix								GetTransformMatrix(DTS eState) { return XMLoadFloat4x4(&transformMatrices[eState]); }
 		_float4x4							GetTransformMatrixFloat4x4(DTS eState) { return transformMatrices[eState]; }
 		const _float4*						GetCamPosition() const { return &camPos; }
 		const _float4*						GetCameraState(CAMERA_STATE eState)
 		{ return reinterpret_cast<_float4*>(&transformInverseMatrices[DTS::D3DTS_VIEW].m[eState]); }
-
 		_matrix								GetTransformMatrixInverse(DTS eState)
 		{ return XMLoadFloat4x4(&transformInverseMatrices[eState]); }
 		_float4x4							GetTransformMatrixFloat4x4Inverse(DTS eState)
 		{ return transformInverseMatrices[eState]; }
-	
-	public:
-		HRESULT								Initialize();
-		void								Update();
 
 	private:
 		// 행렬들을 배열로 정적 배열로 저장해둔다.
 		_float4x4							transformMatrices[D3DTS_END];
 		_float4x4							transformInverseMatrices[D3DTS_END];
 		_float4								camPos = {};		// 카메라 위치는 얻어오는 경우가 굉장히 빈번하다.
-
-	public:
-		static unique_ptr<CameraMatrices>	Create();
-		~CameraMatrices() override;
 	};
 
 }

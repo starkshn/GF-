@@ -62,13 +62,13 @@ void LoadingColor::Update(_float fTimeDelta)
 
 void LoadingColor::LateUpdate(_float fTimeDelta)
 {
-    if (GetActive())
+    if (IsActive())
         gameInstance->AddRenderObject(Renderer::RG_UI, this);
 }
 
 HRESULT LoadingColor::Render()
 {
-    if (GetActive())
+    if (IsActive())
     {
         if (FAILED(BindShaderResources()))
             return E_FAIL;

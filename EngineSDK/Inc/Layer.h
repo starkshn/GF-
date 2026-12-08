@@ -16,14 +16,17 @@ namespace Engine
 	{
 	public:
 		Layer();
-
-	public :
-		HRESULT								AddGameObject(const shared_ptr<GameObject>& pGameObject);
+		~Layer() override;
+		static unique_ptr<Layer>			Create();
 		void								PriorityUpdate(const _float& fTimeDelta);
 		void								Update(const _float& fTimeDelta);
 		void								LateUpdate(const _float& fTimeDelta);
-
-	public:
+		HRESULT								AddGameObject(const shared_ptr<GameObject>& pGameObject);
+		_bool								CheckIntersect(const Collider* pSrc);
+		_bool								CheckIntersect(const Collider* pSrc, HIT_RESULT& HitResult);
+		_bool								CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& HitResult);
+		_bool								RemoveFromLayer(GameObject* pRemoveObject);
+		void								ActiveMonsters();
 		GameObject*							GetGameObject(const string& strObjectTag);
 		GameObject*							GetGameObjectBack();
 		list<GameObject*>					GetGameObjectList();
@@ -32,23 +35,8 @@ namespace Engine
 		Component*							GetComponent(const _wstring& strComponentTag, _uint iObjectIndex = 0);
 		Component*							GetComponent(_uint iPartObjectIndex, const _wstring& strPartComponentTag, _uint iObjectIndex = 0);
 
-
-		_bool								CheckIntersect(const Collider* pSrc);
-		_bool								CheckIntersect(const Collider* pSrc, HIT_RESULT& HitResult);
-		_bool								CheckIntersectOnlyProjectile(Collider* pProjectileCol, HIT_RESULT& HitResult);
-
-	public:
-		_bool								RemoveFromLayer(GameObject* pRemoveObject);
-
-	public:
-		void								ActiveMonsters();
-
 	private:
 		list<shared_ptr<GameObject>>		gameObjects{};
-
-	public:
-		static unique_ptr<Layer>			Create();
-		~Layer() override;
 	};
 
 }

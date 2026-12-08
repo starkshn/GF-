@@ -3,6 +3,7 @@
 
 GraphicDevice::GraphicDevice()
 	: device{ nullptr }
+
 	, deviceContext{ nullptr }
 {
 
@@ -110,7 +111,6 @@ HRESULT GraphicDevice::Present()
 	return swapChain->Present(0, 0);
 }
 
-
 HRESULT GraphicDevice::CreateSwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX, _uint iWinCY)
 {
 	ComPtr<IDXGIDevice> pDevice;
@@ -178,7 +178,6 @@ HRESULT GraphicDevice::CreateSwapChain(HWND hWnd, _bool isWindowed, _uint iWinCX
 
 	return S_OK;
 }
-
 
 HRESULT GraphicDevice::CreateBackBufferView()
 {

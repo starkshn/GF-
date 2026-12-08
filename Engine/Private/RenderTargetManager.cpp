@@ -46,7 +46,7 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
         return E_FAIL;
 
     // 현재 1번의 RTV, DSV를 가져온다.
-    deviceContext->OMGetRenderTargets(1, previousRenderTargetView.ReleaseAndGetAddressOf(), previousDepthStencilView.ReleaseAndGetAddressOf());
+    deviceContext->OMGetRenderTargets(1, prevRenderTargetView.ReleaseAndGetAddressOf(), prevDepthStencilView.ReleaseAndGetAddressOf());
 
     ID3D11RenderTargetView* pRenderTargets[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
     
@@ -63,7 +63,7 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
     if (nullptr != pDSV)
         deviceContext->ClearDepthStencilView(pDSV, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.f, 0);
     
-    deviceContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? previousDepthStencilView.Get() : pDSV);
+    deviceContext->OMSetRenderTargets(iNumRenderTargets, pRenderTargets, nullptr == pDSV ? prevDepthStencilView.Get() : pDSV);
 
     return S_OK;
 }
@@ -71,11 +71,11 @@ HRESULT RenderTargetManager::BeginRenderTargetGroup(const _wstring& strMRTTag, I
 HRESULT RenderTargetManager::EndRenderTargetGroup()
 {
     // 그리는게 끝났으면 원래대로 되돌려준다.
-    deviceContext->OMSetRenderTargets(1, previousRenderTargetView.GetAddressOf(), previousDepthStencilView.Get());
+    deviceContext->OMSetRenderTargets(1, prevRenderTargetView.GetAddressOf(), prevDepthStencilView.Get());
 
     // 이전 출력 뷰를 복원했으므로 임시로 보관한 COM 참조를 내려놓는다.
-    ResetRef(previousDepthStencilView);
-    ResetRef(previousRenderTargetView);
+    ResetRef(prevDepthStencilView);
+    ResetRef(prevRenderTargetView);
 
     return S_OK;
 }
@@ -99,7 +99,6 @@ HRESULT RenderTargetManager::CopyRenderTexture(const _wstring& strTargetTag, ID3
 
     return pRT->CopyResource(pDst);
 }
-
 
 RenderTarget* RenderTargetManager::FindRenderTarget(const _wstring& strTargetTag)
 {

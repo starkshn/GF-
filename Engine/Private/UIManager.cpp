@@ -112,9 +112,9 @@ void UIManager::CheckDeadUI()
 		{
 			if (UIParent* pUI = static_cast<UIParent*>(iter->second.get()))
 			{
-				if (pUI->GetRemoveFromLayerNextTick())
+				if (pUI->IsRemoveFromLayerNextTick())
 				{
-					_int iCurLevel = gameInstance->GetCurrentLevelIndex();
+					_int iCurLevel = gameInstance->GetCurLevelIndex();
 
 					UIPanel* pCurRemovePanel = static_cast<UIPanel*>(pUI);
 					map<string, shared_ptr<UIElement>>& ChildContainer = pCurRemovePanel->GetChildUIContainer();
@@ -237,7 +237,6 @@ void UIManager::AllOff()
 {
 	
 }
-
 
 unique_ptr<UIManager> UIManager::Create()
 {

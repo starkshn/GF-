@@ -4,6 +4,7 @@
 LightManager::LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
     device{ pDevice },
+
     deviceContext{ pContext }
 {
 

@@ -958,6 +958,7 @@ Renderer::~Renderer()
     ResetRef(shadowDepthStencilView);
     ResetRef(glowDepthStencilView);
 }
+
 HRESULT Renderer::BindFullscreenMatrices()
 {
     if (FAILED(shader->BindMatrix("g_WorldMatrix", &worldMatrix)))

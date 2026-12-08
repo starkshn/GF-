@@ -10,15 +10,12 @@ namespace Engine
 	public:
 		VIBufferLine(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 		VIBufferLine(const VIBufferLine& Prototype);
-
-	public:
+		~VIBufferLine() override;
+		static unique_ptr<VIBufferLine>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
+		virtual unique_ptr<Component>	Clone(void* pArg) override;
 		virtual HRESULT					InitializePrototype();
 		virtual HRESULT					Initialize(void* pArg) override;
-
-	public:
 		HRESULT							UpdateLineVertices(const _fvector& vStart, const _fvector& vEnd);
-
-	public:
 		void							SetStartEnd(_fvector vStart, _fvector vEnd)
 		{
 			XMStoreFloat3(&start, vStart);
@@ -38,11 +35,6 @@ namespace Engine
 	private:
 		_float3							start;
 		_float3							end;
-
-	public:
-		static unique_ptr<VIBufferLine>	Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
-		virtual unique_ptr<Component>	Clone(void* pArg) override;
-		~VIBufferLine() override;
 	};
 
 }

@@ -73,7 +73,6 @@ void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 	DrawRing(batch, origin, yaxis, zaxis, color);
 }
 
-
 void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 						  const BoundingBox& box,
 						  FXMVECTOR color)
@@ -84,7 +83,6 @@ void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 
 	DrawCube(batch, matWorld, color);
 }
-
 
 void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 						  const BoundingOrientedBox& obb,
@@ -98,7 +96,6 @@ void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 
 	DrawCube(batch, matWorld, color);
 }
-
 
 void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 						  const BoundingFrustum& frustum,
@@ -143,7 +140,6 @@ void XM_CALLCONV DX::Draw(PrimitiveBatch<VertexPositionColor>* batch,
 	batch->Draw(D3D_PRIMITIVE_TOPOLOGY_LINELIST, verts, _countof(verts));
 }
 
-
 void XM_CALLCONV DX::DrawGrid(PrimitiveBatch<VertexPositionColor>* batch,
 							  FXMVECTOR xAxis,
 							  FXMVECTOR yAxis,
@@ -179,7 +175,6 @@ void XM_CALLCONV DX::DrawGrid(PrimitiveBatch<VertexPositionColor>* batch,
 		batch->DrawLine(v1, v2);
 	}
 }
-
 
 void XM_CALLCONV DX::DrawRing(PrimitiveBatch<VertexPositionColor>* batch,
 							  FXMVECTOR origin,
@@ -220,7 +215,6 @@ void XM_CALLCONV DX::DrawRing(PrimitiveBatch<VertexPositionColor>* batch,
 	batch->Draw(D3D_PRIMITIVE_TOPOLOGY_LINESTRIP, verts, c_ringSegments + 1);
 }
 
-
 void XM_CALLCONV DX::DrawRay(PrimitiveBatch<VertexPositionColor>* batch,
 							 FXMVECTOR origin,
 							 FXMVECTOR direction,
@@ -254,7 +248,6 @@ void XM_CALLCONV DX::DrawRay(PrimitiveBatch<VertexPositionColor>* batch,
 
 	batch->Draw(D3D_PRIMITIVE_TOPOLOGY_LINESTRIP, verts, 2);
 }
-
 
 void XM_CALLCONV DX::DrawTriangle(PrimitiveBatch<VertexPositionColor>* batch,
 								  FXMVECTOR pointA,

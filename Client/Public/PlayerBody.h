@@ -39,7 +39,7 @@ namespace Client
 
 	private:
 		virtual void					ChangeAnimationByAnimIndex(_uint iFrom, _uint iTo, _uint iModelIndex = 0) override;
-		virtual void					ChangeAnimationImmediatelyByAnimIndex(_uint iTo, _uint iCurrentModelIndex = 0) override { modelComs[iCurrentModelIndex]->SetCurrentAnimationIndex(iTo); }
+		virtual void					ChangeAnimationImmediatelyByAnimIndex(_uint iTo, _uint iCurrentModelIndex = 0) override { modelComs[iCurrentModelIndex]->SetCurAnimationIndex(iTo); }
 		virtual void					ChangeAnimationInterpolationByAnimIndex(_uint iFrom, _uint iTo, _uint iCurrentModelIndex = 0) override;
 		void							ChangeAnimationWhenFireEnd(_uint iFrom, _uint iTo, _uint iModelIndex);
 		void							ChangeAnimationWhenPutEnd(_uint iFrom, _uint iTo, _uint iModelIndex);
@@ -49,7 +49,7 @@ namespace Client
 		_uint							GetAnimIndex(string strAnimName, _uint iModelIndex);
 
 	public:
-		_int							GetCurrentPlayingAnimIndex() { return modelComs[GetCurrentModelIndex()]->GetCurrentAnimationIndex(); }
+		_int							GetCurrentPlayingAnimIndex() { return modelComs[GetCurrentModelIndex()]->GetCurAnimationIndex(); }
 		const _float4x4*				GetModelSocketMatrix(string strSocketBoneName, _uint iModelIndex);
 
 	private:

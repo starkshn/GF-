@@ -77,9 +77,9 @@ void MainApp::Update(_float fTimeDelta)
     const _bool distortionKey = (GetAsyncKeyState(VK_F6) & 0x8000) != 0;
     const _bool glowKey = (GetAsyncKeyState(VK_F7) & 0x8000) != 0;
     if (focused && distortionKey && !distortionKeyDown)
-        gameInstance->SetDistortionEnabled(!gameInstance->IsDistortionEnabled());
+        gameInstance->SetActiveDistortion(!gameInstance->IsActiveDistortion());
     if (focused && glowKey && !glowKeyDown)
-        gameInstance->SetGlowEnabled(!gameInstance->IsGlowEnabled());
+        gameInstance->SetActiveGlow(!gameInstance->IsActiveGlow());
     const bool frameLimitKey = (GetAsyncKeyState(VK_F8) & 0x8000) != 0;
     if (focused && frameLimitKey && !frameLimitKeyDown)
         limitFrameRate = !limitFrameRate;
@@ -204,15 +204,15 @@ void MainApp::RenderImgui()
                 ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
                 ImGui::SetNextItemWidth(120.f);
                 ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
-                bool toon = gameInstance->IsToonEnabled();
-                bool distortion = gameInstance->IsDistortionEnabled();
-                bool glow = gameInstance->IsGlowEnabled();
+                bool toon = gameInstance->IsActiveToon();
+                bool distortion = gameInstance->IsActiveDistortion();
+                bool glow = gameInstance->IsActiveGlow();
                 if (ImGui::Checkbox("Toon shading", &toon))
-                    gameInstance->SetToonEnabled(toon);
+                    gameInstance->SetActiveToon(toon);
                 if (ImGui::Checkbox("Distortion", &distortion))
-                    gameInstance->SetDistortionEnabled(distortion);
+                    gameInstance->SetActiveDistortion(distortion);
                 if (ImGui::Checkbox("Glow blur", &glow))
-                    gameInstance->SetGlowEnabled(glow);
+                    gameInstance->SetActiveGlow(glow);
                 ImGui::EndTabItem();
             }
             if (ImGui::BeginTabItem("Render passes"))
@@ -220,7 +220,7 @@ void MainApp::RenderImgui()
                 renderTargetPreview->Draw(gameInstance);
                 ImGui::EndTabItem();
             }
-            auto* level = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurrentLevel());
+            auto* level = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
             if (level && ImGui::BeginTabItem("Gameplay"))
             {
                 level->RenderImgui();
@@ -243,16 +243,16 @@ HRESULT MainApp::SetUpStartLevel(const LEVELID eLevelID)
 HRESULT MainApp::ReadyLoadUI()
 {
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), BackGround::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_BackGround"), BackGround::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Default_BG.png")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_Logo"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/Default_BG.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/SpriteEffects.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_VIBuffer_Rect"), VIBufferRect::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
 
@@ -270,17 +270,17 @@ HRESULT MainApp::ReadyLoadUI()
 
     // LoadingBar
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/LoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Shader_VtxPosTex_LoadingBar"), Shader::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/ShaderFiles/LoadingBar.hlsl"), VTX_POSTEX::Elements, VTX_POSTEX::iNumElements))))
             return E_FAIL;
 
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingBG"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/Resources/Textures/UI/Loading/bar_bg_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Texture_LoadingColor"), Texture::Create(device.Get(), deviceContext.Get(), TEXT("../Bin/resources/Textures/UI/Loading/bar_loading.png")))))
             return E_FAIL;
 
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LoadingBar::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingBar"), LoadingBar::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingBar");
@@ -295,7 +295,7 @@ HRESULT MainApp::ReadyLoadUI()
 
 
     {
-        if (FAILED(gameInstance->AddPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LoadingColor::Create(device.Get(), deviceContext.Get()))))
+        if (FAILED(gameInstance->RegisterObjectPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_LoadingColor"), LoadingColor::Create(device.Get(), deviceContext.Get()))))
             return E_FAIL;
 
         _wstring strLayerTag = TEXT("Layer_LoadingColor");

@@ -119,7 +119,7 @@ void InterMove::MovePlayerToEndPos()
                 static_cast<StateObjectContainer*>(pObj)->SetNavMeshIdx(2);
                 break;
             case Client::InterMove::S_BOSS:
-                static_cast<LevelGamePlay*>(gameInstance->GetCurrentLevel())->GoBossLevel();
+                static_cast<LevelGamePlay*>(gameInstance->GetCurLevel())->GoBossLevel();
                 break;
             case Client::InterMove::IDX_END:
                 break;

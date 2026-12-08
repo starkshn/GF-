@@ -90,7 +90,6 @@ D3D11_VIEWPORT Picking::GetViewPortDesc()
     return ViewportDesc;
 }
 
-
 unique_ptr<Picking> Picking::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, HWND hwnd)
 {
     auto pInstance = make_unique<Picking>(pDevice, pContext);

@@ -39,7 +39,7 @@ HRESULT Monster02::Initialize(void* pArg)
     for (_int i = 0; i < modelCom->GetNumAnimations(); ++i)
         modelCom->SetupAnimation(i, Animation::PLAY_TYPE::LOOP);
 
-	modelCom->SetCurrentAnimationIndex(0);
+	modelCom->SetCurAnimationIndex(0);
 
     return S_OK;
 }

@@ -937,7 +937,7 @@ void LevelTool::RenderPlayerAnimInfo()
 
 			if (ImGui::Button("Next Model"))
 			{
-				playerModel->ResetCurrentAnimation();
+				playerModel->ResetCurAnimation();
 				pPlayer->Increase_ModelNum();
 				playerModel = static_cast<Model*>(pPlayer->Get_CurrentModel());
 			}
@@ -947,7 +947,7 @@ void LevelTool::RenderPlayerAnimInfo()
 			if (ImGui::Button("Prev Model"))
 			{
 				pPlayer->Decrease_ModelNum();
-				playerModel->ResetCurrentAnimation();
+				playerModel->ResetCurAnimation();
 				playerModel = static_cast<Model*>(pPlayer->Get_CurrentModel());
 			}
 		}
@@ -955,7 +955,7 @@ void LevelTool::RenderPlayerAnimInfo()
 		if (ImGui::CollapsingHeader("Player Anim Toggle"))
 		{
 			ImGui::Text("NumAnimations: %d ", numModelAnimations);
-			ImGui::Text("Current Animation Index: %d ", playerModel->GetCurrentAnimationIndex());
+			ImGui::Text("Current Animation Index: %d ", playerModel->GetCurAnimationIndex());
 
 			if (ImGui::Button("Play Current Anim"))
 			{
@@ -967,7 +967,7 @@ void LevelTool::RenderPlayerAnimInfo()
 				// 현재 애니매이션 재생중이 아니라면 그대로 ONCE 재생
 				else
 				{
-					playerModel->ResetCurrentAnimation();
+					playerModel->ResetCurAnimation();
 					playerModel->SetAnimationPlayType(Animation::PLAY_TYPE::ONCE);
 				}
 			}
@@ -975,7 +975,7 @@ void LevelTool::RenderPlayerAnimInfo()
 			if (ImGui::Button("Play Next Animation"))
 			{
 				// m_pPlayerModel->ResetCurrentAnimation();
-				_int iFrom = playerModel->GetCurrentAnimationIndex();
+				_int iFrom = playerModel->GetCurAnimationIndex();
 				_int iTo = playerModel->GetNextValidAnimationIndex();
 				playerModel->SetInterpolationAnimationIndex(iFrom, iTo);
 
@@ -987,7 +987,7 @@ void LevelTool::RenderPlayerAnimInfo()
 			if (ImGui::Button("Play Prev Animation"))
 			{
 				// m_pPlayerModel->ResetCurrentAnimation();
-				_int iFrom = playerModel->GetCurrentAnimationIndex();
+				_int iFrom = playerModel->GetCurAnimationIndex();
 				_int iTo = playerModel->GetPrevValidAnimationIndex();
 				playerModel->SetInterpolationAnimationIndex(iFrom, iTo);
 
@@ -1532,7 +1532,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 
 			if (ImGui::Button("Next Model"))
 			{
-				model->ResetCurrentAnimation();
+				model->ResetCurAnimation();
 				pPlayer->Increase_ModelNum();
 				model = static_cast<Model*>(pPlayer->Get_CurrentModel());
 			}
@@ -1542,7 +1542,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 			if (ImGui::Button("Prev Model"))
 			{
 				pPlayer->Decrease_ModelNum();
-				model->ResetCurrentAnimation();
+				model->ResetCurAnimation();
 				model = static_cast<Model*>(pPlayer->Get_CurrentModel());
 			}
 		}
@@ -1552,7 +1552,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 			ImGui::Text("NumAnimations: %d ", numModelAnimations);
 
 
-			ImGui::Text("Current Animation Index: %d ", model->GetCurrentAnimationIndex());
+			ImGui::Text("Current Animation Index: %d ", model->GetCurAnimationIndex());
 
 
 			// 현재 애니매이션 재생
@@ -1572,7 +1572,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 
 			if (ImGui::Button("Play Next Animation"))
 			{
-				_int iFrom = model->GetCurrentAnimationIndex();
+				_int iFrom = model->GetCurAnimationIndex();
 				_int iTo = model->GetNextValidAnimationIndex();
 				model->SetInterpolationAnimationIndex(iFrom, iTo);
 			}
@@ -1580,7 +1580,7 @@ void LevelTool::RenderPickedObjectAnimInfo()
 
 			if (ImGui::Button("Play Prev Animation"))
 			{
-				_int iFrom = model->GetCurrentAnimationIndex();
+				_int iFrom = model->GetCurAnimationIndex();
 				_int iTo = model->GetPrevValidAnimationIndex();
 				model->SetInterpolationAnimationIndex(iFrom, iTo);
 			}
@@ -1991,7 +1991,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			if (nullptr != currentPickedObject && currentPickedObject.get() != pObj)
 			{
 				ColBoundingBox* pBB = dynamic_cast<ColBoundingBox*>(currentPickedObject->GetComponent(TEXT("Com_BoundingBox")));
-				pBB->SetCurrentPick(false);
+				pBB->SetCurPick(false);
 
 				auto pModel = currentPickedObject->GetComponent(TEXT("Com_Model"));
 				if (nullptr == pModel) numModelAnimations = 0;
@@ -2020,7 +2020,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 			XMStoreFloat3(&currentPickedObjectScale, XMLoadFloat3(&vScale));
 
 			ColBoundingBox* pBB = dynamic_cast<ColBoundingBox*>(currentPickedObject->GetComponent(TEXT("Com_BoundingBox")));
-			pBB->SetCurrentPick(true);
+			pBB->SetCurPick(true);
 
 			return true;
 		}
@@ -2028,7 +2028,7 @@ _bool LevelTool::Picking(PICKING_TYPE ePickType, SPAWN_TPYE eSpawnType, _int iSc
 		colFloorBoundingBox->SetUsePicking(true);
 	}
 
-	colFloorBoundingBox->SetCurrentPick(false);
+	colFloorBoundingBox->SetCurPick(false);
 
 	return false;
 }

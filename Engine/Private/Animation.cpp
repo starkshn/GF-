@@ -16,8 +16,8 @@ Animation::Animation(const Animation& Prototype)
     channels(Prototype.channels), // 채널 얕은 복사?
     duration(Prototype.duration),
     tickPerSecond(Prototype.tickPerSecond),
-    currentTrackPosition(Prototype.currentTrackPosition),
-    currentKeyFrameIndices(Prototype.currentKeyFrameIndices),
+    curTrackPosition(Prototype.curTrackPosition),
+    curKeyFrameIndices(Prototype.curKeyFrameIndices),
     playType(Prototype.playType),
     isAnimationPlaying(Prototype.isAnimationPlaying),
     replayDuration(Prototype.replayDuration),
@@ -36,7 +36,7 @@ HRESULT Animation::Initialize(const aiAnimation* pAIAnimation, const Model* pMod
     tickPerSecond = static_cast<_float>(pAIAnimation->mTicksPerSecond);          // 현재 이 애니매이션이 재생하는 속도(한 Tick당 속도를 의미한다)
     numChannels = pAIAnimation->mNumChannels;                                    // 현재 이 애니매이션이 컨트롤 해야하는(가지고 있는) 뼈(Channel)들의 개수
 
-    currentKeyFrameIndices.resize(numChannels);                                // 채널의 개수만큼 resize해준다.
+    curKeyFrameIndices.resize(numChannels);                                // 채널의 개수만큼 resize해준다.
 
     // 채널의 개수만큼 CChannel(뼈)들을 만들어준다.
     for (_uint i = 0; i < numChannels; i++)
@@ -57,16 +57,16 @@ HRESULT Animation::Initialize(AI_ANIMATION_INFO AnimInfo)
     duration = AnimInfo.fDuration;
     tickPerSecond = AnimInfo.fTickPerSecond;
     numChannels = AnimInfo.iNumChannels;
-    currentKeyFrameIndices.resize(numChannels);
+    curKeyFrameIndices.resize(numChannels);
 
     return S_OK;
 }
 
 _bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bones, _bool isLoop, _float fTimeDelta)
 {
-    const _float previousTrackPosition = currentTrackPosition;
+    const _float prevTrackPosition = curTrackPosition;
     const _float playbackSpeed = playType == REPLAY_WHEN_PLAY ? 3.f : 1.f;
-    const _float eventTrackPosition = min(duration, previousTrackPosition + tickPerSecond * fTimeDelta * playbackSpeed);
+    const _float eventTrackPosition = min(duration, prevTrackPosition + tickPerSecond * fTimeDelta * playbackSpeed);
 
     switch (playType)
     {
@@ -92,11 +92,11 @@ _bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bo
         break;
     }
 
-    alertPointName = UpdateAlertPoints(previousTrackPosition, eventTrackPosition);
-    alertPointSoundName = UpdateAlertPointSounds(previousTrackPosition, eventTrackPosition);
+    alertPointName = UpdateAlertPoints(prevTrackPosition, eventTrackPosition);
+    alertPointSoundName = UpdateAlertPointSounds(prevTrackPosition, eventTrackPosition);
 
     for (_uint i = 0; i < numChannels; ++i)
-        channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
+        channels[i]->UpdateTransformationMatrix(curTrackPosition, &curKeyFrameIndices[i], Bones);
 
     return isAnimationPlaying;
 }
@@ -104,48 +104,48 @@ _bool Animation::UpdateTransformationMatrices(const vector<unique_ptr<Bone>>& Bo
 // 보간이 끝났다면 false, 보간중이라면 true를 반환
 _bool Animation::UpdateTransformationMatricesInterpolate(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
-    currentInterpolateTrackPosition += tickPerSecond * fTimeDelta;
+    curInterpolateTrackPosition += tickPerSecond * fTimeDelta;
 
     alertPointName = "NONE";
     alertPointSoundName = "NONE";
 
 
 
-    if (currentInterpolateTrackPosition >= interpolateTime)
+    if (curInterpolateTrackPosition >= interpolateTime)
     {
         if (bIsPlayer)
         {
-            currentInterpolateTrackPosition = interpolateTime;
+            curInterpolateTrackPosition = interpolateTime;
 
             if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "IDLE"))
             {
                 _float fScondKeyPosition = pTergetAnim->GetChannelVector().front()->GetSecondKeyFrame().vKeyFramePosition;
-                _float fNextPlayTrackPosition = fScondKeyPosition - currentInterpolateTrackPosition;
-                pTergetAnim->SetCurrentTrackPosition(fNextPlayTrackPosition + currentInterpolateTrackPosition);
+                _float fNextPlayTrackPosition = fScondKeyPosition - curInterpolateTrackPosition;
+                pTergetAnim->SetCurTrackPosition(fNextPlayTrackPosition + curInterpolateTrackPosition);
                 ResetTrackPosition();
             }
             else if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "WALK"))
             {
                 _float fScondKeyPosition = pTergetAnim->GetChannelVector().front()->GetSecondKeyFrame().vKeyFramePosition;
-                _float fNextPlayTrackPosition = fScondKeyPosition - currentInterpolateTrackPosition;
+                _float fNextPlayTrackPosition = fScondKeyPosition - curInterpolateTrackPosition;
 
-                pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition + 0.15f);
+                pTergetAnim->SetCurTrackPosition(curInterpolateTrackPosition + 0.15f);
                 ResetTrackPosition();
             }
             else if (false == strcmp(pTergetAnim->GetAnimationName().c_str(), "PUT"))
             {
                 ResetTrackPosition();
-                pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition);
+                pTergetAnim->SetCurTrackPosition(curInterpolateTrackPosition);
             }
         }
         else
         {
             pTergetAnim->ResetKeyFrameIndices();
             pTergetAnim->ResetTrackPosition();
-            pTergetAnim->SetCurrentTrackPosition(currentInterpolateTrackPosition);
+            pTergetAnim->SetCurTrackPosition(curInterpolateTrackPosition);
         }
 
-        currentInterpolateTrackPosition = 0.f;
+        curInterpolateTrackPosition = 0.f;
         return false;
     }
 
@@ -170,7 +170,7 @@ _bool Animation::UpdateTransformationMatricesInterpolate(const vector<unique_ptr
                 else
                     TargetKeyFrame = pCH->GetFirstKeyFrame();
 
-                channels[i]->UpdateTransformationMatrix(currentInterpolateTrackPosition, interpolateTime, &currentKeyFrameIndices[i], TargetKeyFrame, Bones);
+                channels[i]->UpdateTransformationMatrix(curInterpolateTrackPosition, interpolateTime, &curKeyFrameIndices[i], TargetKeyFrame, Bones);
                 break;
             }
         }
@@ -183,18 +183,18 @@ _bool Animation::UpdateTransformationMatricesInterpolate(const vector<unique_ptr
 // 처음으로 되돌린다.
 _bool Animation::UpdateTransformationMatricesInterpolateWithSameAnim(const vector<unique_ptr<Bone>>& Bones, Animation* pTergetAnim, _float fTimeDelta, _bool bIsPlayer)
 {
-    currentTrackPosition -= tickPerSecond * fTimeDelta * fireInterPolationSP;
+    curTrackPosition -= tickPerSecond * fTimeDelta * fireInterPolationSP;
 
-    if (currentTrackPosition >= 0.f)
+    if (curTrackPosition >= 0.f)
     {
         for (_uint i = 0; i < numChannels; ++i)
-            channels[i]->UpdateTransformationMatrix(currentTrackPosition, &currentKeyFrameIndices[i], Bones);
+            channels[i]->UpdateTransformationMatrix(curTrackPosition, &curKeyFrameIndices[i], Bones);
 
         return true;
     }
     else
     {
-        currentTrackPosition = 0.f;
+        curTrackPosition = 0.f;
         return false;
     }
 }
@@ -202,7 +202,7 @@ _bool Animation::UpdateTransformationMatricesInterpolateWithSameAnim(const vecto
 // Update가 끝났다면 false, Update중이라면 true를 반환
 _bool Animation::UpdateOnceAnimation(_float fTimeDelta)
 {
-    currentTrackPosition += tickPerSecond * fTimeDelta;
+    curTrackPosition += tickPerSecond * fTimeDelta;
 
     /*if (m_strAnimationName == "FIRE" && m_strFire == "1004")
     {
@@ -210,9 +210,9 @@ _bool Animation::UpdateOnceAnimation(_float fTimeDelta)
             return false;
     }*/
 
-    if (currentTrackPosition >= duration)
+    if (curTrackPosition >= duration)
     {
-        currentTrackPosition = duration;
+        curTrackPosition = duration;
         return false;
     }
 
@@ -222,9 +222,9 @@ _bool Animation::UpdateOnceAnimation(_float fTimeDelta)
 // Update가 끝났다면 false, Update중이라면 true를 반환
 _bool Animation::UpdateLoopAnimation(_float fTimeDelta)
 {
-    currentTrackPosition += tickPerSecond * fTimeDelta;
+    curTrackPosition += tickPerSecond * fTimeDelta;
 
-    if (currentTrackPosition >= duration)
+    if (curTrackPosition >= duration)
     {
         // m_fCurrentTrackPosition = 0.f;
         ResetAnimation();
@@ -237,25 +237,25 @@ _bool Animation::UpdateLoopAnimation(_float fTimeDelta)
 // Update가 끝났다면 false, Update중이라면 true를 반환
 _bool Animation::UpdateReplayAnimation(_float fTimeDelta)
 {
-    currentTrackPosition += tickPerSecond * fTimeDelta * 3.f;
+    curTrackPosition += tickPerSecond * fTimeDelta * 3.f;
 
-    if (currentTrackPosition >= duration)
+    if (curTrackPosition >= duration)
     {
-        currentTrackPosition = 0.f;
+        curTrackPosition = 0.f;
         return false;
     }
 
     return true;
 }
 
-string Animation::UpdateAlertPoints(_float previousTrackPosition, _float eventTrackPosition)
+string Animation::UpdateAlertPoints(_float prevTrackPosition, _float eventTrackPosition)
 {
     if (0 == alertPoints.size())
         return "NONE";
 
     auto iter = find_if(alertPoints.begin(), alertPoints.end(), [&](const pair<string, _float>& pair)
         {
-            if (eventTrackPosition > previousTrackPosition && pair.second <= eventTrackPosition && (pair.second > previousTrackPosition || (previousTrackPosition == 0.f && pair.second == 0.f)))
+            if (eventTrackPosition > prevTrackPosition && pair.second <= eventTrackPosition && (pair.second > prevTrackPosition || (prevTrackPosition == 0.f && pair.second == 0.f)))
                 return true;
             return false;
         });
@@ -265,14 +265,14 @@ string Animation::UpdateAlertPoints(_float previousTrackPosition, _float eventTr
     return "NONE";
 }
 
-string Animation::UpdateAlertPointSounds(_float previousTrackPosition, _float eventTrackPosition)
+string Animation::UpdateAlertPointSounds(_float prevTrackPosition, _float eventTrackPosition)
 {
     if (0 == alertPointSounds.size())
         return "NONE";
 
     auto iter = find_if(alertPointSounds.begin(), alertPointSounds.end(), [&](const pair<string, _float>& pair)
         {
-            if (eventTrackPosition > previousTrackPosition && pair.second <= eventTrackPosition && (pair.second > previousTrackPosition || (previousTrackPosition == 0.f && pair.second == 0.f)))
+            if (eventTrackPosition > prevTrackPosition && pair.second <= eventTrackPosition && (pair.second > prevTrackPosition || (prevTrackPosition == 0.f && pair.second == 0.f)))
                 return true;
             return false;
         });
@@ -285,13 +285,12 @@ string Animation::UpdateAlertPointSounds(_float previousTrackPosition, _float ev
 void Animation::ResetKeyFrameIndices()
 {
     for (_uint i = 0; i < numChannels; ++i)
-        currentKeyFrameIndices[i] = 0;
+        curKeyFrameIndices[i] = 0;
 }
-
 
 void Animation::ResetAnimation()
 {
-    currentTrackPosition = 0.f;
+    curTrackPosition = 0.f;
 
     ResetKeyFrameIndices();
 }

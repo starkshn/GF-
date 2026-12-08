@@ -190,7 +190,6 @@ HRESULT Shader::Bind_Val_Test(const _char* pConstantName, _fvector vDir)
     return pScalarVariable->SetFloatVector(reinterpret_cast<const float*>(&float3Val));
 }
 
-
 unique_ptr<Shader> Shader::Create(ID3D11Device* pDevice, ID3D11DeviceContext* pContext, const _tchar* pShaderFilePath, const D3D11_INPUT_ELEMENT_DESC* pElements, _uint iNumElements)
 {
     auto pInstance = make_unique<Shader>(pDevice, pContext);

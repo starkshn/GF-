@@ -112,5 +112,4 @@ void Bounding::ComputeHitPointSphereAABB(Bounding* pSrc, Bounding* pDst, HIT_RES
     HitResult.vNormal = vNormal;
 }
 
-
 Bounding::~Bounding() = default;

@@ -6,6 +6,7 @@
 SphereBounds::SphereBounds(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
     Bounding{ pDevice, pContext }
+
 {
 }
 
