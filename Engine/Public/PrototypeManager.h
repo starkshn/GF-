@@ -8,12 +8,12 @@
 
 namespace Engine
 {
-
 	class Component;
 	class GameObject;
 
 	class ENGINE_API PrototypeManager final : public BaseObject
 	{
+		DISABLE_COPY(PrototypeManager)
 	public:
 		PrototypeManager();
 		~PrototypeManager() override;
@@ -26,12 +26,10 @@ namespace Engine
 		void											Clear(_uint iLevelIdx);
 
 	private:
-		DISABLE_COPY(PrototypeManager)
 		Component*										FindComponentPrototype(_uint iLevelIndex, const _wstring& strPrototypeTag);
 		vector<map<_wstring, shared_ptr<GameObject>>>	objectPrototypes;
 		_uint											numLevels = { 0 };
 		// 클라에 레벨이 몇개 존재 할지 모르기 때문에 std::map<>* 타입으로 선언해준다.
 		vector<map<_wstring, unique_ptr<Component>>>	prototypes;
 	};
-
 }

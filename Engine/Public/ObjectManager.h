@@ -15,6 +15,7 @@ namespace Engine
 
 	class ENGINE_API ObjectManager : public BaseObject
 	{
+		DISABLE_COPY(ObjectManager)
 	public:
 		ObjectManager();
 		~ObjectManager() override;
@@ -36,7 +37,6 @@ namespace Engine
 		Layer*										FindLayer(_uint iLevelIdx, const _wstring& strLayerTag);
 
 	private:
-		DISABLE_COPY(ObjectManager)
 		_uint										numLevel = 0;
 		vector<map<_wstring, unique_ptr<Layer>>>	layers;
 		GameInstance*								gameInstance = nullptr;

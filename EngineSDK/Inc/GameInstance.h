@@ -37,6 +37,7 @@ namespace Engine
 
 	class ENGINE_API GameInstance final : public BaseObject
 	{
+		DISABLE_COPY(GameInstance)
 	public:
 		GameInstance();
 		virtual ~GameInstance();
@@ -179,7 +180,6 @@ namespace Engine
 		_uint							GetNowEffectID();
 
 	private:
-		DISABLE_COPY(GameInstance)
 		// Key Manager
 		const KEY_STATE					GetKeyState(KEY eKey) { return inputDevice->GetKeyState(eKey); }
 		const KEY_STATE					GetMouseState(MOUSE_KEY eKey) { return inputDevice->GetMouseKeyState(eKey); }

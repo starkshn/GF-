@@ -33,3 +33,8 @@
 - GameInstance와 PrototypeManager, 클라이언트와 각 툴의 로더 및 기존 테스트에 같은 이름을 사용한다. 이전 AddPrototype 오버로드나 의미가 중복되는 RegisterOriginPrototype 이름은 사용하지 않는다.
 - AddRenderObject처럼 처리 목록에 추가하는 함수는 Add를 유지한다. 원형 등록은 이름/ID로 조회하고 복제할 대상을 등록하는 역할이므로 Register를 사용한다.
 - 명칭 변경으로 원형 저장소, shared_ptr/unique_ptr 소유권, 중복 태그 검사, 레벨 범위 검사, Clone 동작을 변경하지 않는다.
+
+## DISABLE_COPY placement - 2026-12-08
+
+- DISABLE_COPY는 클래스 여는 중괄호 바로 다음 줄, 첫 접근 지정자 앞에 배치한다. 멤버와 같은 깊이로 들여쓴다. 기존에 사용하는 클래스에만 적용하며, 복사가 필요한 클래스에 새로 추가하지 않는다.
+- 매크로 정의와 기존 멤버의 접근 권한은 변경하지 않는다. Engine/Public과 EngineSDK/Inc의 대응 헤더에 함께 반영한다.
