@@ -9,6 +9,13 @@
 
 #pragma once
 
+#pragma push_macro("new")
+#undef new
+#include "DirectXTK/PrimitiveBatch.h"
+#include "DirectXTK/VertexTypes.h"
+#include "DirectXColors.h"
+#pragma pop_macro("new")
+
 #include "EngineDefines.h"
 
 namespace DX

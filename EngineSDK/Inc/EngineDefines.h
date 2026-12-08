@@ -15,25 +15,6 @@ using namespace DirectX;
 #include "d3dcompiler.h"
 
 
-#include "DirectXTK\DDSTextureLoader.h"
-#include "DirectXTK\WICTextureLoader.h"
-#include "DirectXTK\ScreenGrab.h"
-
-
-// Collider그리기 위한 헤더 (241029)
-#include "DirectXTK\PrimitiveBatch.h"
-#include "DirectXTK\VertexTypes.h"
-#include "DirectXTK\Effects.h"
-#include "DirectXTK\SpriteBatch.h"
-#include "DirectXTK\SpriteFont.h"
-
-
-// assimp 헤더
-#include "assimp/scene.h"
-#include "assimp/Importer.hpp"
-#include "assimp/postprocess.h"
-
-
 namespace Engine
 {
 	enum class PROTOTYPE { PROTO_GAMEOBJ, PROTO_COMPONENT };

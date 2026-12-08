@@ -1,4 +1,9 @@
 #include "Mesh.h"
+
+#pragma push_macro("new")
+#undef new
+#include "assimp/scene.h"
+#pragma pop_macro("new")
 #include "Collider.h"
 #include "EngineDefines.h"
 

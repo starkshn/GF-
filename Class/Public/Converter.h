@@ -1,4 +1,12 @@
 #pragma once
+
+struct aiNode;
+struct aiScene;
+
+#pragma push_macro("new")
+#undef new
+#include "assimp/Importer.hpp"
+#pragma pop_macro("new")
 #include "BaseObject.h"
 #include "Model.h"
 #include "AsTypes.h"

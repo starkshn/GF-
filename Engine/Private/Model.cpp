@@ -1,4 +1,12 @@
 #include "Model.h"
+
+#pragma push_macro("new")
+#undef new
+#include "assimp/scene.h"
+#include "assimp/postprocess.h"
+#include "DirectXTK/DDSTextureLoader.h"
+#include "DirectXTK/WICTextureLoader.h"
+#pragma pop_macro("new")
 #include "Mesh.h"
 #include "Shader.h"
 #include "Bone.h"

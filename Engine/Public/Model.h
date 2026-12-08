@@ -1,4 +1,13 @@
 #pragma once
+
+struct aiScene;
+struct aiNode;
+
+#pragma push_macro("new")
+#undef new
+#include "assimp/Importer.hpp"
+#include "assimp/material.h"
+#pragma pop_macro("new")
 #include "Component.h"
 #include "Animation.h"
 #include "Bone.h"

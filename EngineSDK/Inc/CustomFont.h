@@ -1,4 +1,10 @@
 #pragma once
+
+#pragma push_macro("new")
+#undef new
+#include "DirectXTK/SpriteFont.h"
+#include "DirectXTK/SpriteBatch.h"
+#pragma pop_macro("new")
 #include "BaseObject.h"
 
 namespace Engine

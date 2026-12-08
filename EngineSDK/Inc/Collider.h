@@ -1,4 +1,11 @@
 #pragma once
+
+#pragma push_macro("new")
+#undef new
+#include "DirectXTK/PrimitiveBatch.h"
+#include "DirectXTK/VertexTypes.h"
+#include "DirectXTK/Effects.h"
+#pragma pop_macro("new")
 #include "Component.h"
 
 

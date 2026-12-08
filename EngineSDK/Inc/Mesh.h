@@ -1,4 +1,6 @@
 #pragma once
+
+struct aiMesh;
 #include "VIBuffer.h"
 #include "Model.h"
 #include "Bone.h"

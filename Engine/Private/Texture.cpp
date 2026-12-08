@@ -1,4 +1,10 @@
 #include "Texture.h"
+
+#pragma push_macro("new")
+#undef new
+#include "DirectXTK/DDSTextureLoader.h"
+#include "DirectXTK/WICTextureLoader.h"
+#pragma pop_macro("new")
 #include "Shader.h"
 
 Texture::Texture(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)

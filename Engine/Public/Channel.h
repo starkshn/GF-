@@ -1,4 +1,6 @@
 #pragma once
+
+struct aiNodeAnim;
 #include "BaseObject.h"
 
 

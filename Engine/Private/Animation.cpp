@@ -1,4 +1,9 @@
 #include "Animation.h"
+
+#pragma push_macro("new")
+#undef new
+#include "assimp/anim.h"
+#pragma pop_macro("new")
 #include "Bone.h"
 #include "Model.h"
 #include "Channel.h"

@@ -1,4 +1,6 @@
 #pragma once
+
+struct aiMesh;
 #include "EngineDefines.h"
 
 using VertexType = VTX_MESH;

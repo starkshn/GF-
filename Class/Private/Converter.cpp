@@ -1,5 +1,11 @@
 #include "Converter.h"
 
+#pragma push_macro("new")
+#undef new
+#include "assimp/scene.h"
+#include "assimp/postprocess.h"
+#pragma pop_macro("new")
+
 DEFINE_SINGLETON_ACCESS(Converter)
 
 Converter::Converter()

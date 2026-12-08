@@ -1,4 +1,9 @@
 #include "Level.h"
+
+#pragma push_macro("new")
+#undef new
+#include "DirectXTK/ScreenGrab.h"
+#pragma pop_macro("new")
 #include "GameInstance.h"
 
 Level::Level(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)

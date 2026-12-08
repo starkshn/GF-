@@ -1,5 +1,10 @@
 #include "Bone.h"
 
+#pragma push_macro("new")
+#undef new
+#include "assimp/scene.h"
+#pragma pop_macro("new")
+
 Bone::Bone(ID3D11Device* pDevivce, ID3D11DeviceContext* pContext)
 {
 }
