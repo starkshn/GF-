@@ -106,6 +106,9 @@ HRESULT LevelGamePlay::Initialize()
     if (FAILED(ReadyLayerFromGlobalPlayer(TEXT("A"))))
         return E_FAIL;
 
+    if (FAILED(ReadyLayerToonSphere(TEXT("Layer_ToonSphere"))))
+        return E_FAIL;
+
     if (FAILED(ReadyLayerCameraFromGlobalFree(TEXT("B"))))
         return E_FAIL;
 
@@ -594,6 +597,16 @@ HRESULT LevelGamePlay::ReadyLights()
 
 
     return S_OK;
+}
+
+HRESULT LevelGamePlay::ReadyLayerToonSphere(const _wstring& strLayerTag)
+{
+    GameObject::GAMEOBJECT_DESC desc{};
+    desc.strObjectTag = "ToonSphere";
+    desc.iLevelIndex = LEVEL_GAMEPLAY;
+    desc.bUseSpawnPos = true;
+    desc.vSpawnPos = _float3(0.f, 1.5f, 3.f);
+    return gameInstance->AddGameObjectToLayer(LEVEL_GLOBAL, TEXT("Prototype_GameObject_ToonSphere"), LEVEL_GAMEPLAY, strLayerTag, &desc);
 }
 
 HRESULT LevelGamePlay::ReadyLayerFromGlobalPlayer(const _wstring& strLayerTag)

@@ -128,12 +128,14 @@ PS_OUT_LIGHT PS_MAIN_LIGHT_DIRECTIONAL(PS_IN In)
     float fDiffuse = saturate(dot(normalize(g_vLightDir) * -1.f, vNormal));
     if (g_EnableToon != 0)
     {
-        if (fDiffuse < 0.3f)
-            fDiffuse = 0.1f;
-        else if (fDiffuse < 0.7f)
-            fDiffuse = 0.5f;
+        if (fDiffuse < 0.25f)
+            fDiffuse = 0.f;
+        else if (fDiffuse < 0.5f)
+            fDiffuse = 0.3f;
+        else if (fDiffuse < 0.75f)
+            fDiffuse = 0.6f;
         else
-            fDiffuse = 1.f;
+            fDiffuse = 0.9f;
     }
 
     float vShade = fDiffuse + (g_vLightAmbient * g_vMtrlAmbient);
@@ -218,12 +220,14 @@ PS_OUT_LIGHT PS_MAIN_LIGHT_POINT(PS_IN In)
     float fDiffuse = saturate(dot(normalize(vLightDir) * -1.f, vNormal));
     if (g_EnableToon != 0)
     {
-        if (fDiffuse < 0.3f)
-            fDiffuse = 0.1f;
-        else if (fDiffuse < 0.7f)
-            fDiffuse = 0.5f;
+        if (fDiffuse < 0.25f)
+            fDiffuse = 0.f;
+        else if (fDiffuse < 0.5f)
+            fDiffuse = 0.3f;
+        else if (fDiffuse < 0.75f)
+            fDiffuse = 0.6f;
         else
-            fDiffuse = 1.f;
+            fDiffuse = 0.9f;
     }
 
     vector vShade = fAtt * (fDiffuse + (g_vLightAmbient * g_vMtrlAmbient));

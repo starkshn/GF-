@@ -86,7 +86,7 @@ namespace Engine
 		_uint							viewportHeight;
 		ComPtr<ID3D11DepthStencilView>	shadowDepthStencilView;
 		_bool							adjustBlur = false;
-		_bool							toonEnabled = false;
+		_bool							toonEnabled = true;
 		_bool							distortionEnabled = true;
 		_bool							glowEnabled = true;
 		ComPtr<ID3D11DepthStencilView>	glowDepthStencilView;

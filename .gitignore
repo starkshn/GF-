@@ -470,3 +470,6 @@ FodyWeavers.xsd
 
 !/Client/Bin/DataFiles/Runtime/**/*.dat
 /Client/Bin/DataFiles/Tests/
+
+# Source mesh for the toon lighting preview.
+!/Client/Bin/Resources/Models/ToonSphere/ToonSphere.obj

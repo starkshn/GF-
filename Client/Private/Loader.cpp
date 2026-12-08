@@ -168,6 +168,7 @@
 #include "LoadingColor.h"
 #include "UITexPerspective.h"
 #include "Torch.h"
+#include "ToonSphere.h"
 #include "UICrossHair.h"
 #include "UIHPVertical.h"
 
@@ -379,6 +380,8 @@ HRESULT Loader::LoadingLevelGamePlay()
 
     loadingText.store(TEXT("Loading Torch..."));
     if (FAILED(LoadLevelGlobalTorch()))
+        return E_FAIL;
+    if (FAILED(LoadLevelGlobalToonSphere()))
         return E_FAIL;
     completedSteps.store(++iCur);
 
@@ -2156,6 +2159,14 @@ HRESULT Loader::LoadLevelGlobalUI()
 
 
     return S_OK;
+}
+
+HRESULT Loader::LoadLevelGlobalToonSphere()
+{
+    vector<_int> unusedAnimations;
+    if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_GLOBAL, TEXT("Prototype_Component_Model_ToonSphere"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_NONANIM, "../Bin/Resources/Models/ToonSphere/ToonSphere.obj", XMMatrixIdentity(), unusedAnimations))))
+        return E_FAIL;
+    return gameInstance->RegisterObjectPrototype(LEVEL_GLOBAL, TEXT("Prototype_GameObject_ToonSphere"), ToonSphere::Create(device.Get(), deviceContext.Get()));
 }
 
 HRESULT Loader::LoadLevelGlobalTorch()

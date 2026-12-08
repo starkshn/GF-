@@ -35,3 +35,7 @@ Debug 설정 UI이며 Release에 새 UI는 추가하지 않았다. 게임 루프
 - 창을 밖으로 드래그하는 사용자 입력과 모든 카메라 버튼, 전체 전투를 이번에 다시 시험한 것은 아니다. 성능 개선 수치는 측정하지 않았다.
 
 확인 순서: Debug 실행 → Tab → Settings의 Options → Toon shading ON/OFF. 같은 위치와 빛에서 명암 단계 차이를 확인하고 Render passes의 Lighting에서 확산광과 반사광을 나란히 볼 수 있다. 미리보기 창은 넓히면 여러 열로 표시된다.
+
+## 기본값 변경 — 2026-12-07
+
+사용자 요청에 따라 Renderer의 toonEnabled 기본값을 ON으로 변경했다. 대응하는 EngineSDK 헤더도 함께 반영했다. 현재 API 이름은 SetActiveToon과 IsActiveToon이다. Debug Settings > Options > Toon shading에서 OFF 비교가 가능하다. 위의 OFF 기본값 설명은 최초 구현 시점의 기록이다.

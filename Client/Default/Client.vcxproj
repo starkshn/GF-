@@ -279,6 +279,7 @@
     <ClInclude Include="..\Public\TestPlayerWeapon.h" />
     <ClInclude Include="..\Public\TestTrail.h" />
     <ClInclude Include="..\Public\Torch.h" />
+    <ClInclude Include="..\Public\ToonSphere.h" />
     <ClInclude Include="..\Public\TorchFire.h" />
     <ClInclude Include="..\Public\Trigger.h" />
     <ClInclude Include="..\Public\UIBG.h" />
@@ -413,6 +414,7 @@
     <ClCompile Include="..\Private\TestPlayerWeapon.cpp" />
     <ClCompile Include="..\Private\TestTrail.cpp" />
     <ClCompile Include="..\Private\Torch.cpp" />
+    <ClCompile Include="..\Private\ToonSphere.cpp" />
     <ClCompile Include="..\Private\TorchFire.cpp" />
     <ClCompile Include="..\Private\Trigger.cpp" />
     <ClCompile Include="..\Private\UIBG.cpp" />

@@ -63,6 +63,7 @@ namespace Client
 		HRESULT						LoadLevelGlobalUI();
 
 		HRESULT						LoadLevelGlobalTorch();
+		HRESULT						LoadLevelGlobalToonSphere();
 
 
 	private:

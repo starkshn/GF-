@@ -816,6 +816,9 @@
     <ClInclude Include="..\Public\LoadingColor.h">
       <Filter>02.GameObjects\NonStateObject\BackGround\LoadingColor</Filter>
     </ClInclude>
+    <ClInclude Include="..\Public\ToonSphere.h">
+      <Filter>02.GameObjects\NonStateObject</Filter>
+    </ClInclude>
     <ClInclude Include="..\Public\Torch.h">
       <Filter>02.GameObjects\NonStateObject\Torch</Filter>
     </ClInclude>
@@ -1217,6 +1220,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\LoadingColor.cpp">
       <Filter>02.GameObjects\NonStateObject\BackGround\LoadingColor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\ToonSphere.cpp">
+      <Filter>02.GameObjects\NonStateObject</Filter>
     </ClCompile>
     <ClCompile Include="..\Private\Torch.cpp">
       <Filter>02.GameObjects\NonStateObject\Torch</Filter>

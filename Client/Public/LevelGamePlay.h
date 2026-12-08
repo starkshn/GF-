@@ -29,6 +29,7 @@ namespace Client
 	private:
 		HRESULT								ReadyLights();
 		HRESULT								ReadyLayerFromGlobalPlayer(const _wstring& strLayerTag);
+		HRESULT								ReadyLayerToonSphere(const _wstring& strLayerTag);
 
 		HRESULT								ReadyLayerCameraFromGlobalFree(const _wstring& strLayerTag);
 		HRESULT								ReadyShadowCamera();
