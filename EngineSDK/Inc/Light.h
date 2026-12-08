@@ -19,6 +19,7 @@ namespace Engine
 		void						DeActiveLight() { active = false; }
 		void						SetPointLightRange(_float fRange) { lightDesc.fRange = fRange; }
 		void						SetPointLightPos(_fvector vWorldPos) { XMStoreFloat4(&lightDesc.vPosition, vWorldPos); }
+		void						SetColors(const _float4& ambient, const _float4& diffuse, const _float4& specular);
 		const LIGHT_DESC*			GetLightDesc() const { return &lightDesc; }
 		_bool						IsActive() { return active; }
 

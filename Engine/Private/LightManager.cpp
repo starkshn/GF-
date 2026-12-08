@@ -12,6 +12,9 @@ LightManager::LightManager(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 
 const LIGHT_DESC* LightManager::GetLightDesc(_uint iIdx) const
 {
+    if (iIdx >= lights.size())
+        return nullptr;
+
     auto iter = lights.begin();
 
     for (_uint i = 0; i < iIdx; ++i) ++iter;
@@ -34,6 +37,17 @@ HRESULT LightManager::AddLight(const LIGHT_DESC& LightDesc)
     lights.push_back(move(pLight));
 
     return S_OK;
+}
+
+void LightManager::SetLightColors(_uint index, const _float4& ambient, const _float4& diffuse, const _float4& specular)
+{
+    if (index >= lights.size())
+        return;
+
+    auto iter = lights.begin();
+    for (_uint i = 0; i < index; ++i)
+        ++iter;
+    (*iter)->SetColors(ambient, diffuse, specular);
 }
 
 HRESULT LightManager::Render(Shader* pShader, VIBufferRect* pVIBuffer)

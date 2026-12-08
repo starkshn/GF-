@@ -213,6 +213,31 @@ void MainApp::RenderImgui()
                     gameInstance->SetActiveDistortion(distortion);
                 if (ImGui::Checkbox("Glow blur", &glow))
                     gameInstance->SetActiveGlow(glow);
+
+                const LIGHT_DESC* light = gameInstance->GetLightDesc(0);
+                if (light && light->eType == LIGHT_DESC::TYPE_DIRECTIONAL)
+                {
+                    ImGui::Separator();
+                    ImGui::TextUnformatted("Directional light");
+                    _float4 ambient = light->vAmbient;
+                    _float4 diffuse = light->vDiffuse;
+                    _float4 specular = light->vSpecular;
+                    bool changed = false;
+                    if (ImGui::SliderFloat("Ambient", &ambient.x, 0.f, 1.f, "%.2f"))
+                    {
+                        ambient.y = ambient.z = ambient.x;
+                        changed = true;
+                    }
+                    if (ImGui::ColorEdit3("Diffuse", &diffuse.x, ImGuiColorEditFlags_Float))
+                        changed = true;
+                    if (ImGui::SliderFloat("Specular", &specular.x, 0.f, 1.f, "%.2f"))
+                    {
+                        specular.y = specular.z = specular.x;
+                        changed = true;
+                    }
+                    if (changed)
+                        gameInstance->SetLightColors(0, ambient, diffuse, specular);
+                }
                 ImGui::EndTabItem();
             }
             if (ImGui::BeginTabItem("Render passes"))

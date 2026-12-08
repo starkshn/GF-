@@ -80,6 +80,7 @@ namespace Engine
 		void							SetTransformMatrix(CameraMatrices::DTS eState, _fmatrix TransformMatrix);
 		// For Light Manager
 		HRESULT							AddLight(const LIGHT_DESC& LightDesc);
+		void							SetLightColors(_uint index, const _float4& ambient, const _float4& diffuse, const _float4& specular);
 		HRESULT							RenderLights(Shader* pShader, VIBufferRect* pVIBuffer);
 		HRESULT							EnablePointLight(const string& strLightName);
 		HRESULT							DisablePointLight(const string& strLightName);

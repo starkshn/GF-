@@ -19,6 +19,7 @@ namespace Engine
 		HRESULT							Initialize();
 		HRESULT							Render(Shader* pShader, VIBufferRect* pVIBuffer);
 		HRESULT							AddLight(const LIGHT_DESC& LightDesc);
+		void							SetLightColors(_uint index, const _float4& ambient, const _float4& diffuse, const _float4& specular);
 		void							ActiveLight(const string& strLightName);
 		void							DeActiveLight(const string& strLightName);
 		void							UpdateLightPos(const string& strLightName, _fvector vWorldPos);

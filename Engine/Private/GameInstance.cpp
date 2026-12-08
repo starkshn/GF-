@@ -461,6 +461,12 @@ HRESULT GameInstance::AddLight(const LIGHT_DESC& LightDesc)
 	return lightManager->AddLight(LightDesc);
 }
 
+void GameInstance::SetLightColors(_uint index, const _float4& ambient, const _float4& diffuse, const _float4& specular)
+{
+	if (lightManager)
+		lightManager->SetLightColors(index, ambient, diffuse, specular);
+}
+
 const LIGHT_DESC* GameInstance::GetLightDesc(_uint iIdx) const
 {
 	if (nullptr == lightManager)

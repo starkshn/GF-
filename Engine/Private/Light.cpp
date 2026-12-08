@@ -17,6 +17,13 @@ HRESULT Light::Initialize(const LIGHT_DESC& LightDesc)
 	return S_OK;
 }
 
+void Light::SetColors(const _float4& ambient, const _float4& diffuse, const _float4& specular)
+{
+	lightDesc.vAmbient = ambient;
+	lightDesc.vDiffuse = diffuse;
+	lightDesc.vSpecular = specular;
+}
+
 HRESULT Light::Render(Shader* pShader, VIBufferRect* pVIBuffer)
 {
 	DeferredRenderingPass lightPass = DeferredRenderingPass::DirectionalLight;
