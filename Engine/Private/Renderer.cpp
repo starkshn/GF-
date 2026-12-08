@@ -1,6 +1,7 @@
 #include "RenderResourceNames.h"
 #include "Renderer.h"
 #include "GameObject.h"
+#include "UIObject.h"
 #include "GameInstance.h"
 #include "Level.h"
 #include "AlphaObject.h"

@@ -15,6 +15,9 @@
 #include "Picking.h"
 #include "Frustum.h"
 #include "UIManager.h"
+#include "UIParent.h"
+#include "UIPanel.h"
+#include "UIElement.h"
 #include "SoundManager.h"
 
 unique_ptr<GameInstance> GameInstance::instance;
