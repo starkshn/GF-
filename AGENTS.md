@@ -38,3 +38,11 @@
 
 - DISABLE_COPY는 클래스 여는 중괄호 바로 다음 줄, 첫 접근 지정자 앞에 배치한다. 멤버와 같은 깊이로 들여쓴다. 기존에 사용하는 클래스에만 적용하며, 복사가 필요한 클래스에 새로 추가하지 않는다.
 - 매크로 정의와 기존 멤버의 접근 권한은 변경하지 않는다. Engine/Public과 EngineSDK/Inc의 대응 헤더에 함께 반영한다.
+
+## Engine 탐색기 분류 규약 — 2026-12-08
+
+- Engine의 Visual Studio 필터는 번호 없이 기능별로 분류한다. Core, Time, Input, World, Rendering, Animation, Collision, Navigation, UI, Audio, Debug, External을 사용한다.
+- 같은 클래스의 헤더와 CPP는 같은 필터에 둔다. Manager는 관리 대상과 같은 필터에 두고, 클래스 하나마다 하위 필터를 만들지 않는다.
+- 상속 계층보다 사용 목적을 기준으로 분류한다. Shader와 Texture는 Component 파생형이어도 Rendering에 둔다.
+- HLSL과 셰이더 선언은 Rendering/Shader에, 외부 라이브러리 등록 파일은 External 아래에 둔다. 외부 라이브러리 파일 자체는 수정하지 않는다.
+- 탐색기 분류 변경은 Engine.vcxproj.filters에서 한다. 실제 파일 경로, include 경로, 프로젝트 참조와 빌드 설정 변경은 별도 작업으로 구분한다.
