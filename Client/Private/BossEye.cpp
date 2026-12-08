@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "SphereBounds.h"
 #include "BossEye.h"
 #include "GameInstance.h"
 #include "Bounding.h"

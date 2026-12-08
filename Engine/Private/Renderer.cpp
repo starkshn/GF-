@@ -1,5 +1,7 @@
 #include "RenderResourceNames.h"
 #include "Renderer.h"
+#include "Shader.h"
+#include "VIBufferRect.h"
 #include "GameObject.h"
 #include "UIObject.h"
 #include "GameInstance.h"

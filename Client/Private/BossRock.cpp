@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "SphereBounds.h"
 #include "BossRock.h"
 #include "GameInstance.h"
 #include "Model.h"

@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferRect.h"
 #include "EffectHit1004.h"
 #include "GameInstance.h"
 

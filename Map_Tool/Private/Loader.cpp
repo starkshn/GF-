@@ -1,4 +1,6 @@
 #include "Loader.h"
+#include "Collider.h"
+#include "Texture.h"
 #include "GameInstance.h"
 #include "VIBufferTempWater.h"
 #include "TempWater.h"

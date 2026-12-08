@@ -1,4 +1,7 @@
 #include "TestModelWeapon.h"
+#include "BoundingOBB.h"
+#include "Collider.h"
+#include "Shader.h"
 
 #include "GameInstance.h"
 #include "TestModel.h"

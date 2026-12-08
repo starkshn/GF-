@@ -1,4 +1,5 @@
 #include "ParticleExplosion.h"
+#include "Texture.h"
 #include "GameInstance.h"
 #include "Shader.h"
 #include "VIBufferParticleRect.h"

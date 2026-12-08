@@ -1,4 +1,6 @@
 #include "pch.h"
+#include "Texture.h"
+#include "VIBufferRect.h"
 #include "EffectMuzzle.h"
 #include "GameInstance.h"
 #include "Player.h"

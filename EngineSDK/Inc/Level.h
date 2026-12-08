@@ -1,10 +1,11 @@
 #pragma once
 #include "BaseObject.h"
-#include "GameInstance.h"
 
 
 namespace Engine
 {
+	class GameInstance;
+
 	class ENGINE_API Level : public BaseObject
 	{
 	public:

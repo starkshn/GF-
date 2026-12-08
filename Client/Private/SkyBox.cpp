@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferSkyBox.h"
 #include "SkyBox.h"
 #include "GameInstance.h"
 

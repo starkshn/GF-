@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Texture.h"
 #include "ParticleProjectileHit.h"
 
 ParticleProjectileHit::ParticleProjectileHit(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)

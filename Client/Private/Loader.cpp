@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "VIBufferTerrain.h"
 #include "Loader.h"
 #include "GameInstance.h"
 #include "BackGround.h"

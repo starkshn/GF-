@@ -1,4 +1,7 @@
 #include "Effect.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferRect.h"
 #include "GameInstance.h"
 
 

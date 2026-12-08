@@ -1,4 +1,6 @@
 #include "pch.h"
+#include "Shader.h"
+#include "Texture.h"
 #include "PiercingSwingTrail.h"
 #include "GameInstance.h"
 #include "GameObject.h"

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "BoundingAABB.h"
 #include "InterMove.h"
 #include "GameInstance.h"
 #include "Collider.h"

@@ -1,4 +1,6 @@
 #include "LevelTool.h"
+#include "BoundingAABB.h"
+#include "Collider.h"
 #include "GameInstance.h"
 #include "LevelLoading.h"
 #include "TempWater.h"

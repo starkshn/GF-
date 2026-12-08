@@ -1,4 +1,6 @@
 #include "TestModel.h"
+#include "BoundingAABB.h"
+#include "Collider.h"
 #include "GameInstance.h"
 #include "Shader.h"
 #include "Transform.h"

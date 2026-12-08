@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Collider.h"
 #include "Trigger.h"
 #include "GameInstance.h"
 

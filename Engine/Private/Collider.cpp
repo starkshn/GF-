@@ -1,4 +1,6 @@
 #include "Collider.h"
+#include "BoundingOBB.h"
+#include "SphereBounds.h"
 
 #include "GameInstance.h"
 #include "BoundingAABB.h"

@@ -1,4 +1,6 @@
 #include "pch.h"
+#include "Shader.h"
+#include "Texture.h"
 #include "Terrain.h"
 #include "GameInstance.h"
 #include "Navigation.h"

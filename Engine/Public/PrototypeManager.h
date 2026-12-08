@@ -1,19 +1,6 @@
 #pragma once
 
 #include "BaseObject.h"
-#include "Shader.h"
-#include "Texture.h"
-#include "VIBufferRect.h"
-#include "VIBufferTerrain.h"
-#include "VIBufferSkyBox.h"
-#include "VIBufferParticleInstance.h"
-#include "VIBufferParticleRect.h"
-#include "VIBufferParticlePoint.h"
-#include "VIBufferTrail.h"
-
-#include "BoundingAABB.h"
-#include "BoundingOBB.h"
-#include "SphereBounds.h"
 
 /* 원형객체들을 레벨별로 관리하겠다.*/
 /* 특정 레벨에서 복제할 필요가 없는 원형들은 삭제하겠다. */
@@ -22,7 +9,7 @@
 namespace Engine
 {
 
-	class BaseObject;
+	class Component;
 	class GameObject;
 
 	class ENGINE_API PrototypeManager final : public BaseObject

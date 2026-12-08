@@ -1,4 +1,7 @@
 #include "pch.h"
+#include "Collider.h"
+#include "Shader.h"
+#include "Texture.h"
 #include "ProjectileTrail.h"
 #include "GameInstance.h"
 #include "GameObject.h"

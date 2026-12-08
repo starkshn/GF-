@@ -1,4 +1,7 @@
 #include "TestModelBody.h"
+#include "Collider.h"
+#include "Shader.h"
+#include "SphereBounds.h"
 #include "GameInstance.h"
 #include "TestModel.h"
 #include "Model.h"

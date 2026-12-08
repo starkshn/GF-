@@ -1,4 +1,6 @@
 #include "pch.h"
+#include "Shader.h"
+#include "Texture.h"
 #include "EffectSphere1004.h"
 #include "GameInstance.h"
 #include "Model.h"

@@ -2,7 +2,6 @@
 
 #include "Renderer.h"
 #include "CameraMatrices.h"
-#include "PrototypeManager.h"
 #include "InputDevice.h"
 #include "Height.h"
 #include "Shadow.h"
@@ -28,6 +27,7 @@ namespace Engine
 	class FontManager;
 	class RenderTargetManager;
 	class Picking;
+	class Collider;
 	class Frustum;
 	class UIManager;
 	class UIParent;

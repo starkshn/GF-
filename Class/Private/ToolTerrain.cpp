@@ -1,4 +1,7 @@
 #include "ToolTerrain.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferTerrain.h"
 #include "GameInstance.h"
 #include "CameraMatrices.h"
 #include "Transform.h"

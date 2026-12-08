@@ -1,4 +1,6 @@
 #include "ToolPlayer.h"
+#include "BoundingAABB.h"
+#include "Collider.h"
 #include "GameInstance.h"
 #include "Shader.h"
 #include "Transform.h"

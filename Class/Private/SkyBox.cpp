@@ -1,4 +1,7 @@
 #include "SkyBox.h"
+#include "Shader.h"
+#include "Texture.h"
+#include "VIBufferSkyBox.h"
 #include "GameInstance.h"
 
 SkyBox::SkyBox(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)

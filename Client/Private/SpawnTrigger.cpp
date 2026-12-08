@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "BoundingAABB.h"
 #include "SpawnTrigger.h"
 #include "GameInstance.h"
 #include "Spawner.h"

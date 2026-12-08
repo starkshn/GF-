@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "BoundingOBB.h"
 #include "MonsterWeapon06.h"
 #include "GameInstance.h"
 #include "GameObject.h"
