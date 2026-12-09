@@ -31,6 +31,7 @@ HRESULT PiercingSwingTrail::Initialize(void* pArg)
     if (FAILED(ReadyComponents()))
         return E_FAIL;
 
+    viBufferTrailCom->SetLocalPositions(_float3(-1.10f, 1.30f, -0.35f), _float3(0.25f, -0.60f, 22.10f));
     return S_OK;
 }
 

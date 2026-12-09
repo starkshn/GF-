@@ -4,6 +4,7 @@
 #include "Layer.h"
 #include "PlayerBullet.h"
 #include "StateObjectWeapon.h"
+#include "MonsterWeapon01.h"
 
 DEFINE_SINGLETON_ACCESS(EffectManager);
 
@@ -1058,6 +1059,14 @@ void EffectManager::ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameOb
             Transform* pCom = static_cast<Transform*>(effectSwordTrails[i]->GetComponent(TEXT("Com_Transform")));
             if (nullptr == pCom)
                 break;
+
+            auto* trailBuffer = dynamic_cast<VIBufferTrail*>(effectSwordTrails[i]->GetComponent(TEXT("Com_VIBuffer")));
+            if (!trailBuffer)
+                break;
+            if (dynamic_cast<MonsterWeapon01*>(pOwner))
+                trailBuffer->SetLocalPositions(_float3(0.f, 1.25f, 0.f), _float3(0.f, 0.20f, 11.90f));
+            else
+                trailBuffer->SetLocalPositions(_float3(0.f, 2.5f, 0.f), _float3(0.f, -2.5f, 0.f));
 
             effectSwordTrails[i]->Active();
             // pCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f));

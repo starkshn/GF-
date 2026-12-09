@@ -79,6 +79,8 @@ namespace Client
 			trail->SetTrailTexture(blueTrailTexture.Get());
 			trailBuffer = dynamic_cast<VIBufferTrail*>(trail->GetComponent(L"Com_VIBuffer"));
 			if (!trailBuffer) return E_FAIL;
+			if (modelIndex == 0)
+				trailBuffer->SetLocalPositions(_float3(0.f, 1.25f, 0.f), _float3(0.f, 0.20f, 11.90f));
 			defaultHighPosition = trailBuffer->GetLocalHighPosition();
 			defaultLowPosition = trailBuffer->GetLocalLowPosition();
 
