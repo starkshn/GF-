@@ -159,7 +159,7 @@ namespace Client
 		void								ReadInterMoves(string strFilePath, _int iIdx);
 
 		HRESULT								LoadPointLights();
-		HRESULT								ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect);
+		HRESULT								ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect, const string& lightPrefix);
 
 		HRESULT								LoadUITrigger();
 		HRESULT								ReadUITrigger(string strFilePath, const _wstring& strUITriggerLayerTag, string strUITriggerObjTag);

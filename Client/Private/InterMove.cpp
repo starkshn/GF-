@@ -155,51 +155,39 @@ void InterMove::DeActivePointLightsAndTorchEffect()
 {
     if (GetObjectTag() == "InterMove0")
     {
-        for (_int i = 0; i < 8; ++i)
-        {
-            string strLightName = "S1TorchLight";
-            gameInstance->DisablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->DisablePointLight("S1TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->DeActive();
         }
     }
     else if (GetObjectTag() == "InterMove1")
     {
-        for (_int i = 0; i < 3; ++i)
-        {
-            string strLightName = "S2TorchLight";
-            gameInstance->DisablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->DisablePointLight("S2TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->DeActive();
         }
     }
     else if (GetObjectTag() == "InterMove2")
     {
-        for (_int i = 0; i < 6; ++i)
-        {
-            string strLightName = "S3TorchLight";
-            gameInstance->DisablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->DisablePointLight("S3TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->DeActive();
         }

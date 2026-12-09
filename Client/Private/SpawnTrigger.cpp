@@ -110,53 +110,39 @@ void SpawnTrigger::ActiveLightAndEffect()
 {
     if ("FirstSpawnTrigger" == GetObjectTag())
     {
-        for (_int i = 0; i < 8; ++i)
-        {
-            string strLightName = "S1TorchLight";
-            gameInstance->EnablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S1TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->EnablePointLight("S1TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->Active();
         }
     }
     else if ("FourSpawnTrigger" == GetObjectTag())
     {
-        // 라이트 : 3개
-        for (_int i = 0; i < 3; ++i)
-        {
-            string strLightName = "S2TorchLight";
-            gameInstance->EnablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S2TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->EnablePointLight("S2TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->Active();
         }
     }
     else if ("SixSpawnTrigger" == GetObjectTag())
     {
-        // Light : 6
-        for (_int i = 0; i < 6; ++i)
-        {
-            string strLightName = "S3TorchLight";
-            gameInstance->EnablePointLight(strLightName + to_string(i));
-        }
-
         auto pLayer = gameInstance->FindLayer(levelIndex, TEXT("Layer_S3TorchEffect"));
         if (pLayer)
         {
-            auto List = pLayer->GetGameObjectList();
-            for (auto pLightEffect : List)
+            auto TorchList = pLayer->GetGameObjectList();
+            for (size_t i = 0; i < TorchList.size(); ++i)
+                gameInstance->EnablePointLight("S3TorchLight" + to_string(i));
+            for (auto pLightEffect : TorchList)
                 if (pLightEffect)
                     static_cast<Effect*>(pLightEffect)->Active();
         }

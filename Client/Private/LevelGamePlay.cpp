@@ -559,10 +559,10 @@ HRESULT LevelGamePlay::ReadyLights()
     ZeroMemory(&LightDesc, sizeof LightDesc);
 
     LightDesc.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
-    LightDesc.vDirection = _float4{ 1.f, -1.f, 1.f, 0.f };
-    LightDesc.vDiffuse = _float4(1.f, 1.f, 1.f, 1.f);
-    LightDesc.vAmbient = _float4(0.1f, 0.1f, 0.1f, 1.f);
-    LightDesc.vSpecular = _float4(0.15f, 0.15f, 0.15f, 0.0f);
+    LightDesc.vDirection = _float4{ 0.6f, -1.f, -0.4f, 0.f };
+    LightDesc.vDiffuse = _float4(0.35f, 0.38f, 0.45f, 1.f);
+    LightDesc.vAmbient = _float4(0.2f, 0.2f, 0.2f, 1.f);
+    LightDesc.vSpecular = _float4(0.04f, 0.04f, 0.05f, 0.f);
 
     if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;
@@ -4034,13 +4034,13 @@ void LevelGamePlay::ReadInterMoves(string strFilePath, _int iIdx)
 
 HRESULT LevelGamePlay::LoadPointLights()
 {
-    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage01/PointLights.dat", TEXT("Layer_S1Torch"), TEXT("Layer_S1TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage01/PointLights.dat", TEXT("Layer_S1Torch"), TEXT("Layer_S1TorchEffect"), "S1TorchLight")))
         return E_FAIL;
 
-    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage02/PointLights.dat", TEXT("Layer_S2Torch"), TEXT("Layer_S2TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage02/PointLights.dat", TEXT("Layer_S2Torch"), TEXT("Layer_S2TorchEffect"), "S2TorchLight")))
         return E_FAIL;
 
-    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage03/PointLights.dat", TEXT("Layer_S3Torch"), TEXT("Layer_S3TorchEffect"))))
+    if (FAILED(ReadPointlights("../Bin/DataFiles/Runtime/Stage03/PointLights.dat", TEXT("Layer_S3Torch"), TEXT("Layer_S3TorchEffect"), "S3TorchLight")))
         return E_FAIL;
 
     return S_OK;
@@ -4051,7 +4051,7 @@ HRESULT LevelGamePlay::LoadPointLights()
 #include <locale>
 
 
-HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect)
+HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLayerTagTorch, const _wstring& strLayerTagTorchEffect, const string& lightPrefix)
 {
     ifstream InFile(strFilePath.c_str(), ios::in | ios_base::binary);
     if (!InFile.is_open())
@@ -4073,16 +4073,13 @@ HRESULT LevelGamePlay::ReadPointlights(string strFilePath, const _wstring& strLa
 
         LIGHT_DESC	LightDesc{};
         LightDesc.eType = LIGHT_DESC::TYPE_POINT;
-        LightDesc.vDiffuse = _float4(1.0f, 0.5f, 0.0f, 1.0f);
-        LightDesc.vAmbient = _float4(0.5f, 0.2f, 0.1f, 1.0f);
-        LightDesc.vSpecular = _float4({ 1.0f, 0.6f, 0.3f, 1.0f });
-        LightDesc.fRange = 5.f;
+        LightDesc.vDiffuse = _float4(1.15f, 0.55f, 0.18f, 1.0f);
+        LightDesc.vAmbient = _float4(0.12f, 0.10f, 0.08f, 1.0f);
+        LightDesc.vSpecular = _float4(0.2f, 0.1f, 0.04f, 1.f);
+        LightDesc.fRange = 9.f;
         LightDesc.vPosition = { vPos.x, vPos.y, vPos.z, 1.f };
 
-        auto iter = find(strFilePath.begin(), strFilePath.end(), 'S');
-        string strPre = strFilePath.substr(iter - strFilePath.begin(), 2);
-
-        LightDesc.strLightName = strPre + "TorchLight" + to_string(i);
+        LightDesc.strLightName = lightPrefix + to_string(i);
 
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;

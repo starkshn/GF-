@@ -555,16 +555,13 @@ HRESULT LevelBoss::ReadPointlights(string strFilePath, const _wstring& strLayerT
 
         LIGHT_DESC	LightDesc{};
         LightDesc.eType = LIGHT_DESC::TYPE_POINT;
-        LightDesc.vDiffuse = _float4(1.0f, 0.5f, 0.0f, 1.0f);
+        LightDesc.vDiffuse = _float4(1.15f, 0.575f, 0.0f, 1.0f);
         LightDesc.vAmbient = _float4(0.5f, 0.2f, 0.1f, 1.0f);
         LightDesc.vSpecular = _float4({ 1.0f, 0.6f, 0.3f, 1.0f });
-        LightDesc.fRange = 13.f;
+        LightDesc.fRange = 15.f;
         LightDesc.vPosition = { vPos.x, vPos.y, vPos.z, 1.f };
 
-        auto iter = find(strFilePath.begin(), strFilePath.end(), 'S');
-        string strPre = strFilePath.substr(iter - strFilePath.begin(), 2);
-
-        LightDesc.strLightName = strPre + "TorchLight" + to_string(i);
+        LightDesc.strLightName = "BossTorchLight" + to_string(i);
 
         if (FAILED(gameInstance->AddLight(LightDesc)))
             return E_FAIL;
