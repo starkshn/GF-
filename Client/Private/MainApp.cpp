@@ -217,6 +217,7 @@ void MainApp::RenderImgui()
     ImGui::SetNextWindowPos(ImVec2(mainViewport->WorkPos.x + mainViewport->WorkSize.x - 12.f, mainViewport->WorkPos.y + 12.f), ImGuiCond_FirstUseEver, ImVec2(1.f, 0.f));
     ImGui::SetNextWindowSize(ImVec2(430.f, 520.f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSizeConstraints(ImVec2(320.f, 240.f), ImVec2(FLT_MAX, FLT_MAX));
+    ImGui::SetNextWindowCollapsed(true, ImGuiCond_Once);
     if (ImGui::Begin("Settings"))
     {
         ImGui::Text("Tab: %s | Esc: Exit", settingsMode ? "Return to game" : "Mouse / settings");
