@@ -28,6 +28,10 @@ namespace Engine
 		void								AddVertices(_fmatrix WorldMatrix, _float fTimeDelta);
 		void								ResetTrailBuffers();
 
+		void								SetLocalPositions(const _float3& high, const _float3& low);
+		_float3								GetLocalHighPosition() const { return _float3(localTrailHigh.x, localTrailHigh.y * offset, localTrailHigh.z); }
+		_float3								GetLocalLowPosition() const { return _float3(localTrailLow.x, localTrailLow.y * offset, localTrailLow.z); }
+
 	private:
 		_float3								localTrailLow = { 0.0f, -0.5f,0.f };
 		_float3								localTrailHigh = { 0.f, 0.5f, 0.f };

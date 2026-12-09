@@ -17,6 +17,7 @@
 #include "imgui.h"
 #include "RenderTargetPreview.h"
 #include "LevelGamePlay.h"
+#include "LevelTrailTest.h"
 #include "imgui_impl_win32.h"
 #include "imgui_impl_dx11.h"
 #endif
@@ -90,7 +91,11 @@ void MainApp::Update(_float fTimeDelta)
     glowKeyDown = glowKey;
 
     static bool wasGameInput = false;
-    const bool gameInput = focused && !settingsMode;
+    const bool gameInput = focused && !settingsMode
+#ifdef _DEBUG
+        && !trailTest
+#endif
+        ;
     gameInputEnabled = gameInput && wasGameInput;
     wasGameInput = gameInput;
     static int cursorMode = -1;
@@ -115,6 +120,13 @@ void MainApp::Update(_float fTimeDelta)
         ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
 #endif
 
+#ifdef _DEBUG
+    if (trailTest && trailTest->IsCloseRequested())
+        ResetRef(trailTest);
+    if (trailTest)
+        trailTest->Update(fTimeDelta);
+    else
+#endif
     if (nullptr != gameInstance)
         gameInstance->UpdateEngine(fTimeDelta);
 
@@ -126,16 +138,26 @@ HRESULT MainApp::Render()
     if (nullptr == gameInstance)
         return E_FAIL;
 
-    if (FAILED(gameInstance->BeginFrame()))
+    _float4 clearColor(0.f, 0.f, 1.f, 1.f);
+#ifdef _DEBUG
+    if (trailTest) clearColor = _float4(0.12f, 0.12f, 0.12f, 1.f);
+#endif
+    if (FAILED(gameInstance->BeginFrame(clearColor)))
         return E_FAIL;
 
 #ifdef _DEBUG
     ImGui_ImplDX11_NewFrame();
     ImGui_ImplWin32_NewFrame();
     ImGui::NewFrame();
+    if (trailTest)
+    {
+        trailTest->UpdateCamera();
+        trailTest->RenderFloor();
+    }
 #endif
     gameInstance->Draw();
 #ifdef _DEBUG
+    if (trailTest) trailTest->Render();
     RenderImgui();
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -207,7 +229,7 @@ void MainApp::RenderImgui()
                 ImGui::SetNextItemWidth(120.f);
                 ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
                 auto* gameplayLevel = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
-                if (gameplayLevel && ImGui::Button("Enter Boss Map"))
+                if (gameplayLevel && !trailTest && ImGui::Button("Enter Boss Map"))
                     gameplayLevel->GoBossLevel();
                 bool toon = gameInstance->IsActiveToon();
                 bool distortion = gameInstance->IsActiveDistortion();
@@ -251,7 +273,22 @@ void MainApp::RenderImgui()
                 ImGui::EndTabItem();
             }
             auto* level = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
-            if (level && ImGui::BeginTabItem("Gameplay"))
+            if (level && ImGui::BeginTabItem("Trail test"))
+            {
+                if (trailTest) trailTest->RenderImgui();
+                else if (ImGui::Button("Open trail test scene"))
+                {
+                    auto scene = make_unique<LevelTrailTest>(device.Get(), deviceContext.Get());
+                    if (SUCCEEDED(scene->Initialize()))
+                    {
+                        trailTest = move(scene);
+                        settingsMode = true;
+                    }
+                    else SHOW_ERROR_MESSAGE("Failed to open trail test scene");
+                }
+                ImGui::EndTabItem();
+            }
+            if (level && !trailTest && ImGui::BeginTabItem("Gameplay"))
             {
                 level->RenderImgui();
                 ImGui::EndTabItem();
@@ -420,6 +457,7 @@ MainApp::~MainApp()
 #ifdef _DEBUG
     if (ImGui::GetCurrentContext())
         ImGui::DestroyPlatformWindows();
+    ResetRef(trailTest);
     ResetRef(renderTargetPreview);
     renderTargetPreview = nullptr;
     if (ImGui::GetCurrentContext())

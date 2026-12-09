@@ -14,6 +14,9 @@ class RenderTargetPreview;
 
 namespace Client
 {
+#ifdef _DEBUG
+	class LevelTrailTest;
+#endif
 
 	class MainApp final : public BaseObject
 	{
@@ -43,6 +46,7 @@ namespace Client
 #ifdef _DEBUG
 	private:
 		unique_ptr<RenderTargetPreview>	renderTargetPreview;
+		unique_ptr<LevelTrailTest>		trailTest;
 		void							RenderImgui();
 #endif
 		_float							timeAcc = {};

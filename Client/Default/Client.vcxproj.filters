@@ -1304,4 +1304,8 @@
       <Filter>97.ShaderFiles</Filter>
     </None>
   </ItemGroup>
+  <ItemGroup>
+<ClInclude Include="..\Public\LevelTrailTest.h"><Filter>01.Levels</Filter></ClInclude>
+<ClCompile Include="..\Private\LevelTrailTest.cpp"><Filter>01.Levels</Filter></ClCompile>
+  </ItemGroup>
 </Project>

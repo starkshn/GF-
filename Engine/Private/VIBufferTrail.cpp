@@ -202,6 +202,15 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 		trailVertices[i].fLifeTime.y += fTimeDelta;
 }
 
+void VIBufferTrail::SetLocalPositions(const _float3& high, const _float3& low)
+{
+	// Positions use the same coordinates returned by GetLocalHigh/LowPosition.
+	// Their Y values already include the original offset.
+	localTrailHigh = high;
+	localTrailLow = low;
+	offset = 1.f;
+}
+
 void VIBufferTrail::ResetTrailBuffers()
 {
 	for (_uint i = 0; i < usingCnt; i++)

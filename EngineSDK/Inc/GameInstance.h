@@ -76,6 +76,7 @@ namespace Engine
 		_bool							CheckIntersectInLayer(_uint iLevelIndex, const _wstring& strLayerTag, const Collider* pSrc, HIT_RESULT& HitResult);
 		_bool							CheckIntersectInLayerOnlyProjectile(_uint iLevelIndex, const _wstring& strLayerTag, Collider* pProjectileCol, HIT_RESULT& HitResult);
 		// For CameraMatrices
+		void							UpdateCameraMatrices();
 		void							SetTransformMatrix(CameraMatrices::DTS eState, _fmatrix TransformMatrix);
 		// For Light Manager
 		HRESULT							AddLight(const LIGHT_DESC& LightDesc);

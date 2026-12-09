@@ -400,6 +400,11 @@ GameObject* GameInstance::FindLastObjectInLayer(_uint iProtoTypeLevelIdx, _uint 
 	return objectManager->GetGameObjectInLayerBack(iProtoTypeLevelIdx, iLevelIdx, strLayerTag);
 }
 
+void GameInstance::UpdateCameraMatrices()
+{
+	cameraMatrices->Update();
+}
+
 void GameInstance::SetTransformMatrix(CameraMatrices::DTS eState, _fmatrix TransformMatrix)
 {
 	if (nullptr == cameraMatrices)
