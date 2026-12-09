@@ -61,6 +61,22 @@ namespace Client
 			if (modelIndex == 0) trail = make_shared<SwordTrail>(device.Get(), deviceContext.Get());
 			else trail = make_shared<PiercingSwingTrail>(device.Get(), deviceContext.Get());
 			if (FAILED(trail->Initialize(&effectDesc))) return E_FAIL;
+			// One opaque blue pixel: show the full trail surface without a texture mask.
+			const unsigned char bluePixel[4] = { 0, 64, 255, 255 };
+			D3D11_TEXTURE2D_DESC textureDesc = {};
+			textureDesc.Width = textureDesc.Height = 1;
+			textureDesc.MipLevels = textureDesc.ArraySize = 1;
+			textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+			textureDesc.SampleDesc.Count = 1;
+			textureDesc.Usage = D3D11_USAGE_IMMUTABLE;
+			textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+			D3D11_SUBRESOURCE_DATA textureData = {};
+			textureData.pSysMem = bluePixel;
+			textureData.SysMemPitch = sizeof(bluePixel);
+			ComPtr<ID3D11Texture2D> blueTexture;
+			if (FAILED(device->CreateTexture2D(&textureDesc, &textureData, blueTexture.GetAddressOf()))) return E_FAIL;
+			if (FAILED(device->CreateShaderResourceView(blueTexture.Get(), nullptr, blueTrailTexture.GetAddressOf()))) return E_FAIL;
+			trail->SetTrailTexture(blueTrailTexture.Get());
 			trailBuffer = dynamic_cast<VIBufferTrail*>(trail->GetComponent(L"Com_VIBuffer"));
 			if (!trailBuffer) return E_FAIL;
 			defaultHighPosition = trailBuffer->GetLocalHighPosition();
@@ -257,6 +273,8 @@ namespace Client
 			ImGui::Checkbox("Loop", &loop);
 			ImGui::SliderFloat("Playback speed", &speed, 0.1f, 1.5f, "%.2fx");
 			ImGui::Checkbox("Show trail", &showTrail);
+			if (ImGui::Checkbox("Solid blue texture", &useBlueTrailTexture))
+				trail->SetTrailTexture(useBlueTrailTexture ? blueTrailTexture.Get() : nullptr);
 			ImGui::Checkbox("Show attachment cubes", &showCubes);
 			ImGui::Separator();
 			ImGui::TextUnformatted("Trail attachment positions (local X / Y / Z)");
@@ -291,7 +309,9 @@ namespace Client
 		Shader*                         shader = nullptr;
 		VIBufferTrail*                  trailBuffer = nullptr;
 		const _float4x4*                socket = nullptr;
-		shared_ptr<Effect>              trail;
+		shared_ptr<EffectTrail>         trail;
+		ComPtr<ID3D11ShaderResourceView> blueTrailTexture;
+		bool                            useBlueTrailTexture = true;
 		unique_ptr<PrimitiveBatch<VertexPositionColor>> debugBatch;
 		unique_ptr<BasicEffect>          debugEffect;
 		ComPtr<ID3D11InputLayout>        debugLayout;

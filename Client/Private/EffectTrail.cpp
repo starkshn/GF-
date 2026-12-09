@@ -17,6 +17,13 @@ EffectTrail::EffectTrail(const EffectTrail& Prototype)
 {
 }
 
+HRESULT EffectTrail::BindTrailTexture()
+{
+    if (trailTexture)
+        return shaderCom->BindSRV("g_Texture", trailTexture.Get());
+    return textureCom->BindShaderResource(shaderCom, "g_Texture");
+}
+
 HRESULT EffectTrail::InitializePrototype()
 {
     return S_OK;

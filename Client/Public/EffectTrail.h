@@ -26,11 +26,15 @@ namespace Client
 		virtual void					LateUpdate(_float fTimeDelta) override;
 		virtual HRESULT					Render() override;
 
+		void							SetTrailTexture(ID3D11ShaderResourceView* texture) { trailTexture = texture; }
+
 	private:
 		virtual HRESULT					ReadyComponents() override;
 		virtual HRESULT					BindShaderResources() override;
 
 	protected:
+		HRESULT							BindTrailTexture();
+		ComPtr<ID3D11ShaderResourceView>trailTexture;
 		VIBufferTrail*					viBufferTrailCom = nullptr;
 
 	public:

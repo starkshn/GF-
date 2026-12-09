@@ -128,7 +128,7 @@ HRESULT PiercingSwingTrail::BindShaderResources()
     if (FAILED(shaderCom->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
-    if (FAILED(textureCom->BindShaderResource(shaderCom, "g_Texture")))
+    if (FAILED(BindTrailTexture()))
         return E_FAIL;
 
     if (FAILED(gameInstance->BindTextureToShader(shaderCom, "g_SceneDepthTexture", TEXT("SceneDepthTexture"))))
