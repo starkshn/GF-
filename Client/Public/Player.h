@@ -150,9 +150,9 @@ namespace Client
 		_uint							fontGreenNums[3] = {};
 
 	private:
-		vector<_int>					curMagCnt{ 9, 5, 6, 7 };		// ÇöÀç ÅºÃ¢ ÃÑ¾Ë ¼ö
+		vector<_int>					curMagCnt{ 9, 15, 15, 15 };		// ÇöÀç ÅºÃ¢ ÃÑ¾Ë ¼ö
 		vector<_int>					magCnt{ -1, 99, 99, 99 };		// ÀüÃ¼ ÅºÃ¢ ÃÑ¾Ë ¼ö
-		vector<_int>					maxMagCnt{9, 5, 6, 7};		// ÅºÃ¢ ÃÖ´ë ÃÑ¾Ë ¼ö
+		vector<_int>					maxMagCnt{ 9, 15, 15, 15 };		// ÅºÃ¢ ÃÖ´ë ÃÑ¾Ë ¼ö
 	
 		string							bulletFonts[6] =
 			{

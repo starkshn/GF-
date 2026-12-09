@@ -206,6 +206,9 @@ void MainApp::RenderImgui()
                 ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
                 ImGui::SetNextItemWidth(120.f);
                 ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
+                auto* gameplayLevel = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
+                if (gameplayLevel && ImGui::Button("Enter Boss Map"))
+                    gameplayLevel->GoBossLevel();
                 bool toon = gameInstance->IsActiveToon();
                 bool distortion = gameInstance->IsActiveDistortion();
                 bool glow = gameInstance->IsActiveGlow();
