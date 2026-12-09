@@ -84,7 +84,10 @@ namespace Engine
 		_float4x4						projMatrix = {};
 		_uint							viewportWidth;
 		_uint							viewportHeight;
+		static constexpr _uint			shadowWidth = 2048;
+		static constexpr _uint			shadowHeight = 1152;
 		ComPtr<ID3D11DepthStencilView>	shadowDepthStencilView;
+		ComPtr<ID3D11DepthStencilView>	heightDepthStencilView;
 		_bool							adjustBlur = false;
 		_bool							toonEnabled = true;
 		_bool							distortionEnabled = true;

@@ -112,7 +112,7 @@ HRESULT Renderer::CreateLightingTextures()
 
 HRESULT Renderer::CreateShadowTextures()
 {
-    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::ShadowDepth, g_iMaxWidth, g_iMaxHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
+    if (FAILED(gameInstance->CreateTexture(Engine::RenderTextureNames::ShadowDepth, shadowWidth, shadowHeight, DXGI_FORMAT_R32G32B32A32_FLOAT, _float4(1.f, 1.f, 1.f, 1.f))))
         return E_FAIL;
 
     return S_OK;
@@ -226,7 +226,7 @@ HRESULT Renderer::CreateDepthStencilTextures()
     if (FAILED(CreateDepthStencilTexture(viewportWidth / 2, viewportHeight / 2, glowDepthStencilView)))
         return E_FAIL;
 
-    if (FAILED(CreateDepthStencilTexture(g_iMaxWidth, g_iMaxHeight, shadowDepthStencilView)))
+    if (FAILED(CreateDepthStencilTexture(shadowWidth, shadowHeight, shadowDepthStencilView)))
         return E_FAIL;
 
     return S_OK;
@@ -334,7 +334,10 @@ HRESULT Renderer::RenderPriority()
 
 HRESULT Renderer::RenderHeight()
 {
-    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), shadowDepthStencilView.Get())))
+    if (!heightDepthStencilView && FAILED(CreateDepthStencilTexture(g_iMaxWidth, g_iMaxHeight, heightDepthStencilView)))
+        return E_FAIL;
+
+    if (FAILED(gameInstance->BeginRenderTargetGroup(TEXT("MRTHeight"), heightDepthStencilView.Get())))
         return E_FAIL;
 
     if (FAILED(SetViewport(g_iMaxWidth, g_iMaxHeight)))
@@ -364,7 +367,7 @@ HRESULT Renderer::RenderShadow()
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Shadow, shadowDepthStencilView.Get())))
         return E_FAIL;
 
-    if (FAILED(SetViewport(g_iMaxWidth, g_iMaxHeight)))
+    if (FAILED(SetViewport(shadowWidth, shadowHeight)))
         return E_FAIL;
 
     for (auto& pRenderObj : renderObjects[RG_SHADOW])
@@ -959,6 +962,7 @@ Renderer::~Renderer()
     ResetRef(shader);
     ResetRef(viBuffer);
     ResetRef(shadowDepthStencilView);
+    ResetRef(heightDepthStencilView);
     ResetRef(glowDepthStencilView);
 }
 
