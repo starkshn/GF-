@@ -424,24 +424,7 @@ PS_OUT PS_MAIN_SHADE(PS_IN In)
     {
         Out.vColor = vOuterColor;
     }
-    else
-    {
-        //vector vFinal = g_SceneSourceTexture.Sample(LinearSampler, In.vTexcoord);
-        //if (vFinal.b < 0.01f && vFinal.r < 0.01f && vFinal.g < 0.01f)
-        //{
-        //    Out.vColor = vFinal;
-        //}
-        //else
-        //{
-        //    // 최종 Glow 값을 추가
-        //    vector vGlow = g_GlowResultTexture.Sample(LinearSampler, In.vTexcoord); // Glow 텍스처 샘플링
-        //    Out.vColor += vGlow * 2.f; // Glow를 기존 색상에 추가
-        //}
-        
-        vector vGlow = g_GlowResultTexture.Sample(LinearSampler, In.vTexcoord); // Glow 텍스처 샘플링
-        Out.vColor += vGlow * 2.f; // Glow를 기존 색상에 추가
-    }
-    
+
     return Out;
 }
 
@@ -689,6 +672,25 @@ PS_OUT PS_MAIN_GLOW_FINAL(PS_IN In)
 }
 
 
+// Add glow even where the surface buffer has no model pixel.
+PS_OUT PS_MAIN_ADD_GLOW(PS_IN In)
+{
+    PS_OUT Out = (PS_OUT)0;
+    if (g_DiffuseTexture.Sample(LinearSampler, In.vTexcoord).a > 0.f && g_OutlineTexture.Sample(LinearSampler, In.vTexcoord).r > 0.1f)
+        discard;
+    Out.vColor = g_GlowResultTexture.Sample(LinearSampler, In.vTexcoord) * 2.f;
+    return Out;
+}
+
+BlendState BSAddGlow
+{
+    BlendEnable[0] = true;
+    SrcBlend = ONE;
+    DestBlend = ONE;
+    BlendOp = ADD;
+    RenderTargetWriteMask[0] = 0x07;
+};
+
 technique11			DefaultTechnique
 {
 	/* 우리가 수행해야할 정점, 픽셀 셰이더의 진입점 함수를 지정한다. */
@@ -841,5 +843,14 @@ technique11			DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN_GLOW_FINAL();
+    }
+    pass AddGlowToScene
+    {
+        SetRasterizerState(RSDefault);
+        SetDepthStencilState(DSSDisable, 0);
+        SetBlendState(BSAddGlow, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_ADD_GLOW();
     }
 }

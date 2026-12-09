@@ -21,6 +21,7 @@ namespace Engine
 		GlowBlurHorizontal = 9,
 		GlowBlurVertical = 10,
 		GlowUpsample = 11,
+		AddGlowToScene = 12,
 	};
 
 	enum class ImpactParticlesPass : unsigned int

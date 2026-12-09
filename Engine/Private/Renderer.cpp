@@ -550,6 +550,12 @@ HRESULT Renderer::CombineScene()
 
     viBuffer->Render();
 
+    if (FAILED(shader->ApplyPass(DeferredRenderingPass::AddGlowToScene)))
+        return E_FAIL;
+    if (FAILED(viBuffer->Render()))
+        return E_FAIL;
+
+
 
     /*if (FAILED(m_pGameInst->EndMRT()))
         return E_FAIL;*/
