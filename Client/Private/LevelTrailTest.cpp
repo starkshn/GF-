@@ -52,11 +52,25 @@ namespace Client
 			    if (i == attackIndex) name = modelIndex == 0 ? "Sword slash (Trail)" : "Spear rush (Trail)";
 			    model->SetAnimationName(i, to_string(i) + " | " + name);
 			}
-			model->GetAnimation(attackIndex)->InsertAlertPoint("TRAIL_TEST_START", 0.25f);
+			auto* attack = model->GetAnimation(attackIndex);
+			const float duration = attack->GetDurationSeconds();
+			if (duration <= 0.f) return E_FAIL;
+			trailStartTime = (min)(0.25f / attack->GetTicksPerSecond(), duration);
+			trailEndTime = (min)(trailStartTime + (modelIndex == 0 ? 0.5f : 3.f), duration);
+			if (modelIndex == 0)
+			{
+				trailStartTime = 0.444f;
+				trailEndTime = 0.543f;
+			}
+			else
+			{
+				trailStartTime = 0.150f;
+				trailEndTime = 2.100f;
+			}
 
 			Effect::EFFECT_DESC effectDesc = {};
 			effectDesc.iLevelIndex = LEVEL_GLOBAL;
-			effectDesc.fMaxLifeTime = modelIndex == 0 ? 0.5f : 3.f;
+			effectDesc.fMaxLifeTime = duration + 1.f;
 			effectDesc.strObjectTag = "TrailTestEffect";
 			if (modelIndex == 0) trail = make_shared<SwordTrail>(device.Get(), deviceContext.Get());
 			else trail = make_shared<PiercingSwingTrail>(device.Get(), deviceContext.Get());
@@ -113,7 +127,7 @@ namespace Client
 			trail->ForceDeActive();
 			trailBuffer->ResetTrailBuffers();
 			trailSamples = 0;
-			trailStarted = false;
+
 			model->ResetInterpolation();
 			model->SetCurAnimationIndex(animationIndex);
 			model->SetAnimationPlayType(Animation::ONCE);
@@ -121,6 +135,17 @@ namespace Client
 			model->UpdateAnimation(0.f);
 			playing = true;
 			finished = false;
+			UpdateSocket();
+		}
+		void SeekTime(float time)
+		{
+			trail->ForceDeActive();
+			trailBuffer->ResetTrailBuffers();
+			trailSamples = 0;
+			model->ResetInterpolation();
+			model->ResetCurAnimation();
+			finished = !model->UpdateAnimation(time);
+			playing = false;
 			UpdateSocket();
 		}
 		void UpdateSocket()
@@ -157,22 +182,28 @@ namespace Client
 					const float step = deltaTime * speed;
 					const bool animationPlaying = model->UpdateAnimation(step);
 					UpdateSocket();
-					if (!trailStarted && animationIndex == attackIndex && model->GetAnimation(animationIndex)->GetAlertPointName() == "TRAIL_TEST_START")
+					const float time = model->GetAnimation(animationIndex)->GetCurTimeSeconds();
+					if (animationIndex == attackIndex && time >= trailStartTime && time < trailEndTime)
 					{
-						trail->SetOwner(this);
-						trail->Active();
-						trailStarted = true;
-					}
-					if (trail->IsActive())
-					{
+						if (!trail->IsActive())
+						{
+							trail->SetOwner(this);
+							trail->Active();
+						}
 						trail->Update(step);
 						++trailSamples;
 					}
-					finished = !animationPlaying && !trail->IsActive();
+					else if (trail->IsActive())
+					{
+						trail->ForceDeActive();
+						trailBuffer->ResetTrailBuffers();
+						trailSamples = 0;
+					}
+					finished = !animationPlaying;
 				}
 			}
 			gameInstance->AddRenderObject(Renderer::RG_NONBLEND, this);
-			if (showTrail && trailSamples >= 2) trail->LateUpdate(0.f);
+			if (showTrail && !wireframeTrail && trailSamples >= 2) trail->LateUpdate(0.f);
 		}
 		HRESULT Render() override
 		{
@@ -220,6 +251,21 @@ namespace Client
 			debugBatch->End();
 		}
 
+		HRESULT DrawTrailWireframe()
+		{
+			if (!showTrail || !wireframeTrail || !trail->IsActive() || trailSamples < 2) return S_OK;
+			auto* trailShader = dynamic_cast<Shader*>(trail->GetComponent(L"Com_Shader"));
+			auto* trailTransform = dynamic_cast<Transform*>(trail->GetComponent(L"Com_Transform"));
+			if (!trailShader || !trailTransform) return E_FAIL;
+			_float4x4 view = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::D3DTS_VIEW);
+			_float4x4 projection = gameInstance->GetTransformMatrixFloat4x4(CameraMatrices::D3DTS_PROJ);
+			if (FAILED(trailTransform->BindShaderResource(trailShader, "g_WorldMatrix"))) return E_FAIL;
+			if (FAILED(trailShader->BindMatrix("g_ViewMatrix", &view))) return E_FAIL;
+			if (FAILED(trailShader->BindMatrix("g_ProjMatrix", &projection))) return E_FAIL;
+			if (FAILED(trailShader->ApplyPass(TimedTrailPass::Wireframe))) return E_FAIL;
+			if (FAILED(trailBuffer->BindBufferDesc())) return E_FAIL;
+			return trailBuffer->Render();
+		}
 		void DrawCubes()
 		{
 			if (!showCubes) return;
@@ -274,7 +320,29 @@ namespace Client
 			if (ImGui::Button("Replay")) { finished = false; Replay(); }
 			ImGui::Checkbox("Loop", &loop);
 			ImGui::SliderFloat("Playback speed", &speed, 0.1f, 1.5f, "%.2fx");
+			float time = model->GetAnimation(animationIndex)->GetCurTimeSeconds();
+			const float duration = model->GetAnimation(animationIndex)->GetDurationSeconds();
+			if (ImGui::SliderFloat("Animation time", &time, 0.f, duration, "%.3f s", ImGuiSliderFlags_AlwaysClamp))
+				SeekTime(time);
+			if (animationIndex == attackIndex)
+			{
+				bool changed = ImGui::DragFloat("Trail start", &trailStartTime, 0.01f, 0.f, duration, "%.3f s", ImGuiSliderFlags_AlwaysClamp);
+				changed |= ImGui::DragFloat("Trail end", &trailEndTime, 0.01f, 0.f, duration, "%.3f s", ImGuiSliderFlags_AlwaysClamp);
+				if (ImGui::Button("Set start here")) { trailStartTime = time; changed = true; }
+				ImGui::SameLine();
+				if (ImGui::Button("Set end here")) { trailEndTime = time; changed = true; }
+				if (changed)
+				{
+					trailStartTime = (max)(0.f, (min)(trailStartTime, duration));
+					trailEndTime = (max)(trailStartTime, (min)(trailEndTime, duration));
+					SeekTime(time);
+				}
+				ImGui::Text("Trail: %.3f - %.3f s | Animation: %.3f s", trailStartTime, trailEndTime, duration);
+				ImGui::TextUnformatted("End hides the trail. Replay to preview the selected range.");
+				ImGui::TextUnformatted("Preview only. Changing model resets the range.");
+			}
 			ImGui::Checkbox("Show trail", &showTrail);
+			ImGui::Checkbox("Trail wireframe", &wireframeTrail);
 			if (ImGui::Checkbox("Solid blue texture", &useBlueTrailTexture))
 				trail->SetTrailTexture(useBlueTrailTexture ? blueTrailTexture.Get() : nullptr);
 			ImGui::Checkbox("Show attachment cubes", &showCubes);
@@ -331,8 +399,10 @@ namespace Client
 		bool                            playing = true;
 		bool                            finished = false;
 		bool                            loop = true;
-		bool                            trailStarted = false;
+		float                           trailStartTime = 0.f;
+		float                           trailEndTime = 0.f;
 		bool                            showTrail = true;
+		bool                            wireframeTrail = false;
 		bool                            showCubes = true;
 	};
 
@@ -413,6 +483,7 @@ namespace Client
 
 	HRESULT LevelTrailTest::Render()
 	{
+		if (FAILED(model->DrawTrailWireframe())) return E_FAIL;
 		model->DrawCubes();
 		return S_OK;
 	}

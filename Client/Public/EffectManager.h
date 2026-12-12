@@ -81,6 +81,8 @@ namespace Client
 		void				CheckOwner();
 		void				ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameObject* pOwner = nullptr);
 		void				DeActiveEffect(EFFECT_TYPE eType);
+		void				SetSwordTrailActive(GameObject* owner, bool active);
+		void				SetSpearTrailActive(GameObject* owner, bool active);
 
 	private:
 		// HitResult로 부터 Right, Up, Look을 계산하는 함수

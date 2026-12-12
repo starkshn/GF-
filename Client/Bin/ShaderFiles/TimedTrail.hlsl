@@ -66,6 +66,22 @@ PS_OUT PS_MAIN(PS_IN In)
 }
 
 
+RasterizerState RSTrailWireframe
+{
+    FillMode = Wireframe;
+    CullMode = None;
+    DepthClipEnable = true;
+};
+
+PS_OUT PS_MAIN_WIREFRAME(PS_IN In)
+{
+    PS_OUT Out = (PS_OUT)0;
+    if (In.vLifeTime.y >= In.vLifeTime.x)
+        discard;
+    Out.vColor = float4(0.f, 0.6f, 1.f, 1.f);
+    return Out;
+}
+
 technique11 DefaultTechnique
 {
     pass Default
@@ -77,5 +93,14 @@ technique11 DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN();
+    }
+    pass Wireframe
+    {
+        SetRasterizerState(RSTrailWireframe);
+        SetDepthStencilState(DSSDefault, 0);
+        SetBlendState(BSAlphaBlend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_MAIN_WIREFRAME();
     }
 }

@@ -173,14 +173,18 @@ _bool Monster01::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 
 void Monster01::CheckTrailAlertPoint()
 {
+    bool showSwordTrail = false;
+    auto* body = partObjects[PART_BODY].get();
+    auto* model = body ? dynamic_cast<Model*>(body->GetComponent(TEXT("Com_Model"))) : nullptr;
+    if (model && (state & MONSTER_STATE::MS_ATTACK) && model->GetCurAnimationIndex() == 13)
+    {
+        const float time = model->GetAnimation(13)->GetCurTimeSeconds();
+        showSwordTrail = time >= 0.444f && time < 0.543f;
+    }
+    EffectManager::GetInstance()->SetSwordTrailActive(partObjects[PART_WEAPON].get(), showSwordTrail);
+
     if (false == strcmp(currentAlertPointName.c_str(), "Attack01Start"))
     {
-        HIT_RESULT Hit = {};
-        _vector vWorldPos = GetSocketWorldPos();
-        Hit.vHitPos;
-        XMStoreFloat3(&Hit.vNormal, vWorldPos);
-        EffectManager::GetInstance()->ActiveEffect(EffectManager::SWORD_TRAIL, Hit, partObjects[PART_WEAPON].get());
-
         currentAlertPointName = "None";
     }
     else if (false == strcmp(currentAlertPointName.c_str(), "Attack02Start"))

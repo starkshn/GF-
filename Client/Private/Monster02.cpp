@@ -128,7 +128,6 @@ _bool Monster02::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 
             if (ATTACK_RUSH == GetAttackAnimIndex() && (false == strcmp("RUSH_START", currentAlertPointName.c_str())))
             {
-                EffectManager::GetInstance()->ActiveEffect(EffectManager::PIERCING_SWING_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON].get());
                 currentAlertPointName = "None";
             }
 
@@ -206,6 +205,16 @@ _bool Monster02::UpdateStateCloseRangeAttackMonster(_float fTimeDelta)
 
 void Monster02::CheckTrailAlertPoint()
 {
+    bool showSpearTrail = false;
+    auto* body = partObjects[PART_BODY].get();
+    auto* model = body ? dynamic_cast<Model*>(body->GetComponent(TEXT("Com_Model"))) : nullptr;
+    if (model && (state & MONSTER_STATE::MS_ATTACK) && model->GetCurAnimationIndex() == 15)
+    {
+        const float time = model->GetAnimation(15)->GetCurTimeSeconds();
+        showSpearTrail = time >= 0.150f && time < 2.100f;
+    }
+    EffectManager::GetInstance()->SetSpearTrailActive(partObjects[PART_WEAPON].get(), showSpearTrail);
+
     if (false == strcmp("ATTACK01_START", currentAlertPointName.c_str()))
     {
         EffectManager::GetInstance()->ActiveEffect(EffectManager::PIERCING_TRAIL, HIT_RESULT{}, partObjects[PART_WEAPON].get());

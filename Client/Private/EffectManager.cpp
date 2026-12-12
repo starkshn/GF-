@@ -1576,6 +1576,42 @@ void EffectManager::ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameOb
     }
 }
 
+void EffectManager::SetSwordTrailActive(GameObject* owner, bool active)
+{
+    if (!owner) return;
+    for (auto& trail : effectSwordTrails)
+    {
+        if (!trail || !trail->IsActive() || trail->GetOwner().get() != owner) continue;
+        if (!active)
+        {
+            trail->ForceDeActive();
+            auto* buffer = dynamic_cast<VIBufferTrail*>(trail->GetComponent(TEXT("Com_VIBuffer")));
+            if (buffer) buffer->ResetTrailBuffers();
+            trail->SetOwner(nullptr);
+        }
+        return;
+    }
+    if (active) ActiveEffect(SWORD_TRAIL, HIT_RESULT{}, owner);
+}
+
+void EffectManager::SetSpearTrailActive(GameObject* owner, bool active)
+{
+    if (!owner) return;
+    for (auto& trail : effectPiercingSwingTrails)
+    {
+        if (!trail || !trail->IsActive() || trail->GetOwner().get() != owner) continue;
+        if (!active)
+        {
+            trail->ForceDeActive();
+            auto* buffer = dynamic_cast<VIBufferTrail*>(trail->GetComponent(TEXT("Com_VIBuffer")));
+            if (buffer) buffer->ResetTrailBuffers();
+            trail->SetOwner(nullptr);
+        }
+        return;
+    }
+    if (active) ActiveEffect(PIERCING_SWING_TRAIL, HIT_RESULT{}, owner);
+}
+
 void EffectManager::DeActiveEffect(EFFECT_TYPE eType)
 {
     switch (eType)

@@ -47,6 +47,9 @@ namespace Engine
 		void							SetCurTrackPosition(_float fTrackPosition) { curTrackPosition = fTrackPosition; }
 		void							SetFireName(string strName) { fire = strName; }
 		void							SetFireInterpolationSP(_float fSP) { fireInterPolationSP = fSP; }
+		_float							GetDurationSeconds() const { return tickPerSecond > 0.f ? duration / tickPerSecond : 0.f; }
+		_float							GetCurTimeSeconds() const { return tickPerSecond > 0.f ? curTrackPosition / tickPerSecond : 0.f; }
+		_float							GetTicksPerSecond() const { return tickPerSecond; }
 		string							GetAnimationName() { return animationName; }
 		vector<shared_ptr<Channel>>&	GetChannelVector() { return channels; }
 		vector<_uint>&					GetKeyframeIndices() { return curKeyFrameIndices; }

@@ -157,6 +157,7 @@ namespace Engine
 	enum class TimedTrailPass : unsigned int
 	{
 		Default = 0,
+		Wireframe = 1,
 	};
 
 	enum class UIPass : unsigned int
