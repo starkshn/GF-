@@ -213,6 +213,17 @@ void GameInstance::UpdateTimeDelta(const _wstring & strTimerTag)
 	return timerManager->UpdateTimeDelta(strTimerTag);
 }
 
+void GameInstance::SetActiveBlackOutline(_bool enabled)
+{
+    if (renderer)
+        renderer->SetActiveBlackOutline(enabled);
+}
+
+_bool GameInstance::IsActiveBlackOutline() const
+{
+    return renderer && renderer->IsActiveBlackOutline();
+}
+
 void GameInstance::SetActiveToon(_bool enabled)
 {
 	if (renderer)

@@ -25,10 +25,12 @@ namespace Engine
 		HRESULT							AddDebugComponent(class Component* pDebugCom);
 #endif
 		void							SetActiveToon(_bool enabled) { toonEnabled = enabled; }
+		void							SetActiveBlackOutline(_bool enabled) { blackOutlineEnabled = enabled; }
 		void							SetActiveDistortion(_bool enabled) { distortionEnabled = enabled; }
 		void							SetActiveGlow(_bool enabled) { glowEnabled = enabled; }
 		void							SetActiveSceneBlur(_bool enabled) { adjustBlur = enabled; }
 		_bool							IsActiveToon() const { return toonEnabled; }
+		_bool							IsActiveBlackOutline() const { return blackOutlineEnabled; }
 		_bool							IsActiveDistortion() const { return distortionEnabled; }
 		_bool							IsActiveSceneBlur() const { return adjustBlur; }
 		_bool							IsActiveGlow() const { return glowEnabled; }
@@ -90,6 +92,7 @@ namespace Engine
 		ComPtr<ID3D11DepthStencilView>	heightDepthStencilView;
 		_bool							adjustBlur = false;
 		_bool							toonEnabled = true;
+		_bool							blackOutlineEnabled = true;
 		_bool							distortionEnabled = true;
 		_bool							glowEnabled = true;
 		ComPtr<ID3D11DepthStencilView>	glowDepthStencilView;

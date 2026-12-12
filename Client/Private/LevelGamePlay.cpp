@@ -560,9 +560,9 @@ HRESULT LevelGamePlay::ReadyLights()
 
     LightDesc.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
     LightDesc.vDirection = _float4{ 0.6f, -1.f, -0.4f, 0.f };
-    LightDesc.vDiffuse = _float4(0.35f, 0.38f, 0.45f, 1.f);
-    LightDesc.vAmbient = _float4(0.2f, 0.2f, 0.2f, 1.f);
-    LightDesc.vSpecular = _float4(0.04f, 0.04f, 0.05f, 0.f);
+    LightDesc.vDiffuse = _float4(0.76f, 0.78f, 0.82f, 1.f);
+    LightDesc.vAmbient = _float4(0.25f, 0.25f, 0.25f, 1.f);
+    LightDesc.vSpecular = _float4(0.04f, 0.04f, 0.04f, 0.f);
 
     if (FAILED(gameInstance->AddLight(LightDesc)))
         return E_FAIL;

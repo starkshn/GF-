@@ -232,6 +232,9 @@ void MainApp::RenderImgui()
                 auto* gameplayLevel = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
                 if (gameplayLevel && !trailTest && ImGui::Button("Enter Boss Map"))
                     gameplayLevel->GoBossLevel();
+                bool blackOutline = gameInstance->IsActiveBlackOutline();
+                if (ImGui::Checkbox("Black outline", &blackOutline))
+                    gameInstance->SetActiveBlackOutline(blackOutline);
                 bool toon = gameInstance->IsActiveToon();
                 bool distortion = gameInstance->IsActiveDistortion();
                 bool glow = gameInstance->IsActiveGlow();

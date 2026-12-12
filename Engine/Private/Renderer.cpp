@@ -544,6 +544,10 @@ HRESULT Renderer::CombineScene()
     if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneSourceTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
+    _int enableBlackOutline = blackOutlineEnabled ? 1 : 0;
+    if (FAILED(shader->BindRawValue("g_EnableBlackOutline", &enableBlackOutline, sizeof(enableBlackOutline))))
+        return E_FAIL;
+
     shader->ApplyPass(DeferredRenderingPass::CombineScene);
 
     viBuffer->BindBufferDesc();

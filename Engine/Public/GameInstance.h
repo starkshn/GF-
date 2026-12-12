@@ -59,6 +59,7 @@ namespace Engine
 		// For Renderer
 		HRESULT							AddRenderObject(Renderer::RENDER_GROUP eRenderGroup, class GameObject* pRenderObject);
 		void							SetActiveToon(_bool enabled);
+		void							SetActiveBlackOutline(_bool enabled);
 		void							SetActiveDistortion(_bool enabled);
 		void							SetActiveGlow(_bool enabled);
 		// For Level MGR
@@ -140,6 +141,7 @@ namespace Engine
 		// For Time MGR
 		_float							GetTimeDelta(const _wstring& strTimerTag);
 		_bool							IsActiveToon() const;
+		_bool							IsActiveBlackOutline() const;
 		_bool							IsActiveDistortion() const;
 		_bool							IsActiveGlow() const;
 		Level*							GetCurLevel();
