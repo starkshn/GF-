@@ -2300,7 +2300,7 @@ HRESULT LevelGamePlay::ReadyManagers()
     if (FAILED(ParticleManager::GetInstance()->Initialize()))
         return E_FAIL;
 
-    if (FAILED(EffectManager::GetInstance()->Initialize()))
+    if (FAILED(EffectManager::GetInstance()->Initialize(device.Get())))
         return E_FAIL;
 
     if (FAILED(MonsterManager::GetInstance()->Initialize()))

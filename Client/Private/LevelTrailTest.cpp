@@ -1,6 +1,7 @@
 #include "pch.h"
 #ifdef _DEBUG
 #include "LevelTrailTest.h"
+#include "EffectManager.h"
 #include "GameInstance.h"
 #include "PartObject.h"
 #include "Model.h"
@@ -13,6 +14,7 @@
 #include "DirectXTK/PrimitiveBatch.h"
 #include "DirectXTK/VertexTypes.h"
 #include "DirectXTK/Effects.h"
+#include "DirectXTK/WICTextureLoader.h"
 #pragma pop_macro("new")
 #pragma comment(lib, "DirectXTKd.lib")
 #include "imgui.h"
@@ -90,7 +92,7 @@ namespace Client
 			ComPtr<ID3D11Texture2D> blueTexture;
 			if (FAILED(device->CreateTexture2D(&textureDesc, &textureData, blueTexture.GetAddressOf()))) return E_FAIL;
 			if (FAILED(device->CreateShaderResourceView(blueTexture.Get(), nullptr, blueTrailTexture.GetAddressOf()))) return E_FAIL;
-			trail->SetTrailTexture(blueTrailTexture.Get());
+			trail->SetTrailTexture(GameTrailTexture());
 			trailBuffer = dynamic_cast<VIBufferTrail*>(trail->GetComponent(L"Com_VIBuffer"));
 			if (!trailBuffer) return E_FAIL;
 			if (modelIndex == 0)
@@ -343,8 +345,41 @@ namespace Client
 			}
 			ImGui::Checkbox("Show trail", &showTrail);
 			ImGui::Checkbox("Trail wireframe", &wireframeTrail);
-			if (ImGui::Checkbox("Solid blue texture", &useBlueTrailTexture))
-				trail->SetTrailTexture(useBlueTrailTexture ? blueTrailTexture.Get() : nullptr);
+			const char* const names[] = {
+				modelIndex == 0 ? "Game default (solid white)" : "Game default (solid red)",
+				"Solid blue", "Original texture", "Wide white (trail_modular)",
+				"Wide red (trail_red)", "Wide purple (trail_purple)", "Soft white (trail_15)"
+			};
+			static const wchar_t* const files[] = {
+				L"../Bin/Resources/Textures/Effect/Trail/trail_modular.png",
+				L"../Bin/Resources/Textures/Effect/Trail/trail_red.png",
+				L"../Bin/Resources/Textures/PlayerEffect/1004/trail_purple.png",
+				L"../Bin/Resources/Textures/PlayerEffect/ProjectileMove/trail_15.png"
+			};
+			static_assert(_countof(names) == _countof(files) + 3);
+			int selectedTexture = textureIndex;
+			if (ImGui::Combo("Trail texture", &selectedTexture, names, _countof(names)))
+			{
+				ComPtr<ID3D11ShaderResourceView> preview;
+				textureLoadFailed = false;
+				if (selectedTexture == 0)
+					preview = GameTrailTexture();
+				else if (selectedTexture == 1)
+					preview = blueTrailTexture;
+				else if (selectedTexture >= 3)
+				{
+					const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+					textureLoadFailed = FAILED(DirectX::CreateWICTextureFromFile(device.Get(), files[selectedTexture - 3], nullptr, preview.GetAddressOf()));
+					if (SUCCEEDED(com)) CoUninitialize();
+				}
+				if (!textureLoadFailed)
+				{
+					textureIndex = selectedTexture;
+					trail->SetTrailTexture(preview.Get());
+				}
+			}
+			if (textureLoadFailed)
+				ImGui::TextUnformatted("Texture load failed. Previous texture kept.");
 			ImGui::Checkbox("Show attachment cubes", &showCubes);
 			ImGui::Separator();
 			ImGui::TextUnformatted("Trail attachment positions (local X / Y / Z)");
@@ -375,13 +410,20 @@ namespace Client
 		}
 
 	private:
+		ID3D11ShaderResourceView* GameTrailTexture() const
+		{
+			auto* effects = EffectManager::GetInstance();
+			return modelIndex == 0 ? effects->GetSwordTrailTexture() : effects->GetSpearTrailTexture();
+		}
+
 		Model*                          model = nullptr;
 		Shader*                         shader = nullptr;
 		VIBufferTrail*                  trailBuffer = nullptr;
 		const _float4x4*                socket = nullptr;
 		shared_ptr<EffectTrail>         trail;
 		ComPtr<ID3D11ShaderResourceView> blueTrailTexture;
-		bool                            useBlueTrailTexture = true;
+		int                             textureIndex = 0;
+		bool                            textureLoadFailed = false;
 		unique_ptr<PrimitiveBatch<VertexPositionColor>> debugBatch;
 		unique_ptr<BasicEffect>          debugEffect;
 		ComPtr<ID3D11InputLayout>        debugLayout;

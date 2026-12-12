@@ -5,6 +5,8 @@
 #include "PlayerBullet.h"
 #include "StateObjectWeapon.h"
 #include "MonsterWeapon01.h"
+#include "MonsterWeapon02.h"
+#include "EffectTrail.h"
 
 DEFINE_SINGLETON_ACCESS(EffectManager);
 
@@ -16,8 +18,27 @@ EffectManager::EffectManager()
     
 }
 
-HRESULT EffectManager::Initialize()
+HRESULT EffectManager::Initialize(ID3D11Device* device)
 {
+    const auto createSolidTrail = [device](const unsigned char (&pixel)[4], ComPtr<ID3D11ShaderResourceView>& view) -> HRESULT
+    {
+        D3D11_TEXTURE2D_DESC desc = {};
+        desc.Width = desc.Height = desc.MipLevels = desc.ArraySize = 1;
+        desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        desc.SampleDesc.Count = 1;
+        desc.Usage = D3D11_USAGE_IMMUTABLE;
+        desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        D3D11_SUBRESOURCE_DATA data = { pixel, sizeof(pixel), 0 };
+        ComPtr<ID3D11Texture2D> texture;
+        if (FAILED(device->CreateTexture2D(&desc, &data, texture.GetAddressOf())))
+            return E_FAIL;
+        return device->CreateShaderResourceView(texture.Get(), nullptr, view.ReleaseAndGetAddressOf());
+    };
+    const unsigned char white[4] = { 255, 255, 255, 255 };
+    const unsigned char red[4] = { 255, 0, 0, 255 };
+    if (FAILED(createSolidTrail(white, swordTrailTexture)) || FAILED(createSolidTrail(red, spearTrailTexture)))
+        return E_FAIL;
+
     // WallHit
     {
         Layer* pLayer = gameInstance->FindLayer(LEVEL_GLOBAL, TEXT("Layer_Effect_ProjectileWallHit"));
@@ -1063,7 +1084,9 @@ void EffectManager::ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameOb
             auto* trailBuffer = dynamic_cast<VIBufferTrail*>(effectSwordTrails[i]->GetComponent(TEXT("Com_VIBuffer")));
             if (!trailBuffer)
                 break;
-            if (dynamic_cast<MonsterWeapon01*>(pOwner))
+            const bool isSoldier = dynamic_cast<MonsterWeapon01*>(pOwner) != nullptr;
+            static_cast<EffectTrail*>(effectSwordTrails[i].get())->SetTrailTexture(isSoldier ? swordTrailTexture.Get() : nullptr);
+            if (isSoldier)
                 trailBuffer->SetLocalPositions(_float3(0.f, 1.25f, 0.f), _float3(0.f, 0.20f, 11.90f));
             else
                 trailBuffer->SetLocalPositions(_float3(0.f, 2.5f, 0.f), _float3(0.f, -2.5f, 0.f));
@@ -1110,6 +1133,8 @@ void EffectManager::ActiveEffect(EFFECT_TYPE eType, HIT_RESULT HitResult, GameOb
             if (nullptr == pCom)
                 break;
 
+            const bool isSpearman = dynamic_cast<MonsterWeapon02*>(pOwner) != nullptr;
+            static_cast<EffectTrail*>(effectPiercingSwingTrails[i].get())->SetTrailTexture(isSpearman ? spearTrailTexture.Get() : nullptr);
             effectPiercingSwingTrails[i]->Active();
             // pCom->SetTransformState(CTransform::STATE_POS, XMVectorSet(HitResult.vHitPos.x, HitResult.vHitPos.y, HitResult.vHitPos.z, 1.f));
 

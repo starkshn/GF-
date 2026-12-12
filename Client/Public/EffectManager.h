@@ -73,7 +73,9 @@ namespace Client
 		EffectManager();
 
 	public:
-		HRESULT				Initialize();
+		HRESULT				Initialize(ID3D11Device* device);
+		ID3D11ShaderResourceView* GetSwordTrailTexture() const { return swordTrailTexture.Get(); }
+		ID3D11ShaderResourceView* GetSpearTrailTexture() const { return spearTrailTexture.Get(); }
 
 	public:
 		void				Update(_float fTimeDelta);
@@ -119,6 +121,8 @@ namespace Client
 		shared_ptr<Effect>	effectTestTrail = nullptr;
 
 		// Trails
+		ComPtr<ID3D11ShaderResourceView> swordTrailTexture;
+		ComPtr<ID3D11ShaderResourceView> spearTrailTexture;
 		shared_ptr<Effect>	effectSwordTrails[10];
 		shared_ptr<Effect>	effectPiercingTrails[10];
 		shared_ptr<Effect>	effectPiercingSwingTrails[10];
