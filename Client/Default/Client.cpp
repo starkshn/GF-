@@ -175,6 +175,29 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_KEYDOWN && (lParam & (1LL << 30)) == 0)
     {
+        if ((GetKeyState(VK_CONTROL) & 0x8000) != 0
+#ifdef _DEBUG
+            && !(ImGui::GetCurrentContext() && ImGui::GetIO().WantTextInput)
+#endif
+            )
+        {
+            constexpr int step = 3;
+            switch (wParam)
+            {
+            case VK_OEM_PLUS:
+            case VK_ADD:
+                Client::cameraFovDegrees = (std::max)(15, Client::cameraFovDegrees - step);
+                return 0;
+            case VK_OEM_MINUS:
+            case VK_SUBTRACT:
+                Client::cameraFovDegrees = (std::min)(90, Client::cameraFovDegrees + step);
+                return 0;
+            case '0':
+            case VK_NUMPAD0:
+                Client::cameraFovDegrees = Client::defaultFovDegrees;
+                return 0;
+            }
+        }
         if (wParam == VK_ESCAPE)
         {
             PostMessage(hWnd, WM_CLOSE, 0, 0);

@@ -1,6 +1,7 @@
 #include "pch.h"
 #ifdef _DEBUG
 #include "LevelTrailTest.h"
+#include "GameControls.h"
 #include "EffectManager.h"
 #include "GameInstance.h"
 #include "PartObject.h"
@@ -514,7 +515,7 @@ namespace Client
 		}
 		XMStoreFloat3(&cameraPosition, position);
 		gameInstance->SetTransformMatrix(CameraMatrices::D3DTS_VIEW, XMMatrixLookToLH(position, forward, XMVectorSet(0.f, 1.f, 0.f, 0.f)));
-		gameInstance->SetTransformMatrix(CameraMatrices::D3DTS_PROJ, XMMatrixPerspectiveFovLH(XMConvertToRadians(60.f), float(g_iWinSizeX) / g_iWinSizeY, 0.1f, 150.f));
+		gameInstance->SetTransformMatrix(CameraMatrices::D3DTS_PROJ, XMMatrixPerspectiveFovLH(XMConvertToRadians(static_cast<float>(cameraFovDegrees)), float(g_iWinSizeX) / g_iWinSizeY, 0.1f, 150.f));
 		gameInstance->UpdateCameraMatrices();
 	}
 
@@ -540,7 +541,8 @@ namespace Client
 		}
 		model->RenderImgui();
 		ImGui::Separator();
-		ImGui::TextUnformatted("RMB: Look | Wheel: Zoom | WASD: Move | Q/E: Down/Up");
+		ImGui::TextUnformatted("RMB: Look | Wheel: Move | WASD: Move | Q/E: Down/Up");
+		ImGui::Text("FOV: %d deg | Ctrl +/-: Zoom | Ctrl 0: Reset", cameraFovDegrees);
 	}
 
 	LevelTrailTest::~LevelTrailTest()

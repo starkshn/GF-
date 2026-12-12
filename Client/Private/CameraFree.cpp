@@ -43,6 +43,13 @@ HRESULT CameraFree::Initialize(void* pArg)
 
 void CameraFree::PriorityUpdate(_float fTimeDelta)
 {
+	const float nextFov = XMConvertToRadians(static_cast<float>(cameraFovDegrees));
+	if (fovy != nextFov)
+	{
+		fovy = nextFov;
+		if (!gameInputEnabled)
+			__super::Compute_PipeLine_Matrices();
+	}
 	switch (effectType)
 	{
 	case Client::CameraFree::EFFECT_DEFAULT:

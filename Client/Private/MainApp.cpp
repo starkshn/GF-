@@ -26,6 +26,7 @@ bool Client::settingsMode = false;
 bool Client::gameInputEnabled = false;
 float Client::mouseSensitivity = 0.25f;
 bool Client::limitFrameRate = true;
+int Client::cameraFovDegrees = Client::defaultFovDegrees;
 
 MainApp::MainApp()
     : gameInstance{ GameInstance::GetInstance() }
@@ -227,6 +228,7 @@ void MainApp::RenderImgui()
             {
                 ImGui::Text("%ls", fps);
                 ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
+                ImGui::Text("FOV: %d deg | Ctrl +/-: Zoom | Ctrl 0: Reset", cameraFovDegrees);
                 ImGui::SetNextItemWidth(120.f);
                 ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");
                 auto* gameplayLevel = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
