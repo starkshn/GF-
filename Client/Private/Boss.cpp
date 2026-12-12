@@ -96,9 +96,6 @@ HRESULT Boss::Initialize(void* pArg)
     transformCom->Rotation(transformCom->GetTransformState(Transform::STATE_UP), XMConvertToDegrees(180.f));
     SetActive(true);
 
-    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT].get());
-    EffectManager::GetInstance()->ActiveEffect(EffectManager::BOSS_EYE, HIT_RESULT{}, partObjects[PART_EFFECT2].get());
-
     return S_OK;
 }
 
@@ -166,9 +163,6 @@ _bool Boss::UpdateBossState(_float fTimeDelta)
             {
                 SetForceState(MONSTER_STATE::MS_CHASE);
 
-                HIT_RESULT Hit = {};
-                ParticleManager::GetInstance()->ActiveParticle(ParticleManager::BOSS_WALK, Hit);
-
                 return true;
             }
             else if (MONSTER_STATE::MS_CHASE & state)
@@ -180,8 +174,6 @@ _bool Boss::UpdateBossState(_float fTimeDelta)
                         RememberPrevState();
                         SubState(state);
                         SetForceState(MONSTER_STATE::MS_ATTACK);
-
-                        // CParticleManager::GetInstance()->DeActivateParticle(CParticleManager::BOSS_WALK);
 
                         if (ATTACK02 == GetAttackAnimIndex())
                             StartRock();
