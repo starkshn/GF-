@@ -9,7 +9,7 @@ namespace Engine
 	class ENGINE_API VIBufferTrail : public VIBuffer
 	{
 	public:
-		typedef struct
+		struct TRAIL_DESC
 		{
 			_float	fTrailLength;
 			_uint	iNumMaxVertices;
@@ -17,7 +17,8 @@ namespace Engine
 			_float	fLifeTime;
 			_float3	vLocalHigh;
 			_float3	vLocalLow;
-		}	TRAIL_DESC;
+			bool	useBezier = false;
+		};
 		VIBufferTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 		VIBufferTrail(const VIBufferTrail& Prototype);
 		~VIBufferTrail() override;
@@ -26,6 +27,11 @@ namespace Engine
 		virtual HRESULT						InitializePrototype() override;
 		virtual HRESULT						Initialize(void* pArg) override;
 		void								AddVertices(_fmatrix WorldMatrix, _float fTimeDelta);
+		void								TrimExpiredSamples();
+		void								SetBezier(bool enabled);
+		bool								IsBezier() const { return bezier; }
+		void								SetLifeTime(_float seconds);
+		_float								GetLifeTime() const { return lifeTime; }
 		void								ResetTrailBuffers();
 
 		void								SetLocalPositions(const _float3& high, const _float3& low);
@@ -33,6 +39,8 @@ namespace Engine
 		_float3								GetLocalLowPosition() const { return _float3(localTrailLow.x, localTrailLow.y * offset, localTrailLow.z); }
 
 	private:
+		void								UploadTrail();
+
 		_float3								localTrailLow = { 0.0f, -0.5f,0.f };
 		_float3								localTrailHigh = { 0.f, 0.5f, 0.f };
 		std::deque<VTX_POSTEX_TIME>			trailVertices;
@@ -41,6 +49,8 @@ namespace Engine
 		_uint								trailLength = 0;
 		_float								offset = 1.f;
 		_float								lifeTime = 0.f;
+		bool								bezier = false;
+		vector<VTX_POSTEX_TIME>				frameVertices;
 	};
 
 }

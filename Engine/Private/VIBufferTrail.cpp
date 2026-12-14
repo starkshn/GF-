@@ -1,6 +1,20 @@
 #include "VIBufferTrail.h"
 #include "GlobalFuncs.h"
 
+namespace
+{
+	constexpr _uint BezierSteps = 8;
+
+	VTX_POSTEX_TIME BlendVertex(const VTX_POSTEX_TIME& a, const VTX_POSTEX_TIME& b, float t)
+	{
+		VTX_POSTEX_TIME result;
+		XMStoreFloat3(&result.vPosition, XMVectorLerp(XMLoadFloat3(&a.vPosition), XMLoadFloat3(&b.vPosition), t));
+		XMStoreFloat2(&result.vTexcoord, XMVectorLerp(XMLoadFloat2(&a.vTexcoord), XMLoadFloat2(&b.vTexcoord), t));
+		XMStoreFloat2(&result.fLifeTime, XMVectorLerp(XMLoadFloat2(&a.fLifeTime), XMLoadFloat2(&b.fLifeTime), t));
+		return result;
+	}
+}
+
 VIBufferTrail::VIBufferTrail(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
 	VIBuffer(pDevice, pContext)
@@ -36,7 +50,12 @@ HRESULT VIBufferTrail::Initialize(void* pArg)
 
 	numVertexBuffers = 1;
 	vertexStride = sizeof(VTX_POSTEX_TIME);
-	numVertices = numMaxVertices;
+	bezier = pDesc->useBezier;
+	// Keep the original sample budget independent of the tessellated buffer.
+	if (numMaxVertices < 4 || numMaxVertices % 2 || numMaxVertices > 65536u / (bezier ? BezierSteps : 1u))
+		return E_INVALIDARG;
+	numVertices = bezier ? numMaxVertices * BezierSteps : numMaxVertices;
+	frameVertices.resize(numMaxVertices);
 	indexStride = sizeof(_ushort);
 
 	// m_iNumIndices는 인덱스 개수를 의미한다.
@@ -158,12 +177,7 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 	usingCnt += 2;
 	usingCnt = min(usingCnt, numMaxVertices);
 
-	D3D11_MAPPED_SUBRESOURCE SubResource;
-	deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &SubResource);
-
-	// Map, UnMap을 통해 정점의 위치를 변경한다.
-	_float fAccDist = 0.f;
-	VTX_POSTEX_TIME* pVertices = (VTX_POSTEX_TIME*)SubResource.pData;
+	VTX_POSTEX_TIME* pVertices = frameVertices.data();
 	for (_uint i = 0; i < usingCnt; i += 2)
 	{
 		pVertices[i].vPosition = trailVertices[i].vPosition;
@@ -185,21 +199,74 @@ void VIBufferTrail::AddVertices(_fmatrix WorldMatrix, _float fTimeDelta)
 
 		// UV 좌표 설정
 		_float fTot = (_float)(usingCnt / 2 - 1); // 전체 사각형의 개수 (정점 쌍)
-		_float fRatio = ((i / 2) / fTot);            // 현재 사각형의 비율 (0 ~ 1)
+		_float fRatio = fTot > 0.f ? (i / 2) / fTot : 0.f;            // 현재 사각형의 비율 (0 ~ 1)
 
 		pVertices[i].vTexcoord = { fRatio, 0.0f };     // 상단 (U, V)
 		pVertices[i + 1].vTexcoord = { fRatio, 1.0f }; // 하단 (U, V)
 	}
 
-	deviceContext->Unmap(vb.Get(), 0);
-
-	// m_TrailVertices의 정점이 4개라면 Indices는 6개이다.
-	// m_iNumIndices = 3 * 2 * (m_TrailVertices.size() / 2 - 1);
-
-	numIndices = 3 * 2 * (usingCnt / 2 - 1);
+	UploadTrail();
 
 	for (_int i = 0; i < usingCnt; ++i)
 		trailVertices[i].fLifeTime.y += fTimeDelta;
+}
+
+void VIBufferTrail::SetBezier(bool enabled)
+{
+	if (enabled == bezier || (enabled && numVertices == numMaxVertices))
+		return;
+
+	bezier = enabled;
+	// Rebuild the displayed frame without advancing the animation or lifetime.
+	if (usingCnt >= 4)
+		UploadTrail();
+}
+
+void VIBufferTrail::UploadTrail()
+{
+	numIndices = 0;
+	if (usingCnt < 4)
+		return;
+
+	D3D11_MAPPED_SUBRESOURCE mapped = {};
+	if (FAILED(deviceContext->Map(vb.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+		return;
+
+	auto* output = static_cast<VTX_POSTEX_TIME*>(mapped.pData);
+	_uint count = 0;
+	if (!bezier || usingCnt < 6)
+	{
+		count = usingCnt;
+		memcpy(output, frameVertices.data(), count * sizeof(VTX_POSTEX_TIME));
+	}
+	else
+	{
+		// Adjacent quadratics share a midpoint and tangent. Pin both ends.
+		output[count++] = frameVertices[0];
+		output[count++] = frameVertices[1];
+		for (_uint i = 2; i + 2 < usingCnt; i += 2)
+		{
+			for (_uint side = 0; side < 2; ++side)
+			{
+				const auto& prev = frameVertices[i + side - 2];
+				const auto& control = frameVertices[i + side];
+				const auto& next = frameVertices[i + side + 2];
+				const auto start = i == 2 ? prev : BlendVertex(prev, control, 0.5f);
+				const auto end = i + 4 == usingCnt ? next : BlendVertex(control, next, 0.5f);
+				for (_uint step = 1; step <= BezierSteps; ++step)
+				{
+					const float t = float(step) / BezierSteps;
+					const auto a = BlendVertex(start, control, t);
+					const auto b = BlendVertex(control, end, t);
+					output[count + (step - 1) * 2 + side] = step == BezierSteps ? end : BlendVertex(a, b, t);
+				}
+			}
+			count += 2 * BezierSteps;
+		}
+	}
+
+	deviceContext->Unmap(vb.Get(), 0);
+	numIndices = 6 * (count / 2 - 1);
 }
 
 void VIBufferTrail::SetLocalPositions(const _float3& high, const _float3& low)
@@ -209,6 +276,24 @@ void VIBufferTrail::SetLocalPositions(const _float3& high, const _float3& low)
 	localTrailHigh = high;
 	localTrailLow = low;
 	offset = 1.f;
+}
+
+void VIBufferTrail::SetLifeTime(_float seconds)
+{
+	if (!(seconds > 0.f))
+		return;
+
+	lifeTime = seconds;
+	TrimExpiredSamples();
+	for (_uint i = 0; i < usingCnt; ++i)
+		trailVertices[i].fLifeTime.x = lifeTime;
+}
+
+void VIBufferTrail::TrimExpiredSamples()
+{
+	// Newest pair is at the front. Exclude expired pairs before rebuilding UVs.
+	while (usingCnt >= 2 && trailVertices[usingCnt - 1].fLifeTime.y >= lifeTime)
+		usingCnt -= 2;
 }
 
 void VIBufferTrail::ResetTrailBuffers()

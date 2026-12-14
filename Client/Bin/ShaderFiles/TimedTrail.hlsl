@@ -51,6 +51,21 @@ struct PS_OUT
     float4 vColor : SV_TARGET0;
 };
 
+DepthStencilState DSSTrailReadOnly
+{
+    DepthEnable = true;
+    DepthWriteMask = zero;
+    DepthFunc = less_equal;
+};
+
+PS_OUT PS_TRAIL_ALPHA(PS_IN In)
+{
+    PS_OUT Out = (PS_OUT)0;
+    Out.vColor = g_Texture.Sample(LinearSampler, In.vTexcoord);
+    Out.vColor.a *= saturate(1.f - In.vLifeTime.y / In.vLifeTime.x);
+    return Out;
+}
+
 PS_OUT PS_MAIN(PS_IN In)
 {
     PS_OUT Out = (PS_OUT) 0;
@@ -60,7 +75,7 @@ PS_OUT PS_MAIN(PS_IN In)
         discard;
     
     float fAlpha = saturate(1.f - (In.vLifeTime.y / In.vLifeTime.x));
-    Out.vColor.a = fAlpha;
+    Out.vColor.a *= fAlpha;
     
     return Out;
 }
@@ -102,5 +117,14 @@ technique11 DefaultTechnique
         VertexShader = compile vs_5_0 VS_MAIN();
         GeometryShader = NULL;
         PixelShader = compile ps_5_0 PS_MAIN_WIREFRAME();
+    }
+    pass AlphaOnly
+    {
+        SetRasterizerState(RSCullNone);
+        SetDepthStencilState(DSSTrailReadOnly, 0);
+        SetBlendState(BSAlphaBlend, float4(0.f, 0.f, 0.f, 0.f), 0xffffffff);
+        VertexShader = compile vs_5_0 VS_MAIN();
+        GeometryShader = NULL;
+        PixelShader = compile ps_5_0 PS_TRAIL_ALPHA();
     }
 }
