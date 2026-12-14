@@ -366,6 +366,8 @@ HRESULT Navigation::Render()
     if (FAILED(shader->BindMatrix("g_ProjMatrix", &projMatrix)))
         return E_FAIL;
 
+    _float4 green(0.1f, 1.f, 0.25f, 1.f);
+    if (FAILED(shader->BindRawValue("g_vColor", &green, sizeof(green)))) return E_FAIL;
     shader->ApplyPass(NavigationCellsPass::Default);
 
     for (auto& pCell : cells)

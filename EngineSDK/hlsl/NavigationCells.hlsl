@@ -47,11 +47,18 @@ PS_OUT PS_MAIN(PS_IN In)
 }
 
 
+DepthStencilState NavigationOverlay
+{
+    DepthEnable = FALSE;
+    DepthWriteMask = ZERO;
+};
+
 technique11			DefaultTechnique
 {
 	/* 우리가 수행해야할 정점, 픽셀 셰이더의 진입점 함수를 지정한다. */
 	pass Default
 	{
+		SetDepthStencilState(NavigationOverlay, 0);
 		VertexShader = compile vs_5_0 VS_MAIN();
 		PixelShader = compile ps_5_0 PS_MAIN();
 	}

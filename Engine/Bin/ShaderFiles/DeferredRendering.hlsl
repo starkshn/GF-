@@ -415,7 +415,13 @@ PS_OUT PS_MAIN_SHADE(PS_IN In)
     
     // 툰 쉐이딩 적용 코드
     // 중심 픽셀과 주변 픽셀의 깊이 값차이가 0.9보다 크고, 중심 픽셀의 노말 벡터와 주변 픽셀의 노말 벡터의 차이가 0.5보다 크거나 같으면 현재 픽셀(중심 픽셀)의 색을 검은색으로 칠한다.
-    if (g_EnableBlackOutline != 0 && 0.9f <= DetectDepthEdges(In.vTexcoord, float2((1.f / 1280.f), (1.f / 720.f))) && 0.5f <= DetectNormalEdges(In.vTexcoord, float2((1.f / 1280.f), (1.f / 720.f))))
+    // 0 disabled, 1 combined, 2 depth only, 3 normal only
+    float2 edgePixel = float2(1.f / 1280.f, 1.f / 720.f);
+    bool depthEdge = DetectDepthEdges(In.vTexcoord, edgePixel) >= 0.9f;
+    bool normalEdge = DetectNormalEdges(In.vTexcoord, edgePixel) >= 0.5f;
+    if ((g_EnableBlackOutline == 1 && depthEdge && normalEdge) ||
+        (g_EnableBlackOutline == 2 && depthEdge) ||
+        (g_EnableBlackOutline == 3 && normalEdge))
     {
         Out.vColor = float4(0.f, 0.f, 0.f, 1.f);
     }

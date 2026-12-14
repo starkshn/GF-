@@ -158,6 +158,7 @@ namespace Engine
 	{
 		Default = 0,
 		Wireframe = 1,
+		AlphaOnly = 2,
 	};
 
 	enum class UIPass : unsigned int

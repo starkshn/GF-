@@ -8,6 +8,13 @@
 #include "Level.h"
 #include "AlphaObject.h"
 #include "Shadow.h"
+#include "Navigation.h"
+
+Renderer::CaptureSettings& Renderer::Capture()
+{
+    static CaptureSettings settings;
+    return settings;
+}
 
 Renderer::Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
@@ -256,6 +263,8 @@ void Renderer::ClearRenderObjects()
 
 HRESULT Renderer::RenderFrame()
 {
+    Capture().particleDraws = 0;
+    Capture().particleCount = 0;
     HRESULT result = RenderPasses();
     ClearRenderObjects();
     return result;
@@ -302,6 +311,15 @@ HRESULT Renderer::RenderPasses()
 
     if (FAILED(RenderBlend()))
         return E_FAIL;
+
+#ifdef _DEBUG
+    if (Capture().showNavigation)
+    {
+        for (const auto& component : debugComponents)
+            if (auto* nav = dynamic_cast<Navigation*>(component.get()))
+                if (FAILED(nav->Render())) return E_FAIL;
+    }
+#endif
 
     if (FAILED(RenderUI()))
         return E_FAIL;
@@ -544,7 +562,7 @@ HRESULT Renderer::CombineScene()
     if (FAILED(gameInstance->BindTextureToShader(shader.get(), "g_SceneSourceTexture", Engine::RenderTextureNames::SceneColor)))
         return E_FAIL;
 
-    _int enableBlackOutline = blackOutlineEnabled ? 1 : 0;
+    _int enableBlackOutline = blackOutlineEnabled ? 1 + Capture().outlineMode : 0;
     if (FAILED(shader->BindRawValue("g_EnableBlackOutline", &enableBlackOutline, sizeof(enableBlackOutline))))
         return E_FAIL;
 
@@ -614,6 +632,10 @@ HRESULT Renderer::RenderOutline()
 {
     if (FAILED(gameInstance->BeginRenderTargetGroup(Engine::RenderTargetGroupNames::Outline)))
         return E_FAIL;
+
+    // Beginning the pass clears the previous frame's outline.
+    if (!Capture().redOutline)
+        return gameInstance->EndRenderTargetGroup();
 
     if (FAILED(RenderOutlineObjects()))
         return E_FAIL;

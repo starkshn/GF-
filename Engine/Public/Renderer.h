@@ -13,6 +13,17 @@ namespace Engine
 	class ENGINE_API Renderer final : public BaseObject
 	{
 	public:
+		struct CaptureSettings
+		{
+			bool redOutline = true;
+			bool particleInstancing = true;
+			bool showNavigation = false;
+			unsigned char outlineMode = 0; // Combined, Depth, Normal
+			_uint particleDraws = 0;
+			_uint particleCount = 0;
+		};
+		static CaptureSettings&			Capture();
+
 		enum RENDER_GROUP { RG_PRIORITY, RG_HEIGHT, RG_SHADOW, RG_NONBLEND, RG_NONPICKING, RG_NONLIGHT, RG_BLEND, RG_UI, RG_GLOW, RG_OUTER, RG_DISTORTION, RG_END, };
 		Renderer(ID3D11Device* pDevice, ID3D11DeviceContext* pContext);
 		~Renderer() override;
