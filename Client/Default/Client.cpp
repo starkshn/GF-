@@ -178,6 +178,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         if ((GetKeyState(VK_CONTROL) & 0x8000) != 0
 #ifdef _DEBUG
             && !(ImGui::GetCurrentContext() && ImGui::GetIO().WantTextInput)
+            && !(Client::chargeTest.active && Client::chargeTest.camera.locked)
 #endif
             )
         {

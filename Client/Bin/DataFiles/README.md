@@ -1,25 +1,18 @@
-# 게임 데이터 폴더
+# 건파리 스테이지 데이터
 
-Runtime은 실제 게임이 읽는 데이터, Tests는 개발용 생성 데이터다.
+Runtime 아래 Stage01, Stage02, Stage03, Boss가 각 맵에 대응한다. 같은 맵의 파일을 한 폴더에 모아 촬영한 장면과 연결할 수 있게 했다.
 
-```text
-DataFiles/
-  Runtime/
-    Stage01/
-    Stage02/
-    Stage03/
-    Boss/
-  Tests/
-    NavigationSample.dat
-  migration.json
-```
+| 폴더 | 내용 |
+| --- | --- |
+| Navigation/Walkable.dat | 이동 가능한 바닥의 삼각형. 꼭짓점 3개를 각각 float 4개로 저장하므로 한 셀이 48바이트다. |
+| Lighting/PointLights.dat | 점광원 배치, 횃불 생성에 사용하는 데이터 |
+| Collision | 벽, 바닥, 천장 또는 보스 경기장 충돌 영역 |
+| Spawns | 몬스터 생성 트리거 |
+| Triggers/UI.dat | 화면 안내가 나타나는 영역 |
+| Transitions | 다음 스테이지로 넘어가는 영역 |
 
-스테이지 폴더 안에서 Collision은 충돌 영역, Navigation은 이동 영역, PointLights는 점광원, UITriggers는 UI 트리거, Spawns는 적 생성 트리거, Transitions는 스테이지 이동 데이터다.
+보스 맵에는 Triggers와 Transitions 폴더가 없다. Stage01부터 순서대로 내비메시 셀 수는 56, 58, 63개이고 Boss는 31개다.
 
-33개 게임 DAT 파일은 파일 내용과 바이너리 형식을 바꾸지 않고 경로만 정리했다. migration.json에 이전 이름, 새 경로, SHA-256을 기록했다. 몬스터 조합의 정확한 의도를 확인하지 못한 파일은 원래 구분 이름을 보존했다.
+Runtime의 33개 DAT는 게임 전용 바이너리다. 모델, 텍스처와 실행 파일은 포함하지 않는다. migration.json의 paths는 초기 파일명과 현재 경로의 대응표이며 sha256은 파일 무결성 확인용이다. Tests/NavigationSample.dat는 개발용 샘플로 이 묶음에서 제외한다.
 
-Client의 Loader, LevelGamePlay, LevelBoss가 새 Runtime 경로를 읽는다. 경로 기준은 기존처럼 Client/Bin 실행 디렉터리다.
-
-MainApp의 GenerateTestNavigation은 Tests/NavigationSample.dat만 생성한다. 정상 게임 초기화에서는 호출하지 않는다. Tests는 Git 추적 대상에서 제외한다.
-
-별도 Map Tool의 내보내기 경로는 변경하지 않았다. 도구에서 생성한 데이터를 게임에 적용할 때는 용도와 스테이지를 확인한 후 대응하는 Runtime 파일에 반영한다. 모델과 텍스처 리소스 폴더는 이번 정리 범위에 포함하지 않는다.
+게임은 Client/Bin을 기준으로 읽는다. Loader가 내비메시를 등록하고 LevelGamePlay와 LevelBoss가 맵별 배치를 읽는다. Map_Tool에서 새로 내보낸 파일은 용도에 맞는 Runtime 경로에 반영한다.

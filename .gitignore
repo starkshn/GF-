@@ -473,3 +473,7 @@ FodyWeavers.xsd
 
 # Source mesh for the toon lighting preview.
 !/Client/Bin/Resources/Models/ToonSphere/ToonSphere.obj
+
+# Capture and test sources, not build output
+!/Client/Private/Debug/
+!/Client/Public/Debug/
