@@ -1,5 +1,6 @@
 #include "VIBufferParticleInstance.h"
 #include "GlobalFuncs.h"
+#include "Renderer.h"
 
 VIBufferParticleInstance::VIBufferParticleInstance(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     :
@@ -39,7 +40,27 @@ HRESULT VIBufferParticleInstance::Initialize(void* pArg)
 
 HRESULT VIBufferParticleInstance::Render()
 {
-    deviceContext->DrawIndexedInstanced(numIndexPerInstance, numInstances, 0, 0, 0);
+    auto& capture = Renderer::Capture();
+    capture.particleCount += numInstances;
+    if (capture.particleInstancing)
+    {
+        deviceContext->DrawIndexedInstanced(numIndexPerInstance, numInstances, 0, 0, 0);
+        ++capture.particleDraws;
+        return S_OK;
+    }
+
+    // Reuse the same simulation and shader, advancing stream 1 manually.
+    ID3D11Buffer* stream = vbInstance.Get();
+    UINT offset = 0;
+    for (UINT i = 0; i < numInstances; ++i)
+    {
+        offset = i * instanceStride;
+        deviceContext->IASetVertexBuffers(1, 1, &stream, &instanceStride, &offset);
+        deviceContext->DrawIndexed(numIndexPerInstance, 0, 0);
+    }
+    offset = 0;
+    deviceContext->IASetVertexBuffers(1, 1, &stream, &instanceStride, &offset);
+    capture.particleDraws += numInstances;
     return S_OK;
 }
 
@@ -126,11 +147,10 @@ void VIBufferParticleInstance::ReverseSpreadParticles(_float fTimeDelta)
     if (false == IsActivate())
         return;
 
-    D3D11_MAPPED_SUBRESOURCE		SubResource{};
-
-    deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_NO_OVERWRITE, 0, &SubResource);
-
-    VTX_INSTANCE* pVertices = static_cast<VTX_INSTANCE*>(SubResource.pData);
+    // Keep simulation state on the CPU. Both draw paths consume the same upload.
+    if (reverseVertices.size() != numInstances)
+        reverseVertices.assign(instanceVertices.begin(), instanceVertices.begin() + numInstances);
+    VTX_INSTANCE* pVertices = reverseVertices.data();
 
     for (size_t i = 0; i < numInstances; i++)
     {
@@ -158,11 +178,16 @@ void VIBufferParticleInstance::ReverseSpreadParticles(_float fTimeDelta)
         }
     }
 
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+    if (FAILED(deviceContext->Map(vbInstance.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
+        return;
+    memcpy(mapped.pData, reverseVertices.data(), numInstances * instanceStride);
     deviceContext->Unmap(vbInstance.Get(), 0);
 }
 
 void VIBufferParticleInstance::ResetParticles()
 {
+    reverseVertices.clear();
     if (isLoopParticle)
     {
         if (activate)

@@ -30,6 +30,7 @@ namespace Engine
 		void							SpreadParticles(_float fTimeDelta);
 		void							ReverseSpreadParticles(_float fTimeDelta);
 		void							ResetParticles();
+		void							SetParticleCount(_uint count) { if (count && count <= instanceVertices.size()) numInstances = count; }
 		void							Activate() { activate = true; }
 		void							DeActivate() { activate = false; }
 		void							SetPivot(_fvector vPivotDir) { XMStoreFloat3(&pivot, vPivotDir); }
@@ -49,6 +50,7 @@ namespace Engine
 		vector<_float>					speeds;
 		_float							maxLifeTime = 0.f;
 		_bool							activate = false;
+		vector<VTX_INSTANCE>			reverseVertices;
 	};
 
 }
