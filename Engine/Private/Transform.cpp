@@ -202,6 +202,10 @@ void Transform::FindPositionOnNavigation(_fvector vDir, Navigation* pNav, _float
 	// vNextTickPos 가 Cell 밖에 있는 경우 & vNextTickPos의 위치에 Cell이 없는 경우
 	else
 	{
+#ifdef _DEBUG
+		if (!debugSliding)
+			return;
+#endif
 		// 슬라이딩 벡터 방향으로 갈 다음 틱 위치를 계산한다.
 		vNextTickPos = vPos + XMVector3Normalize(XMLoadFloat3(&vSlidingDir)) * spPerSec * fTimeDelta;
 

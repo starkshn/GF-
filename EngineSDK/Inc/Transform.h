@@ -60,6 +60,9 @@ namespace Engine
 		_matrix							GetWorldMatrix() { return XMLoadFloat4x4(&worldMatrix); }
 		const _float4x4*				GetWorldMatrixPtr() { return &worldMatrix; }
 		_matrix							GetWorldMatrixInv() { return XMMatrixInverse(nullptr, XMLoadFloat4x4(&worldMatrix)); }
+#ifdef _DEBUG
+		void							SetDebugSliding(bool enabled) { debugSliding = enabled; }
+#endif
 		void							FindPositionOnNavigation(_fvector vDir, Navigation* pNav, _float fTimeDelta);
 		_float4x4						GetWorldMatrixToolCam() { return worldMatrix; }
 		_float							GetSpeed() { return spPerSec; }
@@ -69,6 +72,9 @@ namespace Engine
 		_float4x4						worldMatrix;			// _float4x4 typedef 걸려 있긴 한데 해당 자료형은 행렬 곱셈등을 지원 X
 		_float							spPerSec = 0.f;		// 초당 속도
 		_float							rotSPPerSec = 0.f;	// 초당 회전 속도
+#ifdef _DEBUG
+		bool							debugSliding = true;
+#endif
 	};
 
 }
