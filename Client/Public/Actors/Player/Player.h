@@ -70,6 +70,7 @@ namespace Client
 	private:
 		void							HandleInput(_float fTimeDelta);
 		void							KeyMove(_float fTimeDelta);
+		void							KeyLook();
 		void							KeyReload(_float fTimeDelta);
 		void							KeyFire(_float fTimeDelta);
 		void							KeySwap(_float fTimeDelta);

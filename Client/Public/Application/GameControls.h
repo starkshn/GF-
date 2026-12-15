@@ -24,6 +24,7 @@ namespace Client
 		unsigned				cycles = 0;
 	};
 	extern ChargeTest		chargeTest;
+	extern bool				playerSliding;
 #endif
 	extern bool		freezeMonsters;
 	extern bool		torchBillboard;

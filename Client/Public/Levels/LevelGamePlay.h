@@ -145,7 +145,9 @@ namespace Client
 		vector<Model*>						playerModels;
 		_int								currentModelIndex = 0;
 		_bool								playerAttach = false;
-		_bool								cameraAttach = false;
+#ifdef _DEBUG
+		_bool								showPlayerCollider = false;
+#endif
 
 		CameraFree*							curCamera = nullptr;
 		_bool								moveBossLevel = false;

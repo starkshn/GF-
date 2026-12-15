@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "BoundingAABB.h"
 #include "GameControls.h"
+#ifdef _DEBUG
+#include "LevelGamePlay.h"
+#include "CameraFree.h"
+#endif
 #include "Player.h"
 #include "GameInstance.h"
 #include "Collider.h"
@@ -78,6 +82,9 @@ void Player::PriorityUpdate(_float fTimeDelta)
     }
 
     UpdateCurrentEndAnimation();
+#ifdef _DEBUG
+    transformCom->SetDebugSliding(playerSliding);
+#endif
     HandleInput(fTimeDelta);
 
     if (navigationComs[GetNavMeshIdx()])
@@ -346,7 +353,19 @@ void Player::InitGunUI()
 
 void Player::HandleInput(_float fTimeDelta)
 {
-    if (gameInputEnabled)
+    bool moveInput = gameInputEnabled;
+    bool actionInput = gameInputEnabled;
+#ifdef _DEBUG
+    auto* level = dynamic_cast<LevelGamePlay*>(gameInstance->GetCurLevel());
+    if (level && level->curCamera && level->curCamera->IsDetached())
+    {
+        moveInput = gameInputEnabled && level->curCamera->IsLocked();
+        actionInput = false;
+        if (gameInputEnabled && !moveInput)
+            LockCursorToCenter();
+    }
+#endif
+    if (moveInput)
         KeyMove(fTimeDelta);
     else
     {
@@ -356,7 +375,10 @@ void Player::HandleInput(_float fTimeDelta)
             SetForceState(IDLE);
     }
 
-    if (!dash && gameInputEnabled)
+    if (actionInput && navigationComs[GetNavMeshIdx()])
+        KeyLook();
+
+    if (!dash && actionInput)
     {
         KeyFire(fTimeDelta);
         KeyReload(fTimeDelta);
@@ -369,7 +391,7 @@ void Player::HandleInput(_float fTimeDelta)
         UpdateDash(fTimeDelta);
     }
 
-    if (gameInputEnabled)
+    if (actionInput)
         KeySkillMid(fTimeDelta);
     UpdateDashUI(fTimeDelta);
 
@@ -653,6 +675,10 @@ void Player::KeyMove(_float fTimeDelta)
     if (lockCursorPos)
         LockCursorToCenter();
 
+}
+
+void Player::KeyLook()
+{
     // Mouse deltas already contain movement accumulated during this frame.
     const _float mouseRotationScale = mouseSensor * mouseSensitivity / 60.f;
     _long MouseMove = {};

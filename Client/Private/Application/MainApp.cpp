@@ -24,6 +24,7 @@
 
 #ifdef _DEBUG
 Client::ChargeTest Client::chargeTest;
+bool Client::playerSliding = true;
 
 namespace
 {
@@ -520,6 +521,10 @@ void MainApp::RenderImgui()
                 ImGui::Checkbox("Freeze monsters and boss", &freezeMonsters);
                 ImGui::Checkbox("Red outline", &capture.redOutline);
                 ImGui::Checkbox("Green navigation mesh", &capture.showNavigation);
+                ImGui::Checkbox("Player sliding", &playerSliding);
+                ImGui::SameLine();
+                const ImVec4 statusColor = playerSliding ? ImVec4(0.2f, 0.9f, 1.f, 1.f) : ImVec4(1.f, 0.55f, 0.2f, 1.f);
+                ImGui::TextColored(statusColor, "%s", playerSliding ? "ON" : "OFF");
                 ImGui::SeparatorText("Torch");
                 if (ImGui::RadioButton("Fixed", !torchBillboard)) torchBillboard = false;
                 ImGui::SameLine();

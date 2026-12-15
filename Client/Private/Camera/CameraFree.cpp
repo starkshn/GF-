@@ -51,6 +51,11 @@ void CameraFree::PriorityUpdate(_float fTimeDelta)
 			__super::Compute_PipeLine_Matrices();
 	}
 #ifdef _DEBUG
+	if (IsLocked())
+	{
+		__super::Compute_PipeLine_Matrices();
+		return;
+	}
 	if (chargeTest.active && levelIndex == LEVEL_BOSS)
 	{
 		const auto& camera = chargeTest.camera;

@@ -42,7 +42,12 @@ namespace Client
 
 		void							UpdateCinematic(_float fTimeDelta);
 	public:
-		void							SetAttachToPlayer(_bool bAttach) { attachToPlayer = bAttach; }
+		void							SetAttachToPlayer(_bool bAttach) { attachToPlayer = bAttach; blockCamMove = false; }
+#ifdef _DEBUG
+		void							LockDetachedCamera(bool locked) { blockCamMove = !attachToPlayer && locked; }
+		bool							IsDetached() const { return !attachToPlayer; }
+		bool							IsLocked() const { return blockCamMove; }
+#endif
 
 		void							SetCameraEffectType(CAMERA_EFFECT eType) { effectType = eType; }
 

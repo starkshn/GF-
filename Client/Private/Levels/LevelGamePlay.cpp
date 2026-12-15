@@ -3,6 +3,7 @@
 #include "GameControls.h"
 #include "GameInstance.h"
 #include "CameraFree.h"
+#include "Collider.h"
 
 
 #include "Player.h"
@@ -518,12 +519,7 @@ void LevelGamePlay::Update(const _float& fTimeDelta)
 
     if (false == temp)
     {
-        if (cameraAttach)
-        {
-            gameInstance->GetTransformMatrix(CameraMatrices::DTS::D3DTS_VIEW);
-        }
-
-        if (playerAttach)
+        if (playerAttach && !curCamera->IsLocked())
         {
             playerTransformCom->SetTransformState(Transform::STATE_POS, XMLoadFloat4(gameInstance->GetCameraPosition()));
             playerTransformCom->SetTransformState(Transform::STATE_LOOK, XMLoadFloat4(gameInstance->GetCameraState(Engine::CAMERA_STATE::LOOK)));
@@ -544,6 +540,12 @@ HRESULT LevelGamePlay::Render()
 
 #ifdef _DEBUG
     SetWindowText(g_hWnd, TEXT("게임 플레이 레벨입니다."));
+    if (showPlayerCollider && player)
+    {
+        auto* collider = dynamic_cast<Collider*>(player->GetComponent(TEXT("Com_Collider")));
+        if (collider)
+            collider->Render(XMVectorSet(0.15f, 0.35f, 1.f, 1.f));
+    }
 
 
 #endif
@@ -3729,28 +3731,26 @@ void LevelGamePlay::RenderImgui()
     }
 
 
-    if (ImGui::CollapsingHeader("Camera"))
+    if (ImGui::CollapsingHeader("Camera", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        if (ImGui::Button("Attach Camera To Player"))
-        {
-            cameraAttach = true;
-            curCamera->SetAttachToPlayer(cameraAttach);
-        }
-
-        if (ImGui::Button("Detach Camera From Player"))
-        {
-            cameraAttach = false;
-            curCamera->SetAttachToPlayer(cameraAttach);
-        }
-
-        if (ImGui::Button("Attach Player To Camera"))
-        {
-            playerAttach = true;
-        }
-
-        if (ImGui::Button("Detach Player From Camera"))
+        ImGui::Checkbox("Player collider", &showPlayerCollider);
+        if (ImGui::Button(curCamera->IsDetached() ? "Attach Camera To Player" : "Detach Camera From Player"))
         {
             playerAttach = false;
+            curCamera->SetAttachToPlayer(curCamera->IsDetached());
+        }
+
+        if (curCamera->IsDetached())
+        {
+            bool locked = curCamera->IsLocked();
+            if (ImGui::Checkbox("Lock camera", &locked))
+            {
+                playerAttach = false;
+                curCamera->LockDetachedCamera(locked);
+            }
+            ImGui::TextDisabled(locked ? "WASD: player only" : "WASD + Q/E + mouse: camera only");
+            if (!locked && ImGui::Button(playerAttach ? "Detach Player From Camera" : "Attach Player To Camera"))
+                playerAttach = !playerAttach;
         }
     }
 
