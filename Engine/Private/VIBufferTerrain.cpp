@@ -1,4 +1,5 @@
 #include "VIBufferTerrain.h"
+#include <fstream>
 #include "QuadTree.h"
 #include "GameInstance.h"
 
@@ -21,24 +22,31 @@ VIBufferTerrain::VIBufferTerrain(const VIBufferTerrain& Prototype)
 
 HRESULT VIBufferTerrain::InitializePrototype(const _tchar* pHeightMapFilePath)
 {
-	_ulong dwByte = 0;
-	HANDLE	hFile = CreateFile(pHeightMapFilePath, GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-
-	BITMAPFILEHEADER	fileHeader = {};
-	BITMAPINFOHEADER	infoHeader = {};
-	_uint*				pPixels = nullptr;
-
-	ReadFile(hFile, &fileHeader, sizeof fileHeader, &dwByte, nullptr);
-	ReadFile(hFile, &infoHeader, sizeof infoHeader, &dwByte, nullptr);
+	// Allow concurrent editor sessions and release the file on every exit path.
+	std::ifstream file(pHeightMapFilePath, std::ios::binary);
+	BITMAPFILEHEADER fileHeader{};
+	BITMAPINFOHEADER infoHeader{};
+	if (!file.read(reinterpret_cast<char*>(&fileHeader), sizeof fileHeader) ||
+		!file.read(reinterpret_cast<char*>(&infoHeader), sizeof infoHeader) ||
+		fileHeader.bfType != 0x4D42 || infoHeader.biBitCount != 32 || infoHeader.biCompression != BI_RGB ||
+		infoHeader.biWidth < 2 || infoHeader.biHeight < 2)
+		return E_FAIL;
 
 	numVerticesX = infoHeader.biWidth;
 	numVerticesZ = infoHeader.biHeight;
+	const auto count = static_cast<uint64_t>(numVerticesX) * numVerticesZ;
+	if (count > UINT_MAX / sizeof(VTX_NORTEX) || count > UINT_MAX / (6 * sizeof(_uint)))
+		return E_FAIL;
 
-	// 동적할당
-	auto pixelsStorage = make_unique<_uint[]>(numVerticesX * numVerticesZ);
-    pPixels = pixelsStorage.get();
+	const auto bytes = static_cast<std::streamsize>(count * sizeof(_uint));
+	file.seekg(0, std::ios::end);
+	if (file.tellg() < static_cast<std::streamoff>(fileHeader.bfOffBits) + bytes)
+		return E_FAIL;
 
-	ReadFile(hFile, pPixels, sizeof(_uint) * numVerticesX * numVerticesZ, &dwByte, nullptr);
+	file.seekg(fileHeader.bfOffBits);
+	auto pPixels = make_unique<_uint[]>(count);
+	if (!file.read(reinterpret_cast<char*>(pPixels.get()), bytes))
+		return E_FAIL;
 
 	numVertexBuffers = 1;
 	vertexStride = sizeof(VTX_NORTEX);						// 한 정점당 크기

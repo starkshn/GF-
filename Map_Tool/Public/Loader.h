@@ -2,6 +2,7 @@
 
 #include "ToolDefines.h"
 #include "BaseObject.h"
+#include <atomic>
 
 
 // 서브 스레드를 생성한다.
@@ -70,7 +71,7 @@ namespace Tool
 		GameInstance*				gameInstance = nullptr;
 
 	private:
-		_bool						isFinished = { false };
+		std::atomic_bool			isFinished = { false };
 		_tchar						loadingText[MAX_PATH] = {};
 
 	public:

@@ -65,6 +65,26 @@
 #include "InterMoveTool.h"
 #include "InterMoveEndPos.h"
 
+namespace
+{
+    // Map tool checkouts may include only the source FBX alongside the textures.
+    unique_ptr<Model> LoadToolModel(ID3D11Device* device, ID3D11DeviceContext* context, string path, _fmatrix transform,
+        const vector<_int>& excluded, bool player, bool reverse = false, const string& name = "")
+    {
+        const bool useDat = GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+        if (!useDat)
+        {
+            path.replace(path.size() - 4, 4, ".fbx");
+            if (GetFileAttributesA(path.c_str()) == INVALID_FILE_ATTRIBUTES)
+            {
+                MessageBoxA(nullptr, path.c_str(), "Map Tool - Missing model (DAT and FBX)", MB_OK | MB_ICONERROR);
+                return nullptr;
+            }
+        }
+        return Model::Create(device, context, Model::TYPE_ANIM, path.c_str(), transform, excluded, player, useDat, reverse, name);
+    }
+}
+
 Loader::Loader(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
     : device{ pDevice }
     , deviceContext{ pContext }
@@ -128,7 +148,7 @@ HRESULT Loader::Loading()
 
     LeaveCriticalSection(&criticalSection);
 
-    return S_OK;
+    return hr;
 }
 
 HRESULT Loader::ReadyModelPlayer()
@@ -158,7 +178,7 @@ HRESULT Loader::ReadyModelPlayer()
                 // 1202_Right
                 vector<_int> UselessAnimIndex = { 1, 3 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1201"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1201_Right")))) return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1201"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1201_Right/1201_Right.dat", PreTransformMatrix, UselessAnimIndex, true, false, "1201_Right")))) return E_FAIL;
 
 
                 // CConverter::GetInstance()->ExportAssetBonesToXML("../Bin/resources/Models/GF_Player/1201_Right/1201_Right.fbx", "../Bin/resources/Models/GF_Player/1201_Right/1201_Right_Bones.xml", CModel::TYPE_ANIM);
@@ -187,7 +207,7 @@ HRESULT Loader::ReadyModelPlayer()
                 // 1205_Right
                 vector<_int> UselessAnimIndex = { 1 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1205"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1205_Right/1205_Right.dat", PreTransformMatrix, UselessAnimIndex, true, true, false, "1205_Right")))) return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1205"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1205_Right/1205_Right.dat", PreTransformMatrix, UselessAnimIndex, true, false, "1205_Right")))) return E_FAIL;
             }
 
             // 쌩 로드
@@ -236,7 +256,7 @@ HRESULT Loader::ReadyModelPlayer()
             {
                 vector<_int> Useless = { -1 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1004"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, true, "1004_Right"))))  return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1004"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1004_Right/1004_Right.dat", PreTransformMatrix, Useless, true, true, "1004_Right"))))  return E_FAIL;
             }
         }
 
@@ -255,7 +275,7 @@ HRESULT Loader::ReadyModelPlayer()
 
                 vector<_int> Useless = { -1 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1003"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1003_Right/1003_Right.dat", PreTransformMatrix, Useless, true, true, false, "1003_Right"))))  return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1003"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1003_Right/1003_Right.dat", PreTransformMatrix, Useless, true, false, "1003_Right"))))  return E_FAIL;
             }
 
             // 쌩으로 로드
@@ -283,7 +303,7 @@ HRESULT Loader::ReadyModelPlayer()
             {
                 vector<_int> Useless = { -1 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1401"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1401_Right/1401_Right.dat", PreTransformMatrix, Useless, true, true, true, "1401_Right"))))  return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1401"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1401_Right/1401_Right.dat", PreTransformMatrix, Useless, true, true, "1401_Right"))))  return E_FAIL;
             }
         }
 
@@ -302,7 +322,7 @@ HRESULT Loader::ReadyModelPlayer()
 
                 vector<_int> Useless = { -1 };
                 PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1008"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1008_Right/1008_Right.dat", PreTransformMatrix, Useless, true, true)))) return E_FAIL;
+                if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1008"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1008_Right/1008_Right.dat", PreTransformMatrix, Useless, true)))) return E_FAIL;
             }
 
             // 쌩으로 로드
@@ -324,7 +344,7 @@ HRESULT Loader::ReadyModelPlayer()
 
             vector<_int> Useless = { -1 };
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1503"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, true, "1503_Right"))))
+            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1503"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1503_Right/1503_Right.dat", PreTransformMatrix, Useless, true, true, "1503_Right"))))
                 return E_FAIL;
 
             // if (FAILED(m_pGameInst->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1305"), CModel::Create(m_pDevice, m_pContext, CModel::TYPE_ANIM, "../Bin/resources/Models/GF_Player/Player_1305_Right/1305_Right.fbx", PreTransformMatrix, Useless, true)))) return E_FAIL;
@@ -343,7 +363,7 @@ HRESULT Loader::ReadyModelPlayer()
 
             vector<_int> Useless = { -1 };
             PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1508"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, true, "1508_Right"))))
+            if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1508"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Player/1508_Right/1508_Right.dat", PreTransformMatrix, Useless, true, true, "1508_Right"))))
                 return E_FAIL;
 
             // if (FAILED(m_pGameInst->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Player_1305"), CModel::Create(m_pDevice, m_pContext, CModel::TYPE_ANIM, "../Bin/resources/Models/GF_Player/Player_1305_Right/1305_Right.fbx", PreTransformMatrix, Useless, true)))) return E_FAIL;
@@ -379,7 +399,7 @@ HRESULT Loader::ReadyModelMonsters()
 
 
         // Read From .dat
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster01"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster01/Monster01.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster01"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster01/Monster01.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
     }
 
 
@@ -393,7 +413,7 @@ HRESULT Loader::ReadyModelMonsters()
         // if (FAILED(m_pGameInst->Add_Prototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster02"), CModel::Create(m_pDevice, m_pContext, CModel::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster02/Monster02.fbx", PreTransformMatrix, Useless, false, false)))) return E_FAIL;
 
         // Read From dat
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster02"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster02/Monster02.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster02"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster02/Monster02.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
 
     }
 
@@ -406,7 +426,7 @@ HRESULT Loader::ReadyModelMonsters()
 
         // CConverter::GetInstance()->ExportAssetFile("../Bin/resources/Models/GF_Monsters/Monster03/Monster03.fbx", "../Bin/resources/Models/GF_Monsters/Monster03/Monster03.dat", CModel::TYPE_ANIM, PreTransformMatrix);
 
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster03"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster03/Monster03.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster03"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster03/Monster03.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
     }
 
 
@@ -420,7 +440,7 @@ HRESULT Loader::ReadyModelMonsters()
         // CConverter::GetInstance()->ExportAssetFile("../Bin/resources/Models/GF_Monsters/Monster04/Monster04.fbx", "../Bin/resources/Models/GF_Monsters/Monster04/Monster04.dat", CModel::TYPE_ANIM, PreTransformMatrix);
 
 
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster04"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster04/Monster04.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster04"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster04/Monster04.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
     }
 
     // Monster05
@@ -431,7 +451,7 @@ HRESULT Loader::ReadyModelMonsters()
 
         // 말 몬스터
         vector<_int> Useless = { -1 };
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster05"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster05/Monster05.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster05"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster05/Monster05.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
     }
 
     // Monster06
@@ -457,7 +477,7 @@ HRESULT Loader::ReadyModelMonsters()
         // Monster07 바이너리화 하면 깨짐 아마 CBone문제인듯
         // CConverter::GetInstance()->ExportAssetFile("../Bin/resources/Models/GF_Monsters/Monster07/Monster07.fbx", "../Bin/resources/Models/GF_Monsters/Monster07/Monster07.dat", CModel::TYPE_ANIM, PreTransformMatrix);
 
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster07"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster07/Monster07.dat", PreTransformMatrix, Useless, false, true)))) return E_FAIL;
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster07"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster07/Monster07.dat", PreTransformMatrix, Useless, false)))) return E_FAIL;
 
 
         // if (FAILED(m_pGameInst->Add_Prototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster07"), CModel::Create(m_pDevice, m_pContext, CModel::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster07/Monster07.fbx", PreTransformMatrix, Useless, false, false)))) return E_FAIL;
@@ -482,7 +502,7 @@ HRESULT Loader::ReadyModelMonsters()
         _matrix PreTransformMatrix = XMMatrixIdentity();
         // CConverter::GetInstance()->ExportAssetFile("../Bin/resources/Models/GF_Monsters/Monster09/Monster09.fbx", "../Bin/resources/Models/GF_Monsters/Monster09/Monster09.dat", CModel::TYPE_ANIM, PreTransformMatrix);
 
-        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster09"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/GF_Monsters/Monster09/Monster09.dat", PreTransformMatrix, Useless, false, true))))
+        if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Monster09"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/GF_Monsters/Monster09/Monster09.dat", PreTransformMatrix, Useless, false))))
             return E_FAIL;
     }
 
@@ -529,7 +549,7 @@ HRESULT Loader::ReadyTestModel()
     // Fiona
     vector<_int> Useless = { -1 };
     PreTransformMatrix = XMMatrixRotationY(XMConvertToRadians(180.f));
-    if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Fiona"), Model::Create(device.Get(), deviceContext.Get(), Model::TYPE_ANIM, "../Bin/resources/Models/Fiona/Fiona.dat", PreTransformMatrix, Useless, false, true, "Fiona")))) return E_FAIL;
+    if (FAILED(gameInstance->RegisterComponentPrototype(LEVEL_TOOL, TEXT("Prototype_Component_Model_Fiona"), LoadToolModel(device.Get(), deviceContext.Get(), "../Bin/resources/Models/Fiona/Fiona.dat", PreTransformMatrix, Useless, false, false, "Fiona")))) return E_FAIL;
 
 
     PreTransformMatrix = XMMatrixIdentity();

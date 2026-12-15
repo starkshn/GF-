@@ -22,7 +22,7 @@ HRESULT LevelLoading::Initialize(const LEVELID eNextLevelID)
 
 void LevelLoading::Update(const _float& fTimeDelta)
 {
-	if (true == loader->IsFinished() && GetKeyState(VK_SPACE) & 0x8000)
+	if (loader->IsFinished())
 	{
 		unique_ptr<Level> pNewLevel;
 
@@ -36,6 +36,7 @@ void LevelLoading::Update(const _float& fTimeDelta)
 		if (nullptr == pNewLevel)
 			return;
 
+		SetWindowText(g_hWnd, TEXT("Map Tool - Editor"));
 		if (FAILED(gameInstance->OpenLevel(nextLevelID, move(pNewLevel))))
 			return;
 	}
@@ -45,6 +46,8 @@ HRESULT LevelLoading::Render()
 {
 #ifdef _DEBUG
 	loader->Show_Debug();
+#else
+	SetWindowText(g_hWnd, TEXT("Loading Map Tool..."));
 #endif
 
 	return S_OK;

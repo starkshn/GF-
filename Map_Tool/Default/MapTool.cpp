@@ -12,6 +12,7 @@
 #include "imgui_impl_dx11.h"
 #include <d3d11.h>
 #include <tchar.h>
+#include <filesystem>
 
 #define MAX_LOADSTRING 100
 
@@ -35,7 +36,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    // TODO: Place code here.
+    // MapTool.exe lives in Bin/x64/<configuration>. Resolve resources from Bin.
+    wchar_t exePath[MAX_PATH];
+    const DWORD length = GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+    if (!length || length >= MAX_PATH ||
+        !SetCurrentDirectoryW(std::filesystem::path(exePath).parent_path().parent_path().parent_path().c_str()))
+    {
+        MessageBoxW(nullptr, L"Could not locate the Map Tool Bin directory.", L"Map Tool", MB_ICONERROR);
+        return 1;
+    }
 
     // Initialize global strings
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
