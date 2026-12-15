@@ -1,6 +1,8 @@
 #include "ToolMainCamera.h"
 #include "GameInstance.h"
 #include "InputDevice.h"
+#include "imgui.h"
+#include <algorithm>
 
 ToolMainCamera::ToolMainCamera(ID3D11Device* pDevice, ID3D11DeviceContext* pContext)
 	:
@@ -33,70 +35,41 @@ HRESULT ToolMainCamera::Initialize(void* pArg)
 
 void ToolMainCamera::PriorityUpdate(_float fTimeDelta)
 {
-	if (gameInstance->KeyDown(KEY::TAB))
+	const auto& io = ImGui::GetIO();
+	if (!io.WantTextInput && gameInstance->KeyDown(KEY::TAB))
+		blockCamMove = !blockCamMove;
+
+	if (!blockCamMove && !io.WantTextInput && !ImGui::IsAnyItemActive())
 	{
-		blockCamMove == false ? blockCamMove = true : blockCamMove = false;
+		if (gameInstance->KeyPressing(KEY::W)) transformCom->GoFoward(fTimeDelta);
+		if (gameInstance->KeyPressing(KEY::S)) transformCom->GoBackward(fTimeDelta);
+		if (gameInstance->KeyPressing(KEY::A)) transformCom->GoLeft(fTimeDelta);
+		if (gameInstance->KeyPressing(KEY::D)) transformCom->GoRight(fTimeDelta);
+
+		const int vertical = int(gameInstance->KeyPressing(KEY::E)) - int(gameInstance->KeyPressing(KEY::Q));
+		if (vertical)
+		{
+			const auto pos = transformCom->GetTransformState(Transform::STATE_POS);
+			const float dy = vertical * transformCom->GetSpeed() * fTimeDelta;
+			transformCom->SetTransformState(Transform::STATE_POS, pos + XMVectorSet(0.f, dy, 0.f, 0.f));
+		}
 	}
 
-	if (gameInstance->KeyPressing(KEY::W))
+	if (!blockCamMove && !io.WantCaptureMouse)
 	{
-		if (blockCamMove) return;
+		if (!io.MouseDownOwned[ImGuiMouseButton_Right] && ImGui::IsMouseDragging(ImGuiMouseButton_Right))
+		{
+			transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), io.MouseDelta.x * mouseSensor);
+			const auto look = transformCom->GetTransformState(Transform::STATE_LOOK);
+			const float pitch = asinf(XMVectorGetY(XMVector3Normalize(look)));
+			const float limit = XMConvertToRadians(89.f);
+			const float target = std::clamp(pitch - io.MouseDelta.y * mouseSensor * XM_PI, -limit, limit);
+			transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), (pitch - target) / XM_PI);
+		}
 
-		transformCom->GoFoward(fTimeDelta);
+		fovy = std::clamp(fovy - XMConvertToRadians(io.MouseWheel * 3.f), XMConvertToRadians(15.f), XMConvertToRadians(90.f));
 	}
 
-	if (gameInstance->KeyPressing(KEY::S))
-	{
-		if (blockCamMove) return;
-
-		transformCom->GoBackward(fTimeDelta);
-	}
-
-	if (gameInstance->KeyPressing(KEY::A))
-	{
-		if (blockCamMove) return;
-
-		transformCom->GoLeft(fTimeDelta);
-	}
-
-	if (gameInstance->KeyPressing(KEY::D))
-	{
-		if (blockCamMove) return;
-
-		transformCom->GoRight(fTimeDelta);
-	}
-
-	if (gameInstance->KeyPressing(KEY::E))
-	{
-		if (blockCamMove) return;
-
-		transformCom->GoUp(fTimeDelta);
-	}
-
-	if (gameInstance->KeyPressing(KEY::Q))
-	{
-		if (blockCamMove) return;
-
-		transformCom->GoDown(fTimeDelta);
-	}
-
-	_long MouseMove = {};
-
-	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::X))
-	{
-		if (blockCamMove) return;
-
-		transformCom->Turn(XMVectorSet(0.f, 1.f, 0.f, 0.f), MouseMove * fTimeDelta * mouseSensor);
-	}
-
-	if (MouseMove = gameInstance->GetMouseMove(MOUSE_MOVE::Y))
-	{
-		if (blockCamMove) return;
-
-		transformCom->Turn(transformCom->GetTransformState(Transform::STATE_RIGHT), MouseMove * fTimeDelta * mouseSensor);
-	}
-
-	// 파이프 라인에 뷰, 투영 행렬 계산하도록 넘긴다.
 	__super::Compute_PipeLine_Matrices();
 }
 

@@ -32,15 +32,8 @@ HRESULT TempWater::Initialize(void* pArg)
 		return E_FAIL;
 
 
-	const LIGHT_DESC* pLightDesc = gameInstance->GetLightDesc(1);
-
-	if (nullptr != pLightDesc)
-	{
-		lightDir = pLightDesc->vDirection;
-		lightDiffuse = pLightDesc->vDiffuse;
-		lightAmbient = pLightDesc->vAmbient;
-		lightSpecular = pLightDesc->vSpecular;
-	}
+	// Water uses its own material lighting, independent of the scene.
+	lightDir = _float4(0.f, -1.f, 0.f, 0.f);
 
 
 	return S_OK;

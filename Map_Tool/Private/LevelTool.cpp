@@ -138,50 +138,31 @@ HRESULT LevelTool::Initialize()
 	return S_OK;
 }
 
+namespace
+{
+	bool IsPickClick()
+	{
+		const auto& io = ImGui::GetIO();
+		return ImGui::IsMouseReleased(ImGuiMouseButton_Right) && !io.MouseDownOwned[ImGuiMouseButton_Right]
+			&& io.MouseDragMaxDistanceSqr[ImGuiMouseButton_Right] < io.MouseDragThreshold * io.MouseDragThreshold;
+	}
+}
+
 void LevelTool::Update(const _float& fTimeDelta)
 {
-	float mouseX, mouseY;
-	mouseX = ImGui::GetIO().MousePos.x;
-	mouseY = ImGui::GetIO().MousePos.y;
-
-	if (!ImGui::GetIO().WantCaptureMouse)
+	if (usePicking && !ImGui::GetIO().WantCaptureMouse)
 	{
-		// 피킹을 사용중이고 RB 버튼이 눌렸을 경우
-		if (usePicking)
+		if (pickNavMesh)
+			PickCellLines();
+		else if (IsPickClick())
 		{
-			// 마우스 스크린 좌표
-			POINT ptMousePos;
-			GetCursorPos(&ptMousePos);
-			ScreenToClient(g_hWnd, &ptMousePos);
-
-			_float4					vPickedPos{ 0.f, 0.f, 0.f, 0.f };
-			_float					fDist = 0.f;
-
-			if (pickNavMesh)
-			{
-				// 마우스 스크린 좌표
-				POINT ptMousePos;
-				GetCursorPos(&ptMousePos);
-				ScreenToClient(g_hWnd, &ptMousePos);
-
-				_float4					vPickedPos{ 0.f, 0.f, 0.f, 0.f };
-				_float					fDist = 0.f;
-
-				if (pickNavMesh)
-					PickCellLines();
-				else
-				{
-					if (gameInstance->MouseDown(MOUSE_KEY::RB))
-						Picking(pickingType, spawnType, ptMousePos.x, ptMousePos.y, vPickedPos, fDist);
-				}
-			}
-			else
-			{
-				if (gameInstance->MouseDown(MOUSE_KEY::RB))
-					Picking(pickingType, spawnType, ptMousePos.x, ptMousePos.y, vPickedPos, fDist);
-			}
+			POINT cursor{};
+			GetCursorPos(&cursor);
+			ScreenToClient(g_hWnd, &cursor);
+			_float4 position{};
+			_float distance{};
+			Picking(pickingType, spawnType, cursor.x, cursor.y, position, distance);
 		}
-
 	}
 
 	// Get Picking Object Pos
@@ -303,38 +284,13 @@ void LevelTool::ParseBoneElement(tinyxml2::XMLElement* pElement, BONE& parentBon
 
 HRESULT LevelTool::ReadyLights()
 {
-	LIGHT_DESC	LightDesc{};
-
-	// Terrain Light Desc
-	{
-		ZeroMemory(&LightDesc, sizeof LightDesc);
-
-		LightDesc.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
-		LightDesc.vDirection = _float4{ -1.f, -1.f, -1.f, 0.f };
-		LightDesc.vDiffuse = _float4(1.f, 1.f, 1.f, 1.f);
-		LightDesc.vAmbient = _float4(1.f, 1.f, 1.f, 1.f);
-		LightDesc.vSpecular = _float4(1.f, 1.f, 1.f, 1.f);
-
-		if (FAILED(gameInstance->AddLight(LightDesc)))
-			return E_FAIL;
-	}
-
-	// TempWater Light Desc
-	{
-		ZeroMemory(&LightDesc, sizeof LightDesc);
-
-		LightDesc.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
-		LightDesc.vDirection = _float4{ 0.f, -1.f, 0.f, 0.f };
-		LightDesc.vDiffuse = _float4(1.f, 1.f, 1.f, 1.f);
-		LightDesc.vAmbient = _float4(1.f, 1.f, 1.f, 1.f);
-		LightDesc.vSpecular = _float4(1.f, 1.f, 1.f, 1.f);
-
-		if (FAILED(gameInstance->AddLight(LightDesc)))
-			return E_FAIL;
-	}
-
-
-	return S_OK;
+	LIGHT_DESC light{};
+	light.eType = LIGHT_DESC::TYPE_DIRECTIONAL;
+	light.vDirection = _float4(0.6f, -1.f, -0.4f, 0.f);
+	light.vDiffuse = _float4(0.76f, 0.78f, 0.82f, 1.f);
+	light.vAmbient = _float4(0.25f, 0.25f, 0.25f, 1.f);
+	light.vSpecular = _float4(0.04f, 0.04f, 0.04f, 0.f);
+	return gameInstance->AddLight(light);
 }
 
 HRESULT LevelTool::Ready_Layer_Test_Camera(const _wstring& strLayerTag)
@@ -349,14 +305,14 @@ HRESULT LevelTool::ReadyLayerMainCamera(const _wstring& strLayerTag)
 {
 	ToolMainCamera::TOOL_MAIN_CAM_DESC Desc{};
 
-	Desc.fSpeedPerSec = 30.f;
+	Desc.fSpeedPerSec = 8.f;
 	Desc.fRotSpeedPerSec = XMConvertToRadians(180.f);
-	Desc.fMouseSensor = 0.1f;
+	Desc.fMouseSensor = 0.0008f;
 	Desc.fFovY = XMConvertToRadians(60.f);
 	Desc.fAspectRatio = static_cast<_float>(g_iWinSizeX) / g_iWinSizeY;
 	Desc.fNear = 0.1f;
 	Desc.fFar = 1000.f;
-	Desc.vEye = _float3(0.1f, 2.f, -7.f);
+	Desc.vEye = _float3(7.26f, 14.36f, -9.45f);
 	Desc.vAt = _float3(0.f, 0.f, 0.f);
 
 
@@ -512,10 +468,6 @@ void LevelTool::Render_IMGUI()
 	ImGui::NewFrame();
 
 
-	Render_Camera_Pos();
-	Render_TempWater();
-
-
 	if (nullptr != player)
 	{
 		if (rootBone1201.Child.empty() && rootBone1205.Child.empty() && rootBone1003.Child.empty() && rootBone1004.Child.empty() && rootBone1401.Child.empty())
@@ -534,26 +486,45 @@ void LevelTool::Render_IMGUI()
 
 
 		}
-		else
-			ShowBoneHierarchy();
 	}
 
-	RenderAnimTool();
-
-	RenderPlayerAnimInfo();
-	Render_Picking_Info();
-
-
-	RenderPickedObjectAnimInfo();
-
-
-	RenderMonsterBonesFromXML();
-
-
-	RenderSpawnTriggerInfo();
-
-
-	RenderInterMoveInfo();
+	const auto* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(ImVec2(viewport->WorkPos.x + 16, viewport->WorkPos.y + 16), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSize(ImVec2(440, 620), ImGuiCond_FirstUseEver);
+	ImGui::SetNextWindowSizeConstraints(ImVec2(390, 240), viewport->WorkSize);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14, 12));
+	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(7, 5));
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8, 7));
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.f);
+	if (ImGui::Begin("Map Tool", nullptr, ImGuiWindowFlags_NoDocking))
+	{
+		Render_Camera_Pos();
+		ImGui::Spacing();
+		if (ImGui::BeginTabBar("Tools"))
+		{
+			auto tab = [](const char* label, auto draw)
+			{
+				if (!ImGui::BeginTabItem(label))
+					return;
+				if (ImGui::BeginChild(label, ImVec2(0, 0), false, ImGuiWindowFlags_HorizontalScrollbar))
+					draw();
+				ImGui::EndChild();
+				ImGui::EndTabItem();
+			};
+			tab("Scene", [&] { Render_Picking_Info(); });
+			tab("Events", [&] { RenderSpawnTriggerInfo(); RenderInterMoveInfo(); });
+			tab("Animation", [&] { RenderPlayerAnimInfo(); RenderPickedObjectAnimInfo(); RenderAnimTool(); });
+			tab("Bones", [&] {
+				if (player)
+					ShowBoneHierarchy();
+				RenderMonsterBonesFromXML();
+			});
+			tab("Water", [&] { Render_TempWater(); });
+			ImGui::EndTabBar();
+		}
+	}
+	ImGui::End();
+	ImGui::PopStyleVar(4);
 
 
 	// ImGui 프레임 완료
@@ -575,17 +546,16 @@ void LevelTool::Render_Camera_Pos()
 
 		if (cam)
 		{
-			ImGui::Begin("Camera");
+			ImGui::PushID("Camera");
+			ImGui::SeparatorText("Camera");
 			_vector vPos = cam->Get_Pos();
+			_float3 eye;
+			XMStoreFloat3(&eye, vPos);
+			ImGui::Text("X  %.2f     Y  %.2f     Z  %.2f", eye.x, eye.y, eye.z);
+			ImGui::TextDisabled("WASD  Move    Q/E  Down/Up    Tab  Lock");
+			ImGui::TextDisabled("RMB drag  Look    Wheel  Zoom    RMB click  Pick");
 
-			_float fX = *((_float*)&vPos + 0);
-			_float fY = *((_float*)&vPos + 1);
-			_float fZ = *((_float*)&vPos + 2);
-			_float fW = *((_float*)&vPos + 3);
-
-			ImGui::Text("Values: %.2f, %.2f, %.2f, %.2f", fX, fY, fZ, fW);
-
-			ImGui::End();
+			ImGui::PopID();
 		}
 	}
 }
@@ -594,7 +564,8 @@ void LevelTool::Render_TempWater()
 {
 	// ImGui UI 생성 (예시)
 	{
-		ImGui::Begin("Temp Water");
+		ImGui::PushID("Temp Water");
+		ImGui::SeparatorText("Temp Water");
 		ImGui::Text("Input Cnt X, Y");
 
 		ImGui::InputInt("Input Cnt Z ", &tempWaterCntZ);
@@ -612,7 +583,8 @@ void LevelTool::Render_TempWater()
 		if (ImGui::Button("Adjust TW Light Dir"))
 		{
 			tempWaterLightDir = { tempWaterLightX, tempWaterLightY, tempWaterLightZ };
-			tempWater->Set_Light_Direction(tempWaterLightDir);
+			if (tempWater)
+				tempWater->Set_Light_Direction(tempWaterLightDir);
 		}
 
 
@@ -623,7 +595,8 @@ void LevelTool::Render_TempWater()
 
 		if (ImGui::Button("Adjust Diffuse Light"))
 		{
-			tempWater->Set_Light_Diffuse({ tempWaterLightDiffuseR, tempWaterLightDiffuseG, tempWaterLightDiffuseB });
+			if (tempWater)
+				tempWater->Set_Light_Diffuse({ tempWaterLightDiffuseR, tempWaterLightDiffuseG, tempWaterLightDiffuseB });
 		}
 
 		ImGui::Text("Ambient Light");
@@ -633,7 +606,8 @@ void LevelTool::Render_TempWater()
 
 		if (ImGui::Button("Adjust Ambient"))
 		{
-			tempWater->Set_Light_Ambient({ tempWaterLightAmbientR, tempWaterLightAmbientG, tempWaterLightAmbientB });
+			if (tempWater)
+				tempWater->Set_Light_Ambient({ tempWaterLightAmbientR, tempWaterLightAmbientG, tempWaterLightAmbientB });
 		}
 
 		ImGui::Text("Specular Light");
@@ -643,7 +617,8 @@ void LevelTool::Render_TempWater()
 
 		if (ImGui::Button("Adjust Specular"))
 		{
-			tempWater->Set_Light_Specular({ tempWaterLightAmbientR, tempWaterLightAmbientG, tempWaterLightAmbientB });
+			if (tempWater)
+				tempWater->Set_Light_Specular({ tempWaterLightAmbientR, tempWaterLightAmbientG, tempWaterLightAmbientB });
 		}
 
 
@@ -658,14 +633,15 @@ void LevelTool::Render_TempWater()
 			}
 		}
 
-		ImGui::End();
+		ImGui::PopID();
 	}
 
 }
 
 void LevelTool::Render_Picking_Info()
 {
-	ImGui::Begin("Picking Info");
+	ImGui::PushID("Picking Info");
+	ImGui::SeparatorText("Picking Info");
 
 	// 피킹 여부
 	if (ImGui::CollapsingHeader("Picking"))
@@ -802,7 +778,8 @@ void LevelTool::Render_Picking_Info()
 
 	if (nullptr != currentPickedObject && nullptr != currentPickedObjectTransform)
 	{
-		ImGui::Begin("Picking Object Info");
+		ImGui::PushID("Picking Object Info");
+		ImGui::SeparatorText("Picking Object Info");
 
 		ImGui::Text("Cur Pos : %.2f, %.2f, %.2f", currentPickedObjectPos.x, currentPickedObjectPos.y, currentPickedObjectPos.z);
 
@@ -848,7 +825,7 @@ void LevelTool::Render_Picking_Info()
 		ImGui::SliderFloat("Angle", &currentPickedObjectRot, 0.0f, XM_PI, "%.5f deg");
 		ImGui::Text("Current Angle: %.5f degrees", currentPickedObjectRot);
 
-		ImGui::End();
+		ImGui::PopID();
 	}
 
 
@@ -904,7 +881,7 @@ void LevelTool::Render_Picking_Info()
 
 
 
-	ImGui::End();
+	ImGui::PopID();
 
 }
 
@@ -929,7 +906,8 @@ void LevelTool::Reset_Picking_Info()
 
 void LevelTool::RenderPlayerAnimInfo()
 {
-	ImGui::Begin("Player Anim Info");
+	ImGui::PushID("Player Anim Info");
+	ImGui::SeparatorText("Player Anim Info");
 
 	if (nullptr != player)
 	{
@@ -1001,13 +979,14 @@ void LevelTool::RenderPlayerAnimInfo()
 		const vector<unique_ptr<Bone>>& vecBones = playerModel->GetBoneVector();
 	}
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 void LevelTool::ShowBoneHierarchy()
 {
 
-	ImGui::Begin("Bone Hierarchy");
+	ImGui::PushID("Bone Hierarchy");
+	ImGui::SeparatorText("Bone Hierarchy");
 
 	RenderBones(rootBone1201, str1201);
 	RenderBones(rootBone1205, str1205);
@@ -1018,7 +997,7 @@ void LevelTool::ShowBoneHierarchy()
 	RenderBones(rootBone1503, str1503);
 	RenderBones(rootBone1508, str1508);
 
-	ImGui::End();
+	ImGui::PopID();
 
 }
 
@@ -1069,7 +1048,8 @@ void LevelTool::RenderBones(const BONE& bone, string strRootBoneName)
 
 void LevelTool::RenderAnimTool()
 {
-	ImGui::Begin("Anim Tool");
+	ImGui::PushID("Anim Tool");
+	ImGui::SeparatorText("Anim Tool");
 
 	if (0 != selectedBonesName.size())
 	{
@@ -1355,7 +1335,7 @@ void LevelTool::RenderAnimTool()
 	}
 
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 HRESULT LevelTool::OpenKeyFrameDialog(ANIM_NAME_TYPE eAnimType)
@@ -1522,7 +1502,8 @@ void LevelTool::CreateRotationQuaternion(const _float3& vRight, const _float3& v
 
 void LevelTool::RenderPickedObjectAnimInfo()
 {
-	ImGui::Begin("Anim Info");
+	ImGui::PushID("Anim Info");
+	ImGui::SeparatorText("Anim Info");
 
 	if (0 != numModelAnimations)
 	{
@@ -1605,13 +1586,14 @@ void LevelTool::RenderPickedObjectAnimInfo()
 		}
 	}
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 void LevelTool::RenderSpawnTriggerInfo()
 {
 
-	ImGui::Begin("Spawn Trigger Settings");
+	ImGui::PushID("Spawn Trigger Settings");
+	ImGui::SeparatorText("Spawn Trigger Settings");
 
 	// TODO
 	if (ImGui::Button("Use Spawn Trigger"))
@@ -1680,12 +1662,13 @@ void LevelTool::RenderSpawnTriggerInfo()
 		}
 	}
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 void LevelTool::RenderInterMoveInfo()
 {
-	ImGui::Begin("InterMove Use");
+	ImGui::PushID("InterMove Use");
+	ImGui::SeparatorText("InterMove Use");
 
 
 	static _bool bUseInterMove = false;
@@ -1736,7 +1719,7 @@ void LevelTool::RenderInterMoveInfo()
 		}
 	}
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 void LevelTool::AttachPlayerToCamera()
@@ -2073,7 +2056,7 @@ void LevelTool::PickCellLines()
 	// 한번도 누른 적이 없을 때
 	if (FIRST == (cellClickCount % CL_END))
 	{
-		if (gameInstance->MouseDown(MOUSE_KEY::RB))
+		if (IsPickClick())
 		{
 			// LINE_AB 생성
 			cellLines.push_back(CreateCellLine());
@@ -2104,7 +2087,7 @@ void LevelTool::PickCellLines()
 			cellLines[cellClickCount - 1]->UpdateLine(cellPositions[cellClickCount - 1], currentCellLineEndPos);
 		}
 
-		if (gameInstance->MouseDown(MOUSE_KEY::RB))
+		if (IsPickClick())
 		{
 			FindClosetCellPos(vPickedPos);
 
@@ -2125,7 +2108,7 @@ void LevelTool::PickCellLines()
 			cellLines[cellClickCount - 1]->UpdateLine(cellPositions[cellClickCount - 1], currentCellLineEndPos);
 		}
 
-		if (gameInstance->MouseDown(MOUSE_KEY::RB))
+		if (IsPickClick())
 		{
 			FindClosetCellPos(vPickedPos);
 			// B점의 Start End 점을 설정해준다.
@@ -2288,12 +2271,13 @@ _vector LevelTool::MeshPicking(_int iScreenX, _int iScreenY, _float4& vPickPos, 
 
 void LevelTool::RenderMonsterBonesFromXML()
 {
-	ImGui::Begin("MonsterBone Hierarchy");
+	ImGui::PushID("MonsterBone Hierarchy");
+	ImGui::SeparatorText("MonsterBone Hierarchy");
 
 	RenderBones(rootBoneMonster01, monster01);
 	RenderBones(rootBoneMonster02, monster02);
 
-	ImGui::End();
+	ImGui::PopID();
 }
 
 void LevelTool::SaveAABBInfo()
