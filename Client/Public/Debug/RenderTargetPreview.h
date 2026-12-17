@@ -1,6 +1,7 @@
 #pragma once
 #ifdef _DEBUG
 #include <d3d11.h>
+#include <DirectXTK/SpriteBatch.h>
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 struct ImDrawList;
@@ -17,8 +18,10 @@ public:
 	HRESULT						Initialize(ID3D11Device* device, ID3D11DeviceContext* context);
 	void						Draw(Engine::GameInstance* gameInstance);
 
+	void						DrawOutlineStrip(Engine::GameInstance* gameInstance, bool outlineOnly, int sizePercent);
 private:
-	enum class PreviewMode { Color, LightDepth, CameraDepth, WorldPosition, Count };
+	std::unique_ptr<DirectX::SpriteBatch> stripBatch;
+	enum class PreviewMode { Color, LightDepth, CameraDepth, WorldPosition, Edge, Count };
 	enum class PreviewPass { Always, Glow, Distortion, SceneBlur };
 	struct PreviewShader
 	{
@@ -29,6 +32,7 @@ private:
 	void						DrawImage(ID3D11ShaderResourceView* view, float width, float height, PreviewMode mode);
 	ComPtr<ID3D11DeviceContext>	context;
 	PreviewShader				previewShaders[static_cast<int>(PreviewMode::Count)];
+	ComPtr<ID3D11PixelShader> stripShaders[static_cast<int>(PreviewMode::Count)];
 	float						tileWidth = 240.f;
 };
 #endif

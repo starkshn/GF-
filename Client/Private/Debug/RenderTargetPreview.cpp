@@ -6,16 +6,19 @@
 #include "imgui.h"
 #include <d3dcompiler.h>
 #pragma comment(lib, "d3dcompiler.lib")
+#pragma comment(lib, "DirectXTKd.lib")
 
 RenderTargetPreview::~RenderTargetPreview() = default;
 
 HRESULT RenderTargetPreview::Initialize(ID3D11Device* device, ID3D11DeviceContext* deviceContext)
 {
     context = deviceContext;
-    const char* modeNames[] = { "PREVIEW_COLOR", "PREVIEW_LIGHT_DEPTH", "PREVIEW_CAMERA_DEPTH", "PREVIEW_WORLD_POSITION" };
+    stripBatch = std::make_unique<DirectX::SpriteBatch>(deviceContext);
+    const char* modeNames[] = { "PREVIEW_COLOR", "PREVIEW_LIGHT_DEPTH", "PREVIEW_CAMERA_DEPTH", "PREVIEW_WORLD_POSITION", "PREVIEW_EDGE" };
+    for (bool sprite : { false, true })
     for (int i = 0; i < static_cast<int>(PreviewMode::Count); ++i)
     {
-        D3D_SHADER_MACRO defines[] = { { modeNames[i], "1" }, { nullptr, nullptr } };
+        D3D_SHADER_MACRO defines[] = { { modeNames[i], "1" }, { sprite ? "PREVIEW_SPRITE" : nullptr, "1" }, { nullptr, nullptr } };
         ComPtr<ID3DBlob> code;
         ComPtr<ID3DBlob> errors;
         HRESULT result = D3DCompileFromFile(L"../Bin/ShaderFiles/DebugTexturePreview.hlsl", defines, D3D_COMPILE_STANDARD_FILE_INCLUDE, "PS_MAIN", "ps_5_0", D3DCOMPILE_ENABLE_STRICTNESS, 0, &code, &errors);
@@ -24,7 +27,7 @@ HRESULT RenderTargetPreview::Initialize(ID3D11Device* device, ID3D11DeviceContex
         if (FAILED(result))
             return result;
         previewShaders[i].context = context.Get();
-        result = device->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &previewShaders[i].shader);
+        result = device->CreatePixelShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, (sprite ? stripShaders[i] : previewShaders[i].shader).GetAddressOf());
         if (FAILED(result))
             return result;
     }
@@ -43,6 +46,64 @@ void RenderTargetPreview::DrawImage(ID3D11ShaderResourceView* view, float width,
     drawList->AddCallback(BindPreviewShader, &previewShaders[static_cast<int>(mode)]);
     ImGui::Image(reinterpret_cast<ImTextureID>(view), ImVec2(width, height), ImVec2(0, 0), ImVec2(1, 1));
     drawList->AddCallback(ImDrawCallback_ResetRenderState, nullptr);
+}
+
+void RenderTargetPreview::DrawOutlineStrip(Engine::GameInstance* gameInstance, bool outlineOnly, int sizePercent)
+{
+    struct Tile
+    {
+        const wchar_t* name;
+        const wchar_t* label;
+        PreviewMode mode;
+    };
+    static const Tile tiles[] = {
+        { Engine::RenderTextureNames::Diffuse, L"Color", PreviewMode::Color },
+        { Engine::RenderTextureNames::Normal, L"Normal", PreviewMode::Color },
+        { Engine::RenderTextureNames::SceneDepth, L"Depth", PreviewMode::CameraDepth },
+        { Engine::RenderTextureNames::WorldPosition, L"World Pos", PreviewMode::WorldPosition },
+        { Engine::RenderTextureNames::OutlineMask, L"Target Mask", PreviewMode::Color },
+        { Engine::RenderTextureNames::Outline, L"Outline", PreviewMode::Edge }
+    };
+
+    D3D11_VIEWPORT viewport = {};
+    UINT count = 1;
+    context->RSGetViewports(&count, &viewport);
+    if (!count || viewport.Width < 6 || viewport.Height < 6) return;
+
+    const LONG width = static_cast<LONG>(viewport.Width);
+    const LONG bottom = static_cast<LONG>(viewport.Height);
+    static const Tile outlineTiles[] = { tiles[0], tiles[4], tiles[5] };
+    const Tile* visible = outlineOnly ? outlineTiles : tiles;
+    const LONG columns = outlineOnly ? _countof(outlineTiles) : _countof(tiles);
+    const LONG height = bottom * sizePercent / (outlineOnly ? 300 : 500);
+    const LONG top = bottom - height;
+    // Shrink the row around its center. Once it fills the screen, crop each tile equally.
+    const LONG rowWidth = width * (sizePercent < 100 ? sizePercent : 100) / 100;
+    const LONG left = (width - rowWidth) / 2;
+    const LONG sourceWidth = MulDiv(rowWidth, bottom, columns * height);
+    const LONG inset = sourceWidth < width ? (width - sourceWidth) / 2 : 0;
+    const RECT source = { inset, 0, width - inset, bottom };
+    context->GSSetShader(nullptr, nullptr, 0);
+    for (LONG i = 0; i < columns; ++i)
+    {
+        const auto& tile = visible[i];
+        auto* view = gameInstance->GetRenderTargetShaderResourceView(tile.name);
+        if (!view) continue;
+
+        const RECT rect = { left + rowWidth * i / columns, top, left + rowWidth * (i + 1) / columns, bottom };
+        auto* shader = stripShaders[static_cast<int>(tile.mode)].Get();
+        stripBatch->Begin(DirectX::SpriteSortMode_Deferred, nullptr, nullptr, nullptr, nullptr,
+            [this, shader]() { context->PSSetShader(shader, nullptr, 0); });
+        stripBatch->Draw(view, rect, &source);
+        stripBatch->End();
+
+        const float x = static_cast<float>(rect.left) + 6.f;
+        const float y = static_cast<float>(top) + 3.f;
+        gameInstance->RenderFont(L"Font_147", tile.label, _float2(x + 1.f, y + 1.f), XMVectorSet(0.f, 0.f, 0.f, 1.f));
+        gameInstance->RenderFont(L"Font_147", tile.label, _float2(x, y), XMVectorSet(1.f, 1.f, 1.f, 1.f));
+    }
+    ID3D11ShaderResourceView* empty = nullptr;
+    context->PSSetShaderResources(0, 1, &empty);
 }
 
 void RenderTargetPreview::Draw(Engine::GameInstance* gameInstance)

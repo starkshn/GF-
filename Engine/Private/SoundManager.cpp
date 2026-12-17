@@ -3,19 +3,26 @@
 
 SoundManager::SoundManager() : update(0)
 {
-	system = nullptr;
+	for (auto& channel : channelArr)
+		channel = nullptr;
 }
 
 HRESULT SoundManager::Ready_SoundMgr()
 {
-#ifdef _CLIENT
+	// The map tool shares this DLL but has no sound assets.
+	if (_access("../Bin/Resources/Sounds", 0) != 0)
+		return S_OK;
+
 	// 사운드를 담당하는 대표객체를 생성하는 함수
-	FMOD_System_Create(&system);
+	if (FMOD_System_Create(&system) != FMOD_OK)
+		return E_FAIL;
 
 	// 1. 시스템 포인터, 2. 사용할 가상채널 수 , 초기화 방식)
-	FMOD_System_Init(system, 64, FMOD_INIT_NORMAL, NULL);
+	if (FMOD_System_Init(system, 64, FMOD_INIT_NORMAL, NULL) != FMOD_OK)
+		return E_FAIL;
 
-	FMOD_System_CreateChannelGroup(system, "Master", &masterGroup);
+	if (FMOD_System_CreateChannelGroup(system, "Master", &masterGroup) != FMOD_OK)
+		return E_FAIL;
 
 	if (FAILED(LoadSoundFile()))
 	{
@@ -23,7 +30,6 @@ HRESULT SoundManager::Ready_SoundMgr()
 		return E_FAIL;
 	}
 	id = SOUND_EFFECT0;
-#endif
 
 	return S_OK;
 }
@@ -42,12 +48,8 @@ void SoundManager::PlaySoundEffect(const TCHAR* pSoundKey, float fVolume)
 	if (iter == mapSound.end())
 		return;
 
-	FMOD_BOOL bPlay = FALSE;
-
-	if (FMOD_Channel_IsPlaying(channelArr[id], &bPlay))
-	{
-		FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[id]);
-	}
+	if (FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[id]) != FMOD_OK)
+		return;
 
 	FMOD_Channel_SetVolume(channelArr[id], fVolume);
 
@@ -72,7 +74,8 @@ void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume)
 	if (iter == mapSound.end())
 		return;
 
-	FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]);
+	if (FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]) != FMOD_OK)
+		return;
 	FMOD_Channel_SetMode(channelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
 	FMOD_Channel_SetVolume(channelArr[SOUND_BGM], fVolume);
 	FMOD_System_Update(system);
@@ -93,7 +96,8 @@ void SoundManager::PlayBGM(const TCHAR* pSoundKey, float fVolume, int iUpdate)
 	if (iter == mapSound.end())
 		return;
 
-	FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]);
+	if (FMOD_System_PlaySound(system, iter->second, masterGroup, FALSE, &channelArr[SOUND_BGM]) != FMOD_OK)
+		return;
 	FMOD_Channel_SetMode(channelArr[SOUND_BGM], FMOD_LOOP_NORMAL);
 	FMOD_Channel_SetVolume(channelArr[SOUND_BGM], fVolume);
 	FMOD_System_Update(system);

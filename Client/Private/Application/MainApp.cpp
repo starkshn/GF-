@@ -265,6 +265,11 @@ void MainApp::Update(_float fTimeDelta)
         gameInstance->SetActiveBlackOutline(true);
         modeNotice = 1.2f;
     }
+    static bool previousF5 = false;
+    const bool f5 = (GetAsyncKeyState(VK_F5) & 0x8000) != 0;
+    if (focused && f5 && !previousF5)
+        showOutlineStrip = !showOutlineStrip;
+    previousF5 = f5;
     previousF3 = f3;
     previousF4 = f4;
 #endif
@@ -434,6 +439,11 @@ HRESULT MainApp::Render()
         }
     }
 
+#ifdef _DEBUG
+    if (showOutlineStrip)
+        renderTargetPreview->DrawOutlineStrip(gameInstance, stripMode == 1, stripSize);
+#endif
+
     if (showFps)
     {
         gameInstance->RenderFont(TEXT("Font_147"), fps, _float2(14.f, 14.f), XMVectorSet(0.f, 0.f, 0.f, 1.f));
@@ -466,6 +476,12 @@ void MainApp::RenderImgui()
                 ImGui::Text("%ls", fps);
                 ImGui::Checkbox("Limit to 60 FPS (F8)", &limitFrameRate);
                 ImGui::Checkbox("Show FPS (F9)", &showFps);
+                ImGui::Checkbox("Render targets (F5)", &showOutlineStrip);
+                const char* stripModes[] = { "All Targets", "Target Outline" };
+                ImGui::SetNextItemWidth(160.f);
+                ImGui::Combo("Target view", &stripMode, stripModes, IM_ARRAYSIZE(stripModes));
+                ImGui::SetNextItemWidth(160.f);
+                ImGui::SliderInt("Target size", &stripSize, 60, 120, "%d%%", ImGuiSliderFlags_AlwaysClamp);
                 ImGui::Text("FOV: %d deg | Ctrl +/-: Zoom | Ctrl 0: Reset", cameraFovDegrees);
                 ImGui::SetNextItemWidth(120.f);
                 ImGui::SliderFloat("Mouse sensitivity", &mouseSensitivity, 0.05f, 1.f, "%.2f");

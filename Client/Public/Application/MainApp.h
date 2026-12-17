@@ -45,6 +45,9 @@ namespace Client
 
 #ifdef _DEBUG
 	private:
+		bool							showOutlineStrip = false;
+		int								stripMode = 0;
+		int								stripSize = 100;
 		unique_ptr<RenderTargetPreview>	renderTargetPreview;
 		unique_ptr<LevelTrailTest>		trailTest;
 		void							RenderImgui();
